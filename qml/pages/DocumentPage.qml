@@ -97,7 +97,7 @@ Page {
     allowedOrientations: Orientation.All
     backNavigation: sheets.item ? !sheets.item.zooming && sheets.item.atLeftEdge
                     : slides.item ? slides.item.canGoBack
-                                  : !zoom.zooming && (!zoom.zoomed || atLeftEdge)
+                                  : !zoom.zooming && (!zoom.zoomed || atLeftEdge) && !selection.dragging
 
     Component.onCompleted: open("")
     Component.onDestruction: openDocument.close(documentId)
@@ -137,6 +137,14 @@ Page {
         }
     }
 
+    Connections {
+        target: openDocument
+        onCopied: {
+            Clipboard.text = text
+            Notices.show(qsTr("Copied"), Notice.Short)
+        }
+    }
+
     // The app may be closed from there
     Connections {
         target: Qt.application
@@ -146,7 +154,10 @@ Page {
     SilicaFlickable {
         id: flickable
 
-        anchors.fill: parent
+        anchors {
+            fill: parent
+            bottomMargin: editBar.shownHeight
+        }
         visible: !sheets.active && !slides.active
         contentWidth: page.pages ? Math.max(width, view.width) : width
         contentHeight: content.height
@@ -160,6 +171,11 @@ Page {
             MenuItem {
                 text: qsTr("Details")
                 onClicked: pageStack.push(Qt.resolvedUrl("DetailsPage.qml"))
+            }
+            MenuItem {
+                visible: openDocument.canEdit
+                text: openDocument.editing ? qsTr("Stop editing") : qsTr("Edit")
+                onClicked: openDocument.editing = !openDocument.editing
             }
             MenuItem {
                 visible: openDocument.encoding >= 0
@@ -181,8 +197,20 @@ Page {
             enabled: page.pages
             flickable: flickable
             view: view
+            holdable: openDocument.canEdit
             onZoomingChanged: page.updateLeftEdge()
+            onHeld: selection.begin(place)
+            onHoldMoved: selection.drag(x, y)
+            onHoldEnded: selection.end()
             onTapped: {
+                if (openDocument.editing) {
+                    openDocument.putCursor(place)
+                    return
+                }
+                if (openDocument.hasSelection) {
+                    openDocument.clearSelection()
+                    return
+                }
                 numberStays.restart()
                 var number = Math.floor(place.y)
                 openDocument.findLink(number, place.x, place.y - number, Theme.paddingLarge / view.width)
@@ -196,6 +224,7 @@ Page {
                 x: flickable.contentX
                 width: flickable.width
                 title: openDocument.fileName
+                description: openDocument.editing || openDocument.modified ? qsTr("Changes can't be saved yet") : ""
             }
 
             PasswordRequest {
@@ -217,6 +246,24 @@ Page {
                 pageWidth: flickable.width
                 visibleArea: Qt.rect(flickable.contentX, flickable.contentY - y, flickable.width, flickable.height)
             }
+        }
+
+        TextSelection {
+            id: selection
+
+            x: view.x
+            y: content.y + view.y
+            width: view.width
+            height: view.height
+            visible: page.pages
+            document: openDocument
+            view: view
+            flickable: flickable
+            color: Theme.rgba(Theme.highlightBackgroundColor, 0.4)
+            handleColor: Theme.highlightBackgroundColor
+            cursorColor: "black" // on paper
+            handleSize: Theme.iconSizeSmall / 2
+            touchSize: Theme.itemSizeSmall
         }
 
         // The link that was tapped, for a moment
@@ -283,11 +330,27 @@ Page {
         }
     }
 
+    EditBar {
+        id: editBar
+
+        shown: page.pages && (openDocument.editing || openDocument.hasSelection)
+        editing: openDocument.editing
+        hasSelection: openDocument.hasSelection
+        canPaste: Clipboard.hasText && (openDocument.hasCursor || openDocument.hasSelection)
+        onCut: openDocument.cut()
+        onCopy: openDocument.copy()
+        onPaste: {
+            selection.reveal()
+            openDocument.paste(Clipboard.text)
+        }
+        onSelectAll: openDocument.selectAll()
+    }
+
     PageNumber {
         anchors {
             horizontalCenter: parent.horizontalCenter
             bottom: parent.bottom
-            bottomMargin: Theme.paddingLarge
+            bottomMargin: Theme.paddingLarge + editBar.shownHeight
         }
         number: (slides.item ? slides.item.slide : view.currentPage) + 1
         count: openDocument.pageCount

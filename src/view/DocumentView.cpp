@@ -183,6 +183,14 @@ QPointF DocumentView::pointOf(const QPointF &place) const
     return QPointF(place.x() * m_layout.page(vertical.page).width(), m_layout.position(vertical));
 }
 
+QRectF DocumentView::pageRect(int page) const
+{
+    const int index = page - qMax(0, m_page);
+    if ((m_page >= 0 && page != m_page) || index < 0 || index >= m_layout.pageCount())
+        return QRectF();
+    return m_layout.page(index);
+}
+
 void DocumentView::onDocumentChanged()
 {
     QVector<QSizeF> sizes = m_document && m_document->state() == DocumentController::Ready
@@ -234,6 +242,7 @@ void DocumentView::layOut()
     m_layout.set(m_sizes, qRound(m_pageWidth * m_zoom), m_spacing);
     setImplicitSize(qRound(m_pageWidth * m_zoom), m_layout.height());
     refresh();
+    emit laidOut();
 }
 
 QRectF DocumentView::nearArea() const

@@ -5,6 +5,7 @@
 // engine, scrolls, and looks at the picture. With $PICTURES set, keeps the pictures there.
 
 #include "view/DocumentView.h"
+#include "view/SelectionView.h"
 
 #include <QGuiApplication>
 #include <QQmlComponent>
@@ -36,6 +37,10 @@ Flickable {
         width: flickable.contentWidth; height: flickable.contentHeight
         flickable: flickable
         view: view
+        holdable: openDocument.canEdit
+        onHeld: selection.begin(place)
+        onHoldMoved: selection.drag(x, y)
+        onHoldEnded: selection.end()
     }
     DocumentPlace {
         objectName: "place"
@@ -60,6 +65,18 @@ Flickable {
             spacing: 12
             visibleArea: Qt.rect(flickable.contentX, flickable.contentY - y, flickable.width, flickable.height)
         }
+    }
+    TextSelection {
+        id: selection
+        objectName: "selection"
+        x: view.x
+        y: content.y + view.y
+        width: view.width
+        height: view.height
+        document: openDocument
+        view: view
+        flickable: flickable
+        color: Qt.rgba(0, 0, 1, 0.4)
     }
 }
 )";
@@ -93,11 +110,13 @@ private slots:
         m_document.reset(new DocumentController(paths));
         qmlRegisterUncreatableType<DocumentController>("FjordOffice", 1, 0, "DocumentController", QString());
         qmlRegisterType<DocumentView>("FjordOffice", 1, 0, "DocumentView");
+        qmlRegisterType<SelectionView>("FjordOffice", 1, 0, "SelectionView");
         m_window.reset(new QQuickView);
         m_window->rootContext()->setContextProperty(QStringLiteral("openDocument"), m_document.data());
         QQmlComponent *component = new QQmlComponent(m_window->engine(), m_window.data());
         // The app's own components, away from their neighbours that need Silica
-        for (const QString &name : {QStringLiteral("/DocumentZoom.qml"), QStringLiteral("/DocumentPlace.qml")})
+        for (const QString &name : {QStringLiteral("/DocumentZoom.qml"), QStringLiteral("/DocumentPlace.qml"),
+                                     QStringLiteral("/TextSelection.qml")})
             QVERIFY(QFile::copy(QStringLiteral(SOURCE_DIR "/../qml/components") + name, m_home.path() + name));
         component->setData(Page, QUrl::fromLocalFile(m_home.filePath(QStringLiteral("test.qml"))));
         m_flickable = qobject_cast<QQuickItem *>(component->create());
@@ -403,6 +422,68 @@ private slots:
         m_id = m_document->open(QStringLiteral(SOURCE_DIR "/files/missing-moveto.ppt"));
         QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, Timeout);
         QTRY_VERIFY_WITH_TIMEOUT(m_drawn.size() >= 3, 10000);
+    }
+
+    // A finger held on the text selects words, and moved selects more; a handle moves an end
+    void selects()
+    {
+        open(QStringLiteral("long.docx"));
+        QTRY_VERIFY_WITH_TIMEOUT(!m_document->layoutPending(), Timeout);
+        QTRY_VERIFY(sharp());
+        QObject *selection = m_flickable->findChild<QObject *>(QStringLiteral("selection"));
+        SelectionView *marks = m_flickable->findChild<SelectionView *>();
+        QVERIFY(selection && marks);
+        QTouchDevice *device = QTest::createTouchDevice();
+        const QPoint finger(200, 300);
+        QTest::touchEvent(m_window.data(), device).press(0, finger, m_window.data());
+        QTest::qWait(300);
+        QVERIFY(!m_document->hasSelection()); // not yet
+        QTRY_VERIFY_WITH_TIMEOUT(m_document->hasSelection(), 2000);
+        QVERIFY(selection->property("dragging").toBool());
+        QVERIFY(marks->hasStart() && marks->hasEnd());
+        QCOMPARE(marks->startTop().y(), marks->endTop().y()); // a word
+        const QPointF inView = m_view->mapFromItem(m_window->contentItem(), finger);
+        QVERIFY(marks->startTop().x() <= inView.x() && marks->endTop().x() >= inView.x());
+        QVERIFY(marks->startTop().y() <= inView.y() && marks->startBottom().y() >= inView.y());
+        // Picture: the word is marked
+        const QImage marked = picture(QStringLiteral("selected"));
+        const QPoint middle = m_view->mapToItem(m_window->contentItem(), (marks->startBottom() + marks->endTop()) / 2).toPoint();
+        QVERIFY(qBlue(marked.pixel(middle)) > qRed(marked.pixel(middle)) + 40);
+        for (int y = 300; y <= 500; y += 20) {
+            QTest::touchEvent(m_window.data(), device).move(0, QPoint(300, y), m_window.data());
+            QTest::qWait(10);
+        }
+        QTRY_VERIFY(marks->endBottom().y() > m_view->mapFromItem(m_window->contentItem(), QPointF(300, 480)).y());
+        QCOMPARE(m_flickable->property("contentY").toInt(), 0); // the page stayed
+        QTest::touchEvent(m_window.data(), device).release(0, QPoint(300, 500), m_window.data());
+        QTRY_VERIFY(!selection->property("dragging").toBool());
+        QVERIFY(m_document->hasSelection());
+        const double start = marks->startTop().y();
+
+        // The end's handle hangs below its line; up by four lines
+        const QPointF grip = m_view->mapToItem(m_window->contentItem(), marks->endBottom() + QPointF(0, 12));
+        const double line = marks->endBottom().y() - marks->endTop().y();
+        const double end = marks->endTop().y();
+        QTest::touchEvent(m_window.data(), device).press(0, grip.toPoint(), m_window.data());
+        for (int i = 1; i <= 10; ++i) {
+            QTest::touchEvent(m_window.data(), device).move(0, (grip - QPointF(0, i * 0.4 * line)).toPoint(), m_window.data());
+            QTest::qWait(10);
+        }
+        QTest::touchEvent(m_window.data(), device).release(0, (grip - QPointF(0, 4 * line)).toPoint(), m_window.data());
+        QTRY_VERIFY(qAbs(marks->endTop().y() - (end - 4 * line)) < line / 2);
+        QCOMPARE(marks->startTop().y(), start);
+        QCOMPARE(m_flickable->property("contentY").toInt(), 0);
+
+        // Out of the pages, and at the screen's bottom edge it scrolls on
+        const QPointF bottom(grip.x(), Screen.height() - 10);
+        QTest::touchEvent(m_window.data(), device).press(0, (grip - QPointF(0, 4 * line)).toPoint(), m_window.data());
+        QTest::touchEvent(m_window.data(), device).move(0, bottom.toPoint(), m_window.data());
+        QTRY_VERIFY(m_flickable->property("contentY").toInt() > 1500);
+        QTest::touchEvent(m_window.data(), device).release(0, bottom.toPoint(), m_window.data());
+        QTRY_VERIFY(m_document->selection().end.page >= 1);
+        const int stopped = m_flickable->property("contentY").toInt();
+        QTest::qWait(100);
+        QCOMPARE(m_flickable->property("contentY").toInt(), stopped);
     }
 
     // As if an edit had changed a page that is drawn

@@ -8,6 +8,8 @@
 
     Signals:
         tapped(point place) - once, not twice. place: as the view's placeAt()
+        held(point place) - a finger stays down there, when holdable. Then:
+        holdMoved(real x, real y) - where it is now, in the Flickable; holdEnded()
 
     Uses nothing of Silica, so that the tests can load it.
 */
@@ -25,6 +27,7 @@ PinchArea {
     property real minimumZoom: 1
     property real maximumZoom: 5
     property real tapZoom: 2.5
+    property bool holdable
 
     readonly property bool zoomed: view.zoom > 1
     readonly property bool zooming: _pinching || animation.running
@@ -36,6 +39,9 @@ PinchArea {
     property real _startZoom
 
     signal tapped(point place)
+    signal held(point place)
+    signal holdMoved(real x, real y)
+    signal holdEnded()
 
     function _bound(low, value, high) {
         return Math.round(Math.max(low, Math.min(value, high)))
@@ -68,6 +74,18 @@ PinchArea {
     onPinchFinished: _pinching = false
 
     MouseArea {
+        id: mouseArea
+
+        property bool holding
+
+        function stopHolding() {
+            if (!holding)
+                return
+            holding = false
+            preventStealing = false
+            area.holdEnded()
+        }
+
         anchors.fill: parent
         // In case the system took the fingers away
         onPressed: area._pinching = false
@@ -76,6 +94,25 @@ PinchArea {
             single.place = area._placeAt(at.x, at.y)
             single.restart()
         }
+        onPressAndHold: {
+            if (!area.holdable || area.zooming) {
+                mouse.accepted = false
+                return
+            }
+            holding = true
+            // The finger moves the selection now, not the page
+            preventStealing = true
+            var at = mapToItem(area.flickable, mouse.x, mouse.y)
+            area.held(area._placeAt(at.x, at.y))
+        }
+        onPositionChanged: {
+            if (holding) {
+                var at = mapToItem(area.flickable, mouse.x, mouse.y)
+                area.holdMoved(at.x, at.y)
+            }
+        }
+        onReleased: stopHolding()
+        onCanceled: stopHolding()
         onDoubleClicked: {
             single.stop()
             var at = mapToItem(area.flickable, mouse.x, mouse.y)

@@ -34,6 +34,11 @@ class DocumentController : public QObject
     Q_PROPERTY(int longestDrawingTime READ longestDrawingTime NOTIFY tilesDrawn)
     Q_PROPERTY(QString crashedFile READ crashedFile NOTIFY changed)
     Q_PROPERTY(QStringList namePatterns READ namePatterns CONSTANT)
+    Q_PROPERTY(bool canEdit READ canEdit NOTIFY changed)
+    Q_PROPERTY(bool editing READ editing WRITE setEditing NOTIFY editingChanged)
+    Q_PROPERTY(bool hasSelection READ hasSelection NOTIFY selectionChanged)
+    Q_PROPERTY(bool hasCursor READ hasCursor NOTIFY selectionChanged)
+    Q_PROPERTY(bool modified READ modified NOTIFY selectionChanged)
 
 public:
     enum State {
@@ -122,6 +127,31 @@ public:
     // width and height; reach: how far beside a link still counts, a part of the width
     Q_INVOKABLE void findLink(int page, qreal x, qreal y, qreal reach);
 
+    // Text: a text document's, not of a presentation, spreadsheet or PDF yet
+    bool canEdit() const { return m_state == Ready && m_kind == Text; }
+    // Taps put the cursor, and the text can be cut and pasted. Not: it can only be selected and copied
+    bool editing() const { return m_editing; }
+    void setEditing(bool editing);
+    const TextSelection &selection() const { return m_selection; }
+    bool hasSelection() const { return !m_selection.isEmpty(); }
+    bool hasCursor() const { return m_selection.cursor.isValid(); }
+    // Since it was opened
+    bool modified() const { return m_selection.modified; }
+
+    // Places as DocumentView.placeAt(). A finger held down and moved selects words, a handle
+    // characters; selectionChanged() follows each, and they don't wait for each other: only the
+    // last one of those that came quickly is done
+    Q_INVOKABLE void selectWords(const QPointF &from, const QPointF &to);
+    Q_INVOKABLE void select(const QPointF &from, const QPointF &to);
+    Q_INVOKABLE void selectAll();
+    Q_INVOKABLE void clearSelection();
+    Q_INVOKABLE void putCursor(const QPointF &place);
+    // copied() follows, with the text for the clipboard
+    Q_INVOKABLE void copy();
+    Q_INVOKABLE void cut();
+    // The text from the clipboard; if it was copied here, the formatting and pictures come with it
+    Q_INVOKABLE void paste(const QString &text);
+
     // Stops the engine's thread. Returns false if it is still busy after timeoutMs: the
     // engine can't be interrupted after the conversion. The process must then end with _exit().
     bool stop(int timeoutMs);
@@ -136,6 +166,9 @@ signals:
     // For DocumentView and SheetView
     void pagesChanged(const QVector<int> &pages);
     void tileDrawn(const TileKey &tile, const QImage &image);
+    void editingChanged();
+    void selectionChanged();
+    void copied(const QString &text);
 
 private slots:
     void onOpening(int id);
@@ -146,6 +179,8 @@ private slots:
     void onTileDrawn(int id, const TileKey &tile, const QImage &image, int ms);
     void onLinkFound(int id, int page, const PageLink &link);
     void onFailed(int id, OpenError error, const QString &details);
+    void onEdited(int id, const TextSelection &selection, bool answer);
+    void onCopied(int id, const QString &text, const QString &internal);
     void sendRequests();
 
 private:
@@ -153,6 +188,8 @@ private:
     void setInfo(const DocumentInfo &info);
     void askForSheet();
     void sendSoon();
+    void ask(const TextEdit &edit);
+    void sendEdit();
 
     struct Request
     {
@@ -183,4 +220,10 @@ private:
     int m_longestDrawingTime = 0;
     int m_openingTime = 0;
     int m_layoutTime = 0;
+    bool m_editing = false;
+    TextSelection m_selection;
+    QVector<TextEdit> m_edits; // to send
+    bool m_editSent = false; // and not answered yet
+    QString m_copiedText;
+    QString m_copiedInternal;
 };

@@ -59,6 +59,8 @@ public:
     // of the page's width, and the page plus how far down it. And where such a place is now.
     Q_INVOKABLE QPointF placeAt(qreal x, qreal y) const;
     Q_INVOKABLE QPointF pointOf(const QPointF &place) const;
+    // Where a page of the document is now; empty if it isn't shown here
+    QRectF pageRect(int page) const;
 
 signals:
     void documentChanged();
@@ -72,6 +74,8 @@ signals:
     void currentPageChanged();
     // pageWidth changed, and with it everything: what was at the top left of visibleArea is now here
     void moved(const QPointF &point);
+    // The pages have another size or place
+    void laidOut();
 
 protected:
     QSGNode *updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *data) override;

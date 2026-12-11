@@ -24,12 +24,14 @@ add_library(app STATIC
     ${APP}/src/core/PageLinks.cpp
     ${APP}/src/core/RecentFiles.cpp ${APP}/src/core/RecentFiles.h
     ${APP}/src/core/SheetLayout.cpp
+    ${APP}/src/core/TextSelection.cpp
     ${APP}/src/engine/Converter.cpp
     ${APP}/src/engine/DocumentController.cpp ${APP}/src/engine/DocumentController.h
     ${APP}/src/engine/EngineLibrary.cpp
     ${APP}/src/engine/EngineWorker.cpp ${APP}/src/engine/EngineWorker.h
     ${APP}/src/platform/FileOpener.cpp ${APP}/src/platform/FileOpener.h
     ${APP}/src/view/DocumentView.cpp ${APP}/src/view/DocumentView.h
+    ${APP}/src/view/SelectionView.cpp ${APP}/src/view/SelectionView.h
     ${APP}/src/view/SheetHeadings.cpp ${APP}/src/view/SheetHeadings.h
     ${APP}/src/view/SheetView.cpp ${APP}/src/view/SheetView.h
 )
@@ -43,7 +45,7 @@ add_executable(converter converter.cpp)
 target_link_libraries(converter app)
 target_compile_definitions(converter PRIVATE PAYLOAD_DIR="${PAYLOAD_DIR}")
 
-foreach(test documentinfo pagelayout pagelinks sheetlayout recentfiles fileopener document documentview sheetview slides badfiles)
+foreach(test documentinfo pagelayout pagelinks textselection sheetlayout recentfiles fileopener document documentview sheetview slides badfiles)
     add_executable(tst_${test} tst_${test}.cpp)
     target_link_libraries(tst_${test} app Qt5::Test)
     target_compile_definitions(tst_${test} PRIVATE

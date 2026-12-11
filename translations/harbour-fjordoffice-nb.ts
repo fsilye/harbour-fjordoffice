@@ -67,6 +67,25 @@
     </message>
 </context>
 <context>
+    <name>EditBar</name>
+    <message>
+        <source>Cut</source>
+        <translation>Klipp ut</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Kopier</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Lim inn</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>Merk alt</translation>
+    </message>
+</context>
+<context>
     <name>PageNumber</name>
     <message>
         <source>%1 / %2</source>
@@ -270,8 +289,20 @@
         <translation>Det er skadet, eller er ikke den typen fil navnet sier.</translation>
     </message>
     <message>
+        <source>Copied</source>
+        <translation>Kopiert</translation>
+    </message>
+    <message>
         <source>Details</source>
         <translation>Detaljer</translation>
+    </message>
+    <message>
+        <source>Stop editing</source>
+        <translation>Avslutt redigering</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Rediger</translation>
     </message>
     <message>
         <source>Encoding</source>
@@ -284,6 +315,10 @@
     <message>
         <source>Go to page</source>
         <translation>Gå til side</translation>
+    </message>
+    <message>
+        <source>Changes can't be saved yet</source>
+        <translation>Endringer kan ikke lagres ennå</translation>
     </message>
     <message>
         <source>Starting</source>

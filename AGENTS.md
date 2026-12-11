@@ -49,6 +49,8 @@
 - `SheetView` is as large as the screen and lies under a transparent Flickable (`Spreadsheet.qml`), which only says how far the sheet is scrolled: positions far down a sheet are too large for the graphics chip's numbers, and Silica's menu and scroll bars have to be above the cells.
 - Drawing can't be interrupted either. `LimitCurves` in `engine_api.cpp` stops the one case known to run forever.
 - `engine/drawing_limits.cpp` replaces two functions inside core's `libgraphics.so`, through the symbol table: coordinates far outside the page overflowed there and crashed, on arm64 only. It needs the app to load `libfjordengine.so` first and core to keep exporting `add_vertex`; `tst_badfiles` on arm64 shows if that stops working. So a green amd64 build doesn't say the phone is fine.
+- Selection and editing, text documents only: `TextEdit` makes the JavaScript of one step (`eoEngine.mouse`, `select`, `copy`, `cut`, `paste`), `TextSelection` reads the areas, ends and cursor from `getState()` and `GetSelectionBounds()`. `DocumentController` sends one step at a time and lets a newer drag replace one that waits. While not editing, the document has the View restriction, so the engine itself refuses cut and paste. `select` throws for places outside a page, so places are kept inside one.
+- On screen: `SelectionView` paints the areas, `TextSelection.qml` the cursor and handles (no Silica, for the tests), `EditBar` the buttons. Holding a finger in `DocumentZoom` (`holdable`) starts a selection; the handles and the hold keep the Flickable from taking the finger (`preventStealing`), and scroll at the edges.
 - The engine runs from a folder of links under `~/.local/share` (`engine/runtime_folder.h`), renewed when the build changes.
 
 ## Files

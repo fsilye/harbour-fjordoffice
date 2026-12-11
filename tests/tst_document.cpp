@@ -366,6 +366,151 @@ private slots:
         QCOMPARE(document.error(), DocumentController::NoSpace);
     }
 
+    // Viewing: text can be selected and copied, nothing else
+    void selecting()
+    {
+        const int id = m_document->open(payload("samples/long.docx"));
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        QVERIFY(m_document->canEdit());
+        QVERIFY(!m_document->editing());
+        QTRY_VERIFY_WITH_TIMEOUT(!m_document->layoutPending(), OpenTimeout);
+        m_document->selectWords(QPointF(0.3, 0.2), QPointF(0.3, 0.2));
+        QTRY_VERIFY(m_document->hasSelection());
+        const TextSelection one = m_document->selection();
+        QCOMPARE(one.areas.size(), 1);
+        QCOMPARE(one.start.page, 0);
+        QCOMPARE(one.start.top.y(), one.end.top.y());
+        QVERIFY(one.start.top.x() < 0.3 && one.end.top.x() > 0.3);
+        QVERIFY(one.start.bottom.y() > one.start.top.y());
+        QVERIFY(one.areas.first().rect.contains(QPointF(0.3, (one.start.top.y() + one.start.bottom.y()) / 2)));
+        QVERIFY(!one.cursor.isValid());
+        QSignalSpy copied(m_document.data(), &DocumentController::copied);
+        m_document->copy();
+        QTRY_COMPARE(copied.size(), 1);
+        const QString word = copied.first().first().toString();
+        QVERIFY2(!word.isEmpty() && !word.contains(QLatin1Char(' ')), qPrintable(word));
+
+        // Nothing changes, and copying comes after them
+        m_document->cut();
+        m_document->paste(QStringLiteral("x"));
+        m_document->setEditing(false);
+        m_document->copy();
+        QTRY_COMPARE(copied.size(), 2);
+        QCOMPARE(copied.last().first().toString(), word);
+        QVERIFY(!m_document->modified());
+
+        // A finger moved: what counts is where it is at last
+        for (int i = 0; i <= 40; ++i)
+            m_document->selectWords(QPointF(0.2, 0.1), QPointF(0.6, 0.1 + i * 0.01));
+        QTRY_VERIFY(qAbs(m_document->selection().end.bottom.y() - 0.5) < 0.03);
+        QVERIFY(m_document->selection().start.top.y() < 0.1);
+        // A handle: characters, not words
+        const TextSelection::Line start = m_document->selection().start;
+        m_document->select(QPointF(start.top.x(), (start.top.y() + start.bottom.y()) / 2), QPointF(0.555, 0.3));
+        QTRY_VERIFY(qAbs(m_document->selection().end.top.x() - 0.555) < 0.01);
+        QCOMPARE(m_document->selection().start, start);
+        // Beside the pages
+        m_document->select(QPointF(-1, -5), QPointF(3, 500));
+        QTRY_COMPARE(m_document->selection().end.page, 93);
+        QCOMPARE(m_document->selection().start.page, 0);
+
+        m_document->clearSelection();
+        QTRY_VERIFY(!m_document->hasSelection());
+        QElapsedTimer time;
+        time.start();
+        m_document->selectAll();
+        QTRY_VERIFY(m_document->selection().areas.size() > 2000);
+        qInfo() << "selecting all of" << m_document->pageCount() << "pages:" << time.elapsed() << "ms,"
+                << m_document->selection().areas.size() << "areas";
+        QCOMPARE(m_document->selection().end.page, 93);
+        m_document->copy();
+        QTRY_COMPARE_WITH_TIMEOUT(copied.size(), 3, 10000);
+        QVERIFY(copied.last().first().toString().size() > 100000);
+        m_document->clearSelection();
+        QTRY_VERIFY(!m_document->hasSelection());
+        QVERIFY(!m_document->hasCursor());
+        m_document->close(id);
+        QVERIFY(!m_document->hasSelection());
+    }
+
+    void editing()
+    {
+        QSignalSpy copied(m_document.data(), &DocumentController::copied);
+        const auto text = [this, &copied] {
+            m_document->selectAll();
+            m_document->copy();
+            const int before = copied.size();
+            if (!QTest::qWaitFor([&] { return copied.size() > before; }, 5000))
+                return QString();
+            // With the last paragraph's end
+            QString all = copied.last().first().toString();
+            if (all.endsWith(QLatin1String("\r\n")))
+                all.chop(2);
+            return all;
+        };
+        int id = m_document->open(payload("runtime/empty/new.docx"));
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        QSignalSpy editing(m_document.data(), &DocumentController::editingChanged);
+        m_document->setEditing(true);
+        QCOMPARE(editing.size(), 1);
+        QTRY_VERIFY(m_document->hasCursor());
+        QVERIFY(!m_document->modified());
+        const QString words = QStringLiteral("Blåbær og \U0001FAD0 «rømme»");
+        m_document->paste(words);
+        QTRY_VERIFY(m_document->modified());
+        QVERIFY(m_document->hasCursor());
+        QVERIFY(m_document->selection().cursor.top.x() > 0.3);
+        QCOMPARE(text(), words);
+
+        m_document->cut();
+        QTRY_VERIFY(!m_document->hasSelection());
+        QVERIFY(copied.last().first().toString().startsWith(words));
+        QCOMPARE(text(), QString());
+        // Twice: copied here, with what the engine keeps of it
+        m_document->clearSelection();
+        m_document->paste(words);
+        m_document->paste(words);
+        QCOMPARE(text(), words + words);
+        // From another app, on two lines
+        m_document->putCursor(QPointF(0.9, 0.01));
+        m_document->paste(QStringLiteral("x\ny"));
+        QTRY_VERIFY(text().endsWith(QLatin1String("y")));
+        QVERIFY(text().contains(QLatin1String("x\r\ny")) || text().contains(QLatin1String("x\ny")));
+        QVERIFY2(text().startsWith(words + words + QLatin1Char('x')), qPrintable(text()));
+
+        m_document->setEditing(false);
+        QCOMPARE(editing.size(), 2);
+        QTRY_VERIFY(!m_document->hasCursor() && !m_document->hasSelection());
+        const QString before = text();
+        m_document->clearSelection();
+        m_document->paste(words);
+        m_document->putCursor(QPointF(0.5, 0.5));
+        QCOMPARE(text(), before);
+        m_document->close(id);
+        QCOMPARE(editing.size(), 2);
+
+        // Editing ends with the document
+        id = m_document->open(payload("runtime/empty/new.docx"));
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        m_document->setEditing(true);
+        m_document->close(id);
+        QVERIFY(!m_document->editing());
+        QCOMPARE(editing.size(), 4);
+
+        // Not yet: PDFs, spreadsheets and presentations
+        for (const char *file : {"samples/sample.pdf", "samples/sample.xlsx", "samples/sample.pptx"}) {
+            id = m_document->open(payload(file));
+            QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+            QVERIFY(!m_document->canEdit());
+            m_document->setEditing(true);
+            QVERIFY(!m_document->editing());
+            m_document->selectWords(QPointF(0.5, 0.5), QPointF(0.5, 0.5));
+            QTest::qWait(300);
+            QVERIFY(!m_document->hasSelection());
+            m_document->close(id);
+        }
+    }
+
     void memoryDoesNotGrow()
     {
         long afterFive = 0;

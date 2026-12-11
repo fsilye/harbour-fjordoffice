@@ -7,6 +7,7 @@ DocumentIcon 1.0 DocumentIcon.qml
 DocumentItem 1.0 DocumentItem.qml
 DocumentPlace 1.0 DocumentPlace.qml
 DocumentZoom 1.0 DocumentZoom.qml
+EditBar 1.0 EditBar.qml
 PageNumber 1.0 PageNumber.qml
 ParagraphLabel 1.0 ParagraphLabel.qml
 PasswordRequest 1.0 PasswordRequest.qml
@@ -15,3 +16,4 @@ SheetPlace 1.0 SheetPlace.qml
 Slides 1.0 Slides.qml
 SlideStrip 1.0 SlideStrip.qml
 Spreadsheet 1.0 Spreadsheet.qml
+TextSelection 1.0 TextSelection.qml

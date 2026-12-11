@@ -1,0 +1,218 @@
+// Copyright (c) 2026 Frank Paul Silye
+// SPDX-License-Identifier: AGPL-3.0-only
+
+/*!
+    TextSelection - the selected text of a DocumentView, with a handle at each end to move it, and
+    the cursor while editing. Lay it over the view, as large and in the same place, inside the
+    Flickable. A finger held down selects words: DocumentZoom's held(), holdMoved() and holdEnded()
+    go to begin(), drag() and end(). Moving a finger to the screen's top or bottom edge scrolls on.
+
+    Properties:
+        document (DocumentController), view (DocumentView), flickable (Flickable)
+        color, handleColor, cursorColor
+        handleSize (real) - the handle's diameter; touchSize (real) - where it can be grabbed
+        dragging (bool) - a handle or a held finger moves the selection
+
+    Functions:
+        reveal() - scrolls to the cursor once it has moved: after pasting
+
+    Uses nothing of Silica, so that the tests can load it.
+*/
+import QtQuick 2.6
+import FjordOffice 1.0
+
+Item {
+    id: root
+
+    property QtObject document
+    property Item view
+    property Flickable flickable
+    property color color: Qt.rgba(0, 0, 1, 0.3)
+    property color handleColor: "blue"
+    property color cursorColor: "black"
+    property real handleSize: 32
+    property real touchSize: 80
+
+    readonly property bool dragging: _holding || _handle >= 0
+
+    property bool _holding
+    property point _from // where the finger was held down, as view.placeAt()
+    property int _handle: -1 // 0 the start's, 1 the end's
+    property point _fixed // the other end, as view.placeAt()
+    property point _finger // in the Flickable
+    property point _offset // from the finger to the line it moves, in the Flickable
+    property bool _revealing
+
+    function begin(place) {
+        _from = place
+        _holding = true
+        _offset = Qt.point(0, 0)
+        document.selectWords(place, place)
+    }
+
+    function drag(x, y) {
+        _finger = Qt.point(x, y)
+        _follow()
+    }
+
+    function end() {
+        _holding = false
+        scroller.direction = 0
+    }
+
+    function reveal() {
+        _revealing = true
+    }
+
+    function _placeAt(point) {
+        return view.placeAt(Math.max(0, Math.min(point.x, view.width - 1)), Math.max(0, Math.min(point.y, view.height - 1)))
+    }
+
+    // The middle of the line where the selection starts or ends, in the view
+    function _middle(start) {
+        var top = start ? marks.startTop : marks.endTop
+        var bottom = start ? marks.startBottom : marks.endBottom
+        return Qt.point((top.x + bottom.x) / 2, (top.y + bottom.y) / 2)
+    }
+
+    function _follow() {
+        var at = mapFromItem(flickable, _finger.x + _offset.x, _finger.y + _offset.y)
+        var place = _placeAt(at)
+        if (_holding)
+            document.selectWords(_from, place)
+        else if (_handle >= 0)
+            document.select(_fixed, place)
+        var edge = touchSize
+        scroller.direction = _finger.y < edge ? -1 : _finger.y > flickable.height - edge ? 1 : 0
+    }
+
+    function _showCursor() {
+        if (!_revealing || !marks.hasCursor)
+            return
+        _revealing = false
+        var top = mapToItem(flickable.contentItem, marks.cursorTop.x, marks.cursorTop.y)
+        var bottom = mapToItem(flickable.contentItem, marks.cursorBottom.x, marks.cursorBottom.y)
+        var margin = 2 * touchSize
+        if (top.y < flickable.contentY)
+            flickable.contentY = Math.max(0, top.y - margin)
+        else if (bottom.y > flickable.contentY + flickable.height)
+            flickable.contentY = Math.min(bottom.y + margin - flickable.height, flickable.contentHeight - flickable.height)
+    }
+
+    SelectionView {
+        id: marks
+
+        anchors.fill: parent
+        view: root.view
+        color: root.color
+        onLinesChanged: root._showCursor()
+    }
+
+    Rectangle {
+        id: cursor
+
+        x: Math.round(marks.cursorTop.x) - width / 2
+        y: marks.cursorTop.y
+        width: 2
+        height: Math.max(1, marks.cursorBottom.y - marks.cursorTop.y)
+        color: root.cursorColor
+        visible: root.document && root.document.editing && marks.hasCursor && !root.document.hasSelection && blink.shown
+
+        Timer {
+            id: blink
+
+            property bool shown: true
+
+            interval: 500
+            repeat: true
+            running: cursor.parent.visible && marks.hasCursor && Qt.application.active
+            onRunningChanged: shown = true
+            onTriggered: shown = !shown
+        }
+
+        Connections {
+            target: marks
+            // It stays while it moves
+            onLinesChanged: {
+                blink.shown = true
+                blink.restart()
+            }
+        }
+    }
+
+    Repeater {
+        model: 2
+
+        // Hanging below the line, so that the finger doesn't cover the text
+        Item {
+            id: handle
+
+            readonly property bool isStart: index === 0
+            readonly property point foot: isStart ? marks.startBottom : marks.endBottom
+
+            x: Math.round(foot.x - width / 2)
+            y: Math.round(foot.y)
+            width: root.handleSize
+            height: root.handleSize
+            visible: root.document && root.document.hasSelection && (isStart ? marks.hasStart : marks.hasEnd)
+
+            Rectangle {
+                anchors.fill: parent
+                radius: width / 2
+                color: root.handleColor
+                border.color: "white"
+                border.width: Math.max(1, Math.round(root.handleSize / 16))
+            }
+
+            MouseArea {
+                anchors.centerIn: parent
+                width: root.touchSize
+                height: root.touchSize
+                preventStealing: true
+                onPressed: {
+                    var other = root._middle(!handle.isStart)
+                    root._fixed = root._placeAt(other)
+                    var finger = mapToItem(root.flickable, mouse.x, mouse.y)
+                    var middle = root._middle(handle.isStart)
+                    var line = root.mapToItem(root.flickable, middle.x, middle.y)
+                    root._offset = Qt.point(line.x - finger.x, line.y - finger.y)
+                    root._finger = finger
+                    root._handle = index
+                }
+                onPositionChanged: {
+                    if (root._handle < 0)
+                        return
+                    var at = mapToItem(root.flickable, mouse.x, mouse.y)
+                    root.drag(at.x, at.y)
+                }
+                onReleased: {
+                    root._handle = -1
+                    scroller.direction = 0
+                }
+                onCanceled: {
+                    root._handle = -1
+                    scroller.direction = 0
+                }
+            }
+        }
+    }
+
+    // While a finger is at an edge
+    Timer {
+        id: scroller
+
+        property int direction
+
+        interval: 16
+        repeat: true
+        running: direction !== 0 && root.dragging
+        onTriggered: {
+            var step = direction * root.touchSize / 4
+            var y = Math.max(0, Math.min(root.flickable.contentY + step, root.flickable.contentHeight - root.flickable.height))
+            if (y === root.flickable.contentY)
+                return
+            root.flickable.contentY = y
+            root._follow()
+        }
+    }
+}

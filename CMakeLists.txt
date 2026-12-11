@@ -32,12 +32,14 @@ add_executable(harbour-fjordoffice
     src/core/PageLinks.cpp
     src/core/RecentFiles.cpp
     src/core/SheetLayout.cpp
+    src/core/TextSelection.cpp
     src/engine/Converter.cpp
     src/engine/DocumentController.cpp
     src/engine/EngineLibrary.cpp
     src/engine/EngineWorker.cpp
     src/platform/FileOpener.cpp
     src/view/DocumentView.cpp
+    src/view/SelectionView.cpp
     src/view/SheetHeadings.cpp
     src/view/SheetView.cpp
 )

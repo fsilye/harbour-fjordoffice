@@ -6,6 +6,7 @@
 #include "engine/DocumentController.h"
 #include "platform/FileOpener.h"
 #include "view/DocumentView.h"
+#include "view/SelectionView.h"
 #include "view/SheetHeadings.h"
 #include "view/SheetView.h"
 
@@ -59,6 +60,7 @@ int main(int argc, char *argv[])
 
     qmlRegisterUncreatableType<DocumentController>("FjordOffice", 1, 0, "DocumentController", QString());
     qmlRegisterType<DocumentView>("FjordOffice", 1, 0, "DocumentView");
+    qmlRegisterType<SelectionView>("FjordOffice", 1, 0, "SelectionView");
     qmlRegisterType<SheetHeadings>("FjordOffice", 1, 0, "SheetHeadings");
     qmlRegisterType<SheetView>("FjordOffice", 1, 0, "SheetView");
     const EnginePaths paths = enginePaths();

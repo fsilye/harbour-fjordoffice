@@ -10,6 +10,7 @@
 #include "core/OpenError.h"
 #include "core/PageLinks.h"
 #include "core/PageLayout.h"
+#include "core/TextSelection.h"
 
 #include <QHash>
 #include <QImage>
@@ -57,6 +58,8 @@ public slots:
     void draw(int id, const QVector<TileKey> &tiles, int received);
     // linkFound() follows, if there is one. point and reach: as PageLinks::at()
     void findLink(int id, int page, const QPointF &point, double reach);
+    // Text documents only; edited() follows, and copied() before it if something was
+    void edit(int id, const TextEdit &edit);
 
 signals:
     void opening(int id);   // the engine has started
@@ -69,6 +72,10 @@ signals:
     // A null image: the engine can't draw it
     void tileDrawn(int id, const TileKey &tile, const QImage &image, int ms);
     void linkFound(int id, int page, const PageLink &link);
+    // answer: to edit(); else the selection moved with the pages
+    void edited(int id, const TextSelection &selection, bool answer);
+    // text for other apps, internal for this one: it keeps more
+    void copied(int id, const QString &text, const QString &internal);
     // details are for the log. Not sent for a request that isn't wanted any more
     void failed(int id, OpenError error, const QString &details);
 
@@ -77,7 +84,9 @@ private slots:
 
 private:
     bool start(QString *error);
-    DocumentInfo readInfo(QVector<int> *changedPages);
+    DocumentInfo readInfo(QVector<int> *changedPages, QByteArray *state = nullptr);
+    void takeInfo(const DocumentInfo &info, const QVector<int> &changedPages);
+    void readSelection(const QByteArray &state);
     void switchTo(int sheet);
     bool canDraw(const TileKey &tile) const;
     bool measureRows(const TileKey &tile);
@@ -99,5 +108,7 @@ private:
     int m_sentCount = 0;
     QSet<int> m_drawnPages;
     QHash<int, QVector<PageLink>> m_links; // of the pages that were asked for
+    bool m_editing = false;
+    TextSelection m_selection;
     QTimer m_workTimer;
 };

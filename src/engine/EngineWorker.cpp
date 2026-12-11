@@ -8,6 +8,9 @@
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QDebug>
 #include <QLocale>
 
 namespace
@@ -97,6 +100,12 @@ void EngineWorker::open(int id, const QString &path, const QString &password, co
         m_info.readTextOptions(m_engine.execute("JSON.stringify(eoEngine.textOptions || null)"));
     if (m_info.isSpreadsheet() && m_info.sheet < 0)
         switchTo(0);
+    // Viewing, until editing is asked for
+    if (!m_info.finished && !m_info.isSpreadsheet()) {
+        TextEdit view;
+        view.action = TextEdit::Edit;
+        m_engine.execute(view.script(m_info.pages).constData());
+    }
     emit opened(id, m_info);
     if (!m_info.layoutPending)
         setMarker(QString());
@@ -114,6 +123,8 @@ void EngineWorker::close()
     m_sentCount = 0;
     m_drawnPages.clear();
     m_links.clear();
+    m_editing = false;
+    m_selection = TextSelection();
     m_engine.close();
     removeTemporaryFiles();
     setMarker(QString());
@@ -195,6 +206,42 @@ void EngineWorker::findLink(int id, int page, const QPointF &point, double reach
         emit linkFound(m_id, page, link);
 }
 
+void EngineWorker::edit(int id, const TextEdit &edit)
+{
+    if (id != m_id)
+        return;
+    if (m_info.finished || m_info.isSpreadsheet()) {
+        emit edited(m_id, m_selection, true);
+        return;
+    }
+    if (edit.action == TextEdit::Edit)
+        m_editing = edit.on;
+    const QByteArray result = m_engine.execute(edit.script(m_info.pages).constData());
+    if (edit.action == TextEdit::Copy || edit.action == TextEdit::Cut) {
+        const QJsonObject clip = QJsonDocument::fromJson(result).object();
+        const QString text = clip.value(QStringLiteral("text")).toString();
+        const QString internal = clip.value(QStringLiteral("internal")).toString();
+        if (!text.isEmpty() || !internal.isEmpty())
+            emit copied(m_id, text, internal);
+    }
+    QVector<int> changedPages;
+    QByteArray state;
+    const DocumentInfo info = readInfo(&changedPages, &state);
+    takeInfo(info, changedPages);
+    readSelection(state);
+    emit edited(m_id, m_selection, true);
+    workOn();
+}
+
+void EngineWorker::readSelection(const QByteArray &state)
+{
+    const QJsonObject engine = QJsonDocument::fromJson(state).object();
+    const QString error = engine.value(QStringLiteral("error")).toString();
+    if (!error.isEmpty())
+        qWarning() << "The engine:" << error;
+    m_selection.read(state, m_engine.execute(TextSelection::boundsScript()), m_info, m_editing);
+}
+
 // One piece at a time and back to the event loop, so that new requests get their turn
 void EngineWorker::workOn()
 {
@@ -247,7 +294,24 @@ void EngineWorker::layOut()
     time.start();
     m_engine.execute(QByteArray("eoEngine.tick(" + QByteArray::number(SliceMs) + "); \"\"").constData());
     QVector<int> changedPages;
-    const DocumentInfo info = readInfo(&changedPages);
+    QByteArray state;
+    const DocumentInfo info = readInfo(&changedPages, &state);
+    takeInfo(info, changedPages);
+    // The pages under it may have moved
+    if (!m_selection.isEmpty() || m_selection.cursor.isValid()) {
+        const TextSelection was = m_selection;
+        readSelection(state);
+        if (m_selection != was)
+            emit edited(m_id, m_selection, false);
+    }
+    if (m_info.layoutPending)
+        m_workTimer.start(time.elapsed() < RestMs ? RestMs : 0);
+    else
+        setMarker(QString());
+}
+
+void EngineWorker::takeInfo(const DocumentInfo &info, const QVector<int> &changedPages)
+{
     if (info != m_info) {
         m_info = info;
         emit changed(m_id, m_info);
@@ -257,19 +321,15 @@ void EngineWorker::layOut()
     for (int page : changedPages)
         if (m_drawnPages.contains(page))
             redraw.append(page);
-    if (!redraw.isEmpty()) {
-        for (int i = 0; i < m_sent.size(); ++i)
-            if (redraw.contains(m_sent.at(i).page))
-                m_sent[i] = TileKey(); // asked for again, it is another one
-        emit pagesChanged(m_id, redraw);
-    }
-    if (m_info.layoutPending)
-        m_workTimer.start(time.elapsed() < RestMs ? RestMs : 0);
-    else
-        setMarker(QString());
+    if (redraw.isEmpty())
+        return;
+    for (int i = 0; i < m_sent.size(); ++i)
+        if (redraw.contains(m_sent.at(i).page))
+            m_sent[i] = TileKey(); // asked for again, it is another one
+    emit pagesChanged(m_id, redraw);
 }
 
-DocumentInfo EngineWorker::readInfo(QVector<int> *changedPages)
+DocumentInfo EngineWorker::readInfo(QVector<int> *changedPages, QByteArray *state)
 {
     DocumentInfo info;
     if (m_engine.finishedPages()) {
@@ -288,7 +348,10 @@ DocumentInfo EngineWorker::readInfo(QVector<int> *changedPages)
     info.readPages(m_engine.execute("(function () { var sizes = []; for (var i = 0, n = eoEngine.getPageCount(); i < n; ++i)"
                                     " sizes.push(eoEngine.getPageWidth(i), eoEngine.getPageHeight(i));"
                                     " return JSON.stringify(sizes); })()"));
-    info.readState(m_engine.execute("eoEngine.getState()"), changedPages);
+    const QByteArray json = m_engine.execute("eoEngine.getState()");
+    info.readState(json, changedPages);
+    if (state)
+        *state = json;
     info.text = m_info.text;
     if (info.columns.isEmpty() && info.rows.isEmpty() && info.sheet == m_info.sheet) {
         info.columns = m_info.columns;

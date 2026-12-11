@@ -67,6 +67,25 @@
     </message>
 </context>
 <context>
+    <name>EditBar</name>
+    <message>
+        <source>Cut</source>
+        <translation>Cut</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Copy</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Paste</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>Select all</translation>
+    </message>
+</context>
+<context>
     <name>PageNumber</name>
     <message>
         <source>%1 / %2</source>
@@ -270,8 +289,20 @@
         <translation>It is damaged, or isn't the kind of file its name says.</translation>
     </message>
     <message>
+        <source>Copied</source>
+        <translation>Copied</translation>
+    </message>
+    <message>
         <source>Details</source>
         <translation>Details</translation>
+    </message>
+    <message>
+        <source>Stop editing</source>
+        <translation>Stop editing</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Edit</translation>
     </message>
     <message>
         <source>Encoding</source>
@@ -284,6 +315,10 @@
     <message>
         <source>Go to page</source>
         <translation>Go to page</translation>
+    </message>
+    <message>
+        <source>Changes can't be saved yet</source>
+        <translation>Changes can't be saved yet</translation>
     </message>
     <message>
         <source>Starting</source>

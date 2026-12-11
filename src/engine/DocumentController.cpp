@@ -24,6 +24,8 @@ DocumentController::DocumentController(const EnginePaths &paths, QObject *parent
     qRegisterMetaType<OpenError>();
     qRegisterMetaType<PageLink>();
     qRegisterMetaType<TextOptions>();
+    qRegisterMetaType<TextEdit>();
+    qRegisterMetaType<TextSelection>();
     qRegisterMetaType<TileKey>();
     qRegisterMetaType<QVector<TileKey>>();
     qRegisterMetaType<QVector<int>>();
@@ -42,6 +44,8 @@ DocumentController::DocumentController(const EnginePaths &paths, QObject *parent
     connect(m_worker, &EngineWorker::tileDrawn, this, &DocumentController::onTileDrawn);
     connect(m_worker, &EngineWorker::linkFound, this, &DocumentController::onLinkFound);
     connect(m_worker, &EngineWorker::failed, this, &DocumentController::onFailed);
+    connect(m_worker, &EngineWorker::edited, this, &DocumentController::onEdited);
+    connect(m_worker, &EngineWorker::copied, this, &DocumentController::onCopied);
     m_thread.setObjectName(QStringLiteral("engine"));
     m_thread.setStackSize(StackSize);
     m_thread.start();
@@ -115,6 +119,139 @@ void DocumentController::reset(State state)
     m_tilesReceived = 0;
     m_drawingTime = 0;
     m_longestDrawingTime = 0;
+    m_edits.clear();
+    m_editSent = false;
+    const bool hadSelection = m_selection != TextSelection();
+    m_selection = TextSelection();
+    if (hadSelection)
+        emit selectionChanged();
+    if (m_editing) {
+        m_editing = false;
+        emit editingChanged();
+    }
+}
+
+void DocumentController::setEditing(bool editing)
+{
+    if (editing == m_editing || (editing && !canEdit()))
+        return;
+    m_editing = editing;
+    TextEdit edit;
+    edit.action = TextEdit::Edit;
+    edit.on = editing;
+    ask(edit);
+    emit editingChanged();
+}
+
+void DocumentController::selectWords(const QPointF &from, const QPointF &to)
+{
+    TextEdit edit;
+    edit.action = TextEdit::SelectWords;
+    edit.from = from;
+    edit.to = to;
+    ask(edit);
+}
+
+void DocumentController::select(const QPointF &from, const QPointF &to)
+{
+    TextEdit edit;
+    edit.action = TextEdit::Select;
+    edit.from = from;
+    edit.to = to;
+    ask(edit);
+}
+
+void DocumentController::selectAll()
+{
+    TextEdit edit;
+    edit.action = TextEdit::SelectAll;
+    ask(edit);
+}
+
+void DocumentController::clearSelection()
+{
+    TextEdit edit;
+    edit.action = TextEdit::Clear;
+    ask(edit);
+}
+
+void DocumentController::putCursor(const QPointF &place)
+{
+    if (!m_editing)
+        return;
+    TextEdit edit;
+    edit.action = TextEdit::PutCursor;
+    edit.from = place;
+    ask(edit);
+}
+
+void DocumentController::copy()
+{
+    TextEdit edit;
+    edit.action = TextEdit::Copy;
+    ask(edit);
+}
+
+void DocumentController::cut()
+{
+    if (!m_editing)
+        return;
+    TextEdit edit;
+    edit.action = TextEdit::Cut;
+    ask(edit);
+}
+
+void DocumentController::paste(const QString &text)
+{
+    TextEdit edit;
+    edit.action = TextEdit::Paste;
+    edit.text = text;
+    if (text == m_copiedText)
+        edit.internal = m_copiedInternal;
+    if (m_editing && (!edit.text.isEmpty() || !edit.internal.isEmpty()))
+        ask(edit);
+}
+
+void DocumentController::ask(const TextEdit &edit)
+{
+    if (!canEdit())
+        return;
+    if (edit.replaceable() && !m_edits.isEmpty() && m_edits.last().action == edit.action)
+        m_edits.last() = edit;
+    else
+        m_edits.append(edit);
+    sendEdit();
+}
+
+// One at a time: a finger sends more than the engine can do
+void DocumentController::sendEdit()
+{
+    if (m_editSent || m_edits.isEmpty())
+        return;
+    m_editSent = true;
+    QMetaObject::invokeMethod(m_worker, "edit", Qt::QueuedConnection, Q_ARG(int, m_id), Q_ARG(TextEdit, m_edits.takeFirst()));
+}
+
+void DocumentController::onEdited(int id, const TextSelection &selection, bool answer)
+{
+    if (id != m_id)
+        return;
+    if (answer)
+        m_editSent = false;
+    if (selection != m_selection) {
+        m_selection = selection;
+        emit selectionChanged();
+    }
+    sendEdit();
+}
+
+void DocumentController::onCopied(int id, const QString &text, const QString &internal)
+{
+    if (id != m_id)
+        return;
+    m_copiedText = text;
+    m_copiedInternal = internal;
+    emit copied(text);
 }
 
 void DocumentController::draw(QObject *view, int priority, const QVector<TileKey> &tiles)

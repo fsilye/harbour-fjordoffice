@@ -1,3 +1,10 @@
+* Fri Dec 11 2026 Frank Paul Silye 0.14-1
+- Text in documents can be selected: hold a finger on a word, then drag, or move
+  the handles. Copy and Select all are in the bar at the bottom; the text goes
+  to the clipboard, so it can be pasted in other apps.
+- Edit in the pulley menu of a text document puts a cursor where you tap, and
+  adds Cut and Paste. Changes can't be saved yet, and typing comes next.
+
 * Fri Dec 11 2026 Frank Paul Silye 0.13-1
 - Documents with a password can be opened: Word, Excel, PowerPoint and PDF. The
   password isn't kept; it is asked for each time.
