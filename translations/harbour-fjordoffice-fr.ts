@@ -1,0 +1,854 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<!-- Copyright (c) 2026 Frank Paul Silye -->
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<TS version="2.1" language="fr">
+<context>
+    <name>DocumentDetails</name>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>Sheets</source>
+        <translation>Feuilles</translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation>Diapositives</translation>
+    </message>
+    <message>
+        <source>Pages</source>
+        <translation>Pages</translation>
+    </message>
+    <message>
+        <source>%1, counting…</source>
+        <translation>%1, comptage…</translation>
+    </message>
+    <message>
+        <source>Slide size</source>
+        <translation>Taille des diapositives</translation>
+    </message>
+    <message>
+        <source>Page size</source>
+        <translation>Taille des pages</translation>
+    </message>
+    <message>
+        <source>%1 × %2 mm</source>
+        <translation>%1 × %2 mm</translation>
+    </message>
+    <message>
+        <source>Opened in</source>
+        <translation>Ouvert en</translation>
+    </message>
+    <message>
+        <source>All pages after</source>
+        <translation>Toutes les pages après</translation>
+    </message>
+    <message>
+        <source>Drawing a part of a sheet</source>
+        <translation>Dessiner une partie d’une feuille</translation>
+    </message>
+    <message>
+        <source>Drawing a page</source>
+        <translation>Dessiner une page</translation>
+    </message>
+    <message>
+        <source>%1 ms, at most %2 ms</source>
+        <translation>%1 ms, au plus %2 ms</translation>
+    </message>
+    <message>
+        <source>Memory, at most</source>
+        <translation>Mémoire, au plus</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 Mo</translation>
+    </message>
+</context>
+<context>
+    <name>EditBar</name>
+    <message>
+        <source>Undo</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>Rétablir</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation>Couper</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Copier</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Coller</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>Tout sélectionner</translation>
+    </message>
+</context>
+<context>
+    <name>PageNumber</name>
+    <message>
+        <source>%1 / %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+</context>
+<context>
+    <name>PasswordRequest</name>
+    <message>
+        <source>The document needs a password</source>
+        <translation>Le document demande un mot de passe</translation>
+    </message>
+    <message>
+        <source>Wrong password</source>
+        <translation>Mot de passe incorrect</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Mot de passe</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Ouvrir</translation>
+    </message>
+</context>
+<context>
+    <name>Presentation</name>
+    <message>
+        <source>Details</source>
+        <translation>Détails</translation>
+    </message>
+    <message>
+        <source>%1 / %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>No slides</source>
+        <translation>Aucune diapositive</translation>
+    </message>
+</context>
+<context>
+    <name>Spreadsheet</name>
+    <message>
+        <source>Details</source>
+        <translation>Détails</translation>
+    </message>
+    <message>
+        <source>Encoding and delimiter</source>
+        <translation>Encodage et séparateur</translation>
+    </message>
+</context>
+<context>
+    <name>harbour-fjordoffice</name>
+    <message>
+        <source>Saved as %1</source>
+        <translation>Enregistré sous %1</translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation>Enregistré</translation>
+    </message>
+    <message>
+        <source>Not saved: not enough space on the phone. The changes are kept.</source>
+        <translation>Non enregistré : pas assez d’espace sur le téléphone. Les modifications sont conservées.</translation>
+    </message>
+    <message>
+        <source>Not saved: no access to the folder. The changes are kept.</source>
+        <translation>Non enregistré : pas d’accès au dossier. Les modifications sont conservées.</translation>
+    </message>
+    <message>
+        <source>Not saved. The changes are kept.</source>
+        <translation>Non enregistré. Les modifications sont conservées.</translation>
+    </message>
+    <message>
+        <source>Saved %1</source>
+        <translation>%1 enregistré</translation>
+    </message>
+    <message>
+        <source>Not saved: not enough space on the phone</source>
+        <translation>Non enregistré : pas assez d’espace sur le téléphone</translation>
+    </message>
+    <message>
+        <source>Not saved: no access to the folder</source>
+        <translation>Non enregistré : pas d’accès au dossier</translation>
+    </message>
+    <message>
+        <source>Not saved</source>
+        <translation>Non enregistré</translation>
+    </message>
+</context>
+<context>
+    <name>AboutPage</name>
+    <message>
+        <source>About</source>
+        <translation>À propos</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <translation>Version %1</translation>
+    </message>
+    <message>
+        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, and can edit and save text documents.</source>
+        <translation>Documents texte, feuilles de calcul, présentations et fichiers PDF, XPS et DjVu sur Sailfish OS. Cette première version affiche les documents, et peut modifier et enregistrer les documents texte.</translation>
+    </message>
+    <message>
+        <source>Based on ONLYOFFICE</source>
+        <translation>Basé sur ONLYOFFICE</translation>
+    </message>
+    <message>
+        <source>FjordOffice is a modified version of ONLYOFFICE, originally developed by Ascensio System SIA, as modified by the Euro-Office contributors and, since December 2026, by this project.</source>
+        <translation>FjordOffice est une version modifiée d’ONLYOFFICE, développé à l’origine par Ascensio System SIA, tel que modifié par les contributeurs d’Euro-Office et, depuis décembre 2026, par ce projet.</translation>
+    </message>
+    <message>
+        <source>It is not made, approved or supported by Ascensio System SIA or Euro-Office. ONLYOFFICE is a trademark of Ascensio System SIA.</source>
+        <translation>Il n’est ni réalisé, ni approuvé, ni pris en charge par Ascensio System SIA ou Euro-Office. ONLYOFFICE est une marque d’Ascensio System SIA.</translation>
+    </message>
+    <message>
+        <source>License</source>
+        <translation>Licence</translation>
+    </message>
+    <message>
+        <source>Free software under the GNU Affero General Public License 3.0, without any warranty. You may use, study, share and change it under that license.</source>
+        <translation>Logiciel libre sous la GNU Affero General Public License 3.0, sans aucune garantie. Vous pouvez l’utiliser, l’étudier, le partager et le modifier selon cette licence.</translation>
+    </message>
+    <message>
+        <source>Licenses</source>
+        <translation>Licences</translation>
+    </message>
+    <message>
+        <source>Source code</source>
+        <translation>Code source</translation>
+    </message>
+    <message>
+        <source>Development</source>
+        <translation>Développement</translation>
+    </message>
+    <message>
+        <source>Made by Frank Paul Silye, developed with Claude (AI).</source>
+        <translation>Réalisé par Frank Paul Silye, développé avec Claude (IA).</translation>
+    </message>
+    <message>
+        <source>Report a problem</source>
+        <translation>Signaler un problème</translation>
+    </message>
+</context>
+<context>
+    <name>ContentsPage</name>
+    <message>
+        <source>Contents</source>
+        <translation>Sommaire</translation>
+    </message>
+    <message>
+        <source>Go to page</source>
+        <translation>Aller à la page</translation>
+    </message>
+    <message>
+        <source>Page, 1 to %1</source>
+        <translation>Page, de 1 à %1</translation>
+    </message>
+</context>
+<context>
+    <name>DetailsPage</name>
+    <message>
+        <source>Details</source>
+        <translation>Détails</translation>
+    </message>
+</context>
+<context>
+    <name>DocumentPage</name>
+    <message>
+        <source>The document engine doesn't start</source>
+        <translation>Le moteur de documents ne démarre pas</translation>
+    </message>
+    <message>
+        <source>The file is gone</source>
+        <translation>Le fichier n’existe plus</translation>
+    </message>
+    <message>
+        <source>No access to the file</source>
+        <translation>Pas d’accès au fichier</translation>
+    </message>
+    <message>
+        <source>The file is empty</source>
+        <translation>Le fichier est vide</translation>
+    </message>
+    <message>
+        <source>Not enough space on the phone</source>
+        <translation>Pas assez d’espace sur le téléphone</translation>
+    </message>
+    <message>
+        <source>The document is protected</source>
+        <translation>Le document est protégé</translation>
+    </message>
+    <message>
+        <source>Can't open this kind of file</source>
+        <translation>Impossible d’ouvrir ce type de fichier</translation>
+    </message>
+    <message>
+        <source>The document needs too much memory</source>
+        <translation>Le document demande trop de mémoire</translation>
+    </message>
+    <message>
+        <source>Can't open the document</source>
+        <translation>Impossible d’ouvrir le document</translation>
+    </message>
+    <message>
+        <source>Try to install FjordOffice again.</source>
+        <translation>Essayez de réinstaller FjordOffice.</translation>
+    </message>
+    <message>
+        <source>It may have been moved, renamed or deleted.</source>
+        <translation>Il a peut-être été déplacé, renommé ou supprimé.</translation>
+    </message>
+    <message>
+        <source>FjordOffice can open files in Documents and Downloads, and on memory cards.</source>
+        <translation>FjordOffice peut ouvrir les fichiers de Documents et Téléchargements, ainsi que des cartes mémoire.</translation>
+    </message>
+    <message>
+        <source>There is nothing to open.</source>
+        <translation>Il n’y a rien à ouvrir.</translation>
+    </message>
+    <message>
+        <source>Delete something you don't need, and try again.</source>
+        <translation>Supprimez quelque chose dont vous n’avez pas besoin, puis réessayez.</translation>
+    </message>
+    <message>
+        <source>FjordOffice doesn't know this kind of protection.</source>
+        <translation>FjordOffice ne connaît pas ce type de protection.</translation>
+    </message>
+    <message>
+        <source>FjordOffice opens text documents, spreadsheets, presentations, and PDF, XPS and DjVu files.</source>
+        <translation>FjordOffice ouvre les documents texte, feuilles de calcul, présentations et fichiers PDF, XPS et DjVu.</translation>
+    </message>
+    <message>
+        <source>It is very large, or damaged.</source>
+        <translation>Il est très volumineux ou endommagé.</translation>
+    </message>
+    <message>
+        <source>It is damaged, or isn't the kind of file its name says.</source>
+        <translation>Il est endommagé, ou n’est pas le type de fichier qu’indique son nom.</translation>
+    </message>
+    <message>
+        <source>Copied</source>
+        <translation>Copié</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Fichier</translation>
+    </message>
+    <message>
+        <source>Stop editing</source>
+        <translation>Arrêter la modification</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Modifier</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <source>Encoding</source>
+        <translation>Encodage</translation>
+    </message>
+    <message>
+        <source>Contents</source>
+        <translation>Sommaire</translation>
+    </message>
+    <message>
+        <source>Go to page</source>
+        <translation>Aller à la page</translation>
+    </message>
+    <message>
+        <source>Saving</source>
+        <translation>Enregistrement</translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation>Modifications non enregistrées</translation>
+    </message>
+    <message>
+        <source>Changes to this document from %1 weren't saved. FjordOffice kept them.</source>
+        <translation>Des modifications de ce document (%1) n’ont pas été enregistrées. FjordOffice les a conservées.</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Restaurer</translation>
+    </message>
+    <message>
+        <source>Discard</source>
+        <translation>Abandonner</translation>
+    </message>
+    <message>
+        <source>Changes discarded</source>
+        <translation>Modifications abandonnées</translation>
+    </message>
+    <message>
+        <source>Starting</source>
+        <translation>Démarrage</translation>
+    </message>
+    <message>
+        <source>Opening document</source>
+        <translation>Ouverture du document</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+</context>
+<context>
+    <name>FilePage</name>
+    <message>
+        <source>Share</source>
+        <translation>Partager</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Fichier</translation>
+    </message>
+    <message>
+        <source>Save a copy</source>
+        <translation>Enregistrer une copie</translation>
+    </message>
+    <message>
+        <source>Export as PDF</source>
+        <translation>Exporter en PDF</translation>
+    </message>
+    <message>
+        <source>Change password</source>
+        <translation>Changer le mot de passe</translation>
+    </message>
+    <message>
+        <source>Set password</source>
+        <translation>Définir un mot de passe</translation>
+    </message>
+    <message>
+        <source>Remove password</source>
+        <translation>Supprimer le mot de passe</translation>
+    </message>
+    <message>
+        <source>Password removed</source>
+        <translation>Mot de passe supprimé</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>Détails</translation>
+    </message>
+    <message>
+        <source>A copy, a PDF and a password take the changes that aren't saved. Sharing saves them first.</source>
+        <translation>Une copie, un PDF et un mot de passe incluent les modifications non enregistrées. Le partage les enregistre d’abord.</translation>
+    </message>
+</context>
+<context>
+    <name>LicensesPage</name>
+    <message>
+        <source>FjordOffice: GNU AGPL 3.0</source>
+        <translation>FjordOffice : GNU AGPL 3.0</translation>
+    </message>
+    <message>
+        <source>What FjordOffice consists of</source>
+        <translation>De quoi FjordOffice est composé</translation>
+    </message>
+    <message>
+        <source>ONLYOFFICE and Euro-Office: license with additional terms</source>
+        <translation>ONLYOFFICE et Euro-Office : licence avec conditions supplémentaires</translation>
+    </message>
+    <message>
+        <source>Euro-Office: changes to ONLYOFFICE</source>
+        <translation>Euro-Office : modifications d’ONLYOFFICE</translation>
+    </message>
+    <message>
+        <source>Libraries in the document engine</source>
+        <translation>Bibliothèques du moteur de documents</translation>
+    </message>
+    <message>
+        <source>Libraries in the editors</source>
+        <translation>Bibliothèques des éditeurs</translation>
+    </message>
+    <message>
+        <source>Sample documents</source>
+        <translation>Documents d’exemple</translation>
+    </message>
+    <message>
+        <source>Libraries in V8</source>
+        <translation>Bibliothèques de V8</translation>
+    </message>
+    <message>
+        <source>App icon: Material Symbols by Google</source>
+        <translation>Icône de l’application : Material Symbols de Google</translation>
+    </message>
+    <message>
+        <source>Licenses</source>
+        <translation>Licences</translation>
+    </message>
+    <message>
+        <source>Libraries in the document engine: license texts</source>
+        <translation>Bibliothèques du moteur de documents : textes des licences</translation>
+    </message>
+    <message>
+        <source>Libraries in the editors: license texts</source>
+        <translation>Bibliothèques des éditeurs : textes des licences</translation>
+    </message>
+</context>
+<context>
+    <name>LinkDialog</name>
+    <message>
+        <source>Open</source>
+        <translation>Ouvrir</translation>
+    </message>
+    <message>
+        <source>Open this link?</source>
+        <translation>Ouvrir ce lien ?</translation>
+    </message>
+</context>
+<context>
+    <name>NewDocumentDialog</name>
+    <message>
+        <source>Folder</source>
+        <translation>Dossier</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Créer</translation>
+    </message>
+    <message>
+        <source>New document</source>
+        <translation>Nouveau document</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <source>Document</source>
+        <translation>Document</translation>
+    </message>
+    <message>
+        <source>An empty text document (docx).</source>
+        <translation>Un document texte vide (docx).</translation>
+    </message>
+</context>
+<context>
+    <name>PasswordDialog</name>
+    <message>
+        <source>Set</source>
+        <translation>Définir</translation>
+    </message>
+    <message>
+        <source>Change password</source>
+        <translation>Changer le mot de passe</translation>
+    </message>
+    <message>
+        <source>Set password</source>
+        <translation>Définir un mot de passe</translation>
+    </message>
+    <message>
+        <source>The document can be opened only with the password once it is saved. If the password is lost, so is the document.</source>
+        <translation>Une fois le document enregistré, il ne peut être ouvert qu’avec le mot de passe. Si le mot de passe est perdu, le document l’est aussi.</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Mot de passe</translation>
+    </message>
+    <message>
+        <source>Not the same password</source>
+        <translation>Pas le même mot de passe</translation>
+    </message>
+    <message>
+        <source>The password again</source>
+        <translation>Le mot de passe à nouveau</translation>
+    </message>
+</context>
+<context>
+    <name>SamplesPage</name>
+    <message>
+        <source>Text document</source>
+        <translation>Document texte</translation>
+    </message>
+    <message>
+        <source>Long text document</source>
+        <translation>Long document texte</translation>
+    </message>
+    <message>
+        <source>Spreadsheet</source>
+        <translation>Feuille de calcul</translation>
+    </message>
+    <message>
+        <source>Large spreadsheet</source>
+        <translation>Grande feuille de calcul</translation>
+    </message>
+    <message>
+        <source>Presentation</source>
+        <translation>Présentation</translation>
+    </message>
+    <message>
+        <source>PDF</source>
+        <translation>PDF</translation>
+    </message>
+    <message>
+        <source>PDF with contents and links</source>
+        <translation>PDF avec sommaire et liens</translation>
+    </message>
+    <message>
+        <source>XPS with contents and links</source>
+        <translation>XPS avec sommaire et liens</translation>
+    </message>
+    <message>
+        <source>DjVu with contents and links</source>
+        <translation>DjVu avec sommaire et liens</translation>
+    </message>
+    <message>
+        <source>CSV with semicolons</source>
+        <translation>CSV avec points-virgules</translation>
+    </message>
+    <message>
+        <source>Text in another encoding</source>
+        <translation>Texte dans un autre encodage</translation>
+    </message>
+    <message>
+        <source>Damaged document</source>
+        <translation>Document endommagé</translation>
+    </message>
+    <message>
+        <source>Document with the password “%1”</source>
+        <translation>Document avec le mot de passe « %1 »</translation>
+    </message>
+    <message>
+        <source>PDF with the password “%1”</source>
+        <translation>PDF avec le mot de passe « %1 »</translation>
+    </message>
+    <message>
+        <source>Spreadsheet that never finishes opening</source>
+        <translation>Feuille de calcul qui ne finit jamais de s’ouvrir</translation>
+    </message>
+    <message>
+        <source>Document that fills the memory</source>
+        <translation>Document qui remplit la mémoire</translation>
+    </message>
+    <message>
+        <source>Samples</source>
+        <translation>Exemples</translation>
+    </message>
+    <message>
+        <source>Difficult files</source>
+        <translation>Fichiers difficiles</translation>
+    </message>
+    <message>
+        <source>Documents</source>
+        <translation>Documents</translation>
+    </message>
+</context>
+<context>
+    <name>SaveCopyDialog</name>
+    <message>
+        <source>Word document (docx)</source>
+        <translation>Document Word (docx)</translation>
+    </message>
+    <message>
+        <source>OpenDocument text (odt)</source>
+        <translation>Texte OpenDocument (odt)</translation>
+    </message>
+    <message>
+        <source>Rich text (rtf)</source>
+        <translation>Texte enrichi (rtf)</translation>
+    </message>
+    <message>
+        <source>Plain text (txt)</source>
+        <translation>Texte brut (txt)</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Dossier</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <source>Save a copy</source>
+        <translation>Enregistrer une copie</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <source>(copy)</source>
+        <translation>(copie)</translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation>Format</translation>
+    </message>
+</context>
+<context>
+    <name>StartPage</name>
+    <message>
+        <source>About</source>
+        <translation>À propos</translation>
+    </message>
+    <message>
+        <source>Samples</source>
+        <translation>Exemples</translation>
+    </message>
+    <message>
+        <source>Clear list</source>
+        <translation>Vider la liste</translation>
+    </message>
+    <message>
+        <source>List cleared</source>
+        <translation>Liste vidée</translation>
+    </message>
+    <message>
+        <source>New document</source>
+        <translation>Nouveau document</translation>
+    </message>
+    <message>
+        <source>Can't make the document there</source>
+        <translation>Impossible de créer le document à cet endroit</translation>
+    </message>
+    <message>
+        <source>Open document</source>
+        <translation>Ouvrir un document</translation>
+    </message>
+    <message>
+        <source>Recent documents</source>
+        <translation>Documents récents</translation>
+    </message>
+    <message>
+        <source>Unsaved changes were kept: %1. Open the document to get them back.</source>
+        <translation>Des modifications non enregistrées ont été conservées : %1. Ouvrez le document pour les récupérer.</translation>
+    </message>
+    <message>
+        <source>FjordOffice stopped unexpectedly the last time, while opening %1. The file may be damaged.</source>
+        <translation>FjordOffice s’est arrêté de manière inattendue la dernière fois, pendant l’ouverture de %1. Le fichier est peut-être endommagé.</translation>
+    </message>
+    <message>
+        <source>Not found</source>
+        <translation>Introuvable</translation>
+    </message>
+    <message>
+        <source>Remove from list</source>
+        <translation>Retirer de la liste</translation>
+    </message>
+    <message>
+        <source>No recent documents</source>
+        <translation>Aucun document récent</translation>
+    </message>
+    <message>
+        <source>Pull down to open a document</source>
+        <translation>Tirez vers le bas pour ouvrir un document</translation>
+    </message>
+</context>
+<context>
+    <name>TextOptionsDialog</name>
+    <message>
+        <source>Western European (%1)</source>
+        <translation>Europe de l’Ouest (%1)</translation>
+    </message>
+    <message>
+        <source>Nordic (%1)</source>
+        <translation>Nordique (%1)</translation>
+    </message>
+    <message>
+        <source>Central European (%1)</source>
+        <translation>Europe centrale (%1)</translation>
+    </message>
+    <message>
+        <source>Baltic (%1)</source>
+        <translation>Balte (%1)</translation>
+    </message>
+    <message>
+        <source>Cyrillic (%1)</source>
+        <translation>Cyrillique (%1)</translation>
+    </message>
+    <message>
+        <source>Greek (%1)</source>
+        <translation>Grec (%1)</translation>
+    </message>
+    <message>
+        <source>Turkish (%1)</source>
+        <translation>Turc (%1)</translation>
+    </message>
+    <message>
+        <source>Hebrew (%1)</source>
+        <translation>Hébreu (%1)</translation>
+    </message>
+    <message>
+        <source>Arabic (%1)</source>
+        <translation>Arabe (%1)</translation>
+    </message>
+    <message>
+        <source>Vietnamese (%1)</source>
+        <translation>Vietnamien (%1)</translation>
+    </message>
+    <message>
+        <source>Thai (%1)</source>
+        <translation>Thaï (%1)</translation>
+    </message>
+    <message>
+        <source>Japanese (%1)</source>
+        <translation>Japonais (%1)</translation>
+    </message>
+    <message>
+        <source>Korean (%1)</source>
+        <translation>Coréen (%1)</translation>
+    </message>
+    <message>
+        <source>Chinese, simplified (%1)</source>
+        <translation>Chinois simplifié (%1)</translation>
+    </message>
+    <message>
+        <source>Chinese, traditional (%1)</source>
+        <translation>Chinois traditionnel (%1)</translation>
+    </message>
+    <message>
+        <source>Semicolon</source>
+        <translation>Point-virgule</translation>
+    </message>
+    <message>
+        <source>Comma</source>
+        <translation>Virgule</translation>
+    </message>
+    <message>
+        <source>Tab</source>
+        <translation>Tabulation</translation>
+    </message>
+    <message>
+        <source>Space</source>
+        <translation>Espace</translation>
+    </message>
+    <message>
+        <source>Colon</source>
+        <translation>Deux-points</translation>
+    </message>
+    <message>
+        <source>Open again</source>
+        <translation>Rouvrir</translation>
+    </message>
+    <message>
+        <source>The file doesn't say how it is written. Choose something else if letters or columns are wrong.</source>
+        <translation>Le fichier n’indique pas comment il est écrit. Choisissez autre chose si des lettres ou des colonnes sont incorrectes.</translation>
+    </message>
+    <message>
+        <source>The file doesn't say how it is written. Choose something else if letters are wrong.</source>
+        <translation>Le fichier n’indique pas comment il est écrit. Choisissez autre chose si des lettres sont incorrectes.</translation>
+    </message>
+    <message>
+        <source>Encoding</source>
+        <translation>Encodage</translation>
+    </message>
+    <message>
+        <source>Delimiter</source>
+        <translation>Séparateur</translation>
+    </message>
+</context>
+</TS>

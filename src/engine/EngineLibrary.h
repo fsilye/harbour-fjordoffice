@@ -26,6 +26,7 @@ public:
     decltype(&fo_links) links = nullptr;
     decltype(&fo_execute) execute = nullptr;
     decltype(&fo_save) save = nullptr;
+    decltype(&fo_set_password) setPassword = nullptr;
     decltype(&fo_last_error) lastError = nullptr;
     decltype(&fo_convert) convert = nullptr;
 };

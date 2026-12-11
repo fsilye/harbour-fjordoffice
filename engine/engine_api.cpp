@@ -386,6 +386,12 @@ int fo_save(const char *path, const char *extension, const char *tempDir)
     }
 }
 
+void fo_set_password(const char *password)
+{
+    if (g_document)
+        guarded(0, [&] { g_document->SetPassword(wide(password)); return 0; });
+}
+
 const char *fo_execute(const char *script)
 {
     g_result = guarded(std::string(), [&] { return g_document ? g_document->Execute(wide(script)) : std::string(); });

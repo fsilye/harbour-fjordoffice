@@ -1,0 +1,854 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<!-- Copyright (c) 2026 Frank Paul Silye -->
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<TS version="2.1" language="sv">
+<context>
+    <name>DocumentDetails</name>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>Sheets</source>
+        <translation>Blad</translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation>Bilder</translation>
+    </message>
+    <message>
+        <source>Pages</source>
+        <translation>Sidor</translation>
+    </message>
+    <message>
+        <source>%1, counting…</source>
+        <translation>%1, räknar …</translation>
+    </message>
+    <message>
+        <source>Slide size</source>
+        <translation>Bildstorlek</translation>
+    </message>
+    <message>
+        <source>Page size</source>
+        <translation>Sidstorlek</translation>
+    </message>
+    <message>
+        <source>%1 × %2 mm</source>
+        <translation>%1 × %2 mm</translation>
+    </message>
+    <message>
+        <source>Opened in</source>
+        <translation>Öppnat på</translation>
+    </message>
+    <message>
+        <source>All pages after</source>
+        <translation>Alla sidor efter</translation>
+    </message>
+    <message>
+        <source>Drawing a part of a sheet</source>
+        <translation>Rita en del av ett blad</translation>
+    </message>
+    <message>
+        <source>Drawing a page</source>
+        <translation>Rita en sida</translation>
+    </message>
+    <message>
+        <source>%1 ms, at most %2 ms</source>
+        <translation>%1 ms, högst %2 ms</translation>
+    </message>
+    <message>
+        <source>Memory, at most</source>
+        <translation>Minne, högst</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+</context>
+<context>
+    <name>EditBar</name>
+    <message>
+        <source>Undo</source>
+        <translation>Ångra</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>Gör om</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation>Klipp ut</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Kopiera</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Klistra in</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>Markera allt</translation>
+    </message>
+</context>
+<context>
+    <name>PageNumber</name>
+    <message>
+        <source>%1 / %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+</context>
+<context>
+    <name>PasswordRequest</name>
+    <message>
+        <source>The document needs a password</source>
+        <translation>Dokumentet kräver ett lösenord</translation>
+    </message>
+    <message>
+        <source>Wrong password</source>
+        <translation>Fel lösenord</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Lösenord</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Öppna</translation>
+    </message>
+</context>
+<context>
+    <name>Presentation</name>
+    <message>
+        <source>Details</source>
+        <translation>Detaljer</translation>
+    </message>
+    <message>
+        <source>%1 / %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>No slides</source>
+        <translation>Inga bilder</translation>
+    </message>
+</context>
+<context>
+    <name>Spreadsheet</name>
+    <message>
+        <source>Details</source>
+        <translation>Detaljer</translation>
+    </message>
+    <message>
+        <source>Encoding and delimiter</source>
+        <translation>Teckenkodning och avgränsare</translation>
+    </message>
+</context>
+<context>
+    <name>harbour-fjordoffice</name>
+    <message>
+        <source>Saved as %1</source>
+        <translation>Sparat som %1</translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation>Sparat</translation>
+    </message>
+    <message>
+        <source>Not saved: not enough space on the phone. The changes are kept.</source>
+        <translation>Inte sparat: inte tillräckligt med utrymme på telefonen. Ändringarna har behållits.</translation>
+    </message>
+    <message>
+        <source>Not saved: no access to the folder. The changes are kept.</source>
+        <translation>Inte sparat: ingen åtkomst till mappen. Ändringarna har behållits.</translation>
+    </message>
+    <message>
+        <source>Not saved. The changes are kept.</source>
+        <translation>Inte sparat. Ändringarna har behållits.</translation>
+    </message>
+    <message>
+        <source>Saved %1</source>
+        <translation>Sparade %1</translation>
+    </message>
+    <message>
+        <source>Not saved: not enough space on the phone</source>
+        <translation>Inte sparat: inte tillräckligt med utrymme på telefonen</translation>
+    </message>
+    <message>
+        <source>Not saved: no access to the folder</source>
+        <translation>Inte sparat: ingen åtkomst till mappen</translation>
+    </message>
+    <message>
+        <source>Not saved</source>
+        <translation>Inte sparat</translation>
+    </message>
+</context>
+<context>
+    <name>AboutPage</name>
+    <message>
+        <source>About</source>
+        <translation>Om</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <translation>Version %1</translation>
+    </message>
+    <message>
+        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, and can edit and save text documents.</source>
+        <translation>Textdokument, kalkylblad, presentationer samt PDF-, XPS- och DjVu-filer på Sailfish OS. Den här tidiga versionen visar dokument och kan redigera och spara textdokument.</translation>
+    </message>
+    <message>
+        <source>Based on ONLYOFFICE</source>
+        <translation>Baserat på ONLYOFFICE</translation>
+    </message>
+    <message>
+        <source>FjordOffice is a modified version of ONLYOFFICE, originally developed by Ascensio System SIA, as modified by the Euro-Office contributors and, since December 2026, by this project.</source>
+        <translation>FjordOffice är en ändrad version av ONLYOFFICE, ursprungligen utvecklad av Ascensio System SIA, så som den ändrats av Euro-Office-bidragsgivarna och, sedan december 2026, av detta projekt.</translation>
+    </message>
+    <message>
+        <source>It is not made, approved or supported by Ascensio System SIA or Euro-Office. ONLYOFFICE is a trademark of Ascensio System SIA.</source>
+        <translation>Det är inte gjort, godkänt eller supportat av Ascensio System SIA eller Euro-Office. ONLYOFFICE är ett varumärke som tillhör Ascensio System SIA.</translation>
+    </message>
+    <message>
+        <source>License</source>
+        <translation>Licens</translation>
+    </message>
+    <message>
+        <source>Free software under the GNU Affero General Public License 3.0, without any warranty. You may use, study, share and change it under that license.</source>
+        <translation>Fri programvara under GNU Affero General Public License 3.0, utan några garantier. Du får använda, studera, dela och ändra den enligt den licensen.</translation>
+    </message>
+    <message>
+        <source>Licenses</source>
+        <translation>Licenser</translation>
+    </message>
+    <message>
+        <source>Source code</source>
+        <translation>Källkod</translation>
+    </message>
+    <message>
+        <source>Development</source>
+        <translation>Utveckling</translation>
+    </message>
+    <message>
+        <source>Made by Frank Paul Silye, developed with Claude (AI).</source>
+        <translation>Gjord av Frank Paul Silye, utvecklad med Claude (AI).</translation>
+    </message>
+    <message>
+        <source>Report a problem</source>
+        <translation>Rapportera ett problem</translation>
+    </message>
+</context>
+<context>
+    <name>ContentsPage</name>
+    <message>
+        <source>Contents</source>
+        <translation>Innehåll</translation>
+    </message>
+    <message>
+        <source>Go to page</source>
+        <translation>Gå till sida</translation>
+    </message>
+    <message>
+        <source>Page, 1 to %1</source>
+        <translation>Sida, 1 till %1</translation>
+    </message>
+</context>
+<context>
+    <name>DetailsPage</name>
+    <message>
+        <source>Details</source>
+        <translation>Detaljer</translation>
+    </message>
+</context>
+<context>
+    <name>DocumentPage</name>
+    <message>
+        <source>The document engine doesn't start</source>
+        <translation>Dokumentmotorn startar inte</translation>
+    </message>
+    <message>
+        <source>The file is gone</source>
+        <translation>Filen finns inte längre</translation>
+    </message>
+    <message>
+        <source>No access to the file</source>
+        <translation>Ingen åtkomst till filen</translation>
+    </message>
+    <message>
+        <source>The file is empty</source>
+        <translation>Filen är tom</translation>
+    </message>
+    <message>
+        <source>Not enough space on the phone</source>
+        <translation>Inte tillräckligt med utrymme på telefonen</translation>
+    </message>
+    <message>
+        <source>The document is protected</source>
+        <translation>Dokumentet är skyddat</translation>
+    </message>
+    <message>
+        <source>Can't open this kind of file</source>
+        <translation>Kan inte öppna den här typen av fil</translation>
+    </message>
+    <message>
+        <source>The document needs too much memory</source>
+        <translation>Dokumentet kräver för mycket minne</translation>
+    </message>
+    <message>
+        <source>Can't open the document</source>
+        <translation>Kan inte öppna dokumentet</translation>
+    </message>
+    <message>
+        <source>Try to install FjordOffice again.</source>
+        <translation>Försök att installera FjordOffice igen.</translation>
+    </message>
+    <message>
+        <source>It may have been moved, renamed or deleted.</source>
+        <translation>Den kan ha flyttats, bytt namn eller raderats.</translation>
+    </message>
+    <message>
+        <source>FjordOffice can open files in Documents and Downloads, and on memory cards.</source>
+        <translation>FjordOffice kan öppna filer i Dokument och Hämtningar samt på minneskort.</translation>
+    </message>
+    <message>
+        <source>There is nothing to open.</source>
+        <translation>Det finns inget att öppna.</translation>
+    </message>
+    <message>
+        <source>Delete something you don't need, and try again.</source>
+        <translation>Radera något du inte behöver och försök igen.</translation>
+    </message>
+    <message>
+        <source>FjordOffice doesn't know this kind of protection.</source>
+        <translation>FjordOffice känner inte till den här typen av skydd.</translation>
+    </message>
+    <message>
+        <source>FjordOffice opens text documents, spreadsheets, presentations, and PDF, XPS and DjVu files.</source>
+        <translation>FjordOffice öppnar textdokument, kalkylblad, presentationer samt PDF-, XPS- och DjVu-filer.</translation>
+    </message>
+    <message>
+        <source>It is very large, or damaged.</source>
+        <translation>Den är mycket stor eller skadad.</translation>
+    </message>
+    <message>
+        <source>It is damaged, or isn't the kind of file its name says.</source>
+        <translation>Den är skadad eller är inte den typ av fil som namnet säger.</translation>
+    </message>
+    <message>
+        <source>Copied</source>
+        <translation>Kopierat</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Arkiv</translation>
+    </message>
+    <message>
+        <source>Stop editing</source>
+        <translation>Sluta redigera</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Redigera</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Spara</translation>
+    </message>
+    <message>
+        <source>Encoding</source>
+        <translation>Teckenkodning</translation>
+    </message>
+    <message>
+        <source>Contents</source>
+        <translation>Innehåll</translation>
+    </message>
+    <message>
+        <source>Go to page</source>
+        <translation>Gå till sida</translation>
+    </message>
+    <message>
+        <source>Saving</source>
+        <translation>Sparar</translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation>Osparade ändringar</translation>
+    </message>
+    <message>
+        <source>Changes to this document from %1 weren't saved. FjordOffice kept them.</source>
+        <translation>Ändringar i det här dokumentet från %1 sparades inte. FjordOffice har behållit dem.</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Återställ</translation>
+    </message>
+    <message>
+        <source>Discard</source>
+        <translation>Släng</translation>
+    </message>
+    <message>
+        <source>Changes discarded</source>
+        <translation>Ändringarna har slängts</translation>
+    </message>
+    <message>
+        <source>Starting</source>
+        <translation>Startar</translation>
+    </message>
+    <message>
+        <source>Opening document</source>
+        <translation>Öppnar dokument</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Avbryt</translation>
+    </message>
+</context>
+<context>
+    <name>FilePage</name>
+    <message>
+        <source>Share</source>
+        <translation>Dela</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Arkiv</translation>
+    </message>
+    <message>
+        <source>Save a copy</source>
+        <translation>Spara en kopia</translation>
+    </message>
+    <message>
+        <source>Export as PDF</source>
+        <translation>Exportera som PDF</translation>
+    </message>
+    <message>
+        <source>Change password</source>
+        <translation>Byt lösenord</translation>
+    </message>
+    <message>
+        <source>Set password</source>
+        <translation>Ange lösenord</translation>
+    </message>
+    <message>
+        <source>Remove password</source>
+        <translation>Ta bort lösenord</translation>
+    </message>
+    <message>
+        <source>Password removed</source>
+        <translation>Lösenordet har tagits bort</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>Detaljer</translation>
+    </message>
+    <message>
+        <source>A copy, a PDF and a password take the changes that aren't saved. Sharing saves them first.</source>
+        <translation>En kopia, en PDF och ett lösenord tar med ändringarna som inte har sparats. Delning sparar dem först.</translation>
+    </message>
+</context>
+<context>
+    <name>LicensesPage</name>
+    <message>
+        <source>FjordOffice: GNU AGPL 3.0</source>
+        <translation>FjordOffice: GNU AGPL 3.0</translation>
+    </message>
+    <message>
+        <source>What FjordOffice consists of</source>
+        <translation>Vad FjordOffice består av</translation>
+    </message>
+    <message>
+        <source>ONLYOFFICE and Euro-Office: license with additional terms</source>
+        <translation>ONLYOFFICE och Euro-Office: licens med ytterligare villkor</translation>
+    </message>
+    <message>
+        <source>Euro-Office: changes to ONLYOFFICE</source>
+        <translation>Euro-Office: ändringar i ONLYOFFICE</translation>
+    </message>
+    <message>
+        <source>Libraries in the document engine</source>
+        <translation>Bibliotek i dokumentmotorn</translation>
+    </message>
+    <message>
+        <source>Libraries in the editors</source>
+        <translation>Bibliotek i redigerarna</translation>
+    </message>
+    <message>
+        <source>Sample documents</source>
+        <translation>Exempeldokument</translation>
+    </message>
+    <message>
+        <source>Libraries in V8</source>
+        <translation>Bibliotek i V8</translation>
+    </message>
+    <message>
+        <source>App icon: Material Symbols by Google</source>
+        <translation>Appikon: Material Symbols från Google</translation>
+    </message>
+    <message>
+        <source>Licenses</source>
+        <translation>Licenser</translation>
+    </message>
+    <message>
+        <source>Libraries in the document engine: license texts</source>
+        <translation>Bibliotek i dokumentmotorn: licenstexter</translation>
+    </message>
+    <message>
+        <source>Libraries in the editors: license texts</source>
+        <translation>Bibliotek i redigerarna: licenstexter</translation>
+    </message>
+</context>
+<context>
+    <name>LinkDialog</name>
+    <message>
+        <source>Open</source>
+        <translation>Öppna</translation>
+    </message>
+    <message>
+        <source>Open this link?</source>
+        <translation>Öppna den här länken?</translation>
+    </message>
+</context>
+<context>
+    <name>NewDocumentDialog</name>
+    <message>
+        <source>Folder</source>
+        <translation>Mapp</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Skapa</translation>
+    </message>
+    <message>
+        <source>New document</source>
+        <translation>Nytt dokument</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Namn</translation>
+    </message>
+    <message>
+        <source>Document</source>
+        <translation>Dokument</translation>
+    </message>
+    <message>
+        <source>An empty text document (docx).</source>
+        <translation>Ett tomt textdokument (docx).</translation>
+    </message>
+</context>
+<context>
+    <name>PasswordDialog</name>
+    <message>
+        <source>Set</source>
+        <translation>Ange</translation>
+    </message>
+    <message>
+        <source>Change password</source>
+        <translation>Byt lösenord</translation>
+    </message>
+    <message>
+        <source>Set password</source>
+        <translation>Ange lösenord</translation>
+    </message>
+    <message>
+        <source>The document can be opened only with the password once it is saved. If the password is lost, so is the document.</source>
+        <translation>När dokumentet har sparats kan det bara öppnas med lösenordet. Förlorar du lösenordet förlorar du dokumentet.</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Lösenord</translation>
+    </message>
+    <message>
+        <source>Not the same password</source>
+        <translation>Inte samma lösenord</translation>
+    </message>
+    <message>
+        <source>The password again</source>
+        <translation>Lösenordet igen</translation>
+    </message>
+</context>
+<context>
+    <name>SamplesPage</name>
+    <message>
+        <source>Text document</source>
+        <translation>Textdokument</translation>
+    </message>
+    <message>
+        <source>Long text document</source>
+        <translation>Långt textdokument</translation>
+    </message>
+    <message>
+        <source>Spreadsheet</source>
+        <translation>Kalkylblad</translation>
+    </message>
+    <message>
+        <source>Large spreadsheet</source>
+        <translation>Stort kalkylblad</translation>
+    </message>
+    <message>
+        <source>Presentation</source>
+        <translation>Presentation</translation>
+    </message>
+    <message>
+        <source>PDF</source>
+        <translation>PDF</translation>
+    </message>
+    <message>
+        <source>PDF with contents and links</source>
+        <translation>PDF med innehåll och länkar</translation>
+    </message>
+    <message>
+        <source>XPS with contents and links</source>
+        <translation>XPS med innehåll och länkar</translation>
+    </message>
+    <message>
+        <source>DjVu with contents and links</source>
+        <translation>DjVu med innehåll och länkar</translation>
+    </message>
+    <message>
+        <source>CSV with semicolons</source>
+        <translation>CSV med semikolon</translation>
+    </message>
+    <message>
+        <source>Text in another encoding</source>
+        <translation>Text i en annan teckenkodning</translation>
+    </message>
+    <message>
+        <source>Damaged document</source>
+        <translation>Skadat dokument</translation>
+    </message>
+    <message>
+        <source>Document with the password “%1”</source>
+        <translation>Dokument med lösenordet ”%1”</translation>
+    </message>
+    <message>
+        <source>PDF with the password “%1”</source>
+        <translation>PDF med lösenordet ”%1”</translation>
+    </message>
+    <message>
+        <source>Spreadsheet that never finishes opening</source>
+        <translation>Kalkylblad som aldrig blir färdigt att öppnas</translation>
+    </message>
+    <message>
+        <source>Document that fills the memory</source>
+        <translation>Dokument som fyller minnet</translation>
+    </message>
+    <message>
+        <source>Samples</source>
+        <translation>Exempel</translation>
+    </message>
+    <message>
+        <source>Difficult files</source>
+        <translation>Svåra filer</translation>
+    </message>
+    <message>
+        <source>Documents</source>
+        <translation>Dokument</translation>
+    </message>
+</context>
+<context>
+    <name>SaveCopyDialog</name>
+    <message>
+        <source>Word document (docx)</source>
+        <translation>Word-dokument (docx)</translation>
+    </message>
+    <message>
+        <source>OpenDocument text (odt)</source>
+        <translation>OpenDocument-text (odt)</translation>
+    </message>
+    <message>
+        <source>Rich text (rtf)</source>
+        <translation>Formaterad text (rtf)</translation>
+    </message>
+    <message>
+        <source>Plain text (txt)</source>
+        <translation>Oformaterad text (txt)</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Mapp</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Spara</translation>
+    </message>
+    <message>
+        <source>Save a copy</source>
+        <translation>Spara en kopia</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Namn</translation>
+    </message>
+    <message>
+        <source>(copy)</source>
+        <translation>(kopia)</translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation>Format</translation>
+    </message>
+</context>
+<context>
+    <name>StartPage</name>
+    <message>
+        <source>About</source>
+        <translation>Om</translation>
+    </message>
+    <message>
+        <source>Samples</source>
+        <translation>Exempel</translation>
+    </message>
+    <message>
+        <source>Clear list</source>
+        <translation>Rensa listan</translation>
+    </message>
+    <message>
+        <source>List cleared</source>
+        <translation>Listan har rensats</translation>
+    </message>
+    <message>
+        <source>New document</source>
+        <translation>Nytt dokument</translation>
+    </message>
+    <message>
+        <source>Can't make the document there</source>
+        <translation>Kan inte skapa dokumentet där</translation>
+    </message>
+    <message>
+        <source>Open document</source>
+        <translation>Öppna dokument</translation>
+    </message>
+    <message>
+        <source>Recent documents</source>
+        <translation>Senaste dokument</translation>
+    </message>
+    <message>
+        <source>Unsaved changes were kept: %1. Open the document to get them back.</source>
+        <translation>Osparade ändringar har behållits: %1. Öppna dokumentet för att få tillbaka dem.</translation>
+    </message>
+    <message>
+        <source>FjordOffice stopped unexpectedly the last time, while opening %1. The file may be damaged.</source>
+        <translation>FjordOffice stoppades oväntat förra gången, medan %1 öppnades. Filen kan vara skadad.</translation>
+    </message>
+    <message>
+        <source>Not found</source>
+        <translation>Hittades inte</translation>
+    </message>
+    <message>
+        <source>Remove from list</source>
+        <translation>Ta bort från listan</translation>
+    </message>
+    <message>
+        <source>No recent documents</source>
+        <translation>Inga senaste dokument</translation>
+    </message>
+    <message>
+        <source>Pull down to open a document</source>
+        <translation>Dra nedåt för att öppna ett dokument</translation>
+    </message>
+</context>
+<context>
+    <name>TextOptionsDialog</name>
+    <message>
+        <source>Western European (%1)</source>
+        <translation>Västeuropeisk (%1)</translation>
+    </message>
+    <message>
+        <source>Nordic (%1)</source>
+        <translation>Nordisk (%1)</translation>
+    </message>
+    <message>
+        <source>Central European (%1)</source>
+        <translation>Centraleuropeisk (%1)</translation>
+    </message>
+    <message>
+        <source>Baltic (%1)</source>
+        <translation>Baltisk (%1)</translation>
+    </message>
+    <message>
+        <source>Cyrillic (%1)</source>
+        <translation>Kyrillisk (%1)</translation>
+    </message>
+    <message>
+        <source>Greek (%1)</source>
+        <translation>Grekisk (%1)</translation>
+    </message>
+    <message>
+        <source>Turkish (%1)</source>
+        <translation>Turkisk (%1)</translation>
+    </message>
+    <message>
+        <source>Hebrew (%1)</source>
+        <translation>Hebreisk (%1)</translation>
+    </message>
+    <message>
+        <source>Arabic (%1)</source>
+        <translation>Arabisk (%1)</translation>
+    </message>
+    <message>
+        <source>Vietnamese (%1)</source>
+        <translation>Vietnamesisk (%1)</translation>
+    </message>
+    <message>
+        <source>Thai (%1)</source>
+        <translation>Thai (%1)</translation>
+    </message>
+    <message>
+        <source>Japanese (%1)</source>
+        <translation>Japansk (%1)</translation>
+    </message>
+    <message>
+        <source>Korean (%1)</source>
+        <translation>Koreansk (%1)</translation>
+    </message>
+    <message>
+        <source>Chinese, simplified (%1)</source>
+        <translation>Kinesisk, förenklad (%1)</translation>
+    </message>
+    <message>
+        <source>Chinese, traditional (%1)</source>
+        <translation>Kinesisk, traditionell (%1)</translation>
+    </message>
+    <message>
+        <source>Semicolon</source>
+        <translation>Semikolon</translation>
+    </message>
+    <message>
+        <source>Comma</source>
+        <translation>Komma</translation>
+    </message>
+    <message>
+        <source>Tab</source>
+        <translation>Tabb</translation>
+    </message>
+    <message>
+        <source>Space</source>
+        <translation>Mellanslag</translation>
+    </message>
+    <message>
+        <source>Colon</source>
+        <translation>Kolon</translation>
+    </message>
+    <message>
+        <source>Open again</source>
+        <translation>Öppna igen</translation>
+    </message>
+    <message>
+        <source>The file doesn't say how it is written. Choose something else if letters or columns are wrong.</source>
+        <translation>Filen säger inte hur den är skriven. Välj något annat om bokstäver eller kolumner blir fel.</translation>
+    </message>
+    <message>
+        <source>The file doesn't say how it is written. Choose something else if letters are wrong.</source>
+        <translation>Filen säger inte hur den är skriven. Välj något annat om bokstäver blir fel.</translation>
+    </message>
+    <message>
+        <source>Encoding</source>
+        <translation>Teckenkodning</translation>
+    </message>
+    <message>
+        <source>Delimiter</source>
+        <translation>Avgränsare</translation>
+    </message>
+</context>
+</TS>

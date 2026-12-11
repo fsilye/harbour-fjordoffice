@@ -167,6 +167,22 @@
         <source>Not saved. The changes are kept.</source>
         <translation>Ikke lagret. Endringene er tatt vare på.</translation>
     </message>
+    <message>
+        <source>Saved %1</source>
+        <translation>Lagret %1</translation>
+    </message>
+    <message>
+        <source>Not saved: not enough space on the phone</source>
+        <translation>Ikke lagret: ikke nok plass på telefonen</translation>
+    </message>
+    <message>
+        <source>Not saved: no access to the folder</source>
+        <translation>Ikke lagret: ingen tilgang til mappen</translation>
+    </message>
+    <message>
+        <source>Not saved</source>
+        <translation>Ikke lagret</translation>
+    </message>
 </context>
 <context>
     <name>AboutPage</name>
@@ -324,8 +340,8 @@
         <translation>Kopiert</translation>
     </message>
     <message>
-        <source>Details</source>
-        <translation>Detaljer</translation>
+        <source>File</source>
+        <translation>Fil</translation>
     </message>
     <message>
         <source>Stop editing</source>
@@ -389,6 +405,49 @@
     </message>
 </context>
 <context>
+    <name>FilePage</name>
+    <message>
+        <source>Share</source>
+        <translation>Del</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Fil</translation>
+    </message>
+    <message>
+        <source>Save a copy</source>
+        <translation>Lagre en kopi</translation>
+    </message>
+    <message>
+        <source>Export as PDF</source>
+        <translation>Eksporter som PDF</translation>
+    </message>
+    <message>
+        <source>Change password</source>
+        <translation>Endre passord</translation>
+    </message>
+    <message>
+        <source>Set password</source>
+        <translation>Sett passord</translation>
+    </message>
+    <message>
+        <source>Remove password</source>
+        <translation>Fjern passord</translation>
+    </message>
+    <message>
+        <source>Password removed</source>
+        <translation>Passordet er fjernet</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>Detaljer</translation>
+    </message>
+    <message>
+        <source>A copy, a PDF and a password take the changes that aren't saved. Sharing saves them first.</source>
+        <translation>En kopi, en PDF og et passord tar med endringene som ikke er lagret. Deling lagrer dem først.</translation>
+    </message>
+</context>
+<context>
     <name>LicensesPage</name>
     <message>
         <source>FjordOffice: GNU AGPL 3.0</source>
@@ -448,6 +507,64 @@
     <message>
         <source>Open this link?</source>
         <translation>Åpne denne lenken?</translation>
+    </message>
+</context>
+<context>
+    <name>NewDocumentDialog</name>
+    <message>
+        <source>Folder</source>
+        <translation>Mappe</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Lag</translation>
+    </message>
+    <message>
+        <source>New document</source>
+        <translation>Nytt dokument</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Navn</translation>
+    </message>
+    <message>
+        <source>Document</source>
+        <translation>Dokument</translation>
+    </message>
+    <message>
+        <source>An empty text document (docx).</source>
+        <translation>Et tomt tekstdokument (docx).</translation>
+    </message>
+</context>
+<context>
+    <name>PasswordDialog</name>
+    <message>
+        <source>Set</source>
+        <translation>Sett</translation>
+    </message>
+    <message>
+        <source>Change password</source>
+        <translation>Endre passord</translation>
+    </message>
+    <message>
+        <source>Set password</source>
+        <translation>Sett passord</translation>
+    </message>
+    <message>
+        <source>The document can be opened only with the password once it is saved. If the password is lost, so is the document.</source>
+        <translation>Når dokumentet er lagret, kan det bare åpnes med passordet. Mister du passordet, mister du dokumentet.</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Passord</translation>
+    </message>
+    <message>
+        <source>Not the same password</source>
+        <translation>Ikke det samme passordet</translation>
+    </message>
+    <message>
+        <source>The password again</source>
+        <translation>Passordet en gang til</translation>
     </message>
 </context>
 <context>
@@ -530,6 +647,49 @@
     </message>
 </context>
 <context>
+    <name>SaveCopyDialog</name>
+    <message>
+        <source>Word document (docx)</source>
+        <translation>Word-dokument (docx)</translation>
+    </message>
+    <message>
+        <source>OpenDocument text (odt)</source>
+        <translation>OpenDocument-tekst (odt)</translation>
+    </message>
+    <message>
+        <source>Rich text (rtf)</source>
+        <translation>Rik tekst (rtf)</translation>
+    </message>
+    <message>
+        <source>Plain text (txt)</source>
+        <translation>Ren tekst (txt)</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Mappe</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Lagre</translation>
+    </message>
+    <message>
+        <source>Save a copy</source>
+        <translation>Lagre en kopi</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Navn</translation>
+    </message>
+    <message>
+        <source>(copy)</source>
+        <translation>(kopi)</translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation>Format</translation>
+    </message>
+</context>
+<context>
     <name>StartPage</name>
     <message>
         <source>About</source>
@@ -546,6 +706,14 @@
     <message>
         <source>List cleared</source>
         <translation>Listen er tømt</translation>
+    </message>
+    <message>
+        <source>New document</source>
+        <translation>Nytt dokument</translation>
+    </message>
+    <message>
+        <source>Can't make the document there</source>
+        <translation>Kan ikke lage dokumentet der</translation>
     </message>
     <message>
         <source>Open document</source>

@@ -167,6 +167,22 @@
         <source>Not saved. The changes are kept.</source>
         <translation>Not saved. The changes are kept.</translation>
     </message>
+    <message>
+        <source>Saved %1</source>
+        <translation>Saved %1</translation>
+    </message>
+    <message>
+        <source>Not saved: not enough space on the phone</source>
+        <translation>Not saved: not enough space on the phone</translation>
+    </message>
+    <message>
+        <source>Not saved: no access to the folder</source>
+        <translation>Not saved: no access to the folder</translation>
+    </message>
+    <message>
+        <source>Not saved</source>
+        <translation>Not saved</translation>
+    </message>
 </context>
 <context>
     <name>AboutPage</name>
@@ -324,8 +340,8 @@
         <translation>Copied</translation>
     </message>
     <message>
-        <source>Details</source>
-        <translation>Details</translation>
+        <source>File</source>
+        <translation>File</translation>
     </message>
     <message>
         <source>Stop editing</source>
@@ -389,6 +405,49 @@
     </message>
 </context>
 <context>
+    <name>FilePage</name>
+    <message>
+        <source>Share</source>
+        <translation>Share</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>File</translation>
+    </message>
+    <message>
+        <source>Save a copy</source>
+        <translation>Save a copy</translation>
+    </message>
+    <message>
+        <source>Export as PDF</source>
+        <translation>Export as PDF</translation>
+    </message>
+    <message>
+        <source>Change password</source>
+        <translation>Change password</translation>
+    </message>
+    <message>
+        <source>Set password</source>
+        <translation>Set password</translation>
+    </message>
+    <message>
+        <source>Remove password</source>
+        <translation>Remove password</translation>
+    </message>
+    <message>
+        <source>Password removed</source>
+        <translation>Password removed</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>Details</translation>
+    </message>
+    <message>
+        <source>A copy, a PDF and a password take the changes that aren't saved. Sharing saves them first.</source>
+        <translation>A copy, a PDF and a password take the changes that aren't saved. Sharing saves them first.</translation>
+    </message>
+</context>
+<context>
     <name>LicensesPage</name>
     <message>
         <source>FjordOffice: GNU AGPL 3.0</source>
@@ -448,6 +507,64 @@
     <message>
         <source>Open this link?</source>
         <translation>Open this link?</translation>
+    </message>
+</context>
+<context>
+    <name>NewDocumentDialog</name>
+    <message>
+        <source>Folder</source>
+        <translation>Folder</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Create</translation>
+    </message>
+    <message>
+        <source>New document</source>
+        <translation>New document</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Document</source>
+        <translation>Document</translation>
+    </message>
+    <message>
+        <source>An empty text document (docx).</source>
+        <translation>An empty text document (docx).</translation>
+    </message>
+</context>
+<context>
+    <name>PasswordDialog</name>
+    <message>
+        <source>Set</source>
+        <translation>Set</translation>
+    </message>
+    <message>
+        <source>Change password</source>
+        <translation>Change password</translation>
+    </message>
+    <message>
+        <source>Set password</source>
+        <translation>Set password</translation>
+    </message>
+    <message>
+        <source>The document can be opened only with the password once it is saved. If the password is lost, so is the document.</source>
+        <translation>The document can be opened only with the password once it is saved. If the password is lost, so is the document.</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Password</translation>
+    </message>
+    <message>
+        <source>Not the same password</source>
+        <translation>Not the same password</translation>
+    </message>
+    <message>
+        <source>The password again</source>
+        <translation>The password again</translation>
     </message>
 </context>
 <context>
@@ -530,6 +647,49 @@
     </message>
 </context>
 <context>
+    <name>SaveCopyDialog</name>
+    <message>
+        <source>Word document (docx)</source>
+        <translation>Word document (docx)</translation>
+    </message>
+    <message>
+        <source>OpenDocument text (odt)</source>
+        <translation>OpenDocument text (odt)</translation>
+    </message>
+    <message>
+        <source>Rich text (rtf)</source>
+        <translation>Rich text (rtf)</translation>
+    </message>
+    <message>
+        <source>Plain text (txt)</source>
+        <translation>Plain text (txt)</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Folder</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <source>Save a copy</source>
+        <translation>Save a copy</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>(copy)</source>
+        <translation>(copy)</translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation>Format</translation>
+    </message>
+</context>
+<context>
     <name>StartPage</name>
     <message>
         <source>About</source>
@@ -546,6 +706,14 @@
     <message>
         <source>List cleared</source>
         <translation>List cleared</translation>
+    </message>
+    <message>
+        <source>New document</source>
+        <translation>New document</translation>
+    </message>
+    <message>
+        <source>Can't make the document there</source>
+        <translation>Can't make the document there</translation>
     </message>
     <message>
         <source>Open document</source>

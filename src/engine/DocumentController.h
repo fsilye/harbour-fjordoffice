@@ -46,6 +46,8 @@ class DocumentController : public QObject
     Q_PROPERTY(QString filePath READ filePath NOTIFY changed)
     Q_PROPERTY(bool saving READ saving NOTIFY savingChanged)
     Q_PROPERTY(QStringList recoveredFiles READ recoveredFiles NOTIFY recoveryChanged)
+    Q_PROPERTY(bool hasPassword READ hasPassword NOTIFY changed)
+    Q_PROPERTY(bool canSetPassword READ canSetPassword NOTIFY changed)
 
 public:
     enum State {
@@ -196,6 +198,20 @@ public:
     // Now, if there are changes since the last copy
     Q_INVOKABLE void keepWork();
 
+    // A copy in folder, in that format ("docx", "odt", "rtf", "txt", "pdf"); the document stays
+    // as it is. name.format, or name (2).format, ... copySaved() follows
+    Q_INVOKABLE void saveCopy(const QString &folder, const QString &name, const QString &format);
+    // A PDF beside the file
+    Q_INVOKABLE void exportPdf();
+    // Whether it was opened with one, or was given one
+    bool hasPassword() const { return m_hasPassword; }
+    // Office Open XML: the format that keeps one
+    bool canSetPassword() const;
+    // From the next saving on; "" for none. The document counts as changed
+    Q_INVOKABLE void setPassword(const QString &password);
+    // An empty text document, name.docx in folder (name (2).docx, ...). Returns its path, or ""
+    Q_INVOKABLE QString newDocument(const QString &folder, const QString &name) const;
+
     // Stops the engine's thread. Returns false if it is still busy after timeoutMs: the
     // engine can't be interrupted after the conversion. The process must then end with _exit().
     bool stop(int timeoutMs);
@@ -217,6 +233,8 @@ signals:
     // result: SaveResult. fileName: the file's, another one if it couldn't be written as it was
     void saved(int result, const QString &fileName, bool otherFile);
     void recoveryChanged();
+    // result: SaveResult
+    void copySaved(int result, const QString &fileName);
 
 private slots:
     void onOpening(int id);
@@ -229,7 +247,7 @@ private slots:
     void onFailed(int id, OpenError error, const QString &details);
     void onEdited(int id, const TextSelection &selection, bool answer);
     void onCopied(int id, const QString &text, const QString &internal);
-    void onSaved(int id, const QString &path, SaveError error, bool copy);
+    void onSaved(int id, const QString &path, SaveError error, bool copy, bool recovery);
     void onCopyTimer();
     void sendRequests();
 
@@ -279,6 +297,8 @@ private:
     QString m_copiedText;
     QString m_copiedInternal;
     QString m_path;
+    const QString m_template;
+    bool m_hasPassword = false;
     Recovery m_recovery;
     bool m_restoring = false; // until the engine counts it as changed
     bool m_restoreMarked = false; // asked for that

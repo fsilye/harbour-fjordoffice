@@ -779,6 +779,137 @@ private slots:
         QVERIFY(m_document->recoveredFiles().isEmpty());
     }
 
+    // The file menu: a copy in another format, a PDF, a password, a new document
+    void fileMenu()
+    {
+        QSignalSpy copied(m_document.data(), &DocumentController::copied);
+        QSignalSpy saved(m_document.data(), &DocumentController::saved);
+        QSignalSpy copies(m_document.data(), &DocumentController::copySaved);
+        const auto text = [this, &copied] {
+            m_document->selectAll();
+            m_document->copy();
+            const int before = copied.size();
+            if (!QTest::qWaitFor([&] { return copied.size() > before; }, 5000))
+                return QString();
+            m_document->pressKey(TextEdit::Right);
+            QString all = copied.last().first().toString();
+            if (all.endsWith(QLatin1String("\r\n")))
+                all.chop(2);
+            return all;
+        };
+        const auto type = [this](const QString &done) {
+            TextEdit edit;
+            edit.action = TextEdit::Type;
+            edit.text = done;
+            m_document->type(edit);
+        };
+        const auto openReady = [this](const QString &path, const QString &password = QString()) {
+            const int id = m_document->open(path, password);
+            if (!QTest::qWaitFor([&] { return m_document->state() != DocumentController::Opening
+                                              && m_document->state() != DocumentController::Starting; }, OpenTimeout)
+                    || m_document->state() != DocumentController::Ready)
+                return 0;
+            m_document->setEditing(true);
+            return QTest::qWaitFor([&] { return m_document->hasCursor(); }, 5000) ? id : 0;
+        };
+
+        // New: empty, and never over another file
+        const QString folder = m_home.filePath(QStringLiteral("files"));
+        QCOMPARE(m_document->newDocument(folder, QStringLiteral("a/b")), QString());
+        QCOMPARE(m_document->newDocument(folder, QStringLiteral("  ")), QString());
+        const QString path = m_document->newDocument(folder, QStringLiteral(" Notat "));
+        QCOMPARE(path, folder + QStringLiteral("/Notat.docx"));
+        QCOMPARE(m_document->newDocument(folder, QStringLiteral("Notat")), folder + QStringLiteral("/Notat (2).docx"));
+        QVERIFY(QFileInfo(path).isWritable());
+        int id = openReady(path);
+        QVERIFY(id);
+        QCOMPARE(text(), QString());
+        QVERIFY(!m_document->hasPassword());
+        QVERIFY(m_document->canSetPassword());
+        type(QStringLiteral("Kopier meg"));
+        m_document->save();
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(), 1, OpenTimeout);
+
+        // Copies: the document stays as it is, changed or not
+        type(QStringLiteral(" nå"));
+        QTRY_VERIFY(m_document->modified());
+        const QString elsewhere = m_home.filePath(QStringLiteral("copies"));
+        QVERIFY(QDir().mkpath(elsewhere));
+        for (const char *format : {"odt", "rtf", "txt", "docx"})
+            m_document->saveCopy(elsewhere, QStringLiteral("Kopi"), QLatin1String(format));
+        m_document->exportPdf();
+        QTRY_COMPARE_WITH_TIMEOUT(copies.size(), 5, OpenTimeout);
+        for (const QList<QVariant> &copy : copies)
+            QCOMPARE(copy.at(0).toInt(), int(DocumentController::Saved));
+        QCOMPARE(copies.last().at(1).toString(), QStringLiteral("Notat.pdf"));
+        QVERIFY(m_document->modified());
+        QCOMPARE(m_document->filePath(), path);
+        QCOMPARE(saved.size(), 1);
+        QVERIFY(QFileInfo(folder + QStringLiteral("/Notat.pdf")).size() > 1000);
+        QFile pdf(folder + QStringLiteral("/Notat.pdf"));
+        QVERIFY(pdf.open(QIODevice::ReadOnly) && pdf.read(5) == "%PDF-");
+        m_document->saveCopy(elsewhere, QStringLiteral("Kopi"), QStringLiteral("odt"));
+        QTRY_COMPARE_WITH_TIMEOUT(copies.size(), 6, OpenTimeout);
+        QCOMPARE(copies.last().at(1).toString(), QStringLiteral("Kopi (2).odt"));
+        QStringList names = QDir(elsewhere).entryList(QDir::Files);
+        QCOMPARE(names, QStringList({QStringLiteral("Kopi (2).odt"), QStringLiteral("Kopi.docx"), QStringLiteral("Kopi.odt"),
+                                     QStringLiteral("Kopi.rtf"), QStringLiteral("Kopi.txt")}));
+        // Not saved: the last words aren't in the file
+        m_document->close(id);
+        id = openReady(path);
+        QCOMPARE(text(), QStringLiteral("Kopier meg"));
+        m_document->close(id);
+        for (const char *name : {"Kopi.odt", "Kopi.rtf", "Kopi.docx"}) {
+            id = openReady(elsewhere + QLatin1Char('/') + QLatin1String(name));
+            QVERIFY2(id, name);
+            QCOMPARE(text(), QStringLiteral("Kopier meg nå"));
+            m_document->close(id);
+        }
+        QFile plain(elsewhere + QStringLiteral("/Kopi.txt"));
+        QVERIFY(plain.open(QIODevice::ReadOnly));
+        QVERIFY(QString::fromUtf8(plain.readAll()).contains(QStringLiteral("Kopier meg nå")));
+
+        // A password, from the next saving on; and away again
+        id = openReady(path);
+        QVERIFY(!m_document->modified());
+        m_document->setPassword(QStringLiteral("blåbær"));
+        QVERIFY(m_document->hasPassword());
+        QTRY_VERIFY(m_document->modified());
+        m_document->save();
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(), 2, OpenTimeout);
+        QCOMPARE(saved.last().at(0).toInt(), int(DocumentController::Saved));
+        QTRY_VERIFY(!m_document->modified());
+        // A copy keeps it
+        m_document->saveCopy(elsewhere, QStringLiteral("Låst"), QStringLiteral("docx"));
+        QTRY_COMPARE_WITH_TIMEOUT(copies.size(), 7, OpenTimeout);
+        m_document->close(id);
+        for (const QString &locked : {path, elsewhere + QStringLiteral("/Låst.docx")}) {
+            m_document->open(locked);
+            QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Failed, OpenTimeout);
+            QCOMPARE(m_document->error(), DocumentController::NeedsPassword);
+        }
+        id = openReady(path, QStringLiteral("blåbær"));
+        QVERIFY(id);
+        QVERIFY(m_document->hasPassword());
+        QCOMPARE(text(), QStringLiteral("Kopier meg"));
+        m_document->setPassword(QString());
+        QVERIFY(!m_document->hasPassword());
+        m_document->save();
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(), 3, OpenTimeout);
+        m_document->close(id);
+        id = openReady(path);
+        QVERIFY(id);
+        m_document->close(id);
+
+        // Not for other formats
+        const QString odt = elsewhere + QStringLiteral("/Kopi.odt");
+        id = openReady(odt);
+        QVERIFY(!m_document->canSetPassword());
+        m_document->setPassword(QStringLiteral("x"));
+        QVERIFY(!m_document->hasPassword());
+        m_document->close(id);
+    }
+
     void memoryDoesNotGrow()
     {
         long afterFive = 0;

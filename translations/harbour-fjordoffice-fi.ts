@@ -1,0 +1,854 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<!-- Copyright (c) 2026 Frank Paul Silye -->
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<TS version="2.1" language="fi">
+<context>
+    <name>DocumentDetails</name>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>Sheets</source>
+        <translation>Taulukot</translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation>Diat</translation>
+    </message>
+    <message>
+        <source>Pages</source>
+        <translation>Sivut</translation>
+    </message>
+    <message>
+        <source>%1, counting…</source>
+        <translation>%1, lasketaan …</translation>
+    </message>
+    <message>
+        <source>Slide size</source>
+        <translation>Dian koko</translation>
+    </message>
+    <message>
+        <source>Page size</source>
+        <translation>Sivun koko</translation>
+    </message>
+    <message>
+        <source>%1 × %2 mm</source>
+        <translation>%1 × %2 mm</translation>
+    </message>
+    <message>
+        <source>Opened in</source>
+        <translation>Avattu ajassa</translation>
+    </message>
+    <message>
+        <source>All pages after</source>
+        <translation>Kaikki sivut ajassa</translation>
+    </message>
+    <message>
+        <source>Drawing a part of a sheet</source>
+        <translation>Taulukon osan piirtäminen</translation>
+    </message>
+    <message>
+        <source>Drawing a page</source>
+        <translation>Sivun piirtäminen</translation>
+    </message>
+    <message>
+        <source>%1 ms, at most %2 ms</source>
+        <translation>%1 ms, enintään %2 ms</translation>
+    </message>
+    <message>
+        <source>Memory, at most</source>
+        <translation>Muisti, enintään</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 Mt</translation>
+    </message>
+</context>
+<context>
+    <name>EditBar</name>
+    <message>
+        <source>Undo</source>
+        <translation>Kumoa</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>Tee uudelleen</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation>Leikkaa</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Kopioi</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Liitä</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>Valitse kaikki</translation>
+    </message>
+</context>
+<context>
+    <name>PageNumber</name>
+    <message>
+        <source>%1 / %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+</context>
+<context>
+    <name>PasswordRequest</name>
+    <message>
+        <source>The document needs a password</source>
+        <translation>Asiakirja vaatii salasanan</translation>
+    </message>
+    <message>
+        <source>Wrong password</source>
+        <translation>Väärä salasana</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Salasana</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Avaa</translation>
+    </message>
+</context>
+<context>
+    <name>Presentation</name>
+    <message>
+        <source>Details</source>
+        <translation>Tiedot</translation>
+    </message>
+    <message>
+        <source>%1 / %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>No slides</source>
+        <translation>Ei dioja</translation>
+    </message>
+</context>
+<context>
+    <name>Spreadsheet</name>
+    <message>
+        <source>Details</source>
+        <translation>Tiedot</translation>
+    </message>
+    <message>
+        <source>Encoding and delimiter</source>
+        <translation>Merkistö ja erotin</translation>
+    </message>
+</context>
+<context>
+    <name>harbour-fjordoffice</name>
+    <message>
+        <source>Saved as %1</source>
+        <translation>Tallennettu nimellä %1</translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation>Tallennettu</translation>
+    </message>
+    <message>
+        <source>Not saved: not enough space on the phone. The changes are kept.</source>
+        <translation>Ei tallennettu: puhelimessa ei ole tarpeeksi tilaa. Muutokset on säilytetty.</translation>
+    </message>
+    <message>
+        <source>Not saved: no access to the folder. The changes are kept.</source>
+        <translation>Ei tallennettu: ei käyttöoikeutta kansioon. Muutokset on säilytetty.</translation>
+    </message>
+    <message>
+        <source>Not saved. The changes are kept.</source>
+        <translation>Ei tallennettu. Muutokset on säilytetty.</translation>
+    </message>
+    <message>
+        <source>Saved %1</source>
+        <translation>Tallennettu %1</translation>
+    </message>
+    <message>
+        <source>Not saved: not enough space on the phone</source>
+        <translation>Ei tallennettu: puhelimessa ei ole tarpeeksi tilaa</translation>
+    </message>
+    <message>
+        <source>Not saved: no access to the folder</source>
+        <translation>Ei tallennettu: ei käyttöoikeutta kansioon</translation>
+    </message>
+    <message>
+        <source>Not saved</source>
+        <translation>Ei tallennettu</translation>
+    </message>
+</context>
+<context>
+    <name>AboutPage</name>
+    <message>
+        <source>About</source>
+        <translation>Tietoja</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <translation>Versio %1</translation>
+    </message>
+    <message>
+        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, and can edit and save text documents.</source>
+        <translation>Tekstiasiakirjat, laskentataulukot, esitykset sekä PDF-, XPS- ja DjVu-tiedostot Sailfish OS:ssä. Tämä varhainen versio näyttää asiakirjoja ja voi muokata ja tallentaa tekstiasiakirjoja.</translation>
+    </message>
+    <message>
+        <source>Based on ONLYOFFICE</source>
+        <translation>Perustuu ONLYOFFICEen</translation>
+    </message>
+    <message>
+        <source>FjordOffice is a modified version of ONLYOFFICE, originally developed by Ascensio System SIA, as modified by the Euro-Office contributors and, since December 2026, by this project.</source>
+        <translation>FjordOffice on muokattu versio ONLYOFFICEsta, jonka alun perin kehitti Ascensio System SIA, Euro-Officen kehittäjien muokkaamana ja joulukuusta 2026 lähtien tämän projektin muokkaamana.</translation>
+    </message>
+    <message>
+        <source>It is not made, approved or supported by Ascensio System SIA or Euro-Office. ONLYOFFICE is a trademark of Ascensio System SIA.</source>
+        <translation>Sitä eivät ole tehneet, hyväksyneet tai tue Ascensio System SIA tai Euro-Office. ONLYOFFICE on Ascensio System SIA:n tavaramerkki.</translation>
+    </message>
+    <message>
+        <source>License</source>
+        <translation>Lisenssi</translation>
+    </message>
+    <message>
+        <source>Free software under the GNU Affero General Public License 3.0, without any warranty. You may use, study, share and change it under that license.</source>
+        <translation>Vapaa ohjelmisto GNU Affero General Public License 3.0 -lisenssillä, ilman mitään takuuta. Saat käyttää, tutkia, jakaa ja muuttaa sitä tämän lisenssin ehdoilla.</translation>
+    </message>
+    <message>
+        <source>Licenses</source>
+        <translation>Lisenssit</translation>
+    </message>
+    <message>
+        <source>Source code</source>
+        <translation>Lähdekoodi</translation>
+    </message>
+    <message>
+        <source>Development</source>
+        <translation>Kehitys</translation>
+    </message>
+    <message>
+        <source>Made by Frank Paul Silye, developed with Claude (AI).</source>
+        <translation>Tehnyt Frank Paul Silye, kehitetty Clauden (tekoäly) avulla.</translation>
+    </message>
+    <message>
+        <source>Report a problem</source>
+        <translation>Ilmoita ongelmasta</translation>
+    </message>
+</context>
+<context>
+    <name>ContentsPage</name>
+    <message>
+        <source>Contents</source>
+        <translation>Sisällys</translation>
+    </message>
+    <message>
+        <source>Go to page</source>
+        <translation>Siirry sivulle</translation>
+    </message>
+    <message>
+        <source>Page, 1 to %1</source>
+        <translation>Sivu, 1–%1</translation>
+    </message>
+</context>
+<context>
+    <name>DetailsPage</name>
+    <message>
+        <source>Details</source>
+        <translation>Tiedot</translation>
+    </message>
+</context>
+<context>
+    <name>DocumentPage</name>
+    <message>
+        <source>The document engine doesn't start</source>
+        <translation>Asiakirjamoottori ei käynnisty</translation>
+    </message>
+    <message>
+        <source>The file is gone</source>
+        <translation>Tiedosto on poissa</translation>
+    </message>
+    <message>
+        <source>No access to the file</source>
+        <translation>Ei käyttöoikeutta tiedostoon</translation>
+    </message>
+    <message>
+        <source>The file is empty</source>
+        <translation>Tiedosto on tyhjä</translation>
+    </message>
+    <message>
+        <source>Not enough space on the phone</source>
+        <translation>Puhelimessa ei ole tarpeeksi tilaa</translation>
+    </message>
+    <message>
+        <source>The document is protected</source>
+        <translation>Asiakirja on suojattu</translation>
+    </message>
+    <message>
+        <source>Can't open this kind of file</source>
+        <translation>Tämäntyyppistä tiedostoa ei voi avata</translation>
+    </message>
+    <message>
+        <source>The document needs too much memory</source>
+        <translation>Asiakirja vaatii liikaa muistia</translation>
+    </message>
+    <message>
+        <source>Can't open the document</source>
+        <translation>Asiakirjaa ei voi avata</translation>
+    </message>
+    <message>
+        <source>Try to install FjordOffice again.</source>
+        <translation>Yritä asentaa FjordOffice uudelleen.</translation>
+    </message>
+    <message>
+        <source>It may have been moved, renamed or deleted.</source>
+        <translation>Se on ehkä siirretty, nimetty uudelleen tai poistettu.</translation>
+    </message>
+    <message>
+        <source>FjordOffice can open files in Documents and Downloads, and on memory cards.</source>
+        <translation>FjordOffice voi avata tiedostoja kansioista Asiakirjat ja Lataukset sekä muistikorteilta.</translation>
+    </message>
+    <message>
+        <source>There is nothing to open.</source>
+        <translation>Avattavaa ei ole.</translation>
+    </message>
+    <message>
+        <source>Delete something you don't need, and try again.</source>
+        <translation>Poista jotain tarpeetonta ja yritä uudelleen.</translation>
+    </message>
+    <message>
+        <source>FjordOffice doesn't know this kind of protection.</source>
+        <translation>FjordOffice ei tunne tämäntyyppistä suojausta.</translation>
+    </message>
+    <message>
+        <source>FjordOffice opens text documents, spreadsheets, presentations, and PDF, XPS and DjVu files.</source>
+        <translation>FjordOffice avaa tekstiasiakirjoja, laskentataulukoita, esityksiä sekä PDF-, XPS- ja DjVu-tiedostoja.</translation>
+    </message>
+    <message>
+        <source>It is very large, or damaged.</source>
+        <translation>Se on hyvin suuri tai vioittunut.</translation>
+    </message>
+    <message>
+        <source>It is damaged, or isn't the kind of file its name says.</source>
+        <translation>Se on vioittunut tai ei ole sitä tiedostotyyppiä, jota nimi väittää.</translation>
+    </message>
+    <message>
+        <source>Copied</source>
+        <translation>Kopioitu</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Tiedosto</translation>
+    </message>
+    <message>
+        <source>Stop editing</source>
+        <translation>Lopeta muokkaus</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Muokkaa</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Tallenna</translation>
+    </message>
+    <message>
+        <source>Encoding</source>
+        <translation>Merkistö</translation>
+    </message>
+    <message>
+        <source>Contents</source>
+        <translation>Sisällys</translation>
+    </message>
+    <message>
+        <source>Go to page</source>
+        <translation>Siirry sivulle</translation>
+    </message>
+    <message>
+        <source>Saving</source>
+        <translation>Tallennetaan</translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation>Tallentamattomia muutoksia</translation>
+    </message>
+    <message>
+        <source>Changes to this document from %1 weren't saved. FjordOffice kept them.</source>
+        <translation>Tämän asiakirjan muutoksia (%1) ei tallennettu. FjordOffice säilytti ne.</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Palauta</translation>
+    </message>
+    <message>
+        <source>Discard</source>
+        <translation>Hylkää</translation>
+    </message>
+    <message>
+        <source>Changes discarded</source>
+        <translation>Muutokset hylätty</translation>
+    </message>
+    <message>
+        <source>Starting</source>
+        <translation>Käynnistetään</translation>
+    </message>
+    <message>
+        <source>Opening document</source>
+        <translation>Avataan asiakirjaa</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Peruuta</translation>
+    </message>
+</context>
+<context>
+    <name>FilePage</name>
+    <message>
+        <source>Share</source>
+        <translation>Jaa</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Tiedosto</translation>
+    </message>
+    <message>
+        <source>Save a copy</source>
+        <translation>Tallenna kopio</translation>
+    </message>
+    <message>
+        <source>Export as PDF</source>
+        <translation>Vie PDF:nä</translation>
+    </message>
+    <message>
+        <source>Change password</source>
+        <translation>Vaihda salasana</translation>
+    </message>
+    <message>
+        <source>Set password</source>
+        <translation>Aseta salasana</translation>
+    </message>
+    <message>
+        <source>Remove password</source>
+        <translation>Poista salasana</translation>
+    </message>
+    <message>
+        <source>Password removed</source>
+        <translation>Salasana poistettu</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>Tiedot</translation>
+    </message>
+    <message>
+        <source>A copy, a PDF and a password take the changes that aren't saved. Sharing saves them first.</source>
+        <translation>Kopio, PDF ja salasana sisältävät tallentamattomat muutokset. Jakaminen tallentaa ne ensin.</translation>
+    </message>
+</context>
+<context>
+    <name>LicensesPage</name>
+    <message>
+        <source>FjordOffice: GNU AGPL 3.0</source>
+        <translation>FjordOffice: GNU AGPL 3.0</translation>
+    </message>
+    <message>
+        <source>What FjordOffice consists of</source>
+        <translation>Mistä FjordOffice koostuu</translation>
+    </message>
+    <message>
+        <source>ONLYOFFICE and Euro-Office: license with additional terms</source>
+        <translation>ONLYOFFICE ja Euro-Office: lisenssi lisäehdoin</translation>
+    </message>
+    <message>
+        <source>Euro-Office: changes to ONLYOFFICE</source>
+        <translation>Euro-Office: muutokset ONLYOFFICEen</translation>
+    </message>
+    <message>
+        <source>Libraries in the document engine</source>
+        <translation>Asiakirjamoottorin kirjastot</translation>
+    </message>
+    <message>
+        <source>Libraries in the editors</source>
+        <translation>Editorien kirjastot</translation>
+    </message>
+    <message>
+        <source>Sample documents</source>
+        <translation>Esimerkkiasiakirjat</translation>
+    </message>
+    <message>
+        <source>Libraries in V8</source>
+        <translation>V8:n kirjastot</translation>
+    </message>
+    <message>
+        <source>App icon: Material Symbols by Google</source>
+        <translation>Sovelluksen kuvake: Googlen Material Symbols</translation>
+    </message>
+    <message>
+        <source>Licenses</source>
+        <translation>Lisenssit</translation>
+    </message>
+    <message>
+        <source>Libraries in the document engine: license texts</source>
+        <translation>Asiakirjamoottorin kirjastot: lisenssitekstit</translation>
+    </message>
+    <message>
+        <source>Libraries in the editors: license texts</source>
+        <translation>Editorien kirjastot: lisenssitekstit</translation>
+    </message>
+</context>
+<context>
+    <name>LinkDialog</name>
+    <message>
+        <source>Open</source>
+        <translation>Avaa</translation>
+    </message>
+    <message>
+        <source>Open this link?</source>
+        <translation>Avataanko tämä linkki?</translation>
+    </message>
+</context>
+<context>
+    <name>NewDocumentDialog</name>
+    <message>
+        <source>Folder</source>
+        <translation>Kansio</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Luo</translation>
+    </message>
+    <message>
+        <source>New document</source>
+        <translation>Uusi asiakirja</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nimi</translation>
+    </message>
+    <message>
+        <source>Document</source>
+        <translation>Asiakirja</translation>
+    </message>
+    <message>
+        <source>An empty text document (docx).</source>
+        <translation>Tyhjä tekstiasiakirja (docx).</translation>
+    </message>
+</context>
+<context>
+    <name>PasswordDialog</name>
+    <message>
+        <source>Set</source>
+        <translation>Aseta</translation>
+    </message>
+    <message>
+        <source>Change password</source>
+        <translation>Vaihda salasana</translation>
+    </message>
+    <message>
+        <source>Set password</source>
+        <translation>Aseta salasana</translation>
+    </message>
+    <message>
+        <source>The document can be opened only with the password once it is saved. If the password is lost, so is the document.</source>
+        <translation>Kun asiakirja on tallennettu, sen voi avata vain salasanalla. Jos salasana katoaa, katoaa myös asiakirja.</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Salasana</translation>
+    </message>
+    <message>
+        <source>Not the same password</source>
+        <translation>Salasanat eivät täsmää</translation>
+    </message>
+    <message>
+        <source>The password again</source>
+        <translation>Salasana uudelleen</translation>
+    </message>
+</context>
+<context>
+    <name>SamplesPage</name>
+    <message>
+        <source>Text document</source>
+        <translation>Tekstiasiakirja</translation>
+    </message>
+    <message>
+        <source>Long text document</source>
+        <translation>Pitkä tekstiasiakirja</translation>
+    </message>
+    <message>
+        <source>Spreadsheet</source>
+        <translation>Laskentataulukko</translation>
+    </message>
+    <message>
+        <source>Large spreadsheet</source>
+        <translation>Suuri laskentataulukko</translation>
+    </message>
+    <message>
+        <source>Presentation</source>
+        <translation>Esitys</translation>
+    </message>
+    <message>
+        <source>PDF</source>
+        <translation>PDF</translation>
+    </message>
+    <message>
+        <source>PDF with contents and links</source>
+        <translation>PDF, jossa sisällys ja linkit</translation>
+    </message>
+    <message>
+        <source>XPS with contents and links</source>
+        <translation>XPS, jossa sisällys ja linkit</translation>
+    </message>
+    <message>
+        <source>DjVu with contents and links</source>
+        <translation>DjVu, jossa sisällys ja linkit</translation>
+    </message>
+    <message>
+        <source>CSV with semicolons</source>
+        <translation>CSV puolipisteillä</translation>
+    </message>
+    <message>
+        <source>Text in another encoding</source>
+        <translation>Tekstiä toisella merkistöllä</translation>
+    </message>
+    <message>
+        <source>Damaged document</source>
+        <translation>Vioittunut asiakirja</translation>
+    </message>
+    <message>
+        <source>Document with the password “%1”</source>
+        <translation>Asiakirja salasanalla ”%1”</translation>
+    </message>
+    <message>
+        <source>PDF with the password “%1”</source>
+        <translation>PDF salasanalla ”%1”</translation>
+    </message>
+    <message>
+        <source>Spreadsheet that never finishes opening</source>
+        <translation>Laskentataulukko, jonka avaaminen ei koskaan valmistu</translation>
+    </message>
+    <message>
+        <source>Document that fills the memory</source>
+        <translation>Asiakirja, joka täyttää muistin</translation>
+    </message>
+    <message>
+        <source>Samples</source>
+        <translation>Esimerkit</translation>
+    </message>
+    <message>
+        <source>Difficult files</source>
+        <translation>Vaikeat tiedostot</translation>
+    </message>
+    <message>
+        <source>Documents</source>
+        <translation>Asiakirjat</translation>
+    </message>
+</context>
+<context>
+    <name>SaveCopyDialog</name>
+    <message>
+        <source>Word document (docx)</source>
+        <translation>Word-asiakirja (docx)</translation>
+    </message>
+    <message>
+        <source>OpenDocument text (odt)</source>
+        <translation>OpenDocument-teksti (odt)</translation>
+    </message>
+    <message>
+        <source>Rich text (rtf)</source>
+        <translation>Muotoiltu teksti (rtf)</translation>
+    </message>
+    <message>
+        <source>Plain text (txt)</source>
+        <translation>Pelkkä teksti (txt)</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Kansio</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Tallenna</translation>
+    </message>
+    <message>
+        <source>Save a copy</source>
+        <translation>Tallenna kopio</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nimi</translation>
+    </message>
+    <message>
+        <source>(copy)</source>
+        <translation>(kopio)</translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation>Muoto</translation>
+    </message>
+</context>
+<context>
+    <name>StartPage</name>
+    <message>
+        <source>About</source>
+        <translation>Tietoja</translation>
+    </message>
+    <message>
+        <source>Samples</source>
+        <translation>Esimerkit</translation>
+    </message>
+    <message>
+        <source>Clear list</source>
+        <translation>Tyhjennä luettelo</translation>
+    </message>
+    <message>
+        <source>List cleared</source>
+        <translation>Luettelo tyhjennetty</translation>
+    </message>
+    <message>
+        <source>New document</source>
+        <translation>Uusi asiakirja</translation>
+    </message>
+    <message>
+        <source>Can't make the document there</source>
+        <translation>Asiakirjaa ei voi luoda sinne</translation>
+    </message>
+    <message>
+        <source>Open document</source>
+        <translation>Avaa asiakirja</translation>
+    </message>
+    <message>
+        <source>Recent documents</source>
+        <translation>Viimeisimmät asiakirjat</translation>
+    </message>
+    <message>
+        <source>Unsaved changes were kept: %1. Open the document to get them back.</source>
+        <translation>Tallentamattomat muutokset säilytettiin: %1. Avaa asiakirja saadaksesi ne takaisin.</translation>
+    </message>
+    <message>
+        <source>FjordOffice stopped unexpectedly the last time, while opening %1. The file may be damaged.</source>
+        <translation>FjordOffice pysähtyi odottamatta viime kerralla, kun %1 avattiin. Tiedosto voi olla vioittunut.</translation>
+    </message>
+    <message>
+        <source>Not found</source>
+        <translation>Ei löydy</translation>
+    </message>
+    <message>
+        <source>Remove from list</source>
+        <translation>Poista luettelosta</translation>
+    </message>
+    <message>
+        <source>No recent documents</source>
+        <translation>Ei viimeisimpiä asiakirjoja</translation>
+    </message>
+    <message>
+        <source>Pull down to open a document</source>
+        <translation>Avaa asiakirja vetämällä alas</translation>
+    </message>
+</context>
+<context>
+    <name>TextOptionsDialog</name>
+    <message>
+        <source>Western European (%1)</source>
+        <translation>Länsieurooppalainen (%1)</translation>
+    </message>
+    <message>
+        <source>Nordic (%1)</source>
+        <translation>Pohjoismainen (%1)</translation>
+    </message>
+    <message>
+        <source>Central European (%1)</source>
+        <translation>Keskieurooppalainen (%1)</translation>
+    </message>
+    <message>
+        <source>Baltic (%1)</source>
+        <translation>Balttilainen (%1)</translation>
+    </message>
+    <message>
+        <source>Cyrillic (%1)</source>
+        <translation>Kyrillinen (%1)</translation>
+    </message>
+    <message>
+        <source>Greek (%1)</source>
+        <translation>Kreikkalainen (%1)</translation>
+    </message>
+    <message>
+        <source>Turkish (%1)</source>
+        <translation>Turkkilainen (%1)</translation>
+    </message>
+    <message>
+        <source>Hebrew (%1)</source>
+        <translation>Heprealainen (%1)</translation>
+    </message>
+    <message>
+        <source>Arabic (%1)</source>
+        <translation>Arabialainen (%1)</translation>
+    </message>
+    <message>
+        <source>Vietnamese (%1)</source>
+        <translation>Vietnamilainen (%1)</translation>
+    </message>
+    <message>
+        <source>Thai (%1)</source>
+        <translation>Thai (%1)</translation>
+    </message>
+    <message>
+        <source>Japanese (%1)</source>
+        <translation>Japanilainen (%1)</translation>
+    </message>
+    <message>
+        <source>Korean (%1)</source>
+        <translation>Korealainen (%1)</translation>
+    </message>
+    <message>
+        <source>Chinese, simplified (%1)</source>
+        <translation>Kiinalainen, yksinkertaistettu (%1)</translation>
+    </message>
+    <message>
+        <source>Chinese, traditional (%1)</source>
+        <translation>Kiinalainen, perinteinen (%1)</translation>
+    </message>
+    <message>
+        <source>Semicolon</source>
+        <translation>Puolipiste</translation>
+    </message>
+    <message>
+        <source>Comma</source>
+        <translation>Pilkku</translation>
+    </message>
+    <message>
+        <source>Tab</source>
+        <translation>Sarkain</translation>
+    </message>
+    <message>
+        <source>Space</source>
+        <translation>Välilyönti</translation>
+    </message>
+    <message>
+        <source>Colon</source>
+        <translation>Kaksoispiste</translation>
+    </message>
+    <message>
+        <source>Open again</source>
+        <translation>Avaa uudelleen</translation>
+    </message>
+    <message>
+        <source>The file doesn't say how it is written. Choose something else if letters or columns are wrong.</source>
+        <translation>Tiedosto ei kerro, miten se on kirjoitettu. Valitse jokin muu, jos kirjaimet tai sarakkeet ovat väärin.</translation>
+    </message>
+    <message>
+        <source>The file doesn't say how it is written. Choose something else if letters are wrong.</source>
+        <translation>Tiedosto ei kerro, miten se on kirjoitettu. Valitse jokin muu, jos kirjaimet ovat väärin.</translation>
+    </message>
+    <message>
+        <source>Encoding</source>
+        <translation>Merkistö</translation>
+    </message>
+    <message>
+        <source>Delimiter</source>
+        <translation>Erotin</translation>
+    </message>
+</context>
+</TS>

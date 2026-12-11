@@ -41,6 +41,25 @@ ApplicationWindow {
         }
     }
 
+    Connections {
+        target: openDocument
+        onCopySaved: {
+            switch (result) {
+            case DocumentController.Saved:
+                Notices.show(qsTr("Saved %1").arg(fileName), Notice.Short)
+                break
+            case DocumentController.SaveNoSpace:
+                Notices.show(qsTr("Not saved: not enough space on the phone"), Notice.Long)
+                break
+            case DocumentController.SaveNoAccess:
+                Notices.show(qsTr("Not saved: no access to the folder"), Notice.Long)
+                break
+            default:
+                Notices.show(qsTr("Not saved"), Notice.Long)
+            }
+        }
+    }
+
     // From other apps
     Connections {
         target: fileOpener

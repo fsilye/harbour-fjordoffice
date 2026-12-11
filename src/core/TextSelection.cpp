@@ -242,7 +242,8 @@ QByteArray TextEdit::script(const QVector<QSizeF> &pages) const
     case Redo:
         script = QStringLiteral("eoEngine.finishComposingText(); eoEngine.redo();");
         break;
-    case Save: // the worker does it
+    case Save: // the worker does these
+    case Password:
         return QByteArray();
     case Modified:
         script = QStringLiteral("Asc.editor.SetDocumentModified(true);");

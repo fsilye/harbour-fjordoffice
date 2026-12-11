@@ -1,3 +1,12 @@
+* Fri Dec 11 2026 Frank Paul Silye 0.17-1
+- New document in the pulley menu of the start page: an empty text document,
+  with a name and a folder.
+- File in the pulley menu of a document: save a copy as docx, odt, rtf, txt or
+  PDF; export as PDF beside the file; share; set, change or remove a password
+  (docx); details.
+- In Danish, Swedish, Finnish, German, French and Hungarian too.
+- The build fetches the Sailfish SDK again when Docker Hub doesn't answer.
+
 * Fri Dec 11 2026 Frank Paul Silye 0.16-1
 - Text documents can be saved: Save in the pulley menu, and when you leave the
   document. The file is written beside the old one first, and takes its place

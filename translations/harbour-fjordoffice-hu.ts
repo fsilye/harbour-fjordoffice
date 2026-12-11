@@ -1,0 +1,854 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<!-- Copyright (c) 2026 Frank Paul Silye -->
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<TS version="2.1" language="hu">
+<context>
+    <name>DocumentDetails</name>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 mp</translation>
+    </message>
+    <message>
+        <source>Sheets</source>
+        <translation>Munkalapok</translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation>Diák</translation>
+    </message>
+    <message>
+        <source>Pages</source>
+        <translation>Oldalak</translation>
+    </message>
+    <message>
+        <source>%1, counting…</source>
+        <translation>%1, számolás…</translation>
+    </message>
+    <message>
+        <source>Slide size</source>
+        <translation>Diaméret</translation>
+    </message>
+    <message>
+        <source>Page size</source>
+        <translation>Oldalméret</translation>
+    </message>
+    <message>
+        <source>%1 × %2 mm</source>
+        <translation>%1 × %2 mm</translation>
+    </message>
+    <message>
+        <source>Opened in</source>
+        <translation>Megnyitás ideje</translation>
+    </message>
+    <message>
+        <source>All pages after</source>
+        <translation>Összes oldal ideje</translation>
+    </message>
+    <message>
+        <source>Drawing a part of a sheet</source>
+        <translation>Egy munkalaprész rajzolása</translation>
+    </message>
+    <message>
+        <source>Drawing a page</source>
+        <translation>Egy oldal rajzolása</translation>
+    </message>
+    <message>
+        <source>%1 ms, at most %2 ms</source>
+        <translation>%1 ms, legfeljebb %2 ms</translation>
+    </message>
+    <message>
+        <source>Memory, at most</source>
+        <translation>Memória, legfeljebb</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+</context>
+<context>
+    <name>EditBar</name>
+    <message>
+        <source>Undo</source>
+        <translation>Visszavonás</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>Újra</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation>Kivágás</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Másolás</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Beillesztés</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>Az összes kijelölése</translation>
+    </message>
+</context>
+<context>
+    <name>PageNumber</name>
+    <message>
+        <source>%1 / %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+</context>
+<context>
+    <name>PasswordRequest</name>
+    <message>
+        <source>The document needs a password</source>
+        <translation>A dokumentumhoz jelszó kell</translation>
+    </message>
+    <message>
+        <source>Wrong password</source>
+        <translation>Hibás jelszó</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Jelszó</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Megnyitás</translation>
+    </message>
+</context>
+<context>
+    <name>Presentation</name>
+    <message>
+        <source>Details</source>
+        <translation>Részletek</translation>
+    </message>
+    <message>
+        <source>%1 / %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>No slides</source>
+        <translation>Nincsenek diák</translation>
+    </message>
+</context>
+<context>
+    <name>Spreadsheet</name>
+    <message>
+        <source>Details</source>
+        <translation>Részletek</translation>
+    </message>
+    <message>
+        <source>Encoding and delimiter</source>
+        <translation>Kódolás és elválasztó</translation>
+    </message>
+</context>
+<context>
+    <name>harbour-fjordoffice</name>
+    <message>
+        <source>Saved as %1</source>
+        <translation>Mentve ezen a néven: %1</translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation>Mentve</translation>
+    </message>
+    <message>
+        <source>Not saved: not enough space on the phone. The changes are kept.</source>
+        <translation>Nincs mentve: nincs elég hely a telefonon. A módosítások megmaradtak.</translation>
+    </message>
+    <message>
+        <source>Not saved: no access to the folder. The changes are kept.</source>
+        <translation>Nincs mentve: nincs hozzáférés a mappához. A módosítások megmaradtak.</translation>
+    </message>
+    <message>
+        <source>Not saved. The changes are kept.</source>
+        <translation>Nincs mentve. A módosítások megmaradtak.</translation>
+    </message>
+    <message>
+        <source>Saved %1</source>
+        <translation>Mentve: %1</translation>
+    </message>
+    <message>
+        <source>Not saved: not enough space on the phone</source>
+        <translation>Nincs mentve: nincs elég hely a telefonon</translation>
+    </message>
+    <message>
+        <source>Not saved: no access to the folder</source>
+        <translation>Nincs mentve: nincs hozzáférés a mappához</translation>
+    </message>
+    <message>
+        <source>Not saved</source>
+        <translation>Nincs mentve</translation>
+    </message>
+</context>
+<context>
+    <name>AboutPage</name>
+    <message>
+        <source>About</source>
+        <translation>Névjegy</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <translation>%1. verzió</translation>
+    </message>
+    <message>
+        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, and can edit and save text documents.</source>
+        <translation>Szöveges dokumentumok, táblázatok, bemutatók, valamint PDF-, XPS- és DjVu-fájlok Sailfish OS-en. Ez a korai verzió megjeleníti a dokumentumokat, és szöveges dokumentumokat tud szerkeszteni és menteni.</translation>
+    </message>
+    <message>
+        <source>Based on ONLYOFFICE</source>
+        <translation>Az ONLYOFFICE alapján</translation>
+    </message>
+    <message>
+        <source>FjordOffice is a modified version of ONLYOFFICE, originally developed by Ascensio System SIA, as modified by the Euro-Office contributors and, since December 2026, by this project.</source>
+        <translation>A FjordOffice az ONLYOFFICE módosított változata, amelyet eredetileg az Ascensio System SIA fejlesztett, az Euro-Office közreműködői, valamint 2026 decembere óta ez a projekt módosított.</translation>
+    </message>
+    <message>
+        <source>It is not made, approved or supported by Ascensio System SIA or Euro-Office. ONLYOFFICE is a trademark of Ascensio System SIA.</source>
+        <translation>Nem az Ascensio System SIA vagy az Euro-Office készítette, hagyta jóvá vagy támogatja. Az ONLYOFFICE az Ascensio System SIA védjegye.</translation>
+    </message>
+    <message>
+        <source>License</source>
+        <translation>Licenc</translation>
+    </message>
+    <message>
+        <source>Free software under the GNU Affero General Public License 3.0, without any warranty. You may use, study, share and change it under that license.</source>
+        <translation>Szabad szoftver a GNU Affero General Public License 3.0 alatt, mindenféle garancia nélkül. Ennek a licencnek megfelelően használhatod, tanulmányozhatod, megoszthatod és módosíthatod.</translation>
+    </message>
+    <message>
+        <source>Licenses</source>
+        <translation>Licencek</translation>
+    </message>
+    <message>
+        <source>Source code</source>
+        <translation>Forráskód</translation>
+    </message>
+    <message>
+        <source>Development</source>
+        <translation>Fejlesztés</translation>
+    </message>
+    <message>
+        <source>Made by Frank Paul Silye, developed with Claude (AI).</source>
+        <translation>Készítette Frank Paul Silye, a Claude (MI) segítségével.</translation>
+    </message>
+    <message>
+        <source>Report a problem</source>
+        <translation>Hiba jelentése</translation>
+    </message>
+</context>
+<context>
+    <name>ContentsPage</name>
+    <message>
+        <source>Contents</source>
+        <translation>Tartalom</translation>
+    </message>
+    <message>
+        <source>Go to page</source>
+        <translation>Ugrás oldalra</translation>
+    </message>
+    <message>
+        <source>Page, 1 to %1</source>
+        <translation>Oldal, 1–%1</translation>
+    </message>
+</context>
+<context>
+    <name>DetailsPage</name>
+    <message>
+        <source>Details</source>
+        <translation>Részletek</translation>
+    </message>
+</context>
+<context>
+    <name>DocumentPage</name>
+    <message>
+        <source>The document engine doesn't start</source>
+        <translation>A dokumentummotor nem indul el</translation>
+    </message>
+    <message>
+        <source>The file is gone</source>
+        <translation>A fájl már nincs meg</translation>
+    </message>
+    <message>
+        <source>No access to the file</source>
+        <translation>Nincs hozzáférés a fájlhoz</translation>
+    </message>
+    <message>
+        <source>The file is empty</source>
+        <translation>A fájl üres</translation>
+    </message>
+    <message>
+        <source>Not enough space on the phone</source>
+        <translation>Nincs elég hely a telefonon</translation>
+    </message>
+    <message>
+        <source>The document is protected</source>
+        <translation>A dokumentum védett</translation>
+    </message>
+    <message>
+        <source>Can't open this kind of file</source>
+        <translation>Ez a fájltípus nem nyitható meg</translation>
+    </message>
+    <message>
+        <source>The document needs too much memory</source>
+        <translation>A dokumentumhoz túl sok memória kell</translation>
+    </message>
+    <message>
+        <source>Can't open the document</source>
+        <translation>A dokumentum nem nyitható meg</translation>
+    </message>
+    <message>
+        <source>Try to install FjordOffice again.</source>
+        <translation>Próbáld újratelepíteni a FjordOffice-t.</translation>
+    </message>
+    <message>
+        <source>It may have been moved, renamed or deleted.</source>
+        <translation>Lehet, hogy áthelyezték, átnevezték vagy törölték.</translation>
+    </message>
+    <message>
+        <source>FjordOffice can open files in Documents and Downloads, and on memory cards.</source>
+        <translation>A FjordOffice a Dokumentumok és a Letöltések mappában, valamint memóriakártyán lévő fájlokat tud megnyitni.</translation>
+    </message>
+    <message>
+        <source>There is nothing to open.</source>
+        <translation>Nincs mit megnyitni.</translation>
+    </message>
+    <message>
+        <source>Delete something you don't need, and try again.</source>
+        <translation>Törölj valamit, amire nincs szükséged, és próbáld újra.</translation>
+    </message>
+    <message>
+        <source>FjordOffice doesn't know this kind of protection.</source>
+        <translation>A FjordOffice nem ismeri ezt a fajta védelmet.</translation>
+    </message>
+    <message>
+        <source>FjordOffice opens text documents, spreadsheets, presentations, and PDF, XPS and DjVu files.</source>
+        <translation>A FjordOffice szöveges dokumentumokat, táblázatokat, bemutatókat, valamint PDF-, XPS- és DjVu-fájlokat nyit meg.</translation>
+    </message>
+    <message>
+        <source>It is very large, or damaged.</source>
+        <translation>Nagyon nagy vagy sérült.</translation>
+    </message>
+    <message>
+        <source>It is damaged, or isn't the kind of file its name says.</source>
+        <translation>Sérült, vagy nem olyan fájl, amilyet a neve mutat.</translation>
+    </message>
+    <message>
+        <source>Copied</source>
+        <translation>Másolva</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Fájl</translation>
+    </message>
+    <message>
+        <source>Stop editing</source>
+        <translation>Szerkesztés befejezése</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Szerkesztés</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Mentés</translation>
+    </message>
+    <message>
+        <source>Encoding</source>
+        <translation>Kódolás</translation>
+    </message>
+    <message>
+        <source>Contents</source>
+        <translation>Tartalom</translation>
+    </message>
+    <message>
+        <source>Go to page</source>
+        <translation>Ugrás oldalra</translation>
+    </message>
+    <message>
+        <source>Saving</source>
+        <translation>Mentés folyamatban</translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation>Nem mentett módosítások</translation>
+    </message>
+    <message>
+        <source>Changes to this document from %1 weren't saved. FjordOffice kept them.</source>
+        <translation>A dokumentum módosításai (%1) nem lettek mentve. A FjordOffice megőrizte őket.</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Visszaállítás</translation>
+    </message>
+    <message>
+        <source>Discard</source>
+        <translation>Elvetés</translation>
+    </message>
+    <message>
+        <source>Changes discarded</source>
+        <translation>Módosítások elvetve</translation>
+    </message>
+    <message>
+        <source>Starting</source>
+        <translation>Indítás</translation>
+    </message>
+    <message>
+        <source>Opening document</source>
+        <translation>Dokumentum megnyitása</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Mégse</translation>
+    </message>
+</context>
+<context>
+    <name>FilePage</name>
+    <message>
+        <source>Share</source>
+        <translation>Megosztás</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Fájl</translation>
+    </message>
+    <message>
+        <source>Save a copy</source>
+        <translation>Másolat mentése</translation>
+    </message>
+    <message>
+        <source>Export as PDF</source>
+        <translation>Exportálás PDF-be</translation>
+    </message>
+    <message>
+        <source>Change password</source>
+        <translation>Jelszó módosítása</translation>
+    </message>
+    <message>
+        <source>Set password</source>
+        <translation>Jelszó beállítása</translation>
+    </message>
+    <message>
+        <source>Remove password</source>
+        <translation>Jelszó eltávolítása</translation>
+    </message>
+    <message>
+        <source>Password removed</source>
+        <translation>Jelszó eltávolítva</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>Részletek</translation>
+    </message>
+    <message>
+        <source>A copy, a PDF and a password take the changes that aren't saved. Sharing saves them first.</source>
+        <translation>A másolat, a PDF és a jelszó a nem mentett módosításokat is tartalmazza. A megosztás előbb menti őket.</translation>
+    </message>
+</context>
+<context>
+    <name>LicensesPage</name>
+    <message>
+        <source>FjordOffice: GNU AGPL 3.0</source>
+        <translation>FjordOffice: GNU AGPL 3.0</translation>
+    </message>
+    <message>
+        <source>What FjordOffice consists of</source>
+        <translation>Miből áll a FjordOffice</translation>
+    </message>
+    <message>
+        <source>ONLYOFFICE and Euro-Office: license with additional terms</source>
+        <translation>ONLYOFFICE és Euro-Office: licenc további feltételekkel</translation>
+    </message>
+    <message>
+        <source>Euro-Office: changes to ONLYOFFICE</source>
+        <translation>Euro-Office: az ONLYOFFICE módosításai</translation>
+    </message>
+    <message>
+        <source>Libraries in the document engine</source>
+        <translation>A dokumentummotor könyvtárai</translation>
+    </message>
+    <message>
+        <source>Libraries in the editors</source>
+        <translation>A szerkesztők könyvtárai</translation>
+    </message>
+    <message>
+        <source>Sample documents</source>
+        <translation>Mintadokumentumok</translation>
+    </message>
+    <message>
+        <source>Libraries in V8</source>
+        <translation>A V8 könyvtárai</translation>
+    </message>
+    <message>
+        <source>App icon: Material Symbols by Google</source>
+        <translation>Alkalmazásikon: Google Material Symbols</translation>
+    </message>
+    <message>
+        <source>Licenses</source>
+        <translation>Licencek</translation>
+    </message>
+    <message>
+        <source>Libraries in the document engine: license texts</source>
+        <translation>A dokumentummotor könyvtárai: licencszövegek</translation>
+    </message>
+    <message>
+        <source>Libraries in the editors: license texts</source>
+        <translation>A szerkesztők könyvtárai: licencszövegek</translation>
+    </message>
+</context>
+<context>
+    <name>LinkDialog</name>
+    <message>
+        <source>Open</source>
+        <translation>Megnyitás</translation>
+    </message>
+    <message>
+        <source>Open this link?</source>
+        <translation>Megnyitod ezt a hivatkozást?</translation>
+    </message>
+</context>
+<context>
+    <name>NewDocumentDialog</name>
+    <message>
+        <source>Folder</source>
+        <translation>Mappa</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Létrehozás</translation>
+    </message>
+    <message>
+        <source>New document</source>
+        <translation>Új dokumentum</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Név</translation>
+    </message>
+    <message>
+        <source>Document</source>
+        <translation>Dokumentum</translation>
+    </message>
+    <message>
+        <source>An empty text document (docx).</source>
+        <translation>Egy üres szöveges dokumentum (docx).</translation>
+    </message>
+</context>
+<context>
+    <name>PasswordDialog</name>
+    <message>
+        <source>Set</source>
+        <translation>Beállítás</translation>
+    </message>
+    <message>
+        <source>Change password</source>
+        <translation>Jelszó módosítása</translation>
+    </message>
+    <message>
+        <source>Set password</source>
+        <translation>Jelszó beállítása</translation>
+    </message>
+    <message>
+        <source>The document can be opened only with the password once it is saved. If the password is lost, so is the document.</source>
+        <translation>Mentés után a dokumentum csak a jelszóval nyitható meg. Ha a jelszó elvész, a dokumentum is.</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Jelszó</translation>
+    </message>
+    <message>
+        <source>Not the same password</source>
+        <translation>Nem ugyanaz a jelszó</translation>
+    </message>
+    <message>
+        <source>The password again</source>
+        <translation>A jelszó még egyszer</translation>
+    </message>
+</context>
+<context>
+    <name>SamplesPage</name>
+    <message>
+        <source>Text document</source>
+        <translation>Szöveges dokumentum</translation>
+    </message>
+    <message>
+        <source>Long text document</source>
+        <translation>Hosszú szöveges dokumentum</translation>
+    </message>
+    <message>
+        <source>Spreadsheet</source>
+        <translation>Táblázat</translation>
+    </message>
+    <message>
+        <source>Large spreadsheet</source>
+        <translation>Nagy táblázat</translation>
+    </message>
+    <message>
+        <source>Presentation</source>
+        <translation>Bemutató</translation>
+    </message>
+    <message>
+        <source>PDF</source>
+        <translation>PDF</translation>
+    </message>
+    <message>
+        <source>PDF with contents and links</source>
+        <translation>PDF tartalomjegyzékkel és hivatkozásokkal</translation>
+    </message>
+    <message>
+        <source>XPS with contents and links</source>
+        <translation>XPS tartalomjegyzékkel és hivatkozásokkal</translation>
+    </message>
+    <message>
+        <source>DjVu with contents and links</source>
+        <translation>DjVu tartalomjegyzékkel és hivatkozásokkal</translation>
+    </message>
+    <message>
+        <source>CSV with semicolons</source>
+        <translation>CSV pontosvesszőkkel</translation>
+    </message>
+    <message>
+        <source>Text in another encoding</source>
+        <translation>Szöveg más kódolásban</translation>
+    </message>
+    <message>
+        <source>Damaged document</source>
+        <translation>Sérült dokumentum</translation>
+    </message>
+    <message>
+        <source>Document with the password “%1”</source>
+        <translation>Dokumentum „%1” jelszóval</translation>
+    </message>
+    <message>
+        <source>PDF with the password “%1”</source>
+        <translation>PDF „%1” jelszóval</translation>
+    </message>
+    <message>
+        <source>Spreadsheet that never finishes opening</source>
+        <translation>Táblázat, amelynek megnyitása sosem ér véget</translation>
+    </message>
+    <message>
+        <source>Document that fills the memory</source>
+        <translation>Dokumentum, amely megtölti a memóriát</translation>
+    </message>
+    <message>
+        <source>Samples</source>
+        <translation>Minták</translation>
+    </message>
+    <message>
+        <source>Difficult files</source>
+        <translation>Nehéz fájlok</translation>
+    </message>
+    <message>
+        <source>Documents</source>
+        <translation>Dokumentumok</translation>
+    </message>
+</context>
+<context>
+    <name>SaveCopyDialog</name>
+    <message>
+        <source>Word document (docx)</source>
+        <translation>Word-dokumentum (docx)</translation>
+    </message>
+    <message>
+        <source>OpenDocument text (odt)</source>
+        <translation>OpenDocument-szöveg (odt)</translation>
+    </message>
+    <message>
+        <source>Rich text (rtf)</source>
+        <translation>Formázott szöveg (rtf)</translation>
+    </message>
+    <message>
+        <source>Plain text (txt)</source>
+        <translation>Egyszerű szöveg (txt)</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Mappa</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Mentés</translation>
+    </message>
+    <message>
+        <source>Save a copy</source>
+        <translation>Másolat mentése</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Név</translation>
+    </message>
+    <message>
+        <source>(copy)</source>
+        <translation>(másolat)</translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation>Formátum</translation>
+    </message>
+</context>
+<context>
+    <name>StartPage</name>
+    <message>
+        <source>About</source>
+        <translation>Névjegy</translation>
+    </message>
+    <message>
+        <source>Samples</source>
+        <translation>Minták</translation>
+    </message>
+    <message>
+        <source>Clear list</source>
+        <translation>Lista törlése</translation>
+    </message>
+    <message>
+        <source>List cleared</source>
+        <translation>Lista törölve</translation>
+    </message>
+    <message>
+        <source>New document</source>
+        <translation>Új dokumentum</translation>
+    </message>
+    <message>
+        <source>Can't make the document there</source>
+        <translation>Ott nem hozható létre a dokumentum</translation>
+    </message>
+    <message>
+        <source>Open document</source>
+        <translation>Dokumentum megnyitása</translation>
+    </message>
+    <message>
+        <source>Recent documents</source>
+        <translation>Legutóbbi dokumentumok</translation>
+    </message>
+    <message>
+        <source>Unsaved changes were kept: %1. Open the document to get them back.</source>
+        <translation>Nem mentett módosítások megőrizve: %1. Nyisd meg a dokumentumot, hogy visszakapd őket.</translation>
+    </message>
+    <message>
+        <source>FjordOffice stopped unexpectedly the last time, while opening %1. The file may be damaged.</source>
+        <translation>A FjordOffice legutóbb váratlanul leállt %1 megnyitása közben. Lehet, hogy a fájl sérült.</translation>
+    </message>
+    <message>
+        <source>Not found</source>
+        <translation>Nem található</translation>
+    </message>
+    <message>
+        <source>Remove from list</source>
+        <translation>Eltávolítás a listáról</translation>
+    </message>
+    <message>
+        <source>No recent documents</source>
+        <translation>Nincsenek legutóbbi dokumentumok</translation>
+    </message>
+    <message>
+        <source>Pull down to open a document</source>
+        <translation>Húzd le egy dokumentum megnyitásához</translation>
+    </message>
+</context>
+<context>
+    <name>TextOptionsDialog</name>
+    <message>
+        <source>Western European (%1)</source>
+        <translation>Nyugat-európai (%1)</translation>
+    </message>
+    <message>
+        <source>Nordic (%1)</source>
+        <translation>Északi (%1)</translation>
+    </message>
+    <message>
+        <source>Central European (%1)</source>
+        <translation>Közép-európai (%1)</translation>
+    </message>
+    <message>
+        <source>Baltic (%1)</source>
+        <translation>Balti (%1)</translation>
+    </message>
+    <message>
+        <source>Cyrillic (%1)</source>
+        <translation>Cirill (%1)</translation>
+    </message>
+    <message>
+        <source>Greek (%1)</source>
+        <translation>Görög (%1)</translation>
+    </message>
+    <message>
+        <source>Turkish (%1)</source>
+        <translation>Török (%1)</translation>
+    </message>
+    <message>
+        <source>Hebrew (%1)</source>
+        <translation>Héber (%1)</translation>
+    </message>
+    <message>
+        <source>Arabic (%1)</source>
+        <translation>Arab (%1)</translation>
+    </message>
+    <message>
+        <source>Vietnamese (%1)</source>
+        <translation>Vietnámi (%1)</translation>
+    </message>
+    <message>
+        <source>Thai (%1)</source>
+        <translation>Thai (%1)</translation>
+    </message>
+    <message>
+        <source>Japanese (%1)</source>
+        <translation>Japán (%1)</translation>
+    </message>
+    <message>
+        <source>Korean (%1)</source>
+        <translation>Koreai (%1)</translation>
+    </message>
+    <message>
+        <source>Chinese, simplified (%1)</source>
+        <translation>Kínai, egyszerűsített (%1)</translation>
+    </message>
+    <message>
+        <source>Chinese, traditional (%1)</source>
+        <translation>Kínai, hagyományos (%1)</translation>
+    </message>
+    <message>
+        <source>Semicolon</source>
+        <translation>Pontosvessző</translation>
+    </message>
+    <message>
+        <source>Comma</source>
+        <translation>Vessző</translation>
+    </message>
+    <message>
+        <source>Tab</source>
+        <translation>Tabulátor</translation>
+    </message>
+    <message>
+        <source>Space</source>
+        <translation>Szóköz</translation>
+    </message>
+    <message>
+        <source>Colon</source>
+        <translation>Kettőspont</translation>
+    </message>
+    <message>
+        <source>Open again</source>
+        <translation>Újranyitás</translation>
+    </message>
+    <message>
+        <source>The file doesn't say how it is written. Choose something else if letters or columns are wrong.</source>
+        <translation>A fájlból nem derül ki, hogyan íródott. Válassz mást, ha a betűk vagy az oszlopok hibásak.</translation>
+    </message>
+    <message>
+        <source>The file doesn't say how it is written. Choose something else if letters are wrong.</source>
+        <translation>A fájlból nem derül ki, hogyan íródott. Válassz mást, ha a betűk hibásak.</translation>
+    </message>
+    <message>
+        <source>Encoding</source>
+        <translation>Kódolás</translation>
+    </message>
+    <message>
+        <source>Delimiter</source>
+        <translation>Elválasztó</translation>
+    </message>
+</context>
+</TS>

@@ -85,8 +85,9 @@ signals:
     void edited(int id, const TextSelection &selection, bool answer);
     // text for other apps, internal for this one: it keeps more
     void copied(int id, const QString &text, const QString &internal);
-    // To path; copy: of unsaved work, the document is still modified
-    void saved(int id, const QString &path, SaveError error, bool copy);
+    // To path; copy: not the document's file, which stays as it was; recovery: a copy of the
+    // unsaved work
+    void saved(int id, const QString &path, SaveError error, bool copy, bool recovery);
     // details are for the log. Not sent for a request that isn't wanted any more
     void failed(int id, OpenError error, const QString &details);
 

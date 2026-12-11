@@ -91,8 +91,10 @@ struct TextEdit
         Key, // a key, as the web's key codes
         Undo,
         Redo,
-        Save, // to text (a file), in the format internal; on: a copy, the document stays modified
-        Modified // counts as changed: what was restored
+        Save, // to text (a file), in the format internal; on: a copy, which changes nothing in the
+              // document; recovery: of the unsaved work
+        Modified, // counts as changed: what was restored
+        Password // text, from the next saving on; "" for none
     };
 
     enum KeyCode {
@@ -123,6 +125,7 @@ struct TextEdit
     int replaceStart = 0;
     int replaceLength = 0;
     bool dropComposed = false;
+    bool recovery = false;
     int key = 0; // KeyCode
     bool shift = false;
 

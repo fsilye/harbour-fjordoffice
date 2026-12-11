@@ -65,6 +65,9 @@ extern "C"
     // a format the engine can't write ("doc") and for PDF, XPS and DjVu files.
     int fo_save(const char *path, const char *extension, const char *tempDir);
 
+    // The password the document is saved with from now on; "" for none. It counts as changed then
+    void fo_set_password(const char *password);
+
     // Runs JavaScript in the document; returns its result if that is a string, until the next call
     const char *fo_execute(const char *script);
 

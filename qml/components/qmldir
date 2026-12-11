@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
 singleton FontScale 1.0 FontScale.qml
+ActionItem 1.0 ActionItem.qml
 DocumentDetails 1.0 DocumentDetails.qml
 DocumentIcon 1.0 DocumentIcon.qml
 DocumentItem 1.0 DocumentItem.qml

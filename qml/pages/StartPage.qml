@@ -11,9 +11,10 @@ Page {
     id: page
 
     property string pickedFile
+    property bool pickedNew
 
-    function openFile(path) {
-        pageStack.push(Qt.resolvedUrl("DocumentPage.qml"), { path: path })
+    function openFile(path, startEditing) {
+        pageStack.push(Qt.resolvedUrl("DocumentPage.qml"), { path: path, startEditing: !!startEditing })
     }
 
     objectName: "startPage"
@@ -25,7 +26,8 @@ Page {
         if (status === PageStatus.Active && pickedFile.length > 0) {
             var path = pickedFile
             pickedFile = ""
-            openFile(path)
+            openFile(path, pickedNew)
+            pickedNew = false
         }
     }
 
@@ -65,6 +67,21 @@ Page {
                 visible: recentFiles.count > 0
                 text: qsTr("Clear list")
                 onClicked: Remorse.popupAction(page, qsTr("List cleared"), function() { recentFiles.clear() })
+            }
+
+            MenuItem {
+                text: qsTr("New document")
+                onClicked: {
+                    var dialog = pageStack.push(Qt.resolvedUrl("NewDocumentDialog.qml"))
+                    dialog.accepted.connect(function() {
+                        if (dialog.path.length === 0) {
+                            Notices.show(qsTr("Can't make the document there"), Notice.Long)
+                            return
+                        }
+                        page.pickedNew = true
+                        page.pickedFile = dialog.path
+                    })
+                }
             }
 
             MenuItem {

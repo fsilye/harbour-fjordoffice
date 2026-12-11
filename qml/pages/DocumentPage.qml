@@ -69,6 +69,8 @@ Page {
     // Unsaved work from before, kept: asked about before the document opens
     property bool asking
     property bool restoring
+    // A new document: written in at once
+    property bool startEditing
 
     function open(password) {
         documentId = restoring ? openDocument.restore(path, password) : openDocument.open(path, password, encoding, delimiter)
@@ -122,6 +124,10 @@ Page {
     onReadyChanged: {
         if (ready)
             passwordRequest.clear()
+        if (ready && startEditing) {
+            startEditing = false
+            openDocument.editing = true
+        }
         // A page on its way out hears of the next document too
         if (ready && listed && status !== PageStatus.Inactive)
             recentFiles.add(path)
@@ -194,8 +200,12 @@ Page {
             visible: page.pages
 
             MenuItem {
-                text: qsTr("Details")
-                onClicked: pageStack.push(Qt.resolvedUrl("DetailsPage.qml"))
+                visible: page.ready
+                text: qsTr("File")
+                onClicked: {
+                    selection.finishWord()
+                    pageStack.push(Qt.resolvedUrl("FilePage.qml"))
+                }
             }
             MenuItem {
                 visible: openDocument.canEdit

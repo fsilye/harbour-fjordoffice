@@ -8,6 +8,7 @@
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QDebug>
@@ -244,7 +245,11 @@ void EngineWorker::edit(int id, const QVector<TextEdit> &edits)
             m_editing = edit.on;
         if (edit.action == TextEdit::Save) {
             m_composed.clear(); // saving finishes it
-            emit saved(m_id, edit.text, saveTo(edit.text, edit.internal, edit.on), edit.on);
+            emit saved(m_id, edit.text, saveTo(edit.text, edit.internal, edit.on), edit.on, edit.recovery);
+            continue;
+        }
+        if (edit.action == TextEdit::Password) {
+            m_engine.setPassword(edit.text.toUtf8().constData());
             continue;
         }
         const QByteArray result = m_engine.execute(edit.script(m_info.pages).constData());
@@ -276,6 +281,8 @@ SaveError EngineWorker::saveTo(const QString &path, const QString &format, bool 
         return SaveError::NoAccess;
     const QString temporary = folder + QStringLiteral("/.") + target.fileName() + QStringLiteral(".saving");
     QFile::remove(temporary);
+    // A copy changes nothing: the engine counts the document as saved after writing a file
+    const QByteArray before = m_engine.execute("JSON.stringify([Asc.editor.isDocumentModified(), !!eoEngine.passwordChanged])");
     QElapsedTimer time;
     time.start();
     const int result = m_engine.save(QFile::encodeName(temporary).constData(), format.toLatin1().constData(),
@@ -294,9 +301,14 @@ SaveError EngineWorker::saveTo(const QString &path, const QString &format, bool 
             qWarning() << "Can't save:" << result << m_engine.lastError();
         QFile::remove(temporary);
     }
-    // The engine counts it as saved when it has written the file
-    if (result == FO_OK && (copy || !done))
+    if (result == FO_OK && copy) {
+        const QJsonArray was = QJsonDocument::fromJson(before).array();
+        m_engine.execute(QStringLiteral("Asc.editor.SetDocumentModified(%1); eoEngine.passwordChanged = %2; \"\"")
+                         .arg(QLatin1String(was.at(0).toBool() ? "true" : "false"), QLatin1String(was.at(1).toBool() ? "true" : "false"))
+                         .toUtf8().constData());
+    } else if (result == FO_OK && !done) {
         m_engine.execute("Asc.editor.SetDocumentModified(true); \"\"");
+    }
     return error;
 }
 

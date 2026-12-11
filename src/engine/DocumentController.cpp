@@ -45,6 +45,7 @@ DocumentController::DocumentController(const EnginePaths &paths, QObject *parent
     : QObject(parent)
     , m_marker(paths.marker())
     , m_worker(new EngineWorker(paths))
+    , m_template(paths.install + QStringLiteral("/runtime/empty/new.docx"))
     , m_recovery(paths.data + QStringLiteral("/recovery"))
 {
     qRegisterMetaType<DocumentInfo>();
@@ -113,7 +114,9 @@ int DocumentController::open(const QString &path, const QString &password, int e
     text.delimiter = delimiter;
     if (!text.isValid())
         text = TextOptions();
-    return openFile(path, path, password, text);
+    const int id = openFile(path, path, password, text);
+    m_hasPassword = !password.isEmpty();
+    return id;
 }
 
 int DocumentController::restore(const QString &path, const QString &password)
@@ -123,6 +126,7 @@ int DocumentController::restore(const QString &path, const QString &password)
         return open(path, password);
     const int id = openFile(copy.copy, path, password, TextOptions());
     m_restoring = true;
+    m_hasPassword = !password.isEmpty();
     return id;
 }
 
@@ -352,7 +356,63 @@ void DocumentController::keepWork()
     edit.text = m_recovery.copyFor(m_path);
     edit.internal = Recovery::format();
     edit.on = true;
+    edit.recovery = true;
     ask(edit);
+}
+
+void DocumentController::saveCopy(const QString &folder, const QString &name, const QString &format)
+{
+    if (!canEdit() || name.trimmed().isEmpty())
+        return;
+    TextEdit edit;
+    edit.action = TextEdit::Save;
+    edit.internal = format.toLower();
+    edit.text = freeName(folder + QLatin1Char('/') + name.trimmed() + QLatin1Char('.') + edit.internal, edit.internal);
+    edit.on = true;
+    ask(edit);
+}
+
+void DocumentController::exportPdf()
+{
+    const QFileInfo file(m_path);
+    saveCopy(file.absolutePath(), file.completeBaseName(), QStringLiteral("pdf"));
+}
+
+bool DocumentController::canSetPassword() const
+{
+    const QString suffix = QFileInfo(m_path).suffix().toLower();
+    return canEdit() && (suffix == QLatin1String("docx") || suffix == QLatin1String("docm") || suffix == QLatin1String("dotx")
+                         || suffix == QLatin1String("dotm"));
+}
+
+void DocumentController::setPassword(const QString &password)
+{
+    if (!canSetPassword())
+        return;
+    TextEdit edit;
+    edit.action = TextEdit::Password;
+    edit.text = password;
+    ask(edit);
+    // Counted as a change, to be saved
+    m_changed = true;
+    if (!m_copyTimer.isActive())
+        m_copyTimer.start(CopyAfterMs);
+    if (m_hasPassword != !password.isEmpty()) {
+        m_hasPassword = !password.isEmpty();
+        emit changed();
+    }
+}
+
+QString DocumentController::newDocument(const QString &folder, const QString &name) const
+{
+    const QString trimmed = name.trimmed();
+    if (trimmed.isEmpty() || trimmed.contains(QLatin1Char('/')) || !QDir().mkpath(folder))
+        return QString();
+    const QString path = freeName(folder + QLatin1Char('/') + trimmed + QStringLiteral(".docx"), QStringLiteral("docx"));
+    if (!QFile::copy(m_template, path))
+        return QString();
+    QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadUser | QFileDevice::WriteUser);
+    return path;
 }
 
 void DocumentController::onCopyTimer()
@@ -383,11 +443,15 @@ QStringList DocumentController::recoveredFiles() const
     return paths;
 }
 
-void DocumentController::onSaved(int id, const QString &path, SaveError error, bool copy)
+void DocumentController::onSaved(int id, const QString &path, SaveError error, bool copy, bool recovery)
 {
-    if (copy) {
+    if (recovery) {
         if (error == SaveError::None && m_recovery.remember(m_copyingFor))
             emit recoveryChanged();
+        return;
+    }
+    if (copy) {
+        emit copySaved(int(error), QFileInfo(path).fileName());
         return;
     }
     const bool current = id == m_id;
