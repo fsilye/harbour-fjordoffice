@@ -42,6 +42,42 @@ namespace
         return "";
     })())";
 
+    // Before every letter of a sheet the engine sets the cell's font and then the one that stands in
+    // for it, and core finds and loads each of them again: most of the time a sheet takes to draw.
+    // So the font is set only when something is written, and only if it is another one. Each
+    // tile has graphics, and a font, of its own. Not for pages: text in shapes moves a little there.
+    const wchar_t KeepFonts[] = LR"((function () {
+        if (!Asc.editor.wb)
+            return "";
+        var create = AscCommon.CNativeGraphics.prototype.create;
+        AscCommon.CNativeGraphics.prototype.create = function () {
+            create.apply(this, arguments);
+            var native = this.Native, setFont = native["SetFont"];
+            var wanted = null, wantedKey = "", key = "";
+            native["SetFont"] = function (name, index, size, style) {
+                wanted = [name, index, size, style];
+                wantedKey = wanted.join("|");
+            };
+            ["FillText", "FillText2", "FillTextCode", "t", "t2", "tg",
+             "DrawStringASCII", "DrawStringASCII2", "GetFont"].forEach(function (name) {
+                var original = native[name];
+                native[name] = function () {
+                    if (wantedKey !== key) {
+                        setFont.apply(native, wanted);
+                        key = wantedKey;
+                    }
+                    return original.apply(native, arguments);
+                };
+            });
+            var font = native["font"];
+            native["font"] = function () {
+                wantedKey = key = "";
+                return font.apply(native, arguments);
+            };
+        };
+        return "";
+    })())";
+
     std::wstring wide(const char *text)
     {
         return std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(text);
@@ -88,8 +124,10 @@ int fo_open(const char *path, const char *tempDir, const char *password, const c
             return int(FO_ERROR);
         g_document = new eo::Document;
         const int opened = g_document->Open(wide(path), wide(tempDir), wide(password), eo::TextOptions(), wide(language));
-        if (opened == FO_OK)
+        if (opened == FO_OK) {
             g_document->Execute(LimitCurves);
+            g_document->Execute(KeepFonts);
+        }
         return opened;
     });
     if (cancelled && cancelled(context))

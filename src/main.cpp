@@ -6,6 +6,8 @@
 #include "engine/DocumentController.h"
 #include "platform/FileOpener.h"
 #include "view/DocumentView.h"
+#include "view/SheetHeadings.h"
+#include "view/SheetView.h"
 
 #include <QDateTime>
 #include <QFileInfo>
@@ -57,6 +59,8 @@ int main(int argc, char *argv[])
 
     qmlRegisterUncreatableType<DocumentController>("FjordOffice", 1, 0, "DocumentController", QString());
     qmlRegisterType<DocumentView>("FjordOffice", 1, 0, "DocumentView");
+    qmlRegisterType<SheetHeadings>("FjordOffice", 1, 0, "SheetHeadings");
+    qmlRegisterType<SheetView>("FjordOffice", 1, 0, "SheetView");
     const EnginePaths paths = enginePaths();
     DocumentController document(paths);
     RecentFiles recentFiles(paths.data + QStringLiteral("/recent.json"));

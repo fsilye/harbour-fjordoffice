@@ -30,12 +30,15 @@ add_executable(harbour-fjordoffice
     src/core/OpenError.cpp
     src/core/PageLayout.cpp
     src/core/RecentFiles.cpp
+    src/core/SheetLayout.cpp
     src/engine/Converter.cpp
     src/engine/DocumentController.cpp
     src/engine/EngineLibrary.cpp
     src/engine/EngineWorker.cpp
     src/platform/FileOpener.cpp
     src/view/DocumentView.cpp
+    src/view/SheetHeadings.cpp
+    src/view/SheetView.cpp
 )
 target_include_directories(harbour-fjordoffice PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src

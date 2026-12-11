@@ -3,6 +3,8 @@
 
 #include "EngineWorker.h"
 
+#include "core/SheetLayout.h"
+
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -88,7 +90,10 @@ void EngineWorker::open(int id, const QString &path)
     }
     m_id = id;
     QVector<int> changedPages; // nobody has seen any yet
+    m_info = DocumentInfo();
     m_info = readInfo(&changedPages);
+    if (m_info.isSpreadsheet() && m_info.sheet < 0)
+        switchTo(0);
     emit opened(id, m_info);
     if (!m_info.layoutPending)
         setMarker(QString());
@@ -110,6 +115,55 @@ void EngineWorker::close()
     setMarker(QString());
 }
 
+void EngineWorker::showSheet(int id, int sheet)
+{
+    if (id != m_id)
+        return;
+    if (sheet >= 0 && sheet < m_info.sheets.size() && sheet != m_info.sheet) {
+        m_tiles.clear(); // of the one that goes
+        setMarker(m_path);
+        switchTo(sheet);
+        setMarker(QString());
+    }
+    emit sheetShown(m_id, m_info);
+}
+
+void EngineWorker::switchTo(int sheet)
+{
+    m_engine.execute(QByteArray("eoEngine.setActiveSheet(" + QByteArray::number(m_info.sheets.at(sheet).index)
+                                + "); \"\"").constData());
+    m_info = readInfo(nullptr);
+}
+
+bool EngineWorker::canDraw(const TileKey &tile) const
+{
+    if (!m_info.isSpreadsheet())
+        return tile.page >= 0 && tile.page < m_info.pages.size();
+    // The engine knows only the sheet it shows; and its rows may have become higher
+    return tile.page >= 0 && tile.page == m_info.sheet && !m_info.columns.isEmpty() && !m_info.rows.isEmpty()
+            && tile.pageSize.height() == SheetLayout::height(m_info.columns, m_info.rows, tile.pageSize.width());
+}
+
+// The engine measures the text in rows only when it first draws them, and those whose height the
+// file doesn't tell may then become higher: everything below moves. So before. Returns whether.
+bool EngineWorker::measureRows(const TileKey &tile)
+{
+    SheetLayout layout;
+    layout.set(tile.page, m_info.columns, m_info.rows, tile.pageSize.width() / m_info.columns.last());
+    const QRect area = tile.rect();
+    const QString script = QStringLiteral(
+            "(function () { var sheet = Asc.editor.wb.getWorksheet(), end = sheet._getRowTop(%1);"
+            " sheet._prepareCellTextMetricsCache(new Asc.Range(0, %2, 0, %3));"
+            " return sheet._getRowTop(%1) === end ? \"\" : \"moved\"; })()")
+            .arg(layout.rowCount()).arg(layout.rowAt(area.top())).arg(layout.rowAt(area.bottom() + 1));
+    if (QByteArray(m_engine.execute(script.toLatin1().constData())) != "moved")
+        return false;
+    const DocumentInfo info = readInfo(nullptr);
+    const bool moved = info != m_info;
+    m_info = info;
+    return moved;
+}
+
 void EngineWorker::draw(int id, const QVector<TileKey> &tiles, int received)
 {
     if (id != m_id)
@@ -118,7 +172,7 @@ void EngineWorker::draw(int id, const QVector<TileKey> &tiles, int received)
         m_sent.removeFirst();
     m_tiles.clear();
     for (const TileKey &tile : tiles)
-        if (!m_sent.contains(tile) && tile.page >= 0 && tile.page < m_info.pages.size())
+        if (!m_sent.contains(tile) && canDraw(tile))
             m_tiles.append(tile);
     workOn();
 }
@@ -149,9 +203,16 @@ void EngineWorker::drawTile()
         setMarker(m_path);
     QElapsedTimer time;
     time.start();
+    if (m_info.isSpreadsheet() && measureRows(tile)) {
+        if (first)
+            setMarker(QString());
+        m_tiles.clear(); // for the sheet as it was
+        emit changed(m_id, m_info);
+        return;
+    }
     const QRect area = tile.rect();
     QImage image(area.size(), QImage::Format_RGB32);
-    if (image.isNull() || !m_engine.draw(tile.page, tile.pageSize.width(), tile.pageSize.height(),
+    if (image.isNull() || !m_engine.draw(m_info.isSpreadsheet() ? 0 : tile.page, tile.pageSize.width(), tile.pageSize.height(),
                                          area.x(), area.y(), area.width(), area.height(), image.bits()))
         image = QImage();
     if (first)
@@ -198,6 +259,10 @@ DocumentInfo EngineWorker::readInfo(QVector<int> *changedPages)
                                     " sizes.push(eoEngine.getPageWidth(i), eoEngine.getPageHeight(i));"
                                     " return JSON.stringify(sizes); })()"));
     info.readState(m_engine.execute("eoEngine.getState()"), changedPages);
+    if (info.columns.isEmpty() && info.rows.isEmpty() && info.sheet == m_info.sheet) {
+        info.columns = m_info.columns;
+        info.rows = m_info.rows;
+    }
     return info;
 }
 

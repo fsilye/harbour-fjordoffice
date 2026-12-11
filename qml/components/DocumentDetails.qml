@@ -43,7 +43,8 @@ Column {
     }
 
     DetailItem {
-        label: qsTr("Drawing a page")
+        label: openDocument.kind === DocumentController.Spreadsheet ? qsTr("Drawing a part of a sheet")
+                                                                   : qsTr("Drawing a page")
         visible: openDocument.longestDrawingTime > 0
         value: qsTr("%1 ms, at most %2 ms").arg(openDocument.drawingTime).arg(openDocument.longestDrawingTime)
     }

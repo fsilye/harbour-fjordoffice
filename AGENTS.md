@@ -16,7 +16,7 @@
 | Path | Contents |
 |---|---|
 | `src/` | The app's C++; `src/engine/` is what touches the engine |
-| `src/view/` | `DocumentView`, the item that shows the pages; `src/core/PageLayout` is where they are |
+| `src/view/` | `DocumentView`, the item that shows the pages, and `SheetView` with `SheetHeadings`, which show a spreadsheet's sheet; `src/core/PageLayout` and `SheetLayout` are where pages and cells are |
 | `src/platform/` | `FileOpener`, which receives documents from other apps |
 | `qml/` | `pages/`, `components/`, `cover/` |
 | `engine/` | `libfjordengine.so`: the engine behind a C interface (`engine_api.h`), its runtime folder, and the converter's process (`conversion.h`). Built on Linux, not in the Sailfish SDK |
@@ -37,13 +37,16 @@
 - Cancelling kills the converter. What comes after it, loading the document in JavaScript, can't be interrupted; its result is dropped. If that still runs when the app is closed, the process ends with `_exit()`.
 - `opening` in the app's data folder names the document until it is laid out; if it is there at the start, the app crashed.
 - Drawing: `DocumentView` asks for the tiles near the screen, the most urgent first, and each new list replaces the one before. The worker draws one at a time and looks for a new list in between. Drawing a small part of a page takes the engine nearly as long as all of it, so tiles are large (`TileKey::Edge`) and previews in low resolution gain nothing.
-- Zoom: `DocumentZoom` (no Silica, so that the tests load it) changes `DocumentView.zoom` and keeps the place under the fingers. While `zooming` only tiles of zoom 1 are drawn. Those stay under the sharp ones; tiles of other sizes are stretched, and go when the screen is sharp. `PinchArea`'s `pinch.active` works only with a target.
+- Zoom: `DocumentZoom` (no Silica, so that the tests load it) changes the `zoom` of a `DocumentView` or `SheetView` and keeps the place under the fingers. While `zooming` only a page's tiles of zoom 1 are drawn, and none of a sheet. Those stay under the sharp ones; tiles of other sizes are stretched, and go when the screen is sharp. `PinchArea`'s `pinch.active` works only with a target.
+- Spreadsheets: the engine shows one sheet at a time, as page 0, and a `TileKey` has the sheet's place in `DocumentInfo::sheets` as its page. `setCurrentSheet()` asks for another, `info().sheet` is the one that is there. Boundaries of columns and rows are in mm; everything uses the scale of the rounded width (`SheetLayout`), as the engine does, so that cells, headings and tiles meet.
+- A sheet's drawing time follows the number of cells, so its tiles are small (`TileKey::SheetEdge`). `KeepFonts` in `engine_api.cpp` makes it three times as fast; compare pictures before and after changing it. Text is measured the first time a row is drawn, 64 rows at a time, and rows without a height in the file may grow then: `EngineWorker::measureRows` does it before drawing and sends the new boundaries, and `SheetView` keeps the row at the top in place (`shifted`).
+- `SheetView` is as large as the screen and lies under a transparent Flickable (`Spreadsheet.qml`), which only says how far the sheet is scrolled: positions far down a sheet are too large for the graphics chip's numbers, and Silica's menu and scroll bars have to be above the cells.
 - Drawing can't be interrupted either. `LimitCurves` in `engine_api.cpp` stops the one case known to run forever.
 - The engine runs from a folder of links under `~/.local/share` (`engine/runtime_folder.h`), renewed when the build changes.
 
 ## Files
 
-- `RecentFiles` (QML: `recentFiles`) keeps the list in `recent.json` in the app's data folder, with the place in each document: `DocumentView.placeAt().y`, the page and the part down it. Only documents that did open get in, and the samples don't. `DocumentPlace` goes to the place and tells where it is; it has no Silica either.
+- `RecentFiles` (QML: `recentFiles`) keeps the list in `recent.json` in the app's data folder, with the place in each document: the page and the part down it (`DocumentView.placeAt().y`), or for a spreadsheet the sheet and the part down that. Only documents that did open get in, and the samples don't. `DocumentPlace` and, for sheets, `SheetPlace` go to the place and tell where it is; they have no Silica either.
 - Other apps: `MimeType` in the `.desktop` file, and `X-Maemo-Service`, `-Object-Path` and `-Method` name a D-Bus method that gets a list of addresses. Sailfish OS calls it for a tap on the icon too, with an empty list, and `ExecDBus` starts the app for it. The service has to be `<OrganizationName>.<ApplicationName>`: Sailjail allows no other. `tst_fileopener` calls it with the names in the `.desktop` file. A new kind of file belongs both there and in `DocumentInfo`.
 - Sailjail hides what is outside `Permissions`, so such a file seems not to exist. `checkFile()` says `NoAccess` for it; change the folders there together with `Permissions`.
 

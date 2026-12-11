@@ -34,6 +34,7 @@ DocumentController::DocumentController(const EnginePaths &paths, QObject *parent
     connect(m_worker, &EngineWorker::opening, this, &DocumentController::onOpening);
     connect(m_worker, &EngineWorker::opened, this, &DocumentController::onOpened);
     connect(m_worker, &EngineWorker::changed, this, &DocumentController::onChanged);
+    connect(m_worker, &EngineWorker::sheetShown, this, &DocumentController::onSheetShown);
     connect(m_worker, &EngineWorker::pagesChanged, this, &DocumentController::onPagesChanged);
     connect(m_worker, &EngineWorker::tileDrawn, this, &DocumentController::onTileDrawn);
     connect(m_worker, &EngineWorker::failed, this, &DocumentController::onFailed);
@@ -92,6 +93,11 @@ void DocumentController::reset(State state)
     m_kind = Unknown;
     m_fileName.clear();
     m_info = DocumentInfo();
+    m_askedSheet = -1;
+    if (m_sheet != -1) {
+        m_sheet = -1;
+        emit currentSheetChanged();
+    }
     m_openingTime = 0;
     m_layoutTime = 0;
     m_tilesReceived = 0;
@@ -104,6 +110,32 @@ void DocumentController::draw(const QVector<TileKey> &tiles)
     if (m_state == Ready)
         QMetaObject::invokeMethod(m_worker, "draw", Qt::QueuedConnection, Q_ARG(int, m_id),
                                   Q_ARG(QVector<TileKey>, tiles), Q_ARG(int, m_tilesReceived));
+}
+
+QStringList DocumentController::sheetNames() const
+{
+    QStringList names;
+    for (const DocumentInfo::Sheet &sheet : m_info.sheets)
+        names.append(sheet.name);
+    return names;
+}
+
+void DocumentController::setCurrentSheet(int sheet)
+{
+    if (sheet == m_sheet || sheet < 0 || sheet >= m_info.sheets.size())
+        return;
+    m_sheet = sheet;
+    askForSheet();
+    emit currentSheetChanged();
+}
+
+// One at a time: a large sheet takes a while, and only the last one asked for matters
+void DocumentController::askForSheet()
+{
+    if (m_askedSheet >= 0 || m_sheet == m_info.sheet)
+        return;
+    m_askedSheet = m_sheet;
+    QMetaObject::invokeMethod(m_worker, "showSheet", Qt::QueuedConnection, Q_ARG(int, m_id), Q_ARG(int, m_sheet));
 }
 
 int DocumentController::peakMemory()
@@ -141,17 +173,37 @@ void DocumentController::onChanged(int id, const DocumentInfo &info)
         setInfo(info);
 }
 
+void DocumentController::onSheetShown(int id, const DocumentInfo &info)
+{
+    if (id != m_id)
+        return;
+    const int asked = m_askedSheet;
+    m_askedSheet = -1;
+    const bool other = m_sheet == asked && info.sheet != asked;
+    if (other) // the engine couldn't
+        m_sheet = info.sheet;
+    setInfo(info);
+    askForSheet(); // if another was asked for since
+    if (other)
+        emit currentSheetChanged();
+}
+
 void DocumentController::setInfo(const DocumentInfo &info)
 {
     m_info = info;
     // The name may say something else
-    if (info.pages.isEmpty() && info.pageCount > 0)
+    if (info.isSpreadsheet())
         m_kind = Spreadsheet;
     else if (m_kind == Spreadsheet)
         m_kind = Text;
     if (!info.layoutPending && m_layoutTime == 0)
         m_layoutTime = int(m_time.elapsed());
+    const bool first = m_sheet < 0 && info.sheet >= 0;
+    if (first)
+        m_sheet = info.sheet;
     emit changed();
+    if (first)
+        emit currentSheetChanged();
 }
 
 void DocumentController::onPagesChanged(int id, const QVector<int> &pages)

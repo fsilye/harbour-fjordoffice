@@ -47,6 +47,8 @@ public slots:
     // id names the request in the signals
     void open(int id, const QString &path);
     void close();
+    // sheet: a place in DocumentInfo::sheets. sheetShown() follows, if that document is open
+    void showSheet(int id, int sheet);
     // The tiles to draw now, the most urgent first, instead of those asked for before. received:
     // how many tileDrawn() of this document had arrived when this was asked
     void draw(int id, const QVector<TileKey> &tiles, int received);
@@ -55,6 +57,8 @@ signals:
     void opening(int id);   // the engine has started
     void opened(int id, const DocumentInfo &info);
     void changed(int id, const DocumentInfo &info);
+    // The answer to showSheet(), with the sheet that is there now
+    void sheetShown(int id, const DocumentInfo &info);
     // Those pages look different now; tiles drawn before this are old
     void pagesChanged(int id, const QVector<int> &pages);
     // A null image: the engine can't draw it
@@ -68,6 +72,9 @@ private slots:
 private:
     bool start(QString *error);
     DocumentInfo readInfo(QVector<int> *changedPages);
+    void switchTo(int sheet);
+    bool canDraw(const TileKey &tile) const;
+    bool measureRows(const TileKey &tile);
     void drawTile();
     void layOut();
     void workOn();

@@ -1,3 +1,12 @@
+* Fri Dec 11 2026 Frank Paul Silye 0.10-1
+- Spreadsheets are shown: scroll both ways with the columns' letters and the
+  rows' numbers in place, and switch between sheets with the tabs at the
+  bottom. Frozen rows and columns stay in place. Hidden sheets aren't listed.
+- Zoom a sheet with two fingers, in and out, or with a double tap.
+- A spreadsheet opens on the sheet, and at the place, where it was left.
+- Sheets are drawn about three times as fast as the document engine did.
+- A large spreadsheet is among the samples.
+
 * Fri Dec 11 2026 Frank Paul Silye 0.9.1-1
 - The source archive beside the app is complete: it also has the libraries
   inside the document engine, such as DjVuLibre, libheif and V8, and the fonts.

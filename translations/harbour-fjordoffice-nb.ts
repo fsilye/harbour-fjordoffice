@@ -46,6 +46,10 @@
         <translation>Alle sider etter</translation>
     </message>
     <message>
+        <source>Drawing a part of a sheet</source>
+        <translation>Tegne en del av et ark</translation>
+    </message>
+    <message>
         <source>Drawing a page</source>
         <translation>Tegne en side</translation>
     </message>
@@ -63,6 +67,13 @@
     </message>
 </context>
 <context>
+    <name>Spreadsheet</name>
+    <message>
+        <source>Details</source>
+        <translation>Detaljer</translation>
+    </message>
+</context>
+<context>
     <name>AboutPage</name>
     <message>
         <source>About</source>
@@ -73,8 +84,8 @@
         <translation>Versjon %1</translation>
     </message>
     <message>
-        <source>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version shows documents, but not spreadsheets yet, and can't edit.</source>
-        <translation>Tekstdokumenter, regneark, presentasjoner og PDF-er på Sailfish OS. Denne tidlige versjonen viser dokumenter, men ikke regneark ennå, og kan ikke redigere.</translation>
+        <source>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version shows documents, but can't edit yet.</source>
+        <translation>Tekstdokumenter, regneark, presentasjoner og PDF-er på Sailfish OS. Denne tidlige versjonen viser dokumenter, men kan ikke redigere ennå.</translation>
     </message>
     <message>
         <source>Based on ONLYOFFICE</source>
@@ -211,10 +222,6 @@
         <translation>Detaljer</translation>
     </message>
     <message>
-        <source>The spreadsheet is open. This version can't show spreadsheets yet.</source>
-        <translation>Regnearket er åpent. Denne versjonen kan ikke vise regneark ennå.</translation>
-    </message>
-    <message>
         <source>%1 / %2</source>
         <translation>%1 / %2</translation>
     </message>
@@ -295,6 +302,10 @@
     <message>
         <source>Spreadsheet</source>
         <translation>Regneark</translation>
+    </message>
+    <message>
+        <source>Large spreadsheet</source>
+        <translation>Stort regneark</translation>
     </message>
     <message>
         <source>Presentation</source>

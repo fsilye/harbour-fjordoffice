@@ -1,5 +1,15 @@
 # Measurements on the phone
 
+## Version 0.10, 11 December 2026
+
+Not on the phone yet. On the laptop, a sheet of 28 columns, at 7.5 pixels per mm:
+
+| | 5 000 rows | 50 000 rows |
+|---|---|---|
+| Opened in | 1.2 s | 3.7 s |
+| A tile of 512 × 512 pixels, drawn before | 7 ms (22 ms without `KeepFonts`) | the same |
+| The first tile among 64 rows never shown | 70 to 170 ms | not measured |
+
 ## Version 0.7, 11 December 2026
 
 The 94 pages of the long text document scroll smoothly, with the page number. Not noted yet: "Drawing a page" and "Memory, at most" from the app's details.

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /*!
-    DocumentZoom - zooms a DocumentView in a Flickable: with two fingers, which hold on to the place
+    DocumentZoom - zooms a DocumentView or a SheetView in a Flickable: with two fingers, which hold on to the place
     under them, and with a double tap, in to that place and out again. Place it in the Flickable,
     as large as the contents and below them.
 
@@ -15,7 +15,11 @@ PinchArea {
 
     property Flickable flickable
     property Item view
+    // Where in the contents the pages or cells start
+    property real leftMargin: 0
+    property real topMargin: view.y
 
+    property real minimumZoom: 1
     property real maximumZoom: 5
     property real tapZoom: 2.5
 
@@ -35,12 +39,12 @@ PinchArea {
     // Puts that place of the document at that point of the screen, as far as its ends allow
     function _show(place, x, y) {
         var point = view.pointOf(place)
-        flickable.contentX = _bound(0, point.x - x, flickable.contentWidth - flickable.width)
-        flickable.contentY = _bound(0, view.y + point.y - y, flickable.contentHeight - flickable.height)
+        flickable.contentX = _bound(0, leftMargin + point.x - x, flickable.contentWidth - flickable.width)
+        flickable.contentY = _bound(0, topMargin + point.y - y, flickable.contentHeight - flickable.height)
     }
 
     function _placeAt(x, y) {
-        return view.placeAt(flickable.contentX + x, Math.max(0, flickable.contentY + y - view.y))
+        return view.placeAt(Math.max(0, flickable.contentX + x - leftMargin), Math.max(0, flickable.contentY + y - topMargin))
     }
 
     onPinchStarted: {
@@ -52,7 +56,7 @@ PinchArea {
     }
     onPinchUpdated: {
         var at = mapToItem(flickable, pinch.center.x, pinch.center.y)
-        view.zoom = Math.max(1, Math.min(_startZoom * pinch.scale, maximumZoom))
+        view.zoom = Math.max(minimumZoom, Math.min(_startZoom * pinch.scale, maximumZoom))
         _show(_place, at.x, at.y)
     }
 
@@ -106,14 +110,15 @@ PinchArea {
         value: area.zooming
     }
 
-    // The phone was turned
+    // The phone was turned, and the pages have another width
     Connections {
         target: area.view
+        ignoreUnknownSignals: true // a SheetView stays as it is
         onMoved: {
             area.flickable.contentX = area._bound(0, point.x, area.flickable.contentWidth - area.flickable.width)
             // What is above the pages stays where it is
-            if (area.flickable.contentY > area.view.y)
-                area.flickable.contentY = Math.round(area.view.y + point.y)
+            if (area.flickable.contentY > area.topMargin)
+                area.flickable.contentY = Math.round(area.topMargin + point.y)
         }
     }
 }

@@ -46,6 +46,10 @@
         <translation>All pages after</translation>
     </message>
     <message>
+        <source>Drawing a part of a sheet</source>
+        <translation>Drawing a part of a sheet</translation>
+    </message>
+    <message>
         <source>Drawing a page</source>
         <translation>Drawing a page</translation>
     </message>
@@ -63,6 +67,13 @@
     </message>
 </context>
 <context>
+    <name>Spreadsheet</name>
+    <message>
+        <source>Details</source>
+        <translation>Details</translation>
+    </message>
+</context>
+<context>
     <name>AboutPage</name>
     <message>
         <source>About</source>
@@ -73,8 +84,8 @@
         <translation>Version %1</translation>
     </message>
     <message>
-        <source>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version shows documents, but not spreadsheets yet, and can't edit.</source>
-        <translation>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version shows documents, but not spreadsheets yet, and can't edit.</translation>
+        <source>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version shows documents, but can't edit yet.</source>
+        <translation>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version shows documents, but can't edit yet.</translation>
     </message>
     <message>
         <source>Based on ONLYOFFICE</source>
@@ -211,10 +222,6 @@
         <translation>Details</translation>
     </message>
     <message>
-        <source>The spreadsheet is open. This version can't show spreadsheets yet.</source>
-        <translation>The spreadsheet is open. This version can't show spreadsheets yet.</translation>
-    </message>
-    <message>
         <source>%1 / %2</source>
         <translation>%1 / %2</translation>
     </message>
@@ -295,6 +302,10 @@
     <message>
         <source>Spreadsheet</source>
         <translation>Spreadsheet</translation>
+    </message>
+    <message>
+        <source>Large spreadsheet</source>
+        <translation>Large spreadsheet</translation>
     </message>
     <message>
         <source>Presentation</source>

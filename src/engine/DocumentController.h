@@ -21,6 +21,8 @@ class DocumentController : public QObject
     Q_PROPERTY(QString fileName READ fileName NOTIFY changed)
     Q_PROPERTY(int pageCount READ pageCount NOTIFY changed)
     Q_PROPERTY(QSizeF pageSize READ pageSize NOTIFY changed)
+    Q_PROPERTY(QStringList sheetNames READ sheetNames NOTIFY changed)
+    Q_PROPERTY(int currentSheet READ currentSheet WRITE setCurrentSheet NOTIFY currentSheetChanged)
     Q_PROPERTY(bool layoutPending READ layoutPending NOTIFY changed)
     Q_PROPERTY(int openingTime READ openingTime NOTIFY changed)
     Q_PROPERTY(int layoutTime READ layoutTime NOTIFY changed)
@@ -73,6 +75,12 @@ public:
     int pageCount() const { return m_info.pageCount; }
     QSizeF pageSize() const { return m_info.pages.value(0); }
     const QVector<QSizeF> &pages() const { return m_info.pages; }
+    const DocumentInfo &info() const { return m_info; }
+    // Of the sheets that aren't hidden
+    QStringList sheetNames() const;
+    // The one asked for, a place in that list; info().sheet is the one that is there. -1: none
+    int currentSheet() const { return m_sheet; }
+    void setCurrentSheet(int sheet);
     bool layoutPending() const { return m_info.layoutPending; }
     // In ms: until the first pages were there, and until all were; 0 before that
     int openingTime() const { return m_openingTime; }
@@ -103,8 +111,9 @@ public:
 
 signals:
     void changed();
+    void currentSheetChanged();
     void tilesDrawn();
-    // For DocumentView
+    // For DocumentView and SheetView
     void pagesChanged(const QVector<int> &pages);
     void tileDrawn(const TileKey &tile, const QImage &image);
 
@@ -112,6 +121,7 @@ private slots:
     void onOpening(int id);
     void onOpened(int id, const DocumentInfo &info);
     void onChanged(int id, const DocumentInfo &info);
+    void onSheetShown(int id, const DocumentInfo &info);
     void onPagesChanged(int id, const QVector<int> &pages);
     void onTileDrawn(int id, const TileKey &tile, const QImage &image, int ms);
     void onFailed(int id, OpenError error, const QString &details);
@@ -119,6 +129,7 @@ private slots:
 private:
     void reset(State state);
     void setInfo(const DocumentInfo &info);
+    void askForSheet();
 
     const QString m_marker;
     QThread m_thread;
@@ -132,6 +143,8 @@ private:
     QString m_fileName;
     QString m_crashedFile;
     DocumentInfo m_info;
+    int m_sheet = -1;
+    int m_askedSheet = -1; // the worker is switching to it
     QElapsedTimer m_time;
     int m_tilesReceived = 0;
     int m_drawingTime = 0; // of all

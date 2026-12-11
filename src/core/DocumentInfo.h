@@ -22,9 +22,25 @@ struct DocumentInfo
         Pdf
     };
 
+    struct Sheet {
+        QString name;
+        int index; // among all of them, hidden ones too: the engine's number for it
+    };
+
     int pageCount = 0;         // sheets that aren't hidden, for a spreadsheet
     QVector<QSizeF> pages;     // the size of each page or slide, in mm; none for a spreadsheet
     bool layoutPending = false; // pages are still being laid out, and pageCount grows
+    // Only for a spreadsheet: those that aren't hidden, and the one the engine shows, a place in that
+    // list (-1: a hidden one)
+    QVector<Sheet> sheets;
+    int sheet = -1;
+    // Of the sheet shown: where each column and row starts and, last, where the last one ends, in mm
+    QVector<double> columns;
+    QVector<double> rows;
+    int frozenColumns = 0; // these stay in place when the sheet is scrolled
+    int frozenRows = 0;
+
+    bool isSpreadsheet() const { return !sheets.isEmpty(); }
 
     static Kind kindOf(const QString &fileName);
     // "*.docx" and so on, of every kind
@@ -34,12 +50,20 @@ struct DocumentInfo
     void readPages(const QByteArray &json);
     // Takes what it needs of the engine's state (eoEngine.getState(), JSON). Returns false, and
     // changes nothing, if that isn't a state. changedPages, if given: adds those to draw again.
+    // The engine leaves out columns and rows when they are as the last time; they are empty then.
     bool readState(const QByteArray &json, QVector<int> *changedPages = nullptr);
 };
 
+inline bool operator==(const DocumentInfo::Sheet &a, const DocumentInfo::Sheet &b)
+{
+    return a.index == b.index && a.name == b.name;
+}
+
 inline bool operator==(const DocumentInfo &a, const DocumentInfo &b)
 {
-    return a.pageCount == b.pageCount && a.pages == b.pages && a.layoutPending == b.layoutPending;
+    return a.pageCount == b.pageCount && a.pages == b.pages && a.layoutPending == b.layoutPending
+            && a.sheets == b.sheets && a.sheet == b.sheet && a.columns == b.columns && a.rows == b.rows
+            && a.frozenColumns == b.frozenColumns && a.frozenRows == b.frozenRows;
 }
 
 inline bool operator!=(const DocumentInfo &a, const DocumentInfo &b)

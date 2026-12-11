@@ -71,8 +71,8 @@ QVector<TileKey> PageLayout::tiles(const QRectF &area, const PageLayout &drawn) 
         TileKey key;
         key.page = index;
         key.pageSize = drawn.m_pages.at(index).size();
-        for (key.row = 0; key.row * TileKey::Edge < key.pageSize.height(); ++key.row) {
-            for (key.column = 0; key.column * TileKey::Edge < key.pageSize.width(); ++key.column)
+        for (key.row = 0; key.row * key.edge < key.pageSize.height(); ++key.row) {
+            for (key.column = 0; key.column * key.edge < key.pageSize.width(); ++key.column)
                 if (tileRect(key).intersects(area))
                     result.append(key);
             key.column = 0;

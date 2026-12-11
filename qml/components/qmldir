@@ -8,3 +8,5 @@ DocumentItem 1.0 DocumentItem.qml
 DocumentPlace 1.0 DocumentPlace.qml
 DocumentZoom 1.0 DocumentZoom.qml
 ParagraphLabel 1.0 ParagraphLabel.qml
+SheetPlace 1.0 SheetPlace.qml
+Spreadsheet 1.0 Spreadsheet.qml

@@ -12,6 +12,7 @@ Page {
         "sample.docx": qsTr("Text document"),
         "long.docx": qsTr("Long text document"),
         "sample.xlsx": qsTr("Spreadsheet"),
+        "large.xlsx": qsTr("Large spreadsheet"),
         "sample.pptx": qsTr("Presentation"),
         "sample.pdf": qsTr("PDF"),
         "damaged.docx": qsTr("Damaged document"),
@@ -28,6 +29,7 @@ Page {
         ListElement { file: "sample.docx"; kind: "text"; difficult: false }
         ListElement { file: "long.docx"; kind: "text"; difficult: false }
         ListElement { file: "sample.xlsx"; kind: "spreadsheet"; difficult: false }
+        ListElement { file: "large.xlsx"; kind: "spreadsheet"; difficult: false }
         ListElement { file: "sample.pptx"; kind: "presentation"; difficult: false }
         ListElement { file: "sample.pdf"; kind: "pdf"; difficult: false }
         ListElement { file: "damaged.docx"; kind: "text"; difficult: true }

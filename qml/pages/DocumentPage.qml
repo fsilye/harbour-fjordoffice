@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Frank Paul Silye
 // SPDX-License-Identifier: AGPL-3.0-only
 
-// An open document: its pages below each other. Spreadsheets come in version 0.10; until then their details.
+// An open document: its pages below each other, or a spreadsheet's cells.
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import FjordOffice 1.0
@@ -54,16 +54,23 @@ Page {
     // Where a zoomed page can still be moved to the right, a swipe does that instead of going back
     property bool atLeftEdge: true
 
+    function savePlace() {
+        place.save()
+        if (sheets.item)
+            sheets.item.save()
+    }
+
     function updateLeftEdge() {
         atLeftEdge = flickable.contentX <= 0
     }
 
     allowedOrientations: Orientation.All
-    backNavigation: !zoom.zooming && (!zoom.zoomed || atLeftEdge)
+    backNavigation: sheets.item ? !sheets.item.zooming && sheets.item.atLeftEdge
+                                : !zoom.zooming && (!zoom.zoomed || atLeftEdge)
 
     Component.onCompleted: documentId = openDocument.open(path)
     Component.onDestruction: openDocument.close(documentId)
-    onStatusChanged: if (status === PageStatus.Deactivating) place.save()
+    onStatusChanged: if (status === PageStatus.Deactivating) savePlace()
     onReadyChanged: {
         // A page on its way out hears of the next document too
         if (ready && listed && status !== PageStatus.Inactive)
@@ -85,13 +92,14 @@ Page {
     // The app may be closed from there
     Connections {
         target: Qt.application
-        onActiveChanged: if (!Qt.application.active) place.save()
+        onActiveChanged: if (!Qt.application.active) page.savePlace()
     }
 
     SilicaFlickable {
         id: flickable
 
         anchors.fill: parent
+        visible: !sheets.active
         contentWidth: page.ready && !page.spreadsheet ? Math.max(width, view.width) : width
         contentHeight: content.height
         // Both fingers have to reach the zoom
@@ -127,19 +135,6 @@ Page {
                 title: openDocument.fileName
             }
 
-            DocumentDetails {
-                width: flickable.width
-                visible: page.ready && page.spreadsheet
-            }
-
-            ParagraphLabel {
-                visible: page.ready && page.spreadsheet
-                width: flickable.width - 2 * Theme.horizontalPageMargin
-                color: Theme.secondaryHighlightColor
-                font.pixelSize: Theme.fontSizeSmall
-                text: qsTr("The spreadsheet is open. This version can't show spreadsheets yet.")
-            }
-
             DocumentView {
                 id: view
 
@@ -160,6 +155,18 @@ Page {
 
         VerticalScrollDecorator {}
         HorizontalScrollDecorator {}
+    }
+
+    Loader {
+        id: sheets
+
+        anchors.fill: parent
+        active: page.ready && page.spreadsheet
+        sourceComponent: Spreadsheet {
+            topInset: page.orientation === Orientation.Portrait ? Screen.topCutout.height : 0
+            onLeft: if (page.listed) recentFiles.setPlace(page.path, at)
+            Component.onCompleted: start = page.listed ? recentFiles.place(page.path) : 0
+        }
     }
 
     // Where in the document this is, while it is scrolled

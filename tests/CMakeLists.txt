@@ -22,12 +22,15 @@ add_library(app STATIC
     ${APP}/src/core/OpenError.cpp
     ${APP}/src/core/PageLayout.cpp
     ${APP}/src/core/RecentFiles.cpp ${APP}/src/core/RecentFiles.h
+    ${APP}/src/core/SheetLayout.cpp
     ${APP}/src/engine/Converter.cpp
     ${APP}/src/engine/DocumentController.cpp ${APP}/src/engine/DocumentController.h
     ${APP}/src/engine/EngineLibrary.cpp
     ${APP}/src/engine/EngineWorker.cpp ${APP}/src/engine/EngineWorker.h
     ${APP}/src/platform/FileOpener.cpp ${APP}/src/platform/FileOpener.h
     ${APP}/src/view/DocumentView.cpp ${APP}/src/view/DocumentView.h
+    ${APP}/src/view/SheetHeadings.cpp ${APP}/src/view/SheetHeadings.h
+    ${APP}/src/view/SheetView.cpp ${APP}/src/view/SheetView.h
 )
 target_include_directories(app PUBLIC ${APP}/src ${APP}/engine)
 target_compile_definitions(app PUBLIC QT_NO_CAST_FROM_ASCII)
@@ -39,7 +42,7 @@ add_executable(converter converter.cpp)
 target_link_libraries(converter app)
 target_compile_definitions(converter PRIVATE PAYLOAD_DIR="${PAYLOAD_DIR}")
 
-foreach(test documentinfo pagelayout recentfiles fileopener document documentview badfiles)
+foreach(test documentinfo pagelayout sheetlayout recentfiles fileopener document documentview sheetview badfiles)
     add_executable(tst_${test} tst_${test}.cpp)
     target_link_libraries(tst_${test} app Qt5::Test)
     target_compile_definitions(tst_${test} PRIVATE

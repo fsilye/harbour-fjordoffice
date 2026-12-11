@@ -13,10 +13,10 @@
 #include <QSizeF>
 #include <QVector>
 
-// A part of a page drawn at a size. All it takes to draw it, so one of another size is another tile.
+// A part of a page or sheet drawn at a size. All it takes to draw it, so one of another size is another tile.
 struct TileKey
 {
-    int page = -1;
+    int page = -1; // or the sheet, as in DocumentInfo::sheets
     QSize pageSize; // of the whole page, in pixels
     int column = 0;
     int row = 0;
@@ -24,18 +24,21 @@ struct TileKey
     // The engine takes nearly as long for a part of a page as for all of it, so tiles are large: a
     // page as wide as the phone is one tile. What limits them is copying them to the graphics chip
     static const int Edge = 1536;
+    // A sheet takes as long as it has cells in the tile, so small ones are there sooner
+    static const int SheetEdge = 512;
+    int edge = Edge;
 
     // In the page's pixels; the last column and row are smaller
     QRect rect() const
     {
-        const QPoint corner(column * Edge, row * Edge);
-        return QRect(corner, QSize(Edge, Edge)).intersected(QRect(QPoint(), pageSize));
+        const QPoint corner(column * edge, row * edge);
+        return QRect(corner, QSize(edge, edge)).intersected(QRect(QPoint(), pageSize));
     }
 };
 
 inline bool operator==(const TileKey &a, const TileKey &b)
 {
-    return a.page == b.page && a.pageSize == b.pageSize && a.column == b.column && a.row == b.row;
+    return a.page == b.page && a.pageSize == b.pageSize && a.edge == b.edge && a.column == b.column && a.row == b.row;
 }
 
 inline bool operator!=(const TileKey &a, const TileKey &b) { return !(a == b); }

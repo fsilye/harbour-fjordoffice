@@ -39,6 +39,28 @@ private slots:
                                "{\"name\": \"A\", \"hidden\": false}, {\"name\": \"B\", \"hidden\": true},"
                                "{\"name\": \"C\", \"hidden\": false}]}}"));
         QCOMPARE(info.pageCount, 2);
+        QVERIFY(info.isSpreadsheet());
+        QCOMPARE(info.sheets.at(1).name, QStringLiteral("C"));
+        QCOMPARE(info.sheets.at(1).index, 2);
+        QCOMPARE(info.sheet, -1); // it doesn't say
+    }
+
+    void sheetShown()
+    {
+        const QByteArray state("{\"layoutPending\": false, \"sheet\": {\"active\": 2, \"frozenCol\": 1, \"frozenRow\": 3,"
+                               "\"sheets\": [{\"name\": \"A\", \"hidden\": true}, {\"name\": \"B\"}, {\"name\": \"C\"}]%1}}");
+        DocumentInfo info;
+        QVERIFY(info.readState(QByteArray(state).replace("%1", ", \"geometry\": {\"cols\": [0, 10.5, 10.5, 30], \"rows\": [0, 5]}")));
+        QCOMPARE(info.sheet, 1);
+        QCOMPARE(info.columns, (QVector<double>{0, 10.5, 10.5, 30})); // a hidden column
+        QCOMPARE(info.rows, (QVector<double>{0, 5}));
+        QCOMPARE(info.frozenColumns, 1);
+        QCOMPARE(info.frozenRows, 3);
+        // As before, or nothing that can be used
+        for (const char *geometry : {"", ", \"geometry\": {\"cols\": [0, 9, 5], \"rows\": [0]}", ", \"geometry\": {\"cols\": [0, 0], \"rows\": \"x\"}"}) {
+            QVERIFY(info.readState(QByteArray(state).replace("%1", geometry)));
+            QVERIFY(info.columns.isEmpty() && info.rows.isEmpty());
+        }
     }
 
     void pageSizes()
