@@ -37,6 +37,10 @@ extern "C"
                 bool (*cancelled)(void *context), void *context);
     void fo_close();
 
+    // Whether the file has finished pages: PDF, XPS or DjVu. There is no JavaScript then, and nothing
+    // is laid out; only these have fo_contents() and fo_links()
+    int fo_finished_pages();
+
     int fo_page_count();
     // In millimetres; 0 x 0 for a page that isn't there
     void fo_page_size(int page, double *width, double *height);
@@ -44,6 +48,14 @@ extern "C"
     // Draws a part (x, y, width, height) of a page that is pageWidth x pageHeight pixels as a whole.
     // pixels: 4 bytes each, blue first, no padding between rows. Returns 1, or 0 if it can't
     int fo_draw(int page, int pageWidth, int pageHeight, int x, int y, int width, int height, unsigned char *pixels);
+
+    // The file's contents list (bookmarks), a line for each entry, with tabs between: its level from 1,
+    // the page from 0, how far down the page in mm, and the title. Until the next call, as the next two
+    const char *fo_contents();
+
+    // The links on a page: left, top, width and height of its area in mm, the page it leads to from 0
+    // (-1: none) and how far down that one, and the address if it leads out of the file
+    const char *fo_links(int page);
 
     // Runs JavaScript in the document; returns its result if that is a string, until the next call
     const char *fo_execute(const char *script);

@@ -30,7 +30,8 @@ namespace
         case DocumentInfo::Text: return QStringLiteral("text");
         case DocumentInfo::Spreadsheet: return QStringLiteral("spreadsheet");
         case DocumentInfo::Presentation: return QStringLiteral("presentation");
-        case DocumentInfo::Pdf: return QStringLiteral("pdf");
+        case DocumentInfo::Pdf:
+            return path.endsWith(QLatin1String(".pdf"), Qt::CaseInsensitive) ? QStringLiteral("pdf") : QStringLiteral("pages");
         case DocumentInfo::Unknown: break;
         }
         return QString();

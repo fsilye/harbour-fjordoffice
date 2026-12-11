@@ -48,7 +48,7 @@ Page {
         case DocumentController.NoSpace: return qsTr("Delete something you don't need, and try again.")
         case DocumentController.NeedsPassword: return qsTr("This version can't open it yet.")
         case DocumentController.Protected: return qsTr("FjordOffice doesn't know this kind of protection.")
-        case DocumentController.Unsupported: return qsTr("FjordOffice opens text documents, spreadsheets, presentations and PDFs.")
+        case DocumentController.Unsupported: return qsTr("FjordOffice opens text documents, spreadsheets, presentations, and PDF, XPS and DjVu files.")
         case DocumentController.TooLarge: return qsTr("It is very large, or damaged.")
         default: return qsTr("It is damaged, or isn't the kind of file its name says.")
         }
@@ -61,6 +61,11 @@ Page {
         place.save()
         if (sheets.item)
             sheets.item.save()
+    }
+
+    function openContents() {
+        var contents = pageStack.push(Qt.resolvedUrl("ContentsPage.qml"), { place: place.place() })
+        contents.chosen.connect(place.go)
     }
 
     function updateLeftEdge() {
@@ -88,9 +93,24 @@ Page {
         view: view
         document: openDocument
         ready: page.pages && page.status !== PageStatus.Inactive
+        topInset: Theme.paddingLarge + (page.orientation === Orientation.Portrait ? Screen.topCutout.height : 0)
         onArrived: numberStays.restart()
         onLeft: if (page.listed) recentFiles.setPlace(page.path, at)
         Component.onCompleted: start = page.listed ? recentFiles.place(page.path) : 0
+    }
+
+    Connections {
+        target: openDocument
+        onLinkFound: {
+            // The user may have gone on since the tap
+            if (!page.pages || page.status !== PageStatus.Active)
+                return
+            link.show(pageNumber, area)
+            if (address)
+                pageStack.push(Qt.resolvedUrl("LinkDialog.qml"), { address: address })
+            else
+                place.go(goal)
+        }
     }
 
     // The app may be closed from there
@@ -117,6 +137,11 @@ Page {
                 text: qsTr("Details")
                 onClicked: pageStack.push(Qt.resolvedUrl("DetailsPage.qml"))
             }
+            MenuItem {
+                visible: openDocument.pageCount > 1
+                text: openDocument.contents.length > 0 ? qsTr("Contents") : qsTr("Go to page")
+                onClicked: page.openContents()
+            }
         }
 
         DocumentZoom {
@@ -128,6 +153,11 @@ Page {
             flickable: flickable
             view: view
             onZoomingChanged: page.updateLeftEdge()
+            onTapped: {
+                numberStays.restart()
+                var number = Math.floor(place.y)
+                openDocument.findLink(number, place.x, place.y - number, Theme.paddingLarge / view.width)
+            }
         }
 
         Column {
@@ -148,6 +178,34 @@ Page {
                 spacing: Theme.paddingMedium
                 pageWidth: flickable.width
                 visibleArea: Qt.rect(flickable.contentX, flickable.contentY - y, flickable.width, flickable.height)
+            }
+        }
+
+        // The link that was tapped, for a moment
+        Rectangle {
+            id: link
+
+            function show(pageNumber, area) {
+                var from = view.pointOf(Qt.point(area.x, pageNumber + area.y))
+                var to = view.pointOf(Qt.point(area.x + area.width, pageNumber + area.y + area.height))
+                x = from.x
+                y = view.y + from.y
+                width = to.x - from.x
+                height = to.y - from.y
+                fading.restart()
+            }
+
+            color: Theme.highlightBackgroundColor
+            opacity: 0
+
+            NumberAnimation {
+                id: fading
+
+                target: link
+                property: "opacity"
+                from: 0.5
+                to: 0
+                duration: 600
             }
         }
 
@@ -186,36 +244,24 @@ Page {
         }
     }
 
-    // Where in the document this is, while it is scrolled
-    Rectangle {
+    PageNumber {
         anchors {
             horizontalCenter: parent.horizontalCenter
             bottom: parent.bottom
             bottomMargin: Theme.paddingLarge
         }
-        readonly property int number: slides.item ? slides.item.slide : view.currentPage
-
-        width: pageNumber.width + 2 * Theme.paddingLarge
-        height: pageNumber.height + Theme.paddingMedium
-        radius: height / 2
-        color: Theme.rgba(Theme.highlightDimmerColor, 0.8)
-        opacity: page.ready && openDocument.pageCount > 1 && number >= 0
-                 && (flickable.moving || numberStays.running) ? 1.0 : 0.0
-
-        Behavior on opacity { FadeAnimator {} }
-
-        Label {
-            id: pageNumber
-
-            anchors.centerIn: parent
-            color: Theme.highlightColor
-            text: qsTr("%1 / %2").arg(parent.number + 1).arg(openDocument.pageCount)
-        }
+        number: (slides.item ? slides.item.slide : view.currentPage) + 1
+        count: openDocument.pageCount
+        shown: page.ready && count > 1 && number > 0 && (flickable.moving || numberStays.running)
+        tappable: page.pages
+        canGoBack: page.pages && place.canGoBack
+        onClicked: page.openContents()
+        onBack: place.back()
 
         Timer {
             id: numberStays
 
-            interval: 1000
+            interval: page.pages ? 3000 : 1000
         }
 
         Connections {

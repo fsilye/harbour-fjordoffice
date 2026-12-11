@@ -13,7 +13,7 @@ import zipfile
 from pathlib import Path
 
 ALREADY_BAD = {"cut", "damaged", "endless", "memory"}  # copied as they are
-ZIPPED = {".docx", ".xlsx", ".pptx", ".odt", ".ods", ".odp"}
+ZIPPED = {".docx", ".xlsx", ".pptx", ".odt", ".ods", ".odp", ".xps"}
 
 
 def cut(data, part):
@@ -83,12 +83,12 @@ def make(source, target, variants, seed):
         if suffix not in ZIPPED or not zipfile.is_zipfile(path):
             continue
         with zipfile.ZipFile(path) as archive:
-            names = [name for name in archive.namelist() if name.endswith((".xml", ".rels"))]
+            names = [name for name in archive.namelist() if name.endswith((".xml", ".rels", ".fdseq", ".fdoc", ".fpage", ".struct"))]
             parts = archive.namelist()
         for i in range(variants):
             chosen = set(rng.sample(names, min(rng.choice([1, 3, 10]), len(names))))
             # The main part every second time
-            main = [n for n in names if re.search(r"(word/document|workbook|sheet1|slide1|content)\.xml$", n)]
+            main = [n for n in names if re.search(r"((word/document|workbook|sheet1|slide1|content)\.xml|Book\.\w+|/1\.fpage)$", n)]
             if i % 2 and main:
                 chosen.add(rng.choice(main))
             rezip(path, target / f"{stem}{suffix[1:]}-xml{i}{suffix}",

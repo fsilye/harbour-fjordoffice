@@ -110,6 +110,7 @@ void EngineWorker::close()
     m_sent.clear();
     m_sentCount = 0;
     m_drawnPages.clear();
+    m_links.clear();
     m_engine.close();
     removeTemporaryFiles();
     setMarker(QString());
@@ -175,6 +176,20 @@ void EngineWorker::draw(int id, const QVector<TileKey> &tiles, int received)
         if (!m_sent.contains(tile) && canDraw(tile))
             m_tiles.append(tile);
     workOn();
+}
+
+void EngineWorker::findLink(int id, int page, const QPointF &point, double reach)
+{
+    if (id != m_id || !m_info.finished || page < 0 || page >= m_info.pages.size())
+        return;
+    if (!m_links.contains(page)) {
+        setMarker(m_path);
+        m_links.insert(page, PageLinks::read(m_engine.links(page), page, m_info));
+        setMarker(QString());
+    }
+    const PageLink link = PageLinks::at(m_links.value(page), point, reach, m_info.pages.at(page));
+    if (link.isValid())
+        emit linkFound(m_id, page, link);
 }
 
 // One piece at a time and back to the event loop, so that new requests get their turn
@@ -254,6 +269,18 @@ void EngineWorker::layOut()
 DocumentInfo EngineWorker::readInfo(QVector<int> *changedPages)
 {
     DocumentInfo info;
+    if (m_engine.finishedPages()) {
+        info.finished = true;
+        info.pageCount = m_engine.pageCount();
+        info.pages.reserve(info.pageCount);
+        for (int page = 0; page < info.pageCount; ++page) {
+            double width = 0, height = 0;
+            m_engine.pageSize(page, &width, &height);
+            info.pages.append(QSizeF(width, height));
+        }
+        info.readContents(m_engine.contents());
+        return info;
+    }
     // All at once: each call into JavaScript has its cost
     info.readPages(m_engine.execute("(function () { var sizes = []; for (var i = 0, n = eoEngine.getPageCount(); i < n; ++i)"
                                     " sizes.push(eoEngine.getPageWidth(i), eoEngine.getPageHeight(i));"

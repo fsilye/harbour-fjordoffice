@@ -22,7 +22,7 @@ set(CORE_LIBRARIES "${CORE_LIBS_DIR}/libdoctrenderer.so" "${CORE_LIBS_DIR}/libgr
 add_library(fjordengine SHARED engine_api.cpp runtime_folder.cpp)
 target_compile_definitions(fjordengine PRIVATE LINUX _LINUX)
 target_include_directories(fjordengine PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}" PRIVATE "${CORE_SOURCE_DIR}")
-target_link_libraries(fjordengine PRIVATE eoengine ${CORE_LIBRARIES})
+target_link_libraries(fjordengine PRIVATE eoengine ${CORE_LIBRARIES} "${CORE_LIBS_DIR}/libPdfFile.so")
 
 add_executable(engine-test ../engine-test/engine_test.cpp runtime_folder.cpp)
 target_compile_definitions(engine-test PRIVATE LINUX _LINUX ENGINE_TEST_VERSION="${ENGINE_TEST_VERSION}")

@@ -29,6 +29,7 @@ add_executable(harbour-fjordoffice
     src/core/DocumentInfo.cpp
     src/core/OpenError.cpp
     src/core/PageLayout.cpp
+    src/core/PageLinks.cpp
     src/core/RecentFiles.cpp
     src/core/SheetLayout.cpp
     src/engine/Converter.cpp

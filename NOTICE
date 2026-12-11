@@ -41,6 +41,7 @@ Included, at the commits listed in versions.env (the files named here are in
                    additional terms (core.txt)
   Liberation fonts https://github.com/liberationfonts/liberation-fonts
                    SIL Open Font License 1.1 (font-liberation.txt)
+                   Liberation Sans is also inside the sample contents.xps
   libatomic        https://gcc.gnu.org
                    From GCC, as built by Ubuntu. Copyright (C) Free Software
                    Foundation, Inc. GPL-3.0-or-later with the GCC Runtime

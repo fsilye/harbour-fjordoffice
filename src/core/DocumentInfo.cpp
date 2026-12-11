@@ -22,7 +22,7 @@ namespace
             add(DocumentInfo::Text, "doc docx docm dotx odt ott rtf txt");
             add(DocumentInfo::Spreadsheet, "xls xlsx xlsm xltx ods ots csv");
             add(DocumentInfo::Presentation, "ppt pptx pptm ppsx odp otp");
-            add(DocumentInfo::Pdf, "pdf");
+            add(DocumentInfo::Pdf, "pdf xps oxps djvu djv");
             return result;
         }();
         return kinds;
@@ -99,4 +99,28 @@ bool DocumentInfo::readState(const QByteArray &json, QVector<int> *changedPages)
             changedPages->append(page.toInt());
     }
     return true;
+}
+
+double DocumentInfo::partOf(int page, double mm) const
+{
+    const double height = pages.value(page).height();
+    return height > 0 && mm > 0 ? qMin(mm / height, 0.999) : 0;
+}
+
+void DocumentInfo::readContents(const QByteArray &lines)
+{
+    contents.clear();
+    for (const QByteArray &line : lines.split('\n')) {
+        const QList<QByteArray> fields = line.split('\t');
+        if (fields.size() < 4)
+            continue;
+        Entry entry;
+        entry.title = QString::fromUtf8(fields.at(3)).simplified();
+        entry.level = qBound(1, fields.at(0).toInt(), 100);
+        const int page = fields.at(1).toInt();
+        if (entry.title.isEmpty() || page < 0 || page >= pages.size())
+            continue;
+        entry.place = page + partOf(page, fields.at(2).toDouble());
+        contents.append(entry);
+    }
 }

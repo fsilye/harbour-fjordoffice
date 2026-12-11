@@ -3,16 +3,22 @@
 
 /*!
     DocumentPlace - goes to the place where a document was left, and tells where it is now. While
-    more pages are being laid out it waits for the right one, unless the user scrolls first.
+    more pages are being laid out it waits for the right one, unless the user scrolls first. It also
+    goes to other places, and back from there.
 
     Properties:
         flickable (Flickable), view (DocumentView in it), document (DocumentController)
         start (real) - where to go, as in DocumentView.placeAt().y; 0 stays at the top
         ready (bool) - the document is open
+        topInset (real) - of the screen, not for reading
+        canGoBack (bool) - go() was called, and back() can undo it
 
     Signals:
-        arrived() - went to the start
+        arrived() - went to the start, or where go() or back() led
         left(real at) - came to rest there. save() gives it at once
+
+    Functions:
+        place() - where it is; go(real at); back()
 
     Uses nothing of Silica, so that the tests can load it.
 */
@@ -27,7 +33,11 @@ Item {
     property real start
     property bool ready
 
+    property real topInset
+    readonly property bool canGoBack: _history.length > 0
+
     property bool _waiting: start > 0
+    property var _history: []
 
     signal arrived()
     signal left(real at)
@@ -39,9 +49,41 @@ Item {
         }
     }
 
+    function place() {
+        return flickable.contentY > view.y ? view.placeAt(0, flickable.contentY - view.y).y : 0
+    }
+
+    function go(at) {
+        _history = _history.concat([place()]).slice(-50)
+        // The top of a page has a margin of its own
+        _show(at, at > Math.floor(at) ? topInset : 0)
+    }
+
+    function back() {
+        if (!canGoBack)
+            return
+        var at = _history[_history.length - 1]
+        _history = _history.slice(0, -1)
+        if (at > 0)
+            _show(at, 0)
+        else
+            _scroll(0)
+    }
+
+    function _show(at, inset) {
+        _scroll(view.y + view.pointOf(Qt.point(0, at)).y - inset)
+    }
+
+    function _scroll(y) {
+        _waiting = false
+        flickable.cancelFlick()
+        flickable.contentY = Math.round(Math.max(0, Math.min(y, flickable.contentHeight - flickable.height)))
+        arrived()
+    }
+
     function _tell() {
         if (ready && !_waiting)
-            left(flickable.contentY > view.y ? view.placeAt(0, flickable.contentY - view.y).y : 0)
+            left(place())
     }
 
     function _go() {
@@ -51,9 +93,7 @@ Item {
         // The contents grow a moment after the view
         if (flickable.contentHeight < Math.min(y + flickable.height, view.y + view.height))
             return
-        flickable.contentY = Math.round(Math.max(0, Math.min(y, flickable.contentHeight - flickable.height)))
-        _waiting = false
-        arrived()
+        _scroll(y)
     }
 
     onReadyChanged: next.restart()

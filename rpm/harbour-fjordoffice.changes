@@ -1,3 +1,15 @@
+* Fri Dec 11 2026 Frank Paul Silye 0.12-1
+- All pages of a PDF are shown. Before, only the first one was.
+- PDFs open much faster, as they no longer go through the editor.
+- XPS and DjVu files can be opened too, also from other apps.
+- The contents list of a PDF, XPS or DjVu file is in the pulley menu, and behind
+  the page number at the bottom. Tap an entry to go there, or type a page
+  number. Text documents have the page number.
+- Tap a link to follow it. One that leads to the web shows its address first.
+- After a jump, an arrow beside the page number leads back.
+- A tap on the page shows the page number.
+- Three samples with a contents list and links.
+
 * Fri Dec 11 2026 Frank Paul Silye 0.11-1
 - Presentations are shown one slide at a time: swipe sideways to the next one.
   Zoomed in, a swipe moves the slide instead.

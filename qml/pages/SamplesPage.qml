@@ -15,6 +15,9 @@ Page {
         "large.xlsx": qsTr("Large spreadsheet"),
         "sample.pptx": qsTr("Presentation"),
         "sample.pdf": qsTr("PDF"),
+        "contents.pdf": qsTr("PDF with contents and links"),
+        "contents.xps": qsTr("XPS with contents and links"),
+        "contents.djvu": qsTr("DjVu with contents and links"),
         "damaged.docx": qsTr("Damaged document"),
         "password.docx": qsTr("Document with a password"),
         "endless.ods": qsTr("Spreadsheet that never finishes opening"),
@@ -32,6 +35,9 @@ Page {
         ListElement { file: "large.xlsx"; kind: "spreadsheet"; difficult: false }
         ListElement { file: "sample.pptx"; kind: "presentation"; difficult: false }
         ListElement { file: "sample.pdf"; kind: "pdf"; difficult: false }
+        ListElement { file: "contents.pdf"; kind: "pdf"; difficult: false }
+        ListElement { file: "contents.xps"; kind: "pages"; difficult: false }
+        ListElement { file: "contents.djvu"; kind: "pages"; difficult: false }
         ListElement { file: "damaged.docx"; kind: "text"; difficult: true }
         ListElement { file: "password.docx"; kind: "text"; difficult: true }
         ListElement { file: "endless.ods"; kind: "spreadsheet"; difficult: true }

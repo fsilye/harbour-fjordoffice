@@ -4,13 +4,24 @@
 #include "engine_api.h"
 
 #include "Document.h"
+#include "DrawingDocument.h"
 #include "conversion.h"
 #include "runtime_folder.h"
 
+#include "DesktopEditor/graphics/pro/officedrawingfile.h"
+#include "PdfFile/PdfFile.h"
+
+#include <algorithm>
+#include <cctype>
 #include <codecvt>
+#include <cstdlib>
+#include <cstring>
 #include <filesystem>
+#include <fstream>
 #include <locale>
+#include <sstream>
 #include <string>
+#include <vector>
 
 namespace fs = std::filesystem;
 
@@ -18,6 +29,10 @@ namespace
 {
     // A plain pointer: V8 must not be touched when the process ends and static objects go
     eo::Document *g_document = nullptr;
+    // Instead of it, for a file of finished pages: PDF, XPS or DjVu. No JavaScript then
+    eo::DrawingDocument *g_pages = nullptr;
+    enum class PagesKind { None, Pdf, Xps, DjVu };
+    PagesKind g_pagesKind = PagesKind::None;
     std::string g_result;
     std::string g_error;
 
@@ -83,6 +98,141 @@ namespace
         return std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(text);
     }
 
+    // By the contents, but an XPS file is a ZIP archive like most documents
+    PagesKind pagesKindOf(const char *path)
+    {
+        char bytes[1024];
+        std::ifstream file(path, std::ios::binary);
+        file.read(bytes, sizeof bytes);
+        const std::string start(bytes, size_t(file.gcount()));
+        if (start.compare(0, 8, "AT&TFORM") == 0)
+            return PagesKind::DjVu;
+        if (start.compare(0, 2, "PK") == 0) {
+            std::string extension = fs::path(path).extension();
+            for (char &c : extension)
+                c = char(std::tolower(static_cast<unsigned char>(c)));
+            return extension == ".xps" || extension == ".oxps" ? PagesKind::Xps : PagesKind::None;
+        }
+        return start.find("%PDF-") != std::string::npos ? PagesKind::Pdf : PagesKind::None;
+    }
+
+    int openPages(const char *path, const char *tempDir, const char *password)
+    {
+        g_pages = new eo::DrawingDocument;
+        switch (g_pages->Open(wide(path), wide(password), wide(tempDir))) {
+        case eo::DrawingDocument::Opened:
+            return g_pages->GetPageCount() > 0 ? FO_OK : FO_ERROR;
+        case eo::DrawingDocument::NeedsPassword:
+            return *password ? FO_WRONG_PASSWORD : FO_NEEDS_PASSWORD;
+        default:
+            return FO_ERROR;
+        }
+    }
+
+    // Core's own list of them (NSWasm::CPageLink): its length, then for each the address with its
+    // length, where it goes (not used), and the area, in hundredths. In PDFs only web addresses in
+    // the text
+    std::vector<eo::PageLink> readLinks(int page)
+    {
+        std::vector<eo::PageLink> links;
+        double width = 0, height = 0, dpi = 25.4, dpiY = 25.4;
+        g_pages->File()->GetPageInfo(page, &width, &height, &dpi, &dpiY);
+        double unit = 25.4 / dpi / 100; // points or, in DjVu, pixels
+        unsigned char *data = g_pages->File()->GetLinks(page);
+        if (g_pagesKind == PagesKind::Xps) {
+            unit = 25.4 / 96 / 100;
+            int length = 0;
+            if (data)
+                std::memcpy(&length, data, 4);
+            if (length <= 4) {
+                // It finds them when it draws the page
+                std::free(data);
+                std::vector<unsigned char> pixels(16 * 16 * 4);
+                g_pages->RenderTile(page, 16, 16, 0, 0, 16, 16, pixels.data(), false);
+                data = g_pages->File()->GetLinks(page);
+            }
+        }
+        if (!data)
+            return links;
+        const auto number = [data](size_t at) { int value; std::memcpy(&value, data + at, 4); return value; };
+        const size_t end = size_t(std::max(0, number(0)));
+        for (size_t at = 4; at + 4 <= end;) {
+            const size_t length = size_t(std::max(0, number(at)));
+            at += 4;
+            if (length > end - at || end - at - length < 20)
+                break;
+            eo::PageLink link;
+            link.url.assign(reinterpret_cast<const char *>(data + at), length);
+            at += length;
+            link.x = float(number(at + 4) * unit);
+            link.y = float(number(at + 8) * unit);
+            link.width = float(number(at + 12) * unit);
+            link.height = float(number(at + 16) * unit);
+            at += 20;
+            // "#3" is a page: the fourth in XPS, the third in DjVu, where "#+1" is the next one
+            if (link.url.size() > 1 && link.url[0] == '#') {
+                const bool relative = link.url[1] == '+' || link.url[1] == '-';
+                char *rest = nullptr;
+                const long target = std::strtol(link.url.c_str() + 1, &rest, 10);
+                if (*rest)
+                    continue; // a name
+                link.destPage = int(relative ? page + target : g_pagesKind == PagesKind::DjVu ? target - 1 : target);
+                link.url.clear();
+            }
+            links.push_back(link);
+        }
+        std::free(data);
+        return links;
+    }
+
+    // How far a PDF's page is turned when it is drawn: 0, 90, 180 or 270 degrees clockwise
+    int turn(int page)
+    {
+        if (g_pagesKind != PagesKind::Pdf || page < 0 || page >= g_pages->GetPageCount())
+            return 0;
+        return (static_cast<CPdfFile *>(g_pages->File())->GetRotate(page) % 360 + 360) % 360;
+    }
+
+    std::vector<eo::PageLink> linksOf(int page)
+    {
+        if (g_pagesKind != PagesKind::Pdf)
+            return readLinks(page);
+        std::vector<eo::PageLink> links = g_pages->GetLinks(page);
+        const int turned = turn(page);
+        // editors-engine has the areas on the page before it is turned, but those of addresses in
+        // the text after
+        const std::vector<eo::PageLink> inText = turned ? readLinks(page) : std::vector<eo::PageLink>();
+        const eo::PageSize size = g_pages->GetPageSize(page);
+        for (eo::PageLink &link : links) {
+            const bool done = std::any_of(inText.begin(), inText.end(), [&link](const eo::PageLink &other) {
+                return std::abs(link.x - other.x) < 0.1 && std::abs(link.y - other.y) < 0.1 && link.url.compare(0, 4, other.url, 0, 4) == 0;
+            });
+            if (!done) {
+                const eo::PageLink was = link;
+                if (turned == 90)
+                    link.x = float(size.widthMm) - was.y - was.height, link.y = was.x;
+                else if (turned == 180)
+                    link.x = float(size.widthMm) - was.x - was.width, link.y = float(size.heightMm) - was.y - was.height;
+                else if (turned == 270)
+                    link.x = was.y, link.y = float(size.heightMm) - was.x - was.width;
+                if (turned % 180)
+                    std::swap(link.width, link.height);
+            }
+            if (turn(link.destPage))
+                link.destY = 0;
+        }
+        return links;
+    }
+
+    // As one field of a line
+    std::string field(std::string text)
+    {
+        for (char &c : text)
+            if (static_cast<unsigned char>(c) < ' ')
+                c = ' ';
+        return text;
+    }
+
     // No exception may leave the C interface
     template <typename Result, typename Function>
     Result guarded(Result onError, Function function)
@@ -120,6 +270,9 @@ int fo_open(const char *path, const char *tempDir, const char *password, const c
     conversion::prepare(fs::absolute(tempDir), cancelled, context);
     int result = guarded(int(FO_ERROR), [&]() -> int {
         fs::create_directories(tempDir);
+        g_pagesKind = pagesKindOf(path);
+        if (g_pagesKind != PagesKind::None)
+            return openPages(path, tempDir, password);
         if (!conversion::survives(path))
             return int(FO_ERROR);
         g_document = new eo::Document;
@@ -153,16 +306,29 @@ void fo_close()
     eo::Document *document = g_document;
     g_document = nullptr;
     guarded(0, [&] { delete document; return 0; });
+    eo::DrawingDocument *pages = g_pages;
+    g_pages = nullptr;
+    g_pagesKind = PagesKind::None;
+    guarded(0, [&] { delete pages; return 0; });
+}
+
+int fo_finished_pages()
+{
+    return g_pages ? 1 : 0;
 }
 
 int fo_page_count()
 {
-    return guarded(0, [] { return g_document ? g_document->GetPageCount() : 0; });
+    return guarded(0, [] {
+        return g_pages ? g_pages->GetPageCount() : g_document ? g_document->GetPageCount() : 0;
+    });
 }
 
 void fo_page_size(int page, double *width, double *height)
 {
     const eo::PageSize size = guarded(eo::PageSize(), [&] {
+        if (g_pages)
+            return page >= 0 && page < g_pages->GetPageCount() ? g_pages->GetPageSize(page) : eo::PageSize();
         return g_document ? g_document->GetPageSize(page) : eo::PageSize();
     });
     *width = size.widthMm;
@@ -172,6 +338,8 @@ void fo_page_size(int page, double *width, double *height)
 int fo_draw(int page, int pageWidth, int pageHeight, int x, int y, int width, int height, unsigned char *pixels)
 {
     return guarded(0, [&] {
+        if (g_pages)
+            return g_pages->RenderTile(page, pageWidth, pageHeight, x, y, width, height, pixels, false) ? 1 : 0;
         return g_document && g_document->RenderTile(page, pageWidth, pageHeight, x, y, width, height, pixels, false) ? 1 : 0;
     });
 }
@@ -179,6 +347,36 @@ int fo_draw(int page, int pageWidth, int pageHeight, int x, int y, int width, in
 const char *fo_execute(const char *script)
 {
     g_result = guarded(std::string(), [&] { return g_document ? g_document->Execute(wide(script)) : std::string(); });
+    return g_result.c_str();
+}
+
+const char *fo_contents()
+{
+    g_result = guarded(std::string(), [] {
+        std::ostringstream lines;
+        lines.imbue(std::locale::classic());
+        if (g_pages)
+            for (const eo::OutlineItem &item : g_pages->GetOutline())
+                // How far down: in XPS known only after that page was drawn
+                lines << item.level << '\t' << item.page << '\t'
+                      << (g_pagesKind == PagesKind::Xps || turn(item.page) ? 0 : item.y)
+                      << '\t' << field(item.title) << '\n';
+        return lines.str();
+    });
+    return g_result.c_str();
+}
+
+const char *fo_links(int page)
+{
+    g_result = guarded(std::string(), [&] {
+        std::ostringstream lines;
+        lines.imbue(std::locale::classic());
+        if (g_pages && page >= 0 && page < g_pages->GetPageCount())
+            for (const eo::PageLink &link : linksOf(page))
+                lines << link.x << '\t' << link.y << '\t' << link.width << '\t' << link.height << '\t'
+                      << link.destPage << '\t' << link.destY << '\t' << field(link.url) << '\n';
+        return lines.str();
+    });
     return g_result.c_str();
 }
 

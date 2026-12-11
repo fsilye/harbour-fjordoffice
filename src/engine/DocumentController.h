@@ -11,6 +11,7 @@
 #include <QElapsedTimer>
 #include <QObject>
 #include <QThread>
+#include <QVariant>
 
 class DocumentController : public QObject
 {
@@ -23,6 +24,7 @@ class DocumentController : public QObject
     Q_PROPERTY(QSizeF pageSize READ pageSize NOTIFY changed)
     Q_PROPERTY(QStringList sheetNames READ sheetNames NOTIFY changed)
     Q_PROPERTY(int currentSheet READ currentSheet WRITE setCurrentSheet NOTIFY currentSheetChanged)
+    Q_PROPERTY(QVariantList contents READ contents NOTIFY changed)
     Q_PROPERTY(bool layoutPending READ layoutPending NOTIFY changed)
     Q_PROPERTY(int openingTime READ openingTime NOTIFY changed)
     Q_PROPERTY(int layoutTime READ layoutTime NOTIFY changed)
@@ -81,6 +83,9 @@ public:
     // The one asked for, a place in that list; info().sheet is the one that is there. -1: none
     int currentSheet() const { return m_sheet; }
     void setCurrentSheet(int sheet);
+    // The contents list, for a PDF, XPS or DjVu file: title, level (from 1), page (from 1) and place, as
+    // in DocumentView.placeAt().y
+    QVariantList contents() const;
     bool layoutPending() const { return m_info.layoutPending; }
     // In ms: until the first pages were there, and until all were; 0 before that
     int openingTime() const { return m_openingTime; }
@@ -106,6 +111,10 @@ public:
     // get theirs first
     void draw(QObject *view, int priority, const QVector<TileKey> &tiles);
 
+    // Looks for a link there; linkFound() follows if there is one. x and y: parts of the page's
+    // width and height; reach: how far beside a link still counts, a part of the width
+    Q_INVOKABLE void findLink(int page, qreal x, qreal y, qreal reach);
+
     // Stops the engine's thread. Returns false if it is still busy after timeoutMs: the
     // engine can't be interrupted after the conversion. The process must then end with _exit().
     bool stop(int timeoutMs);
@@ -114,6 +123,9 @@ signals:
     void changed();
     void currentSheetChanged();
     void tilesDrawn();
+    // pageNumber: from 0. area: on that page, parts of its width and height. The link leads to an
+    // address or, if that is empty, to a place in the document
+    void linkFound(int pageNumber, const QRectF &area, const QString &address, qreal goal);
     // For DocumentView and SheetView
     void pagesChanged(const QVector<int> &pages);
     void tileDrawn(const TileKey &tile, const QImage &image);
@@ -125,6 +137,7 @@ private slots:
     void onSheetShown(int id, const DocumentInfo &info);
     void onPagesChanged(int id, const QVector<int> &pages);
     void onTileDrawn(int id, const TileKey &tile, const QImage &image, int ms);
+    void onLinkFound(int id, int page, const PageLink &link);
     void onFailed(int id, OpenError error, const QString &details);
     void sendRequests();
 

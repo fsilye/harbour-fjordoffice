@@ -53,7 +53,7 @@ Page {
             }
 
             ParagraphLabel {
-                text: qsTr("Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version shows documents, but can't edit yet.")
+                text: qsTr("Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, but can't edit yet.")
             }
 
             SectionHeader {

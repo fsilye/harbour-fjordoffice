@@ -10,6 +10,10 @@ Not on the phone yet. On the laptop, a sheet of 28 columns, at 7.5 pixels per mm
 | A tile of 512 × 512 pixels, drawn before | 7 ms (22 ms without `KeepFonts`) | the same |
 | The first tile among 64 rows never shown | 70 to 170 ms | not measured |
 
+## Version 0.12, 11 December 2026
+
+On the laptop only. PDFs are opened without `sdkjs`: the sample, 6 pages, in 23 ms, and its first page is drawn at 800 pixels' width in 31 ms. Until then just one of its pages was shown, so the times for PDF under version 0.5 are for that one.
+
 ## Version 0.7, 11 December 2026
 
 The 94 pages of the long text document scroll smoothly, with the page number. Not noted yet: "Drawing a page" and "Memory, at most" from the app's details.

@@ -22,6 +22,7 @@ DocumentController::DocumentController(const EnginePaths &paths, QObject *parent
 {
     qRegisterMetaType<DocumentInfo>();
     qRegisterMetaType<OpenError>();
+    qRegisterMetaType<PageLink>();
     qRegisterMetaType<TileKey>();
     qRegisterMetaType<QVector<TileKey>>();
     qRegisterMetaType<QVector<int>>();
@@ -38,6 +39,7 @@ DocumentController::DocumentController(const EnginePaths &paths, QObject *parent
     connect(m_worker, &EngineWorker::sheetShown, this, &DocumentController::onSheetShown);
     connect(m_worker, &EngineWorker::pagesChanged, this, &DocumentController::onPagesChanged);
     connect(m_worker, &EngineWorker::tileDrawn, this, &DocumentController::onTileDrawn);
+    connect(m_worker, &EngineWorker::linkFound, this, &DocumentController::onLinkFound);
     connect(m_worker, &EngineWorker::failed, this, &DocumentController::onFailed);
     m_thread.setObjectName(QStringLiteral("engine"));
     m_thread.setStackSize(StackSize);
@@ -166,6 +168,26 @@ QStringList DocumentController::sheetNames() const
     return names;
 }
 
+QVariantList DocumentController::contents() const
+{
+    QVariantList entries;
+    for (const DocumentInfo::Entry &entry : m_info.contents)
+        entries.append(QVariantMap{
+            {QStringLiteral("title"), entry.title},
+            {QStringLiteral("level"), entry.level},
+            {QStringLiteral("page"), int(entry.place) + 1},
+            {QStringLiteral("place"), entry.place}
+        });
+    return entries;
+}
+
+void DocumentController::findLink(int page, qreal x, qreal y, qreal reach)
+{
+    if (m_state == Ready)
+        QMetaObject::invokeMethod(m_worker, "findLink", Qt::QueuedConnection, Q_ARG(int, m_id), Q_ARG(int, page),
+                                  Q_ARG(QPointF, QPointF(x, y)), Q_ARG(double, reach));
+}
+
 void DocumentController::setCurrentSheet(int sheet)
 {
     if (sheet == m_sheet || sheet < 0 || sheet >= m_info.sheets.size())
@@ -240,7 +262,9 @@ void DocumentController::setInfo(const DocumentInfo &info)
     // The name may say something else
     if (info.isSpreadsheet())
         m_kind = Spreadsheet;
-    else if (m_kind == Spreadsheet)
+    else if (info.finished)
+        m_kind = Pdf;
+    else if (m_kind == Spreadsheet || m_kind == Pdf)
         m_kind = Text;
     if (!info.layoutPending && m_layoutTime == 0)
         m_layoutTime = int(m_time.elapsed());
@@ -271,6 +295,12 @@ void DocumentController::onTileDrawn(int id, const TileKey &tile, const QImage &
         qWarning() << "Can't draw page" << tile.page + 1;
     emit tileDrawn(tile, image);
     emit tilesDrawn();
+}
+
+void DocumentController::onLinkFound(int id, int page, const PageLink &link)
+{
+    if (id == m_id)
+        emit linkFound(page, link.area, link.address, link.place);
 }
 
 void DocumentController::onFailed(int id, OpenError error, const QString &details)

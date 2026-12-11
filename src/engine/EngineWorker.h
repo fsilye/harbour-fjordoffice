@@ -8,8 +8,10 @@
 #include "EngineLibrary.h"
 #include "core/DocumentInfo.h"
 #include "core/OpenError.h"
+#include "core/PageLinks.h"
 #include "core/PageLayout.h"
 
+#include <QHash>
 #include <QImage>
 #include <QObject>
 #include <QSet>
@@ -52,6 +54,8 @@ public slots:
     // The tiles to draw now, the most urgent first, instead of those asked for before. received:
     // how many tileDrawn() of this document had arrived when this was asked
     void draw(int id, const QVector<TileKey> &tiles, int received);
+    // linkFound() follows, if there is one. point and reach: as PageLinks::at()
+    void findLink(int id, int page, const QPointF &point, double reach);
 
 signals:
     void opening(int id);   // the engine has started
@@ -63,6 +67,7 @@ signals:
     void pagesChanged(int id, const QVector<int> &pages);
     // A null image: the engine can't draw it
     void tileDrawn(int id, const TileKey &tile, const QImage &image, int ms);
+    void linkFound(int id, int page, const PageLink &link);
     // details are for the log. Not sent for a request that isn't wanted any more
     void failed(int id, OpenError error, const QString &details);
 
@@ -92,5 +97,6 @@ private:
     QVector<TileKey> m_sent; // drawn, but the one who asks may not know yet
     int m_sentCount = 0;
     QSet<int> m_drawnPages;
+    QHash<int, QVector<PageLink>> m_links; // of the pages that were asked for
     QTimer m_workTimer;
 };

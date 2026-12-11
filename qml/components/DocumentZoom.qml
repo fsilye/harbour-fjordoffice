@@ -7,7 +7,7 @@
     as large as the contents and below them.
 
     Signals:
-        tapped() - once, not twice
+        tapped(point place) - once, not twice. place: as the view's placeAt()
 
     Uses nothing of Silica, so that the tests can load it.
 */
@@ -35,7 +35,7 @@ PinchArea {
     property point _place
     property real _startZoom
 
-    signal tapped()
+    signal tapped(point place)
 
     function _bound(low, value, high) {
         return Math.round(Math.max(low, Math.min(value, high)))
@@ -71,7 +71,11 @@ PinchArea {
         anchors.fill: parent
         // In case the system took the fingers away
         onPressed: area._pinching = false
-        onClicked: single.restart()
+        onClicked: {
+            var at = mapToItem(area.flickable, mouse.x, mouse.y)
+            single.place = area._placeAt(at.x, at.y)
+            single.restart()
+        }
         onDoubleClicked: {
             single.stop()
             var at = mapToItem(area.flickable, mouse.x, mouse.y)
@@ -89,8 +93,10 @@ PinchArea {
     Timer {
         id: single
 
+        property point place
+
         interval: 350
-        onTriggered: if (!area.zooming) area.tapped()
+        onTriggered: if (!area.zooming) area.tapped(place)
     }
 
     NumberAnimation {

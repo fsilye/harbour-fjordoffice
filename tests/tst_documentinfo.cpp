@@ -16,6 +16,7 @@ private slots:
         QCOMPARE(DocumentInfo::kindOf(QStringLiteral("budget.2026.ods")), DocumentInfo::Spreadsheet);
         QCOMPARE(DocumentInfo::kindOf(QStringLiteral("slides.pptx")), DocumentInfo::Presentation);
         QCOMPARE(DocumentInfo::kindOf(QStringLiteral("form.pdf")), DocumentInfo::Pdf);
+        QCOMPARE(DocumentInfo::kindOf(QStringLiteral("Scan.DjVu")), DocumentInfo::Pdf);
         QCOMPARE(DocumentInfo::kindOf(QStringLiteral("docx")), DocumentInfo::Unknown);
         QCOMPARE(DocumentInfo::kindOf(QStringLiteral("picture.png")), DocumentInfo::Unknown);
     }

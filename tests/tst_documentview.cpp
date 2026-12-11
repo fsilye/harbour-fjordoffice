@@ -246,6 +246,36 @@ private slots:
         QCOMPARE(told(place).last().toDouble(), 0.0); // the header: the beginning
     }
 
+    // As the contents list and links do, and back again
+    void goes()
+    {
+        QObject *place = startAt(0);
+        open(QStringLiteral("contents.pdf"));
+        QTest::qWait(100);
+        const auto y = [this] { return m_flickable->property("contentY").toDouble() - m_view->y(); };
+        const auto go = [place](double at) { QMetaObject::invokeMethod(place, "go", Q_ARG(QVariant, at)); };
+        place->setProperty("topInset", 50);
+        QVERIFY(!place->property("canGoBack").toBool());
+        go(4);
+        QVERIFY(qAbs(m_view->placeAt(0, y()).y() - 4) < 0.002);
+        go(2.25);
+        QVERIFY(qAbs(m_view->placeAt(0, y() + 50).y() - 2.25) < 0.002); // below what is over the screen's edge
+        QCOMPARE(place->property("arrivals").toInt(), 2);
+        go(7.9); // the last screen
+        QCOMPARE(m_flickable->property("contentY").toDouble(),
+                 m_flickable->property("contentHeight").toDouble() - m_flickable->height());
+        QVERIFY(QMetaObject::invokeMethod(place, "back"));
+        QVERIFY(qAbs(m_view->placeAt(0, y() + 50).y() - 2.25) < 0.005);
+        QVERIFY(QMetaObject::invokeMethod(place, "back"));
+        QVERIFY(qAbs(m_view->placeAt(0, y()).y() - 4) < 0.005);
+        QVERIFY(QMetaObject::invokeMethod(place, "back"));
+        QCOMPARE(m_flickable->property("contentY").toDouble(), 0.0); // with the header
+        QVERIFY(!place->property("canGoBack").toBool());
+        QVERIFY(QMetaObject::invokeMethod(place, "back"));
+        place->setProperty("topInset", 0);
+        QVERIFY(QMetaObject::invokeMethod(place, "save")); // not in the next test
+    }
+
     void startsAtTop()
     {
         QObject *place = startAt(0);

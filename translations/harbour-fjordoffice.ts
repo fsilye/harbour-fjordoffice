@@ -67,6 +67,13 @@
     </message>
 </context>
 <context>
+    <name>PageNumber</name>
+    <message>
+        <source>%1 / %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+</context>
+<context>
     <name>Presentation</name>
     <message>
         <source>Details</source>
@@ -99,8 +106,8 @@
         <translation>Version %1</translation>
     </message>
     <message>
-        <source>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version shows documents, but can't edit yet.</source>
-        <translation>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version shows documents, but can't edit yet.</translation>
+        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, but can't edit yet.</source>
+        <translation>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, but can't edit yet.</translation>
     </message>
     <message>
         <source>Based on ONLYOFFICE</source>
@@ -141,6 +148,21 @@
     <message>
         <source>Report a problem</source>
         <translation>Report a problem</translation>
+    </message>
+</context>
+<context>
+    <name>ContentsPage</name>
+    <message>
+        <source>Contents</source>
+        <translation>Contents</translation>
+    </message>
+    <message>
+        <source>Go to page</source>
+        <translation>Go to page</translation>
+    </message>
+    <message>
+        <source>Page, 1 to %1</source>
+        <translation>Page, 1 to %1</translation>
     </message>
 </context>
 <context>
@@ -221,8 +243,8 @@
         <translation>FjordOffice doesn't know this kind of protection.</translation>
     </message>
     <message>
-        <source>FjordOffice opens text documents, spreadsheets, presentations and PDFs.</source>
-        <translation>FjordOffice opens text documents, spreadsheets, presentations and PDFs.</translation>
+        <source>FjordOffice opens text documents, spreadsheets, presentations, and PDF, XPS and DjVu files.</source>
+        <translation>FjordOffice opens text documents, spreadsheets, presentations, and PDF, XPS and DjVu files.</translation>
     </message>
     <message>
         <source>It is very large, or damaged.</source>
@@ -237,8 +259,12 @@
         <translation>Details</translation>
     </message>
     <message>
-        <source>%1 / %2</source>
-        <translation>%1 / %2</translation>
+        <source>Contents</source>
+        <translation>Contents</translation>
+    </message>
+    <message>
+        <source>Go to page</source>
+        <translation>Go to page</translation>
     </message>
     <message>
         <source>Starting</source>
@@ -305,6 +331,17 @@
     </message>
 </context>
 <context>
+    <name>LinkDialog</name>
+    <message>
+        <source>Open</source>
+        <translation>Open</translation>
+    </message>
+    <message>
+        <source>Open this link?</source>
+        <translation>Open this link?</translation>
+    </message>
+</context>
+<context>
     <name>SamplesPage</name>
     <message>
         <source>Text document</source>
@@ -329,6 +366,18 @@
     <message>
         <source>PDF</source>
         <translation>PDF</translation>
+    </message>
+    <message>
+        <source>PDF with contents and links</source>
+        <translation>PDF with contents and links</translation>
+    </message>
+    <message>
+        <source>XPS with contents and links</source>
+        <translation>XPS with contents and links</translation>
+    </message>
+    <message>
+        <source>DjVu with contents and links</source>
+        <translation>DjVu with contents and links</translation>
     </message>
     <message>
         <source>Damaged document</source>

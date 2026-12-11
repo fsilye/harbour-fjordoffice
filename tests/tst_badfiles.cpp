@@ -72,6 +72,8 @@ private slots:
                 int drawn = 0;
                 const auto count = connect(&document, &DocumentController::tileDrawn, this, [&drawn] { ++drawn; });
                 document.draw(this, 0, tiles);
+                for (int page = 0; page < 3; ++page)
+                    document.findLink(page, 0.5, 0.5, 1);
                 const bool all = QTest::qWaitFor([&] { return drawn == tiles.size(); }, OpenTimeout);
                 disconnect(count);
                 if (!all)
