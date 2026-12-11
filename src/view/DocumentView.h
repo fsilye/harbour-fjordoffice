@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Frank Paul Silye
 // SPDX-License-Identifier: AGPL-3.0-only
 
-// Shows the open document's pages below each other, pageWidth * zoom wide. Its implicit size is
+// Shows the open document's pages below each other, or one of them, pageWidth * zoom wide. Its implicit size is
 // that of all of them, for a Flickable to scroll; visibleArea says what is on the screen. Scrolling
 // and zooming use what is drawn already and never wait: tiles of another size are stretched until
 // the sharp ones are there, and a page without any is white paper.
@@ -20,6 +20,8 @@ class DocumentView : public QQuickItem
 {
     Q_OBJECT
     Q_PROPERTY(DocumentController *document READ document WRITE setDocument NOTIFY documentChanged)
+    Q_PROPERTY(int page READ page WRITE setPage NOTIFY pageChanged)
+    Q_PROPERTY(int priority READ priority WRITE setPriority NOTIFY priorityChanged)
     Q_PROPERTY(int pageWidth READ pageWidth WRITE setPageWidth NOTIFY pageWidthChanged)
     Q_PROPERTY(qreal zoom READ zoom WRITE setZoom NOTIFY zoomChanged)
     Q_PROPERTY(bool zooming READ zooming WRITE setZooming NOTIFY zoomingChanged)
@@ -32,6 +34,12 @@ public:
 
     DocumentController *document() const { return m_document; }
     void setDocument(DocumentController *document);
+    // The only one to show, from 0; -1: all. It is page 0 of everything else here
+    int page() const { return m_page; }
+    void setPage(int page);
+    // Where there are several views: those with a lower number are drawn first
+    int priority() const { return m_priority; }
+    void setPriority(int priority);
     // At zoom 1, in pixels
     int pageWidth() const { return m_pageWidth; }
     void setPageWidth(int width);
@@ -54,6 +62,8 @@ public:
 
 signals:
     void documentChanged();
+    void pageChanged();
+    void priorityChanged();
     void pageWidthChanged();
     void zoomChanged();
     void zoomingChanged();
@@ -78,6 +88,7 @@ private:
     void onTileDrawn(const TileKey &key, const QImage &image);
     void layOut();
     void refresh();
+    void ask(QVector<TileKey> tiles);
     QRectF nearArea() const;
     QVector<TileKey> tilesNear() const;
     void dropTiles(const QVector<TileKey> &near, bool sharp);
@@ -91,6 +102,8 @@ private:
     QVector<TileKey> m_asked;
     QRectF m_visible;
     bool m_upwards = false;
+    int m_page = -1;
+    int m_priority = 0;
     int m_pageWidth = 0;
     qreal m_zoom = 1;
     bool m_zooming = false;

@@ -1,3 +1,11 @@
+* Fri Dec 11 2026 Frank Paul Silye 0.11-1
+- Presentations are shown one slide at a time: swipe sideways to the next one.
+  Zoomed in, a swipe moves the slide instead.
+- A strip of small slides at the bottom: tap one to go there.
+- With the phone on its side the slide has the whole screen. Tap it to see the
+  header and the strip.
+- A presentation opens on the slide where it was left.
+
 * Fri Dec 11 2026 Frank Paul Silye 0.10-1
 - Spreadsheets are shown: scroll both ways with the columns' letters and the
   rows' numbers in place, and switch between sheets with the tabs at the

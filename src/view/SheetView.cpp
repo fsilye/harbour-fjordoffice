@@ -135,8 +135,10 @@ void SheetView::setDocument(DocumentController *document)
 {
     if (document == m_document)
         return;
-    if (m_document)
+    if (m_document) {
         disconnect(m_document, nullptr, this, nullptr);
+        m_document->draw(this, 0, QVector<TileKey>());
+    }
     m_document = document;
     if (document) {
         connect(document, &DocumentController::changed, this, &SheetView::onDocumentChanged);
@@ -396,7 +398,7 @@ void SheetView::refresh()
     if (missing != m_asked) {
         m_asked = missing;
         if (m_document)
-            m_document->draw(missing);
+            m_document->draw(this, 0, missing);
     }
     update();
 }

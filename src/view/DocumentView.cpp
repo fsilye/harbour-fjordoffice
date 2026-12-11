@@ -77,8 +77,10 @@ void DocumentView::setDocument(DocumentController *document)
 {
     if (document == m_document)
         return;
-    if (m_document)
+    if (m_document) {
         disconnect(m_document, nullptr, this, nullptr);
+        ask(QVector<TileKey>());
+    }
     m_document = document;
     if (document) {
         connect(document, &DocumentController::changed, this, &DocumentView::onDocumentChanged);
@@ -87,6 +89,28 @@ void DocumentView::setDocument(DocumentController *document)
     }
     onDocumentChanged();
     emit documentChanged();
+}
+
+void DocumentView::setPage(int page)
+{
+    if (page == m_page)
+        return;
+    m_page = page;
+    m_tiles.clear();
+    m_bytes = 0;
+    m_asked.clear();
+    onDocumentChanged();
+    refresh(); // pages of the same size
+    emit pageChanged();
+}
+
+void DocumentView::setPriority(int priority)
+{
+    if (priority == m_priority)
+        return;
+    m_priority = priority;
+    ask(m_asked);
+    emit priorityChanged();
 }
 
 void DocumentView::setPageWidth(int width)
@@ -161,8 +185,10 @@ QPointF DocumentView::pointOf(const QPointF &place) const
 
 void DocumentView::onDocumentChanged()
 {
-    const QVector<QSizeF> sizes = m_document && m_document->state() == DocumentController::Ready
+    QVector<QSizeF> sizes = m_document && m_document->state() == DocumentController::Ready
             ? m_document->pages() : QVector<QSizeF>();
+    if (m_page >= 0)
+        sizes = sizes.mid(m_page, 1);
     if (sizes == m_sizes)
         return;
     m_sizes = sizes;
@@ -177,14 +203,20 @@ void DocumentView::onDocumentChanged()
 void DocumentView::onPagesChanged(const QVector<int> &pages)
 {
     for (auto tile = m_tiles.begin(); tile != m_tiles.end(); ++tile)
-        if (pages.contains(tile.key().page))
+        if (pages.contains(tile.key().page + qMax(0, m_page)))
             tile->old = true;
     m_asked.clear(); // even if they are the same, they have to be drawn again
     refresh();
 }
 
-void DocumentView::onTileDrawn(const TileKey &key, const QImage &image)
+void DocumentView::onTileDrawn(const TileKey &drawn, const QImage &image)
 {
+    TileKey key = drawn;
+    if (m_page >= 0) {
+        if (key.page != m_page)
+            return;
+        key.page = 0;
+    }
     m_asked.removeOne(key);
     // For another size, or a page that is gone
     if (!m_layout.fits(key) && !m_base.fits(key))
@@ -291,10 +323,18 @@ void DocumentView::refresh()
     dropTiles(near, sharp);
     if (missing != m_asked) {
         m_asked = missing;
-        if (m_document)
-            m_document->draw(missing);
+        ask(missing);
     }
     update();
+}
+
+void DocumentView::ask(QVector<TileKey> tiles)
+{
+    if (!m_document)
+        return;
+    for (TileKey &key : tiles)
+        key.page += qMax(0, m_page);
+    m_document->draw(this, m_priority, tiles);
 }
 
 // On the render thread, while the main thread waits

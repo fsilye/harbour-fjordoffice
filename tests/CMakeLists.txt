@@ -42,7 +42,7 @@ add_executable(converter converter.cpp)
 target_link_libraries(converter app)
 target_compile_definitions(converter PRIVATE PAYLOAD_DIR="${PAYLOAD_DIR}")
 
-foreach(test documentinfo pagelayout sheetlayout recentfiles fileopener document documentview sheetview badfiles)
+foreach(test documentinfo pagelayout sheetlayout recentfiles fileopener document documentview sheetview slides badfiles)
     add_executable(tst_${test} tst_${test}.cpp)
     target_link_libraries(tst_${test} app Qt5::Test)
     target_compile_definitions(tst_${test} PRIVATE

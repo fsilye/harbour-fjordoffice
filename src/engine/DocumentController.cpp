@@ -7,6 +7,7 @@
 #include <QFile>
 #include <QFileInfo>
 
+#include <algorithm>
 #include <climits>
 
 namespace
@@ -93,6 +94,8 @@ void DocumentController::reset(State state)
     m_kind = Unknown;
     m_fileName.clear();
     m_info = DocumentInfo();
+    for (Request &request : m_requests)
+        request.tiles.clear();
     m_askedSheet = -1;
     if (m_sheet != -1) {
         m_sheet = -1;
@@ -105,11 +108,54 @@ void DocumentController::reset(State state)
     m_longestDrawingTime = 0;
 }
 
-void DocumentController::draw(const QVector<TileKey> &tiles)
+void DocumentController::draw(QObject *view, int priority, const QVector<TileKey> &tiles)
 {
-    if (m_state == Ready)
-        QMetaObject::invokeMethod(m_worker, "draw", Qt::QueuedConnection, Q_ARG(int, m_id),
-                                  Q_ARG(QVector<TileKey>, tiles), Q_ARG(int, m_tilesReceived));
+    if (m_state != Ready)
+        return;
+    auto request = std::find_if(m_requests.begin(), m_requests.end(),
+                                [view](const Request &request) { return request.view == view; });
+    if (request == m_requests.end()) {
+        if (tiles.isEmpty())
+            return;
+        connect(view, &QObject::destroyed, this, [this](QObject *gone) {
+            const auto last = std::remove_if(m_requests.begin(), m_requests.end(),
+                                             [gone](const Request &request) { return request.view == gone; });
+            m_requests.erase(last, m_requests.end());
+            sendSoon();
+        });
+        m_requests.append(Request{view, priority, tiles});
+    } else {
+        request->priority = priority;
+        request->tiles = tiles;
+    }
+    sendSoon();
+}
+
+// When all views have asked: the most urgent may not be the first to do so
+void DocumentController::sendSoon()
+{
+    if (!m_sending)
+        QMetaObject::invokeMethod(this, "sendRequests", Qt::QueuedConnection);
+    m_sending = true;
+}
+
+void DocumentController::sendRequests()
+{
+    m_sending = false;
+    if (m_state != Ready)
+        return;
+    QVector<const Request *> sorted;
+    for (const Request &request : m_requests)
+        sorted.append(&request);
+    std::stable_sort(sorted.begin(), sorted.end(),
+                     [](const Request *a, const Request *b) { return a->priority < b->priority; });
+    QVector<TileKey> tiles;
+    for (const Request *request : sorted)
+        for (const TileKey &tile : request->tiles)
+            if (!tiles.contains(tile))
+                tiles.append(tile);
+    QMetaObject::invokeMethod(m_worker, "draw", Qt::QueuedConnection, Q_ARG(int, m_id),
+                              Q_ARG(QVector<TileKey>, tiles), Q_ARG(int, m_tilesReceived));
 }
 
 QStringList DocumentController::sheetNames() const
@@ -217,6 +263,8 @@ void DocumentController::onTileDrawn(int id, const TileKey &tile, const QImage &
     if (id != m_id)
         return;
     ++m_tilesReceived;
+    for (Request &request : m_requests)
+        request.tiles.removeOne(tile);
     m_drawingTime += ms;
     m_longestDrawingTime = qMax(m_longestDrawingTime, ms);
     if (image.isNull())

@@ -67,6 +67,21 @@
     </message>
 </context>
 <context>
+    <name>Presentation</name>
+    <message>
+        <source>Details</source>
+        <translation>Details</translation>
+    </message>
+    <message>
+        <source>%1 / %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>No slides</source>
+        <translation>No slides</translation>
+    </message>
+</context>
+<context>
     <name>Spreadsheet</name>
     <message>
         <source>Details</source>

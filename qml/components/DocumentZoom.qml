@@ -6,6 +6,9 @@
     under them, and with a double tap, in to that place and out again. Place it in the Flickable,
     as large as the contents and below them.
 
+    Signals:
+        tapped() - once, not twice
+
     Uses nothing of Silica, so that the tests can load it.
 */
 import QtQuick 2.6
@@ -31,6 +34,8 @@ PinchArea {
     // Of the two fingers' middle, when they came down
     property point _place
     property real _startZoom
+
+    signal tapped()
 
     function _bound(low, value, high) {
         return Math.round(Math.max(low, Math.min(value, high)))
@@ -66,7 +71,9 @@ PinchArea {
         anchors.fill: parent
         // In case the system took the fingers away
         onPressed: area._pinching = false
+        onClicked: single.restart()
         onDoubleClicked: {
+            single.stop()
             var at = mapToItem(area.flickable, mouse.x, mouse.y)
             animation.stop()
             animation.x = at.x
@@ -76,6 +83,14 @@ PinchArea {
             animation.to = area.view.zoom > 1.5 ? 1 : area.tapZoom
             animation.start()
         }
+    }
+
+    // Until it can't become a double tap any more
+    Timer {
+        id: single
+
+        interval: 350
+        onTriggered: if (!area.zooming) area.tapped()
     }
 
     NumberAnimation {

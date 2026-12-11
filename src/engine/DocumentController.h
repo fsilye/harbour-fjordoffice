@@ -101,9 +101,10 @@ public:
     // cancelled: its conversion stops at once, what comes after that runs on and is dropped
     Q_INVOKABLE void close(int id);
 
-    // The tiles to draw next, the most urgent first. Replaces what was asked for before and isn't
-    // drawn yet; each comes with tileDrawn()
-    void draw(const QVector<TileKey> &tiles);
+    // The tiles to draw next for one view, the most urgent first. Replaces what that view asked for
+    // before and isn't drawn yet; each comes with tileDrawn(). Views with a lower priority number
+    // get theirs first
+    void draw(QObject *view, int priority, const QVector<TileKey> &tiles);
 
     // Stops the engine's thread. Returns false if it is still busy after timeoutMs: the
     // engine can't be interrupted after the conversion. The process must then end with _exit().
@@ -125,11 +126,20 @@ private slots:
     void onPagesChanged(int id, const QVector<int> &pages);
     void onTileDrawn(int id, const TileKey &tile, const QImage &image, int ms);
     void onFailed(int id, OpenError error, const QString &details);
+    void sendRequests();
 
 private:
     void reset(State state);
     void setInfo(const DocumentInfo &info);
     void askForSheet();
+    void sendSoon();
+
+    struct Request
+    {
+        QObject *view;
+        int priority;
+        QVector<TileKey> tiles;
+    };
 
     const QString m_marker;
     QThread m_thread;
@@ -146,6 +156,8 @@ private:
     int m_sheet = -1;
     int m_askedSheet = -1; // the worker is switching to it
     QElapsedTimer m_time;
+    QVector<Request> m_requests; // one for each view
+    bool m_sending = false;
     int m_tilesReceived = 0;
     int m_drawingTime = 0; // of all
     int m_longestDrawingTime = 0;

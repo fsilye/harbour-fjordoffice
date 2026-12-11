@@ -71,7 +71,7 @@ private slots:
                 const QVector<TileKey> tiles = layout.tiles(QRectF(0, 0, 1080, layout.height())).mid(0, 6);
                 int drawn = 0;
                 const auto count = connect(&document, &DocumentController::tileDrawn, this, [&drawn] { ++drawn; });
-                document.draw(tiles);
+                document.draw(this, 0, tiles);
                 const bool all = QTest::qWaitFor([&] { return drawn == tiles.size(); }, OpenTimeout);
                 disconnect(count);
                 if (!all)

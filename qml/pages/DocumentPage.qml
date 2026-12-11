@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Frank Paul Silye
 // SPDX-License-Identifier: AGPL-3.0-only
 
-// An open document: its pages below each other, or a spreadsheet's cells.
+// An open document: its pages below each other, a spreadsheet's cells or a presentation's slides.
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import FjordOffice 1.0
@@ -18,6 +18,9 @@ Page {
     readonly property bool ready: openDocument.state === DocumentController.Ready
     readonly property bool failed: openDocument.state === DocumentController.Failed
     readonly property bool spreadsheet: openDocument.kind === DocumentController.Spreadsheet
+    readonly property bool presentation: openDocument.kind === DocumentController.Presentation
+    // Pages below each other; the others have an item of their own
+    readonly property bool pages: ready && !spreadsheet && !presentation
     readonly property bool busy: openDocument.state === DocumentController.Starting
                                  || openDocument.state === DocumentController.Opening
 
@@ -66,7 +69,8 @@ Page {
 
     allowedOrientations: Orientation.All
     backNavigation: sheets.item ? !sheets.item.zooming && sheets.item.atLeftEdge
-                                : !zoom.zooming && (!zoom.zoomed || atLeftEdge)
+                    : slides.item ? slides.item.canGoBack
+                                  : !zoom.zooming && (!zoom.zoomed || atLeftEdge)
 
     Component.onCompleted: documentId = openDocument.open(path)
     Component.onDestruction: openDocument.close(documentId)
@@ -83,7 +87,7 @@ Page {
         flickable: flickable
         view: view
         document: openDocument
-        ready: page.ready && !page.spreadsheet && page.status !== PageStatus.Inactive
+        ready: page.pages && page.status !== PageStatus.Inactive
         onArrived: numberStays.restart()
         onLeft: if (page.listed) recentFiles.setPlace(page.path, at)
         Component.onCompleted: start = page.listed ? recentFiles.place(page.path) : 0
@@ -99,15 +103,15 @@ Page {
         id: flickable
 
         anchors.fill: parent
-        visible: !sheets.active
-        contentWidth: page.ready && !page.spreadsheet ? Math.max(width, view.width) : width
+        visible: !sheets.active && !slides.active
+        contentWidth: page.pages ? Math.max(width, view.width) : width
         contentHeight: content.height
         // Both fingers have to reach the zoom
         pressDelay: 0
         onMovementEnded: page.updateLeftEdge()
 
         PullDownMenu {
-            visible: page.ready && !page.spreadsheet
+            visible: page.pages
 
             MenuItem {
                 text: qsTr("Details")
@@ -120,7 +124,7 @@ Page {
 
             width: flickable.contentWidth
             height: Math.max(flickable.contentHeight, flickable.height)
-            enabled: page.ready && !page.spreadsheet
+            enabled: page.pages
             flickable: flickable
             view: view
             onZoomingChanged: page.updateLeftEdge()
@@ -139,8 +143,8 @@ Page {
                 id: view
 
                 width: implicitWidth
-                visible: !page.spreadsheet
-                document: page.spreadsheet ? null : openDocument
+                visible: page.pages
+                document: page.pages ? openDocument : null
                 spacing: Theme.paddingMedium
                 pageWidth: flickable.width
                 visibleArea: Qt.rect(flickable.contentX, flickable.contentY - y, flickable.width, flickable.height)
@@ -169,6 +173,19 @@ Page {
         }
     }
 
+    Loader {
+        id: slides
+
+        anchors.fill: parent
+        active: page.ready && page.presentation
+        sourceComponent: Presentation {
+            landscape: page.isLandscape
+            onLeft: if (page.listed) recentFiles.setPlace(page.path, at)
+            onSlideChanged: if (!headingShown) numberStays.restart()
+            Component.onCompleted: start = page.listed ? recentFiles.place(page.path) : 0
+        }
+    }
+
     // Where in the document this is, while it is scrolled
     Rectangle {
         anchors {
@@ -176,11 +193,13 @@ Page {
             bottom: parent.bottom
             bottomMargin: Theme.paddingLarge
         }
+        readonly property int number: slides.item ? slides.item.slide : view.currentPage
+
         width: pageNumber.width + 2 * Theme.paddingLarge
         height: pageNumber.height + Theme.paddingMedium
         radius: height / 2
         color: Theme.rgba(Theme.highlightDimmerColor, 0.8)
-        opacity: page.ready && openDocument.pageCount > 1 && view.currentPage >= 0
+        opacity: page.ready && openDocument.pageCount > 1 && number >= 0
                  && (flickable.moving || numberStays.running) ? 1.0 : 0.0
 
         Behavior on opacity { FadeAnimator {} }
@@ -190,7 +209,7 @@ Page {
 
             anchors.centerIn: parent
             color: Theme.highlightColor
-            text: qsTr("%1 / %2").arg(view.currentPage + 1).arg(openDocument.pageCount)
+            text: qsTr("%1 / %2").arg(parent.number + 1).arg(openDocument.pageCount)
         }
 
         Timer {
