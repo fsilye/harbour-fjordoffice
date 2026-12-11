@@ -19,7 +19,7 @@ if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/payload/lib/libfjordengine.so")
     message(FATAL_ERROR "payload/ is missing: make it with tools/make-payload.sh, or let GitHub Actions build")
 endif()
 
-find_package(Qt5 COMPONENTS Core Gui Qml Quick LinguistTools REQUIRED)
+find_package(Qt5 COMPONENTS Core DBus Gui Qml Quick LinguistTools REQUIRED)
 include(FindPkgConfig)
 pkg_search_module(SAILFISH sailfishapp REQUIRED)
 
@@ -29,10 +29,12 @@ add_executable(harbour-fjordoffice
     src/core/DocumentInfo.cpp
     src/core/OpenError.cpp
     src/core/PageLayout.cpp
+    src/core/RecentFiles.cpp
     src/engine/Converter.cpp
     src/engine/DocumentController.cpp
     src/engine/EngineLibrary.cpp
     src/engine/EngineWorker.cpp
+    src/platform/FileOpener.cpp
     src/view/DocumentView.cpp
 )
 target_include_directories(harbour-fjordoffice PRIVATE
@@ -44,7 +46,7 @@ target_compile_definitions(harbour-fjordoffice PRIVATE
     APP_VERSION="${APP_VERSION}"
     QT_NO_CAST_FROM_ASCII
 )
-target_link_libraries(harbour-fjordoffice Qt5::Gui Qt5::Qml Qt5::Quick ${SAILFISH_LDFLAGS} dl)
+target_link_libraries(harbour-fjordoffice Qt5::DBus Qt5::Gui Qt5::Qml Qt5::Quick ${SAILFISH_LDFLAGS} dl)
 
 # Translations: translations/harbour-fjordoffice-<lang>.ts -> .qm
 file(GLOB TsFiles "translations/*.ts")

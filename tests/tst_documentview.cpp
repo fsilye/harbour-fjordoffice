@@ -37,6 +37,17 @@ Flickable {
         flickable: flickable
         view: view
     }
+    DocumentPlace {
+        objectName: "place"
+        property var told: []
+        property int arrivals
+        flickable: flickable
+        view: view
+        document: openDocument
+        ready: openDocument.state === DocumentController.Ready
+        onArrived: ++arrivals
+        onLeft: told = told.concat([at])
+    }
     Column {
         id: content
         Item { width: 1; height: 100 }
@@ -85,9 +96,9 @@ private slots:
         m_window.reset(new QQuickView);
         m_window->rootContext()->setContextProperty(QStringLiteral("openDocument"), m_document.data());
         QQmlComponent *component = new QQmlComponent(m_window->engine(), m_window.data());
-        // The app's own DocumentZoom, away from its neighbours that need Silica
-        QVERIFY(QFile::copy(QStringLiteral(SOURCE_DIR "/../qml/components/DocumentZoom.qml"),
-                            m_home.filePath(QStringLiteral("DocumentZoom.qml"))));
+        // The app's own components, away from their neighbours that need Silica
+        for (const QString &name : {QStringLiteral("/DocumentZoom.qml"), QStringLiteral("/DocumentPlace.qml")})
+            QVERIFY(QFile::copy(QStringLiteral(SOURCE_DIR "/../qml/components") + name, m_home.path() + name));
         component->setData(Page, QUrl::fromLocalFile(m_home.filePath(QStringLiteral("test.qml"))));
         m_flickable = qobject_cast<QQuickItem *>(component->create());
         QVERIFY2(m_flickable, qPrintable(component->errorString()));
@@ -191,6 +202,59 @@ private slots:
             different.insert(tile);
         QCOMPARE(m_drawn.size(), different.size());
         QVERIFY(different.size() >= 8);
+    }
+
+    // Opened again: at the place it was left at, also when that is laid out late
+    void returns_data()
+    {
+        QTest::addColumn<double>("start");
+        QTest::addColumn<double>("there");
+        QTest::newRow("middle") << 60.5 << 60.5;
+        // It has become shorter: the end. The last screen starts in page 93
+        const double top = 94 * 764 + 93 * 12 - Screen.height();
+        QTest::newRow("beyond") << 500.0 << 92 + (top - 92 * (764 + 12)) / 764;
+    }
+
+    void returns()
+    {
+        QFETCH(double, start);
+        QFETCH(double, there);
+        QObject *place = startAt(start);
+        open(QStringLiteral("long.docx"));
+        QTRY_COMPARE_WITH_TIMEOUT(place->property("arrivals").toInt(), 1, Timeout);
+        const auto now = [this] {
+            return m_view->placeAt(0, m_flickable->property("contentY").toDouble() - m_view->y()).y();
+        };
+        QVERIFY2(qAbs(now() - there) < 0.01, qPrintable(QString::number(now())));
+        QTRY_VERIFY_WITH_TIMEOUT(!m_document->layoutPending(), Timeout);
+        QTest::qWait(100);
+        QVERIFY(qAbs(now() - there) < 0.01);
+
+        // Tells where it was left, once
+        place->setProperty("told", QVariantList());
+        for (int y = 5000; y <= 8000; y += 500) {
+            m_flickable->setProperty("contentY", y);
+            QTest::qWait(20);
+        }
+        QVERIFY(told(place).isEmpty());
+        QTRY_COMPARE(told(place).size(), 1);
+        QVERIFY(qAbs(told(place).first().toDouble() - now()) < 0.001);
+        m_flickable->setProperty("contentY", 40);
+        QVERIFY(QMetaObject::invokeMethod(place, "save"));
+        QVERIFY(QMetaObject::invokeMethod(place, "save"));
+        QCOMPARE(told(place).size(), 2);
+        QCOMPARE(told(place).last().toDouble(), 0.0); // the header: the beginning
+    }
+
+    void startsAtTop()
+    {
+        QObject *place = startAt(0);
+        open(QStringLiteral("long.docx"));
+        QTRY_VERIFY_WITH_TIMEOUT(!m_document->layoutPending(), Timeout);
+        QTest::qWait(1200);
+        QCOMPARE(place->property("arrivals").toInt(), 0);
+        QCOMPARE(m_flickable->property("contentY").toInt(), 0);
+        QVERIFY(told(place).isEmpty());
     }
 
     void turned()
@@ -331,6 +395,23 @@ private slots:
     }
 
 private:
+    // As on a new page
+    QObject *startAt(double start)
+    {
+        QObject *place = m_flickable->findChild<QObject *>(QStringLiteral("place"));
+        place->setProperty("start", start);
+        place->setProperty("_waiting", start > 0);
+        place->setProperty("arrivals", 0);
+        place->setProperty("told", QVariantList());
+        return place;
+    }
+
+    static QVariantList told(QObject *place)
+    {
+        const QVariant value = place->property("told");
+        return value.userType() == qMetaTypeId<QJSValue>() ? value.value<QJSValue>().toVariant().toList() : value.toList();
+    }
+
     void open(const QString &file)
     {
         m_id = m_document->open(QStringLiteral(PAYLOAD_DIR "/samples/") + file);

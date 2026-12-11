@@ -279,31 +279,7 @@
     </message>
 </context>
 <context>
-    <name>StartPage</name>
-    <message>
-        <source>About</source>
-        <translation>Om</translation>
-    </message>
-    <message>
-        <source>Open document</source>
-        <translation>Åpne dokument</translation>
-    </message>
-    <message>
-        <source>Documents</source>
-        <translation>Dokumenter</translation>
-    </message>
-    <message>
-        <source>FjordOffice stopped unexpectedly the last time, while opening %1. The file may be damaged.</source>
-        <translation>FjordOffice stoppet uventet forrige gang, mens %1 ble åpnet. Filen kan være skadet.</translation>
-    </message>
-    <message>
-        <source>Difficult files</source>
-        <translation>Vanskelige filer</translation>
-    </message>
-    <message>
-        <source>Samples</source>
-        <translation>Eksempler</translation>
-    </message>
+    <name>SamplesPage</name>
     <message>
         <source>Text document</source>
         <translation>Tekstdokument</translation>
@@ -339,6 +315,65 @@
     <message>
         <source>Document that fills the memory</source>
         <translation>Dokument som fyller minnet</translation>
+    </message>
+    <message>
+        <source>Samples</source>
+        <translation>Eksempler</translation>
+    </message>
+    <message>
+        <source>Difficult files</source>
+        <translation>Vanskelige filer</translation>
+    </message>
+    <message>
+        <source>Documents</source>
+        <translation>Dokumenter</translation>
+    </message>
+</context>
+<context>
+    <name>StartPage</name>
+    <message>
+        <source>About</source>
+        <translation>Om</translation>
+    </message>
+    <message>
+        <source>Samples</source>
+        <translation>Eksempler</translation>
+    </message>
+    <message>
+        <source>Clear list</source>
+        <translation>Tøm listen</translation>
+    </message>
+    <message>
+        <source>List cleared</source>
+        <translation>Listen er tømt</translation>
+    </message>
+    <message>
+        <source>Open document</source>
+        <translation>Åpne dokument</translation>
+    </message>
+    <message>
+        <source>Recent documents</source>
+        <translation>Nylige dokumenter</translation>
+    </message>
+    <message>
+        <source>FjordOffice stopped unexpectedly the last time, while opening %1. The file may be damaged.</source>
+        <translation>FjordOffice stoppet uventet forrige gang, mens %1 ble åpnet. Filen kan være skadet.</translation>
+    </message>
+    <message>
+        <source>Not found</source>
+        <translation>Ikke funnet</translation>
+    </message>
+    <message>
+        <source>Remove from list</source>
+        <translation>Fjern fra listen</translation>
+    </message>
+    <message>
+        <source>No recent documents</source>
+        <translation>Ingen nylige dokumenter</translation>
+    </message>
+    <message>
+        <source>Pull down to open a document</source>
+        <translation>Dra ned for å åpne et dokument</translation>
     </message>
 </context>
 </TS>

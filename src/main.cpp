@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Frank Paul Silye
 // SPDX-License-Identifier: AGPL-3.0-only
 
+#include "core/RecentFiles.h"
 #include "engine/Converter.h"
 #include "engine/DocumentController.h"
+#include "platform/FileOpener.h"
 #include "view/DocumentView.h"
 
 #include <QDateTime>
@@ -55,11 +57,18 @@ int main(int argc, char *argv[])
 
     qmlRegisterUncreatableType<DocumentController>("FjordOffice", 1, 0, "DocumentController", QString());
     qmlRegisterType<DocumentView>("FjordOffice", 1, 0, "DocumentView");
-    DocumentController document(enginePaths());
+    const EnginePaths paths = enginePaths();
+    DocumentController document(paths);
+    RecentFiles recentFiles(paths.data + QStringLiteral("/recent.json"));
+    FileOpener fileOpener;
     QScopedPointer<QQuickView> view(SailfishApp::createView());
     view->rootContext()->setContextProperty(QStringLiteral("appVersion"), app->applicationVersion());
     view->rootContext()->setContextProperty(QStringLiteral("openDocument"), &document);
+    view->rootContext()->setContextProperty(QStringLiteral("recentFiles"), &recentFiles);
+    view->rootContext()->setContextProperty(QStringLiteral("fileOpener"), &fileOpener);
     view->setSource(SailfishApp::pathToMainQml());
+    // Calls come in exec(), when the pages are there
+    fileOpener.listen();
     view->show();
     const int result = app->exec();
     // The engine can't always be interrupted, and the user has closed the app

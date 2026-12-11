@@ -12,6 +12,8 @@ Page {
 
     property string path
     property int documentId
+    // Among the recent documents; not for the samples
+    property bool listed: true
 
     readonly property bool ready: openDocument.state === DocumentController.Ready
     readonly property bool failed: openDocument.state === DocumentController.Failed
@@ -61,6 +63,30 @@ Page {
 
     Component.onCompleted: documentId = openDocument.open(path)
     Component.onDestruction: openDocument.close(documentId)
+    onStatusChanged: if (status === PageStatus.Deactivating) place.save()
+    onReadyChanged: {
+        // A page on its way out hears of the next document too
+        if (ready && listed && status !== PageStatus.Inactive)
+            recentFiles.add(path)
+    }
+
+    DocumentPlace {
+        id: place
+
+        flickable: flickable
+        view: view
+        document: openDocument
+        ready: page.ready && !page.spreadsheet && page.status !== PageStatus.Inactive
+        onArrived: numberStays.restart()
+        onLeft: if (page.listed) recentFiles.setPlace(page.path, at)
+        Component.onCompleted: start = page.listed ? recentFiles.place(page.path) : 0
+    }
+
+    // The app may be closed from there
+    Connections {
+        target: Qt.application
+        onActiveChanged: if (!Qt.application.active) place.save()
+    }
 
     SilicaFlickable {
         id: flickable

@@ -12,7 +12,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(PAYLOAD_DIR "" CACHE PATH "The app's collected files (tools/make-payload.sh)")
 
-find_package(Qt5 REQUIRED COMPONENTS Core Gui Quick Test)
+find_package(Qt5 REQUIRED COMPONENTS Core DBus Gui Quick Test)
 enable_testing()
 
 set(APP "${CMAKE_CURRENT_SOURCE_DIR}/..")
@@ -21,23 +21,25 @@ add_library(app STATIC
     ${APP}/src/core/DocumentInfo.cpp
     ${APP}/src/core/OpenError.cpp
     ${APP}/src/core/PageLayout.cpp
+    ${APP}/src/core/RecentFiles.cpp ${APP}/src/core/RecentFiles.h
     ${APP}/src/engine/Converter.cpp
     ${APP}/src/engine/DocumentController.cpp ${APP}/src/engine/DocumentController.h
     ${APP}/src/engine/EngineLibrary.cpp
     ${APP}/src/engine/EngineWorker.cpp ${APP}/src/engine/EngineWorker.h
+    ${APP}/src/platform/FileOpener.cpp ${APP}/src/platform/FileOpener.h
     ${APP}/src/view/DocumentView.cpp ${APP}/src/view/DocumentView.h
 )
 target_include_directories(app PUBLIC ${APP}/src ${APP}/engine)
 target_compile_definitions(app PUBLIC QT_NO_CAST_FROM_ASCII)
 target_compile_options(app PUBLIC -Wall -Wextra)
-target_link_libraries(app PUBLIC Qt5::Core Qt5::Gui Qt5::Quick ${CMAKE_DL_LIBS})
+target_link_libraries(app PUBLIC Qt5::Core Qt5::DBus Qt5::Gui Qt5::Quick ${CMAKE_DL_LIBS})
 
 # The app's program in its other role
 add_executable(converter converter.cpp)
 target_link_libraries(converter app)
 target_compile_definitions(converter PRIVATE PAYLOAD_DIR="${PAYLOAD_DIR}")
 
-foreach(test documentinfo pagelayout document documentview badfiles)
+foreach(test documentinfo pagelayout recentfiles fileopener document documentview badfiles)
     add_executable(tst_${test} tst_${test}.cpp)
     target_link_libraries(tst_${test} app Qt5::Test)
     target_compile_definitions(tst_${test} PRIVATE

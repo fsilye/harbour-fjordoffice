@@ -67,7 +67,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends g++ cmake ninja-build libboost-dev patchelf qtbase5-dev \
-            qtdeclarative5-dev qml-module-qtquick2
+            qtdeclarative5-dev qml-module-qtquick2 dbus
 
       - name: Fetch the sources and core's package
         run: |
@@ -99,7 +99,7 @@ jobs:
         run: |
           cmake -S tests -B build/tests -G Ninja -DPAYLOAD_DIR="$PWD/build/payload"
           cmake --build build/tests
-          QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software ctest --test-dir build/tests --output-on-failure --verbose
+          QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software dbus-run-session -- ctest --test-dir build/tests --output-on-failure --verbose
 
       - name: Run Euro-Office's own engine tests
         run: tools/run-upstream-tests.sh build/engine build/core build/payload build/results-upstream

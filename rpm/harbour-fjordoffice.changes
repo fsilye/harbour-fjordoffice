@@ -1,3 +1,15 @@
+* Fri Dec 11 2026 Frank Paul Silye 0.9-1
+- The start page has the documents opened last, the newest first. Hold one to
+  remove it from the list, or clear the list in the pulley menu. The files
+  themselves are never touched.
+- A document opens at the place where it was left.
+- Documents can be opened from other apps, such as the file manager: Word,
+  Excel, PowerPoint, OpenDocument, PDF, RTF, text and CSV. If FjordOffice is
+  running already, they open there.
+- A file in a folder that FjordOffice can't see says so, instead of that it is
+  gone.
+- The samples have a page of their own, in the pulley menu.
+
 * Fri Dec 11 2026 Frank Paul Silye 0.8-1
 - Zoom with two fingers, up to five times, or with a double tap: in to that
   place, and out again. The page is stretched meanwhile and then drawn sharply.

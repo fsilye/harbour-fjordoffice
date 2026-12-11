@@ -9,8 +9,13 @@ Exec=harbour-fjordoffice
 Name=FjordOffice
 Comment=Office documents on Sailfish OS
 Comment[nb]=Kontordokumenter på Sailfish OS
+MimeType=application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.openxmlformats-officedocument.wordprocessingml.template;application/vnd.ms-word.document.macroEnabled.12;application/msword;application/rtf;text/rtf;text/plain;application/vnd.oasis.opendocument.text;application/vnd.oasis.opendocument.text-template;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.openxmlformats-officedocument.spreadsheetml.template;application/vnd.ms-excel.sheet.macroEnabled.12;application/vnd.ms-excel;text/csv;application/vnd.oasis.opendocument.spreadsheet;application/vnd.oasis.opendocument.spreadsheet-template;application/vnd.openxmlformats-officedocument.presentationml.presentation;application/vnd.openxmlformats-officedocument.presentationml.slideshow;application/vnd.ms-powerpoint.presentation.macroEnabled.12;application/vnd.ms-powerpoint;application/vnd.oasis.opendocument.presentation;application/vnd.oasis.opendocument.presentation-template;application/pdf;
+X-Maemo-Service=io.github.fsilye.harbour-fjordoffice
+X-Maemo-Object-Path=/
+X-Maemo-Method=io.github.fsilye.fjordoffice.openFiles
 
 [X-Sailjail]
 Permissions=Documents;Downloads;RemovableMedia
 OrganizationName=io.github.fsilye
 ApplicationName=harbour-fjordoffice
+ExecDBus=harbour-fjordoffice

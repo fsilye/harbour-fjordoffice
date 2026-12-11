@@ -9,7 +9,26 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QStandardPaths>
 #include <QStorageInfo>
+
+namespace
+{
+    // Sailjail hides all other files: they seem not to exist. As Permissions in the .desktop file
+    bool mayBeSeen(const QString &path)
+    {
+        const QStringList folders = {
+            QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation),
+            QStandardPaths::writableLocation(QStandardPaths::DownloadLocation),
+            QStringLiteral("/run/media")
+        };
+        for (const QString &folder : folders) {
+            if (QDir::cleanPath(path).startsWith(folder + QLatin1Char('/')))
+                return true;
+        }
+        return false;
+    }
+}
 
 OpenError openErrorOf(int code, DocumentInfo::Kind kind)
 {
@@ -41,7 +60,7 @@ OpenError checkFile(const QString &path, const QString &cacheDir, qint64 spareBy
 {
     const QFileInfo info(path);
     if (!info.exists())
-        return OpenError::NotFound;
+        return mayBeSeen(path) ? OpenError::NotFound : OpenError::NoAccess;
     QFile file(path);
     if (!info.isFile() || !file.open(QIODevice::ReadOnly))
         return OpenError::NoAccess;

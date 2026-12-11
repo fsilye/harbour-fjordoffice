@@ -17,6 +17,7 @@
 |---|---|
 | `src/` | The app's C++; `src/engine/` is what touches the engine |
 | `src/view/` | `DocumentView`, the item that shows the pages; `src/core/PageLayout` is where they are |
+| `src/platform/` | `FileOpener`, which receives documents from other apps |
 | `qml/` | `pages/`, `components/`, `cover/` |
 | `engine/` | `libfjordengine.so`: the engine behind a C interface (`engine_api.h`), its runtime folder, and the converter's process (`conversion.h`). Built on Linux, not in the Sailfish SDK |
 | `engine-test/` | Opens, draws, edits and saves the samples with the engine, and measures it; in the pipeline |
@@ -38,6 +39,12 @@
 - Zoom: `DocumentZoom` (no Silica, so that the tests load it) changes `DocumentView.zoom` and keeps the place under the fingers. While `zooming` only tiles of zoom 1 are drawn. Those stay under the sharp ones; tiles of other sizes are stretched, and go when the screen is sharp. `PinchArea`'s `pinch.active` works only with a target.
 - Drawing can't be interrupted either. `LimitCurves` in `engine_api.cpp` stops the one case known to run forever.
 - The engine runs from a folder of links under `~/.local/share` (`engine/runtime_folder.h`), renewed when the build changes.
+
+## Files
+
+- `RecentFiles` (QML: `recentFiles`) keeps the list in `recent.json` in the app's data folder, with the place in each document: `DocumentView.placeAt().y`, the page and the part down it. Only documents that did open get in, and the samples don't. `DocumentPlace` goes to the place and tells where it is; it has no Silica either.
+- Other apps: `MimeType` in the `.desktop` file, and `X-Maemo-Service`, `-Object-Path` and `-Method` name a D-Bus method that gets a list of addresses. Sailfish OS calls it for a tap on the icon too, with an empty list, and `ExecDBus` starts the app for it. The service has to be `<OrganizationName>.<ApplicationName>`: Sailjail allows no other. `tst_fileopener` calls it with the names in the `.desktop` file. A new kind of file belongs both there and in `DocumentInfo`.
+- Sailjail hides what is outside `Permissions`, so such a file seems not to exist. `checkFile()` says `NoAccess` for it; change the folders there together with `Permissions`.
 
 ## Building
 

@@ -163,7 +163,11 @@ private slots:
         };
         const QString files = QStringLiteral(SOURCE_DIR "/files/");
         const QByteArray words("This is not a document");
-        QTest::newRow("missing") << m_home.filePath(QStringLiteral("missing.docx")) << int(DocumentController::NotFound);
+        // Outside these folders the sandbox hides what there is
+        const QString documents = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+        QTest::newRow("missing") << documents + QStringLiteral("/missing 0f1e.docx") << int(DocumentController::NotFound);
+        QTest::newRow("card") << QStringLiteral("/run/media/a/missing.docx") << int(DocumentController::NotFound);
+        QTest::newRow("hidden") << documents + QStringLiteral("/../missing 0f1e.docx") << int(DocumentController::NoAccess);
         QTest::newRow("folder") << m_home.path() << int(DocumentController::NoAccess);
         QTest::newRow("empty") << make("empty.docx", QByteArray()) << int(DocumentController::Empty);
         QTest::newRow("words") << make("words.docx", words) << int(DocumentController::Damaged);

@@ -13,7 +13,7 @@ enum class OpenError {
     None,
     EngineFailed, // it doesn't start
     NotFound,
-    NoAccess,
+    NoAccess, // also if it isn't there, in a folder the app can't see
     Empty,
     NoSpace, // for the temporary files
     NeedsPassword,
