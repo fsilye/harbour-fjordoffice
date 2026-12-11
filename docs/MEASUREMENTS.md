@@ -1,0 +1,24 @@
+# Measurements on the phone
+
+## Version 0.5, 11 December 2026
+
+Jolla Phone (2026), 12 GB, inside the sandbox. Read from the app ("Opened in", "All pages after"), one reading each. Not noted: whether a document had been opened before, and whether the time includes starting the engine.
+
+| Sample | Opened in | All pages after | Laptop, 0.5 |
+|---|---|---|---|
+| Text document, 1 page | 2.7 s | | |
+| Long text document, 94 pages | 1.5 s | 4.9 s | 0.7 s / 2.0 s |
+| Spreadsheet | 2.4 s | | |
+| Presentation, 7 slides | 3.1 s | | |
+| PDF, 1 page | 3.3 s | 3.5 s | |
+
+Against the limits of stage 2:
+
+| Measurement | Limit | Result |
+|---|---|---|
+| Open 1 page, second time | under 3 s | 2.7 s: within, with little to spare |
+| Open 95 pages, first page ready | under 5 s | 1.5 s: well within |
+| One typed letter, until drawn | under 100 ms | not noted; version 0.4's engine test logged it |
+| Peak memory, 95 pages | under 800 MB | not noted; the same log has it |
+
+V8's JIT most likely works in the sandbox: the phone lays out the long document faster than the laptop does without JIT (4.9 s against 7.2 s).
