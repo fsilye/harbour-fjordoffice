@@ -24,6 +24,8 @@ class DocumentController : public QObject
     Q_PROPERTY(bool layoutPending READ layoutPending NOTIFY changed)
     Q_PROPERTY(int openingTime READ openingTime NOTIFY changed)
     Q_PROPERTY(int layoutTime READ layoutTime NOTIFY changed)
+    Q_PROPERTY(QString crashedFile READ crashedFile NOTIFY changed)
+    Q_PROPERTY(QStringList namePatterns READ namePatterns CONSTANT)
 
 public:
     enum State {
@@ -36,9 +38,17 @@ public:
     Q_ENUM(State)
 
     enum Error {
-        NoError,
-        CannotOpen,
-        NeedsPassword
+        NoError = int(OpenError::None),
+        EngineFailed = int(OpenError::EngineFailed),
+        NotFound = int(OpenError::NotFound),
+        NoAccess = int(OpenError::NoAccess),
+        Empty = int(OpenError::Empty),
+        NoSpace = int(OpenError::NoSpace),
+        NeedsPassword = int(OpenError::NeedsPassword),
+        Protected = int(OpenError::Protected),
+        Unsupported = int(OpenError::Unsupported),
+        TooLarge = int(OpenError::TooLarge),
+        Damaged = int(OpenError::Damaged)
     };
     Q_ENUM(Error)
 
@@ -64,14 +74,19 @@ public:
     // In ms: until the first pages were there, and until all were; 0 before that
     int openingTime() const { return m_openingTime; }
     int layoutTime() const { return m_layoutTime; }
+    // The file that was being opened when the app ended the last time, until another is opened
+    QString crashedFile() const { return m_crashedFile; }
+    // What a file picker should show
+    QStringList namePatterns() const { return DocumentInfo::namePatterns(); }
 
     // Opens a file instead of the one that is open. Returns a number for close().
     Q_INVOKABLE int open(const QString &path);
-    // Closes that document, also while it is being opened; nothing if another is open by now
+    // Closes that document, nothing if another is open by now. One that is being opened is
+    // cancelled: its conversion stops at once, what comes after that runs on and is dropped
     Q_INVOKABLE void close(int id);
 
-    // Stops the engine's thread. Returns false if it is still busy after timeoutMs: a document
-    // being opened can't be interrupted. The process must then end with _exit().
+    // Stops the engine's thread. Returns false if it is still busy after timeoutMs: the
+    // engine can't be interrupted after the conversion. The process must then end with _exit().
     bool stop(int timeoutMs);
 
 signals:
@@ -81,12 +96,13 @@ private slots:
     void onOpening(int id);
     void onOpened(int id, const DocumentInfo &info);
     void onChanged(int id, const DocumentInfo &info);
-    void onFailed(int id, int code, const QString &details);
+    void onFailed(int id, OpenError error, const QString &details);
 
 private:
     void reset(State state);
     void setInfo(const DocumentInfo &info);
 
+    const QString m_marker;
     QThread m_thread;
     EngineWorker *m_worker;
     bool m_engineStarted = false;
@@ -96,6 +112,7 @@ private:
     Error m_error = NoError;
     Kind m_kind = Unknown;
     QString m_fileName;
+    QString m_crashedFile;
     DocumentInfo m_info;
     QElapsedTimer m_time;
     int m_openingTime = 0;

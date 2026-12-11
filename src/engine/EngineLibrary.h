@@ -22,4 +22,5 @@ public:
     decltype(&fo_page_size) pageSize = nullptr;
     decltype(&fo_execute) execute = nullptr;
     decltype(&fo_last_error) lastError = nullptr;
+    decltype(&fo_convert) convert = nullptr;
 };

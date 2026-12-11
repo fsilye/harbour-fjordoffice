@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 #
 # What the app needs of the engine, built on Linux instead of in the Sailfish SDK: editors-engine
-# with x2t in the process, and the small C interface that the app loads (engine_api.h). Also
+# with our own way to run x2t, and the small C interface that the app loads (engine_api.h). Also
 # the engine test, which runs in the pipeline.
 #   cmake -S engine -B build -DEDITORS_ENGINE_DIR=... -DCORE_SOURCE_DIR=... -DCORE_LIBS_DIR=...
 
@@ -14,7 +14,7 @@ set(ENGINE_TEST_VERSION "dev" CACHE STRING "Version shown in the engine test's l
 
 add_subdirectory("${EDITORS_ENGINE_DIR}" editors-engine)
 target_compile_definitions(eoengine PRIVATE EO_X2T_IN_PROCESS)
-target_sources(eoengine PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/x2t_in_process.cpp")
+target_sources(eoengine PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/conversion.cpp")
 target_link_libraries(eoengine PRIVATE "${CORE_LIBS_DIR}/libx2tlib.so")
 
 set(CORE_LIBRARIES "${CORE_LIBS_DIR}/libdoctrenderer.so" "${CORE_LIBS_DIR}/libgraphics.so" "${CORE_LIBS_DIR}/libkernel.so")

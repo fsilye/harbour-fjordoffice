@@ -11,6 +11,6 @@ Comment=Office documents on Sailfish OS
 Comment[nb]=Kontordokumenter på Sailfish OS
 
 [X-Sailjail]
-Permissions=Documents
+Permissions=Documents;Downloads;RemovableMedia
 OrganizationName=io.github.fsilye
 ApplicationName=harbour-fjordoffice

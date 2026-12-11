@@ -9,6 +9,7 @@
 #include <QMetaType>
 #include <QSizeF>
 #include <QString>
+#include <QStringList>
 
 struct DocumentInfo
 {
@@ -25,6 +26,8 @@ struct DocumentInfo
     bool layoutPending = false; // pages are still being laid out, and pageCount grows
 
     static Kind kindOf(const QString &fileName);
+    // "*.docx" and so on, of every kind
+    static QStringList namePatterns();
 
     // Takes what it needs of the engine's state (eoEngine.getState(), JSON). Returns false, and
     // changes nothing, if that isn't a state.

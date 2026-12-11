@@ -17,7 +17,10 @@ enable_testing()
 
 set(APP "${CMAKE_CURRENT_SOURCE_DIR}/..")
 add_library(app STATIC
+    ${APP}/src/core/CompoundFile.cpp
     ${APP}/src/core/DocumentInfo.cpp
+    ${APP}/src/core/OpenError.cpp
+    ${APP}/src/engine/Converter.cpp
     ${APP}/src/engine/DocumentController.cpp ${APP}/src/engine/DocumentController.h
     ${APP}/src/engine/EngineLibrary.cpp
     ${APP}/src/engine/EngineWorker.cpp ${APP}/src/engine/EngineWorker.h
@@ -27,9 +30,16 @@ target_compile_definitions(app PUBLIC QT_NO_CAST_FROM_ASCII)
 target_compile_options(app PUBLIC -Wall -Wextra)
 target_link_libraries(app PUBLIC Qt5::Core ${CMAKE_DL_LIBS})
 
-foreach(test documentinfo document)
+# The app's program in its other role
+add_executable(converter converter.cpp)
+target_link_libraries(converter app)
+target_compile_definitions(converter PRIVATE PAYLOAD_DIR="${PAYLOAD_DIR}")
+
+foreach(test documentinfo document badfiles)
     add_executable(tst_${test} tst_${test}.cpp)
     target_link_libraries(tst_${test} app Qt5::Test)
-    target_compile_definitions(tst_${test} PRIVATE PAYLOAD_DIR="${PAYLOAD_DIR}")
+    target_compile_definitions(tst_${test} PRIVATE
+        PAYLOAD_DIR="${PAYLOAD_DIR}" SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}" CONVERTER="$<TARGET_FILE:converter>")
+    add_dependencies(tst_${test} converter)
     add_test(NAME ${test} COMMAND tst_${test})
 endforeach()

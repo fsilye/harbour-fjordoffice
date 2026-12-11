@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Frank Paul Silye
 // SPDX-License-Identifier: AGPL-3.0-only
 
+#include "engine/Converter.h"
 #include "engine/DocumentController.h"
 
 #include <QDateTime>
@@ -20,23 +21,29 @@
 
 namespace
 {
+    const char InstallDir[] = "/usr/share/harbour-fjordoffice";
     const int StopTimeoutMs = 2000;
 
     EnginePaths enginePaths()
     {
         EnginePaths paths;
-        paths.install = QStringLiteral("/usr/share/harbour-fjordoffice");
+        paths.install = QString::fromLatin1(InstallDir);
         paths.data = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
         paths.cache = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
         // The library's time tells builds of the same version apart
         const QFileInfo library(paths.install + QStringLiteral("/lib/libfjordengine.so"));
         paths.buildId = QStringLiteral(APP_VERSION " ") + library.lastModified().toString(Qt::ISODate);
+        // Not applicationFilePath(): that is the booster's when one started the app
+        paths.converter = QStringLiteral("/usr/bin/harbour-fjordoffice");
         return paths;
     }
 }
 
 int main(int argc, char *argv[])
 {
+    if (Converter::requested(argc, argv))
+        _exit(Converter::run(InstallDir, argv));
+
     QScopedPointer<QGuiApplication> app(SailfishApp::application(argc, argv));
     // The same names as in the .desktop file: Sailjail lets the app write only to their folders
     app->setOrganizationName(QStringLiteral("io.github.fsilye"));
@@ -53,7 +60,7 @@ int main(int argc, char *argv[])
     view->setSource(SailfishApp::pathToMainQml());
     view->show();
     const int result = app->exec();
-    // A document being opened can't be interrupted, and the user has closed the app
+    // The engine can't always be interrupted, and the user has closed the app
     if (!document.stop(StopTimeoutMs))
         _exit(result);
     return result;

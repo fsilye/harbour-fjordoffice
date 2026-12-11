@@ -17,9 +17,9 @@
 |---|---|
 | `src/` | The app's C++; `src/engine/` is what touches the engine |
 | `qml/` | `pages/`, `components/`, `cover/` |
-| `engine/` | `libfjordengine.so`: the engine behind a C interface (`engine_api.h`), its runtime folder, and x2t inside the process. Built on Linux, not in the Sailfish SDK |
+| `engine/` | `libfjordengine.so`: the engine behind a C interface (`engine_api.h`), its runtime folder, and the converter's process (`conversion.h`). Built on Linux, not in the Sailfish SDK |
 | `engine-test/` | Opens, draws, edits and saves the samples with the engine, and measures it; in the pipeline |
-| `tests/` | Tests of `src/` with the real engine, on Linux with Qt 5 |
+| `tests/` | Tests of `src/` with the real engine, on Linux with Qt 5; `make-bad-files.py` makes the damaged files for `tst_badfiles` (or give it a directory in `$BAD_FILES`) |
 | `patches/` | Our changes to Euro-Office's code, as few as possible |
 | `tools/` | Fetching, packing and testing; `render-icon.py` draws the icons |
 | `versions.env` | The upstream commits and checksums. Change them together |
@@ -29,7 +29,10 @@
 
 - `DocumentController` (QML: `openDocument`) asks, `EngineWorker` on its own thread does the work. Nothing else may call the engine, and nothing may wait for it.
 - One document at a time. `open()` returns a number, and `close(number)` does nothing once another document is open: a page that goes away may say so late.
-- Opening can't be interrupted; its result is dropped. If it still runs when the app is closed, the process ends with `_exit()`.
+- x2t converts in a process of its own: the app's program started with `--convert <task file>` (`Converter`), with a memory limit. Damaged files make x2t crash, run forever or fill the memory. If that process can't be started, x2t runs in the app.
+- The engine looks into old Office containers (`.doc`, encrypted files) inside the app before that, and bad ones crash it or fill the memory there too. `CompoundFile` refuses damaged ones, and the other process tries the rest first (`--check`).
+- Cancelling kills the converter. What comes after it, loading the document in JavaScript, can't be interrupted; its result is dropped. If that still runs when the app is closed, the process ends with `_exit()`.
+- `opening` in the app's data folder names the document until it is laid out; if it is there at the start, the app crashed.
 - The engine runs from a folder of links under `~/.local/share` (`engine/runtime_folder.h`), renewed when the build changes.
 
 ## Building

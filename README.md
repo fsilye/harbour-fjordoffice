@@ -2,7 +2,7 @@
 
 Office documents on Sailfish OS, for 64-bit phones (aarch64). FjordOffice is a port of the [Euro-Office](https://github.com/Euro-Office) mobile editors with a native Silica interface.
 
-**Early version:** it opens its sample documents and counts their pages, but can't show them yet, nor open your own documents. The plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
+**Early version:** it opens documents and counts their pages, but can't show them yet. The plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Install
 

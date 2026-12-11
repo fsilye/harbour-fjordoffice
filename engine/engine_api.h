@@ -15,17 +15,26 @@ extern "C"
     {
         FO_OK = 0,
         FO_ERROR = -1,
-        FO_NEEDS_PASSWORD = 90, // x2t's codes: encrypted, and no password
+        FO_CANCELLED = -2,
+        FO_CRASHED = -3,       // the converter did, on this document
+        FO_OUT_OF_MEMORY = -4, // the converter needed more than it may use
+        FO_UNKNOWN_FORMAT = 82, // x2t's codes
+        FO_DRM = 85,            // protected in a way x2t doesn't know
+        FO_NEEDS_PARAMETERS = 89, // not a document: x2t takes it for plain text
+        FO_NEEDS_PASSWORD = 90, // encrypted, and no password
         FO_WRONG_PASSWORD = 91
     };
 
     // Prepares dataDir (see runtime_folder.h) and starts the engine; once per process. installDir
-    // has the installed runtime/. buildId changes with every build of the app.
-    int fo_start(const char *installDir, const char *dataDir, const char *buildId);
+    // has the installed runtime/. buildId changes with every build of the app. converter: the program
+    // that calls fo_convert(), or "" to convert in this process.
+    int fo_start(const char *installDir, const char *dataDir, const char *buildId, const char *converter);
 
     // Opens a document, after closing the one before. tempDir is for this document only.
-    // language: the user's ("nb-NO"), for guessing a text file's encoding. Returns FO_OK or why not.
-    int fo_open(const char *path, const char *tempDir, const char *password, const char *language);
+    // language: the user's ("nb-NO"), for guessing a text file's encoding. cancelled is asked while
+    // the document is converted, which stops when it returns true. Returns FO_OK or why not.
+    int fo_open(const char *path, const char *tempDir, const char *password, const char *language,
+                bool (*cancelled)(void *context), void *context);
     void fo_close();
 
     int fo_page_count();
@@ -37,4 +46,8 @@ extern "C"
 
     // What went wrong in the last call that failed by an exception, for the log
     const char *fo_last_error();
+
+    // In a process of its own, started with these two arguments ("--convert" or "--check", and a
+    // file): does that and returns the process' exit code. Needs no fo_start().
+    int fo_convert(const char *action, const char *file);
 }

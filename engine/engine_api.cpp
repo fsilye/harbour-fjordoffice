@@ -4,6 +4,7 @@
 #include "engine_api.h"
 
 #include "Document.h"
+#include "conversion.h"
 #include "runtime_folder.h"
 
 #include <codecvt>
@@ -40,9 +41,10 @@ namespace
     }
 }
 
-int fo_start(const char *installDir, const char *dataDir, const char *buildId)
+int fo_start(const char *installDir, const char *dataDir, const char *buildId, const char *converter)
 {
     return guarded(int(FO_ERROR), [&]() -> int {
+        conversion::setProgram(converter);
         const fs::path runtime = fs::absolute(dataDir) / "runtime";
         runtime_folder::prepare(fs::absolute(installDir) / "runtime", runtime, buildId);
         if (!runtime_folder::indexFonts(runtime)) {
@@ -53,16 +55,34 @@ int fo_start(const char *installDir, const char *dataDir, const char *buildId)
     });
 }
 
-int fo_open(const char *path, const char *tempDir, const char *password, const char *language)
+int fo_open(const char *path, const char *tempDir, const char *password, const char *language,
+            bool (*cancelled)(void *), void *context)
 {
     fo_close();
-    const int result = guarded(int(FO_ERROR), [&] {
+    g_error.clear();
+    conversion::prepare(fs::absolute(tempDir), cancelled, context);
+    int result = guarded(int(FO_ERROR), [&]() -> int {
         fs::create_directories(tempDir);
+        if (!conversion::survives(path))
+            return int(FO_ERROR);
         g_document = new eo::Document;
         return g_document->Open(wide(path), wide(tempDir), wide(password), eo::TextOptions(), wide(language));
     });
-    if (result != FO_OK)
-        fo_close();
+    if (cancelled && cancelled(context))
+        result = FO_CANCELLED;
+    if (result == FO_OK)
+        return FO_OK;
+    fo_close();
+    switch (conversion::failure()) {
+    case conversion::Failure::None:
+        return result;
+    case conversion::Failure::Cancelled:
+        return FO_CANCELLED;
+    case conversion::Failure::Crashed:
+        return FO_CRASHED;
+    case conversion::Failure::OutOfMemory:
+        return FO_OUT_OF_MEMORY;
+    }
     return result;
 }
 
@@ -96,4 +116,9 @@ const char *fo_execute(const char *script)
 const char *fo_last_error()
 {
     return g_error.c_str();
+}
+
+int fo_convert(const char *action, const char *file)
+{
+    return guarded(1, [&] { return conversion::run(action, file); });
 }

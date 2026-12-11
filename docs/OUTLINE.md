@@ -67,7 +67,7 @@ Design points:
 
 - **One engine thread.** Layout, editing and drawing share it. The UI scrolls on cached tiles and never waits for the engine.
 - **Writable runtime folder.** The engine writes its code cache and slide themes beside `sdkjs`, but `/usr/share` is read-only. We create a folder under `~/.local/share` that links to the installed files.
-- **Conversion inside the process.** Android does this already; on Linux the engine starts a separate `x2t` program. We try the in-process route first. The prebuilt package exports what we need; the engine itself needs a small change, which we offer upstream.
+- **Conversion inside the process.** Android does this already; on Linux the engine starts a separate `x2t` program. The prebuilt package exports what we need; the engine itself needs a small change, which we offer upstream. Since version 0.6 our part of it starts the app's own program once more to convert: damaged files made the converter run forever or fill the memory, which can't be stopped inside the app.
 - **Safe saving.** Write to a temporary file, then replace the original. Keep a recovery copy while editing.
 - **Look.** As native as possible: Silica and system icons, with Euro-Office's app icon and document colours. Euro-Office's symbol is a Material icon by Google (Apache-2.0), so using it is allowed. No icons from ONLYOFFICE, which are CC BY-SA.
 

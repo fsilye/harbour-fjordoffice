@@ -54,6 +54,8 @@ cp upstream/document-templates/new/en-US/new.docx "$out/runtime/empty/"
 
 cp upstream/document-templates/sample/sample.{docx,xlsx,pptx,pdf} "$out/samples/"
 python3 engine-test/make-long-docx.py "$out/samples/long.docx"
+cp tests/files/{password.docx,endless.ods,memory.odt} "$out/samples/"
+head -c 200000 "$out/samples/sample.docx" > "$out/samples/damaged.docx"
 
 for font in caladea crosextra openoffice opensans; do
     cp "upstream/core-fonts/$font/LICENSE.txt" "$out/licenses/font-$font.txt"

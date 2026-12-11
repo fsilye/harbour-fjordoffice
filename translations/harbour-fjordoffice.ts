@@ -14,8 +14,8 @@
         <translation>Version %1</translation>
     </message>
     <message>
-        <source>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version opens its samples but can't show their pages yet.</source>
-        <translation>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version opens its samples but can't show their pages yet.</translation>
+        <source>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version opens documents but can't show their pages yet.</source>
+        <translation>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version opens documents but can't show their pages yet.</translation>
     </message>
     <message>
         <source>Based on ONLYOFFICE</source>
@@ -65,6 +65,86 @@
         <translation>%1 s</translation>
     </message>
     <message>
+        <source>The document engine doesn't start</source>
+        <translation>The document engine doesn't start</translation>
+    </message>
+    <message>
+        <source>The file is gone</source>
+        <translation>The file is gone</translation>
+    </message>
+    <message>
+        <source>No access to the file</source>
+        <translation>No access to the file</translation>
+    </message>
+    <message>
+        <source>The file is empty</source>
+        <translation>The file is empty</translation>
+    </message>
+    <message>
+        <source>Not enough space on the phone</source>
+        <translation>Not enough space on the phone</translation>
+    </message>
+    <message>
+        <source>The document needs a password</source>
+        <translation>The document needs a password</translation>
+    </message>
+    <message>
+        <source>The document is protected</source>
+        <translation>The document is protected</translation>
+    </message>
+    <message>
+        <source>Can't open this kind of file</source>
+        <translation>Can't open this kind of file</translation>
+    </message>
+    <message>
+        <source>The document needs too much memory</source>
+        <translation>The document needs too much memory</translation>
+    </message>
+    <message>
+        <source>Can't open the document</source>
+        <translation>Can't open the document</translation>
+    </message>
+    <message>
+        <source>Try to install FjordOffice again.</source>
+        <translation>Try to install FjordOffice again.</translation>
+    </message>
+    <message>
+        <source>It may have been moved, renamed or deleted.</source>
+        <translation>It may have been moved, renamed or deleted.</translation>
+    </message>
+    <message>
+        <source>FjordOffice can open files in Documents and Downloads, and on memory cards.</source>
+        <translation>FjordOffice can open files in Documents and Downloads, and on memory cards.</translation>
+    </message>
+    <message>
+        <source>There is nothing to open.</source>
+        <translation>There is nothing to open.</translation>
+    </message>
+    <message>
+        <source>Delete something you don't need, and try again.</source>
+        <translation>Delete something you don't need, and try again.</translation>
+    </message>
+    <message>
+        <source>This version can't open it yet.</source>
+        <translation>This version can't open it yet.</translation>
+    </message>
+    <message>
+        <source>FjordOffice doesn't know this kind of protection.</source>
+        <translation>FjordOffice doesn't know this kind of protection.</translation>
+    </message>
+    <message>
+        <source>FjordOffice opens text documents, spreadsheets, presentations and PDFs.</source>
+        <translation>FjordOffice opens text documents, spreadsheets, presentations and PDFs.</translation>
+    </message>
+    <message>
+        <source>It is very large, or damaged.</source>
+        <translation>It is very large, or damaged.</translation>
+    </message>
+    <message>
+        <source>It is damaged, or isn't the kind of file its name says.</source>
+        <translation>It is damaged, or isn't the kind of file its name says.</translation>
+    </message>
+    <message>
         <source>Sheets</source>
         <translation>Sheets</translation>
     </message>
@@ -105,20 +185,16 @@
         <translation>The document is open. This version can't show its pages yet.</translation>
     </message>
     <message>
-        <source>The document needs a password</source>
-        <translation>The document needs a password</translation>
-    </message>
-    <message>
-        <source>Can't open the document</source>
-        <translation>Can't open the document</translation>
-    </message>
-    <message>
         <source>Starting</source>
         <translation>Starting</translation>
     </message>
     <message>
         <source>Opening document</source>
         <translation>Opening document</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancel</translation>
     </message>
 </context>
 <context>
@@ -175,8 +251,20 @@
         <translation>About</translation>
     </message>
     <message>
+        <source>Open document</source>
+        <translation>Open document</translation>
+    </message>
+    <message>
         <source>Documents</source>
         <translation>Documents</translation>
+    </message>
+    <message>
+        <source>FjordOffice stopped unexpectedly the last time, while opening %1. The file may be damaged.</source>
+        <translation>FjordOffice stopped unexpectedly the last time, while opening %1. The file may be damaged.</translation>
+    </message>
+    <message>
+        <source>Difficult files</source>
+        <translation>Difficult files</translation>
     </message>
     <message>
         <source>Samples</source>
@@ -201,6 +289,22 @@
     <message>
         <source>PDF</source>
         <translation>PDF</translation>
+    </message>
+    <message>
+        <source>Damaged document</source>
+        <translation>Damaged document</translation>
+    </message>
+    <message>
+        <source>Document with a password</source>
+        <translation>Document with a password</translation>
+    </message>
+    <message>
+        <source>Spreadsheet that never finishes opening</source>
+        <translation>Spreadsheet that never finishes opening</translation>
+    </message>
+    <message>
+        <source>Document that fills the memory</source>
+        <translation>Document that fills the memory</translation>
     </message>
 </context>
 </TS>

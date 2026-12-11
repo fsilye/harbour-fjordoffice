@@ -1,6 +1,6 @@
 # Stages 1-6: the foundation
 
-**Status, 11 December 2026:** stages 1 and 2 are one test, built into the app as the page "Engine test", so that it runs with the app's own sandbox and libraries and needs no SSH. It passed on the phone on 11 December 2026, in the sandbox: all samples opened and were drawn correctly; the timings are not written down yet. Stage 3 is `.github/workflows/build.yml`. Upstream sources are pinned in `versions.env` instead of submodules, and a copy of the `core` package is kept with each release. Stage 4 is version 0.4. Stage 5 is version 0.5; the page of the engine test is gone, and the test runs in the pipeline.
+**Status, 11 December 2026:** stages 1 and 2 are one test, built into the app as the page "Engine test", so that it runs with the app's own sandbox and libraries and needs no SSH. It passed on the phone on 11 December 2026, in the sandbox: all samples opened and were drawn correctly; the timings are not written down yet. Stage 3 is `.github/workflows/build.yml`. Upstream sources are pinned in `versions.env` instead of submodules, and a copy of the `core` package is kept with each release. Stage 4 is version 0.4. Stage 5 is version 0.5; the page of the engine test is gone, and the test runs in the pipeline. Stage 6 is version 0.6.
 
 Goal: the Euro-Office engine running inside an installed Sailfish app on the Jolla Phone. No document is shown on screen before stage 7.
 
@@ -117,6 +117,8 @@ These limits are proposals. For comparison, upstream measured 26 ms for Enter on
 **You do:** try a few of your own difficult files.
 
 **Done when:** no file in the test set crashes or hangs the app. If one still does, decide whether conversion should move to a separate helper process.
+
+**Decided:** conversion moved to a separate process in 0.6. Of 318 bad files none crashed the app, but one ran forever and two filled the memory. After the change, 972 public test documents from Apache POI, many of them damaged on purpose, went through the app's code on Linux without a crash or a hang.
 
 ## After stage 6
 

@@ -39,7 +39,8 @@ bool EngineWorker::start(QString *error)
         return false;
     const int result = m_engine.start(QFile::encodeName(m_paths.install).constData(),
                                       QFile::encodeName(m_paths.data + QStringLiteral("/engine")).constData(),
-                                      m_paths.buildId.toUtf8().constData());
+                                      m_paths.buildId.toUtf8().constData(),
+                                      QFile::encodeName(m_paths.converter).constData());
     m_started = result == FO_OK;
     if (!m_started)
         *error = QString::fromUtf8(m_engine.lastError());
@@ -49,20 +50,39 @@ bool EngineWorker::start(QString *error)
 void EngineWorker::open(int id, const QString &path)
 {
     close();
+    if (id != m_wanted)
+        return;
+    OpenError reason = checkFile(path, m_paths.cache, m_paths.spareBytes);
+    if (reason != OpenError::None) {
+        emit failed(id, reason, QString());
+        return;
+    }
+    setMarker(path);
     QString error;
     if (!start(&error)) {
-        emit failed(id, FO_ERROR, error);
+        setMarker(QString());
+        emit failed(id, isFull(m_paths.data, m_paths.spareBytes) ? OpenError::NoSpace : OpenError::EngineFailed, error);
         return;
     }
     emit opening(id);
-    removeTemporaryFiles(); // of a crash
+    removeTemporaryFiles();
     QString language = QLocale::system().name();
     language.replace(QLatin1Char('_'), QLatin1Char('-'));
+    struct Request { const std::atomic<int> &wanted; int id; } request = { m_wanted, id };
+    const auto cancelled = [](void *context) {
+        const Request *request = static_cast<const Request *>(context);
+        return request->wanted != request->id;
+    };
     const int result = m_engine.open(QFile::encodeName(path).constData(), QFile::encodeName(m_tempDir).constData(),
-                                     "", language.toLatin1().constData());
+                                     "", language.toLatin1().constData(), cancelled, &request);
     if (result != FO_OK) {
+        // Before the temporary files go
+        const bool full = isFull(m_paths.cache, m_paths.spareBytes / 10);
         removeTemporaryFiles();
-        emit failed(id, result, QString::fromUtf8(m_engine.lastError()));
+        setMarker(QString());
+        reason = full ? OpenError::NoSpace : openErrorOf(result, DocumentInfo::kindOf(path));
+        if (result != FO_CANCELLED)
+            emit failed(id, reason, QString::number(result) + QLatin1Char(' ') + QString::fromUtf8(m_engine.lastError()));
         return;
     }
     m_id = id;
@@ -70,6 +90,8 @@ void EngineWorker::open(int id, const QString &path)
     emit opened(id, m_info);
     if (m_info.layoutPending)
         m_layoutTimer.start(0);
+    else
+        setMarker(QString());
 }
 
 void EngineWorker::close()
@@ -80,6 +102,7 @@ void EngineWorker::close()
     m_id = 0;
     m_engine.close();
     removeTemporaryFiles();
+    setMarker(QString());
 }
 
 void EngineWorker::layOut()
@@ -95,6 +118,8 @@ void EngineWorker::layOut()
     // Through the event loop, so that a request to close gets its turn
     if (m_info.layoutPending)
         m_layoutTimer.start(time.elapsed() < RestMs ? RestMs : 0);
+    else
+        setMarker(QString());
 }
 
 DocumentInfo EngineWorker::readInfo()
@@ -111,4 +136,17 @@ DocumentInfo EngineWorker::readInfo()
 void EngineWorker::removeTemporaryFiles()
 {
     QDir(m_tempDir).removeRecursively();
+}
+
+// An empty path removes it
+void EngineWorker::setMarker(const QString &path)
+{
+    QFile marker(m_paths.marker());
+    if (path.isEmpty()) {
+        marker.remove();
+        return;
+    }
+    QDir().mkpath(m_paths.data);
+    if (marker.open(QIODevice::WriteOnly))
+        marker.write(path.toUtf8());
 }

@@ -4,6 +4,7 @@
 #include "DocumentController.h"
 
 #include <QDebug>
+#include <QFile>
 #include <QFileInfo>
 
 #include <climits>
@@ -15,9 +16,16 @@ namespace
 
 DocumentController::DocumentController(const EnginePaths &paths, QObject *parent)
     : QObject(parent)
+    , m_marker(paths.marker())
     , m_worker(new EngineWorker(paths))
 {
     qRegisterMetaType<DocumentInfo>();
+    qRegisterMetaType<OpenError>();
+    QFile marker(m_marker);
+    if (marker.open(QIODevice::ReadOnly)) {
+        m_crashedFile = QString::fromUtf8(marker.readAll());
+        marker.remove();
+    }
     m_worker->moveToThread(&m_thread);
     connect(&m_thread, &QThread::finished, m_worker, &QObject::deleteLater);
     connect(m_worker, &EngineWorker::opening, this, &DocumentController::onOpening);
@@ -27,6 +35,7 @@ DocumentController::DocumentController(const EnginePaths &paths, QObject *parent
     m_thread.setObjectName(QStringLiteral("engine"));
     m_thread.setStackSize(StackSize);
     m_thread.start();
+    QMetaObject::invokeMethod(m_worker, "removeTemporaryFiles", Qt::QueuedConnection);
 }
 
 DocumentController::~DocumentController()
@@ -38,14 +47,20 @@ bool DocumentController::stop(int timeoutMs)
 {
     if (!m_thread.isRunning())
         return true;
+    m_worker->setWanted(0);
     m_thread.quit(); // the worker closes the document when it is deleted
-    return m_thread.wait(timeoutMs < 0 ? ULONG_MAX : ulong(timeoutMs));
+    if (m_thread.wait(timeoutMs < 0 ? ULONG_MAX : ulong(timeoutMs)))
+        return true;
+    QFile::remove(m_marker); // the user ended this, it isn't a crash
+    return false;
 }
 
 int DocumentController::open(const QString &path)
 {
     reset(m_engineStarted ? Opening : Starting);
     m_id = ++m_lastId;
+    m_worker->setWanted(m_id);
+    m_crashedFile.clear();
     m_fileName = QFileInfo(path).fileName();
     m_kind = Kind(DocumentInfo::kindOf(m_fileName));
     m_time.start();
@@ -59,6 +74,7 @@ void DocumentController::close(int id)
     if (id == 0 || id != m_id)
         return;
     reset(Closed);
+    m_worker->setWanted(0);
     QMetaObject::invokeMethod(m_worker, "close", Qt::QueuedConnection);
     emit changed();
 }
@@ -107,12 +123,12 @@ void DocumentController::setInfo(const DocumentInfo &info)
     emit changed();
 }
 
-void DocumentController::onFailed(int id, int code, const QString &details)
+void DocumentController::onFailed(int id, OpenError error, const QString &details)
 {
-    qWarning() << "Can't open a document:" << code << details;
+    qWarning() << "Can't open a document:" << int(error) << details;
     if (id != m_id)
         return;
     m_state = Failed;
-    m_error = code == FO_NEEDS_PASSWORD || code == FO_WRONG_PASSWORD ? NeedsPassword : CannotOpen;
+    m_error = Error(error);
     emit changed();
 }

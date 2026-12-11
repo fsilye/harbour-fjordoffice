@@ -6,10 +6,13 @@
 
 #include "engine/DocumentController.h"
 
+#include <QDir>
 #include <QFile>
 #include <QScopedPointer>
 #include <QTemporaryDir>
 #include <QtTest>
+
+#include <limits>
 
 namespace
 {
@@ -44,8 +47,24 @@ private slots:
         paths.data = m_home.filePath(QStringLiteral("data"));
         paths.cache = m_home.filePath(QStringLiteral("cache"));
         paths.buildId = QStringLiteral("test");
+        paths.converter = QStringLiteral(CONVERTER);
         m_temporary = paths.cache + QStringLiteral("/document");
+        // As a crash while opening a document leaves them
+        QVERIFY(QDir().mkpath(paths.data) && QDir().mkpath(m_temporary));
+        QFile marker(paths.marker());
+        QVERIFY(marker.open(QIODevice::WriteOnly));
+        marker.write("/somewhere/blåbær.docx");
+        marker.close();
+        m_paths = paths;
         m_document.reset(new DocumentController(paths));
+    }
+
+    void afterACrash()
+    {
+        QCOMPARE(m_document->crashedFile(), QStringLiteral("/somewhere/blåbær.docx"));
+        QCOMPARE(m_document->state(), DocumentController::Closed);
+        QVERIFY(!QFile::exists(m_paths.marker())); // says so once
+        QTRY_VERIFY(!QFile::exists(m_temporary));
     }
 
     // The engine starts with the first document, and the main thread keeps running
@@ -63,6 +82,7 @@ private slots:
         const int id = m_document->open(payload("samples/sample.docx"));
         QCOMPARE(m_document->state(), DocumentController::Starting);
         QCOMPARE(m_document->fileName(), QStringLiteral("sample.docx"));
+        QVERIFY(m_document->crashedFile().isEmpty());
         turn.start();
         timer.start(10);
         QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
@@ -106,11 +126,13 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
         QVERIFY(m_document->layoutPending());
         const int first = m_document->pageCount();
+        QVERIFY(QFile::exists(m_paths.marker())); // until everything is laid out
         QTRY_VERIFY_WITH_TIMEOUT(!m_document->layoutPending(), OpenTimeout);
         qInfo() << first << "pages after" << m_document->openingTime() << "ms, all" << m_document->pageCount()
                 << "after" << m_document->layoutTime() << "ms";
         QVERIFY(m_document->pageCount() > 90);
         QVERIFY(first < m_document->pageCount());
+        QTRY_VERIFY(!QFile::exists(m_paths.marker()));
         m_document->close(id);
     }
 
@@ -128,23 +150,67 @@ private slots:
         m_document->close(second);
     }
 
-    void unreadableFiles()
+    void errors_data()
     {
-        const QString broken = m_home.filePath(QStringLiteral("broken.docx"));
-        QFile file(broken);
-        QVERIFY(file.open(QIODevice::WriteOnly));
-        file.write("This is not a document");
-        file.close();
-        for (const QString &path : {broken, m_home.filePath(QStringLiteral("missing.docx"))}) {
-            m_document->open(path);
-            QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Failed, OpenTimeout);
-            QCOMPARE(m_document->error(), DocumentController::CannotOpen);
-        }
+        QTest::addColumn<QString>("path");
+        QTest::addColumn<int>("error");
+        const auto make = [this](const char *name, const QByteArray &content) {
+            const QString path = m_home.filePath(QString::fromLatin1(name));
+            QFile file(path);
+            if (!file.open(QIODevice::WriteOnly) || file.write(content) != content.size())
+                qFatal("can't write %s", name);
+            return path;
+        };
+        const QString files = QStringLiteral(SOURCE_DIR "/files/");
+        const QByteArray words("This is not a document");
+        QTest::newRow("missing") << m_home.filePath(QStringLiteral("missing.docx")) << int(DocumentController::NotFound);
+        QTest::newRow("folder") << m_home.path() << int(DocumentController::NoAccess);
+        QTest::newRow("empty") << make("empty.docx", QByteArray()) << int(DocumentController::Empty);
+        QTest::newRow("words") << make("words.docx", words) << int(DocumentController::Damaged);
+        QTest::newRow("pdf") << make("words.pdf", words) << int(DocumentController::Damaged);
+        QTest::newRow("picture") << make("picture.png", QByteArray("\x89PNG\r\n\x1a\n\0\0\0\rIHDR", 16))
+                                 << int(DocumentController::Unsupported);
+        QTest::newRow("password") << files + QStringLiteral("password.docx") << int(DocumentController::NeedsPassword);
+        // Encrypted and cut off: would fill the memory, in the app
+        QTest::newRow("cut") << files + QStringLiteral("cut.xlsx") << int(DocumentController::Damaged);
+        QTest::newRow("memory") << files + QStringLiteral("memory.odt") << int(DocumentController::TooLarge);
+    }
+
+    void errors()
+    {
+        QFETCH(QString, path);
+        QFETCH(int, error);
+        m_document->open(path);
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Failed, OpenTimeout);
+        QCOMPARE(int(m_document->error()), error);
         QVERIFY(!QFile::exists(m_temporary));
-        // The engine goes on
+        QVERIFY(!QFile::exists(m_paths.marker()));
+    }
+
+    // A conversion that never ends
+    void cancel()
+    {
+        const int endless = m_document->open(QStringLiteral(SOURCE_DIR "/files/endless.ods"));
+        QTest::qWait(3000);
+        QCOMPARE(m_document->state(), DocumentController::Opening);
+        QVERIFY(QFile::exists(m_paths.marker()));
+        m_document->close(endless);
+        QTRY_VERIFY(!QFile::exists(m_paths.marker()));
+        QVERIFY(!QFile::exists(m_temporary));
         const int id = m_document->open(payload("samples/sample.docx"));
-        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, 10000);
         m_document->close(id);
+    }
+
+    // Another controller, which doesn't get as far as the engine
+    void noSpace()
+    {
+        EnginePaths paths = m_paths;
+        paths.spareBytes = std::numeric_limits<qint64>::max() / 2;
+        DocumentController document(paths);
+        document.open(payload("samples/sample.docx"));
+        QTRY_COMPARE(document.state(), DocumentController::Failed);
+        QCOMPARE(document.error(), DocumentController::NoSpace);
     }
 
     void memoryDoesNotGrow()
@@ -174,6 +240,7 @@ private slots:
 
 private:
     QTemporaryDir m_home;
+    EnginePaths m_paths;
     QString m_temporary;
     QScopedPointer<DocumentController> m_document;
 };

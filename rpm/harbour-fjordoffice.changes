@@ -1,3 +1,14 @@
+* Fri Dec 11 2026 Frank Paul Silye 0.6-1
+- Open your own files: "Open document" in the pulley menu.
+- Files that can't be opened say why: damaged, unsupported, password needed,
+  no access, no space, too large and so on.
+- Documents are converted in a process of its own. A damaged file can no longer
+  take the app down, run on forever or fill the memory while it is converted.
+- Cancel button for documents that take long to open.
+- If the app stopped while opening a file, it says which one at the next start,
+  and removes what was left of it.
+- Four difficult files beside the samples, to try this with.
+
 * Fri Dec 11 2026 Frank Paul Silye 0.5-1
 - The document engine runs inside the app: it opens the samples and shows how
   many pages, sheets or slides they have. The app stays responsive meanwhile.

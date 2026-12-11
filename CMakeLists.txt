@@ -25,7 +25,10 @@ pkg_search_module(SAILFISH sailfishapp REQUIRED)
 
 add_executable(harbour-fjordoffice
     src/main.cpp
+    src/core/CompoundFile.cpp
     src/core/DocumentInfo.cpp
+    src/core/OpenError.cpp
+    src/engine/Converter.cpp
     src/engine/DocumentController.cpp
     src/engine/EngineLibrary.cpp
     src/engine/EngineWorker.cpp

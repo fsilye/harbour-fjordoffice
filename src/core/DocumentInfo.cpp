@@ -9,21 +9,38 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 
+namespace
+{
+    const QHash<QString, DocumentInfo::Kind> &kinds()
+    {
+        static const QHash<QString, DocumentInfo::Kind> kinds = [] {
+            QHash<QString, DocumentInfo::Kind> result;
+            const auto add = [&result](DocumentInfo::Kind kind, const char *extensions) {
+                for (const QString &extension : QString::fromLatin1(extensions).split(QLatin1Char(' ')))
+                    result.insert(extension, kind);
+            };
+            add(DocumentInfo::Text, "doc docx docm dotx odt ott rtf txt");
+            add(DocumentInfo::Spreadsheet, "xls xlsx xlsm xltx ods ots csv");
+            add(DocumentInfo::Presentation, "ppt pptx pptm ppsx odp otp");
+            add(DocumentInfo::Pdf, "pdf");
+            return result;
+        }();
+        return kinds;
+    }
+}
+
 DocumentInfo::Kind DocumentInfo::kindOf(const QString &fileName)
 {
-    static const QHash<QString, Kind> kinds = [] {
-        QHash<QString, Kind> result;
-        const auto add = [&result](Kind kind, const char *extensions) {
-            for (const QString &extension : QString::fromLatin1(extensions).split(QLatin1Char(' ')))
-                result.insert(extension, kind);
-        };
-        add(Text, "doc docx docm dotx odt ott rtf txt");
-        add(Spreadsheet, "xls xlsx xlsm xltx ods ots csv");
-        add(Presentation, "ppt pptx pptm ppsx odp otp");
-        add(Pdf, "pdf");
-        return result;
-    }();
-    return kinds.value(QFileInfo(fileName).suffix().toLower(), Unknown);
+    return kinds().value(QFileInfo(fileName).suffix().toLower(), Unknown);
+}
+
+QStringList DocumentInfo::namePatterns()
+{
+    QStringList patterns;
+    for (const QString &extension : kinds().keys())
+        patterns.append(QStringLiteral("*.") + extension);
+    patterns.sort();
+    return patterns;
 }
 
 bool DocumentInfo::readState(const QByteArray &json)
