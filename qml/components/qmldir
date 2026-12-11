@@ -11,6 +11,7 @@ DocumentItem 1.0 DocumentItem.qml
 DocumentPlace 1.0 DocumentPlace.qml
 DocumentZoom 1.0 DocumentZoom.qml
 EditBar 1.0 EditBar.qml
+IndentIcon 1.0 IndentIcon.qml
 PageNumber 1.0 PageNumber.qml
 ParagraphLabel 1.0 ParagraphLabel.qml
 PasswordRequest 1.0 PasswordRequest.qml

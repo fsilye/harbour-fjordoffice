@@ -4,7 +4,9 @@
 /*!
     EditBar - undo, redo, cut, copy, paste and select all, at the bottom of the page. Viewing, only
     copy and select all. While editing, above them the format at the cursor: bold, italic,
-    underline and strikeout to turn on and off, and the font and its size, which open the rest.
+    underline and strikeout to turn on and off, and the font and its size, which open the rest;
+    and the paragraph's: its style, which opens the rest, bullets and numbers to turn on and off,
+    and the indent (in a list, its level).
 
     Properties:
         shown (bool) - it comes up from below; shownHeight (real) - how much of it is up
@@ -12,10 +14,12 @@
         format (var) - DocumentController.format
 
     Signals: undo(), redo(), cut(), copy(), paste(), selectAll(); bold(bool on), italic(bool on),
-    underline(bool on), strikeout(bool on), formatWanted()
+    underline(bool on), strikeout(bool on), formatWanted(); paragraphWanted(), bullets(bool on),
+    numbers(bool on), indent(bool more)
 */
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import FjordOffice 1.0
 
 Item {
     id: bar
@@ -41,9 +45,13 @@ Item {
     signal underline(bool on)
     signal strikeout(bool on)
     signal formatWanted()
+    signal paragraphWanted()
+    signal bullets(bool on)
+    signal numbers(bool on)
+    signal indent(bool more)
 
     width: parent.width
-    height: Theme.itemSizeSmall * (formatShown ? 2 : 1)
+    height: Theme.itemSizeSmall * (formatShown ? 3 : 1)
     y: parent.height - (shown ? height : 0)
     visible: y < parent.height
 
@@ -126,6 +134,80 @@ Item {
                 }
                 color: parent.highlighted ? Theme.highlightColor : Theme.secondaryColor
                 text: bar.format.size > 0 ? Number(bar.format.size).toLocaleString(Qt.locale(), "f", bar.format.size % 1 ? 1 : 0) : ""
+            }
+        }
+    }
+
+    Row {
+        id: paragraph
+
+        y: Theme.itemSizeSmall
+        width: parent.width
+        height: Theme.itemSizeSmall
+        visible: bar.formatShown
+
+        BackgroundItem {
+            width: paragraph.width - 4 * Theme.itemSizeSmall
+            height: paragraph.height
+            onClicked: bar.paragraphWanted()
+
+            Label {
+                anchors {
+                    left: parent.left
+                    leftMargin: Theme.paddingMedium
+                    right: parent.right
+                    rightMargin: Theme.paddingMedium
+                    verticalCenter: parent.verticalCenter
+                }
+                truncationMode: TruncationMode.Fade
+                color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
+                text: bar.format.style ? TextFormats.styleName(bar.format.style) : qsTr("Several styles")
+            }
+        }
+
+        Repeater {
+            model: [
+                { list: DocumentController.Bullets, text: "\u2022 \u2022" },
+                { list: DocumentController.Numbers, text: "1. 2." }
+            ]
+
+            BackgroundItem {
+                readonly property bool on: bar.format.list === modelData.list
+
+                width: Theme.itemSizeSmall
+                height: paragraph.height
+                highlighted: down || on
+                onClicked: {
+                    if (modelData.list === DocumentController.Bullets)
+                        bar.bullets(!on)
+                    else
+                        bar.numbers(!on)
+                }
+
+                Label {
+                    anchors.centerIn: parent
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
+                    text: modelData.text
+                }
+            }
+        }
+
+        Repeater {
+            model: [false, true]
+
+            BackgroundItem {
+                width: Theme.itemSizeSmall
+                height: paragraph.height
+                onClicked: bar.indent(modelData)
+
+                IndentIcon {
+                    anchors.centerIn: parent
+                    width: Theme.iconSizeSmall * 0.75
+                    height: width
+                    more: modelData
+                    color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
+                }
             }
         }
     }

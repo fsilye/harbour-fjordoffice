@@ -85,6 +85,10 @@
         <translation>Flere skrifttyper</translation>
     </message>
     <message>
+        <source>Several styles</source>
+        <translation>Flere typografier</translation>
+    </message>
+    <message>
         <source>Undo</source>
         <translation>Fortryd</translation>
     </message>
@@ -159,6 +163,81 @@
     <message>
         <source>Encoding and delimiter</source>
         <translation>Tegnkodning og skilletegn</translation>
+    </message>
+</context>
+<context>
+    <name>TextFormats</name>
+    <message>
+        <source>No list</source>
+        <translation>Ingen liste</translation>
+    </message>
+    <message>
+        <source>Numbered headings</source>
+        <translation>Nummererede overskrifter</translation>
+    </message>
+    <message>
+        <source>Contents %1</source>
+        <translation>Indholdsfortegnelse %1</translation>
+    </message>
+    <message>
+        <source>Heading %1</source>
+        <translation>Overskrift %1</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normal</translation>
+    </message>
+    <message>
+        <source>No Spacing</source>
+        <translation>Ingen afstand</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <source>Subtitle</source>
+        <translation>Undertitel</translation>
+    </message>
+    <message>
+        <source>Quote</source>
+        <translation>Citat</translation>
+    </message>
+    <message>
+        <source>Intense Quote</source>
+        <translation>Kraftigt citat</translation>
+    </message>
+    <message>
+        <source>List Paragraph</source>
+        <translation>Listeafsnit</translation>
+    </message>
+    <message>
+        <source>Header</source>
+        <translation>Sidehoved</translation>
+    </message>
+    <message>
+        <source>Footer</source>
+        <translation>Sidefod</translation>
+    </message>
+    <message>
+        <source>Caption</source>
+        <translation>Billedtekst</translation>
+    </message>
+    <message>
+        <source>Footnote Text</source>
+        <translation>Fodnotetekst</translation>
+    </message>
+    <message>
+        <source>Endnote Text</source>
+        <translation>Slutnotetekst</translation>
+    </message>
+    <message>
+        <source>Contents Heading</source>
+        <translation>Overskrift til indholdsfortegnelse</translation>
+    </message>
+    <message>
+        <source>Table of Figures</source>
+        <translation>Figurliste</translation>
     </message>
 </context>
 <context>
@@ -556,6 +635,13 @@
     </message>
 </context>
 <context>
+    <name>ListPage</name>
+    <message>
+        <source>List</source>
+        <translation>Liste</translation>
+    </message>
+</context>
+<context>
     <name>NewDocumentDialog</name>
     <message>
         <source>Folder</source>
@@ -580,6 +666,117 @@
     <message>
         <source>An empty text document (docx).</source>
         <translation>Et tomt tekstdokument (docx).</translation>
+    </message>
+</context>
+<context>
+    <name>ParagraphPage</name>
+    <message>
+        <source>Bullets</source>
+        <translation>Punkttegn</translation>
+    </message>
+    <message>
+        <source>Numbers</source>
+        <translation>Nummerering</translation>
+    </message>
+    <message>
+        <source>No list</source>
+        <translation>Ingen liste</translation>
+    </message>
+    <message>
+        <source>Paragraph</source>
+        <translation>Afsnit</translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <translation>Typografi</translation>
+    </message>
+    <message>
+        <source>Several styles</source>
+        <translation>Flere typografier</translation>
+    </message>
+    <message>
+        <source>Alignment</source>
+        <translation>Justering</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation>Venstre</translation>
+    </message>
+    <message>
+        <source>Centre</source>
+        <translation>Centreret</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>Højre</translation>
+    </message>
+    <message>
+        <source>Justified</source>
+        <translation>Lige margener</translation>
+    </message>
+    <message>
+        <source>List</source>
+        <translation>Liste</translation>
+    </message>
+    <message>
+        <source>Restart numbering</source>
+        <translation>Start nummerering forfra</translation>
+    </message>
+    <message>
+        <source>Continue numbering</source>
+        <translation>Fortsæt nummerering</translation>
+    </message>
+    <message>
+        <source>More indent</source>
+        <translation>Forøg indrykning</translation>
+    </message>
+    <message>
+        <source>Less indent</source>
+        <translation>Formindsk indrykning</translation>
+    </message>
+    <message>
+        <source>Spacing</source>
+        <translation>Afstand</translation>
+    </message>
+    <message>
+        <source>Line spacing</source>
+        <translation>Linjeafstand</translation>
+    </message>
+    <message>
+        <source>Space before</source>
+        <translation>Afstand før</translation>
+    </message>
+    <message>
+        <source>%1 pt</source>
+        <translation>%1 pkt</translation>
+    </message>
+    <message>
+        <source>Space after</source>
+        <translation>Afstand efter</translation>
+    </message>
+    <message>
+        <source>First line</source>
+        <translation>Første linje</translation>
+    </message>
+    <message>
+        <source>No indent</source>
+        <translation>Ingen indrykning</translation>
+    </message>
+    <message>
+        <source>Indented</source>
+        <translation>Indrykket</translation>
+    </message>
+    <message>
+        <source>Hanging</source>
+        <translation>Hængende</translation>
+    </message>
+    <message>
+        <source>Right to left</source>
+        <translation>Højre mod venstre</translation>
+    </message>
+    <message>
+        <source>For languages such as Arabic and Hebrew</source>
+        <translation>Til sprog som arabisk og hebraisk</translation>
     </message>
 </context>
 <context>
@@ -792,6 +989,13 @@
     <message>
         <source>Pull down to open a document</source>
         <translation>Træk ned for at åbne et dokument</translation>
+    </message>
+</context>
+<context>
+    <name>StylePage</name>
+    <message>
+        <source>Style</source>
+        <translation>Typografi</translation>
     </message>
 </context>
 <context>

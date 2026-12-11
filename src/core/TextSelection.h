@@ -15,8 +15,9 @@
 #include <QStringList>
 #include <QVector>
 
-// The format of the text at the cursor, or of the selected text; as the engine reports it while
-// editing. A selected text with more than one font has none, as for the size
+// The format of the text at the cursor, or of the selected text, and of its paragraph; as the
+// engine reports it while editing. A selected text with more than one font has none, as for the
+// size
 struct TextFormat
 {
     // As sdkjs has them
@@ -24,6 +25,23 @@ struct TextFormat
         Normal = 0,
         Subscript = 1,
         Superscript = 2
+    };
+    enum Align {
+        AlignUnknown = -1, // paragraphs with more than one
+        AlignRight = 0,
+        AlignLeft = 1,
+        AlignCenter = 2,
+        AlignJustify = 3
+    };
+    enum List {
+        NoList = -1,
+        Bullets = 0,
+        Numbers = 1
+    };
+    enum LineRule {
+        AtLeast = 0,
+        Multiple = 1, // of the line's height
+        Exactly = 2
     };
 
     bool known = false; // the engine reported it
@@ -36,6 +54,16 @@ struct TextFormat
     double size = 0; // points
     QString color; // "RRGGBB", or "" for automatic
     QString highlight; // "RRGGBB", or "" for none
+    // The paragraph's
+    QString style;
+    int align = AlignUnknown;
+    int list = NoList;
+    int lineRule = Multiple;
+    double line = 0; // as lineRule: a multiple, or mm
+    double spaceBefore = 0; // mm
+    double spaceAfter = 0;
+    double firstLine = 0; // mm; less than 0: hanging
+    bool rtl = false;
 
     void read(const QJsonObject &state);
 };
@@ -44,7 +72,9 @@ inline bool operator==(const TextFormat &a, const TextFormat &b)
 {
     return a.known == b.known && a.bold == b.bold && a.italic == b.italic && a.underline == b.underline
             && a.strikeout == b.strikeout && a.baseline == b.baseline && a.font == b.font && a.size == b.size
-            && a.color == b.color && a.highlight == b.highlight;
+            && a.color == b.color && a.highlight == b.highlight && a.style == b.style && a.align == b.align
+            && a.list == b.list && a.lineRule == b.lineRule && a.line == b.line && a.spaceBefore == b.spaceBefore
+            && a.spaceAfter == b.spaceAfter && a.firstLine == b.firstLine && a.rtl == b.rtl;
 }
 
 // Everything is on a page, as parts of its width and height
@@ -130,7 +160,8 @@ struct TextEdit
               // document; recovery: of the unsaved work
         Modified, // counts as changed: what was restored
         Password, // text, from the next saving on; "" for none
-        Format // of the selected text, or of what is typed at the cursor: property, to on, value or text
+        Format // of the selected text, or of what is typed at the cursor, or of the paragraphs:
+               // property, to on, value or text
     };
 
     // What Format changes
@@ -144,7 +175,19 @@ struct TextEdit
         Size, // value, points
         Color, // text: "RRGGBB", or "" for automatic
         Highlight, // text: "RRGGBB", or "" for none
-        ClearFormat // all of it, as the paragraph's style has it
+        ClearFormat, // all of it, as the paragraph's style has it
+        // The paragraphs'
+        Style, // text: its name
+        Align, // value: TextFormat::Align
+        List, // text: ListKind
+        Indent, // on: more; else less. In a list, its level
+        LineSpacing, // value: a multiple of the line's height
+        SpaceBefore, // value: mm
+        SpaceAfter,
+        FirstLine, // value: mm; less than 0: hanging
+        Rtl, // on: right to left
+        RestartNumbering, // from 1
+        ContinueNumbering // from the list before
     };
 
     enum KeyCode {
@@ -180,6 +223,10 @@ struct TextEdit
     bool shift = false;
     int property = Bold; // Property
     double value = 0;
+
+    // The lists Format can make: none, bullets (dot, circle, square, dash), numbers (1., 1), I.,
+    // A., a), a., i.) and multilevel ones (1. 1.1. 1.1.1., the same with the headings)
+    static QStringList listKinds();
 
     // Whether it changes the document
     bool changes() const { return action == Type || action == Key || action == Cut || action == Paste || action == Undo || action == Redo

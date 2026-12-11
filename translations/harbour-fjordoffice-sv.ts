@@ -85,6 +85,10 @@
         <translation>Flera teckensnitt</translation>
     </message>
     <message>
+        <source>Several styles</source>
+        <translation>Flera format</translation>
+    </message>
+    <message>
         <source>Undo</source>
         <translation>Ångra</translation>
     </message>
@@ -159,6 +163,81 @@
     <message>
         <source>Encoding and delimiter</source>
         <translation>Teckenkodning och avgränsare</translation>
+    </message>
+</context>
+<context>
+    <name>TextFormats</name>
+    <message>
+        <source>No list</source>
+        <translation>Ingen lista</translation>
+    </message>
+    <message>
+        <source>Numbered headings</source>
+        <translation>Numrerade rubriker</translation>
+    </message>
+    <message>
+        <source>Contents %1</source>
+        <translation>Innehåll %1</translation>
+    </message>
+    <message>
+        <source>Heading %1</source>
+        <translation>Rubrik %1</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normal</translation>
+    </message>
+    <message>
+        <source>No Spacing</source>
+        <translation>Inget avstånd</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Rubrik</translation>
+    </message>
+    <message>
+        <source>Subtitle</source>
+        <translation>Underrubrik</translation>
+    </message>
+    <message>
+        <source>Quote</source>
+        <translation>Citat</translation>
+    </message>
+    <message>
+        <source>Intense Quote</source>
+        <translation>Starkt citat</translation>
+    </message>
+    <message>
+        <source>List Paragraph</source>
+        <translation>Liststycke</translation>
+    </message>
+    <message>
+        <source>Header</source>
+        <translation>Sidhuvud</translation>
+    </message>
+    <message>
+        <source>Footer</source>
+        <translation>Sidfot</translation>
+    </message>
+    <message>
+        <source>Caption</source>
+        <translation>Beskrivning</translation>
+    </message>
+    <message>
+        <source>Footnote Text</source>
+        <translation>Fotnotstext</translation>
+    </message>
+    <message>
+        <source>Endnote Text</source>
+        <translation>Slutkommentarstext</translation>
+    </message>
+    <message>
+        <source>Contents Heading</source>
+        <translation>Innehållsförteckningsrubrik</translation>
+    </message>
+    <message>
+        <source>Table of Figures</source>
+        <translation>Figurförteckning</translation>
     </message>
 </context>
 <context>
@@ -556,6 +635,13 @@
     </message>
 </context>
 <context>
+    <name>ListPage</name>
+    <message>
+        <source>List</source>
+        <translation>Lista</translation>
+    </message>
+</context>
+<context>
     <name>NewDocumentDialog</name>
     <message>
         <source>Folder</source>
@@ -580,6 +666,117 @@
     <message>
         <source>An empty text document (docx).</source>
         <translation>Ett tomt textdokument (docx).</translation>
+    </message>
+</context>
+<context>
+    <name>ParagraphPage</name>
+    <message>
+        <source>Bullets</source>
+        <translation>Punktlista</translation>
+    </message>
+    <message>
+        <source>Numbers</source>
+        <translation>Numrerad lista</translation>
+    </message>
+    <message>
+        <source>No list</source>
+        <translation>Ingen lista</translation>
+    </message>
+    <message>
+        <source>Paragraph</source>
+        <translation>Stycke</translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <translation>Format</translation>
+    </message>
+    <message>
+        <source>Several styles</source>
+        <translation>Flera format</translation>
+    </message>
+    <message>
+        <source>Alignment</source>
+        <translation>Justering</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation>Vänster</translation>
+    </message>
+    <message>
+        <source>Centre</source>
+        <translation>Centrerad</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>Höger</translation>
+    </message>
+    <message>
+        <source>Justified</source>
+        <translation>Marginaljusterad</translation>
+    </message>
+    <message>
+        <source>List</source>
+        <translation>Lista</translation>
+    </message>
+    <message>
+        <source>Restart numbering</source>
+        <translation>Börja om numreringen</translation>
+    </message>
+    <message>
+        <source>Continue numbering</source>
+        <translation>Fortsätt numrering</translation>
+    </message>
+    <message>
+        <source>More indent</source>
+        <translation>Öka indrag</translation>
+    </message>
+    <message>
+        <source>Less indent</source>
+        <translation>Minska indrag</translation>
+    </message>
+    <message>
+        <source>Spacing</source>
+        <translation>Avstånd</translation>
+    </message>
+    <message>
+        <source>Line spacing</source>
+        <translation>Radavstånd</translation>
+    </message>
+    <message>
+        <source>Space before</source>
+        <translation>Avstånd före</translation>
+    </message>
+    <message>
+        <source>%1 pt</source>
+        <translation>%1 pt</translation>
+    </message>
+    <message>
+        <source>Space after</source>
+        <translation>Avstånd efter</translation>
+    </message>
+    <message>
+        <source>First line</source>
+        <translation>Första raden</translation>
+    </message>
+    <message>
+        <source>No indent</source>
+        <translation>Inget indrag</translation>
+    </message>
+    <message>
+        <source>Indented</source>
+        <translation>Indragen</translation>
+    </message>
+    <message>
+        <source>Hanging</source>
+        <translation>Hängande</translation>
+    </message>
+    <message>
+        <source>Right to left</source>
+        <translation>Höger till vänster</translation>
+    </message>
+    <message>
+        <source>For languages such as Arabic and Hebrew</source>
+        <translation>För språk som arabiska och hebreiska</translation>
     </message>
 </context>
 <context>
@@ -792,6 +989,13 @@
     <message>
         <source>Pull down to open a document</source>
         <translation>Dra nedåt för att öppna ett dokument</translation>
+    </message>
+</context>
+<context>
+    <name>StylePage</name>
+    <message>
+        <source>Style</source>
+        <translation>Format</translation>
     </message>
 </context>
 <context>

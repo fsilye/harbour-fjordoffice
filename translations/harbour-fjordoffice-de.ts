@@ -85,6 +85,10 @@
         <translation>Mehrere Schriftarten</translation>
     </message>
     <message>
+        <source>Several styles</source>
+        <translation>Mehrere Formatvorlagen</translation>
+    </message>
+    <message>
         <source>Undo</source>
         <translation>Rückgängig</translation>
     </message>
@@ -159,6 +163,81 @@
     <message>
         <source>Encoding and delimiter</source>
         <translation>Zeichenkodierung und Trennzeichen</translation>
+    </message>
+</context>
+<context>
+    <name>TextFormats</name>
+    <message>
+        <source>No list</source>
+        <translation>Keine Liste</translation>
+    </message>
+    <message>
+        <source>Numbered headings</source>
+        <translation>Nummerierte Überschriften</translation>
+    </message>
+    <message>
+        <source>Contents %1</source>
+        <translation>Verzeichnis %1</translation>
+    </message>
+    <message>
+        <source>Heading %1</source>
+        <translation>Überschrift %1</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normal</translation>
+    </message>
+    <message>
+        <source>No Spacing</source>
+        <translation>Kein Leerraum</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <source>Subtitle</source>
+        <translation>Untertitel</translation>
+    </message>
+    <message>
+        <source>Quote</source>
+        <translation>Zitat</translation>
+    </message>
+    <message>
+        <source>Intense Quote</source>
+        <translation>Intensives Zitat</translation>
+    </message>
+    <message>
+        <source>List Paragraph</source>
+        <translation>Listenabsatz</translation>
+    </message>
+    <message>
+        <source>Header</source>
+        <translation>Kopfzeile</translation>
+    </message>
+    <message>
+        <source>Footer</source>
+        <translation>Fußzeile</translation>
+    </message>
+    <message>
+        <source>Caption</source>
+        <translation>Beschriftung</translation>
+    </message>
+    <message>
+        <source>Footnote Text</source>
+        <translation>Fußnotentext</translation>
+    </message>
+    <message>
+        <source>Endnote Text</source>
+        <translation>Endnotentext</translation>
+    </message>
+    <message>
+        <source>Contents Heading</source>
+        <translation>Inhaltsverzeichnisüberschrift</translation>
+    </message>
+    <message>
+        <source>Table of Figures</source>
+        <translation>Abbildungsverzeichnis</translation>
     </message>
 </context>
 <context>
@@ -556,6 +635,13 @@
     </message>
 </context>
 <context>
+    <name>ListPage</name>
+    <message>
+        <source>List</source>
+        <translation>Liste</translation>
+    </message>
+</context>
+<context>
     <name>NewDocumentDialog</name>
     <message>
         <source>Folder</source>
@@ -580,6 +666,117 @@
     <message>
         <source>An empty text document (docx).</source>
         <translation>Ein leeres Textdokument (docx).</translation>
+    </message>
+</context>
+<context>
+    <name>ParagraphPage</name>
+    <message>
+        <source>Bullets</source>
+        <translation>Aufzählung</translation>
+    </message>
+    <message>
+        <source>Numbers</source>
+        <translation>Nummerierung</translation>
+    </message>
+    <message>
+        <source>No list</source>
+        <translation>Keine Liste</translation>
+    </message>
+    <message>
+        <source>Paragraph</source>
+        <translation>Absatz</translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <translation>Formatvorlage</translation>
+    </message>
+    <message>
+        <source>Several styles</source>
+        <translation>Mehrere Formatvorlagen</translation>
+    </message>
+    <message>
+        <source>Alignment</source>
+        <translation>Ausrichtung</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation>Links</translation>
+    </message>
+    <message>
+        <source>Centre</source>
+        <translation>Zentriert</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>Rechts</translation>
+    </message>
+    <message>
+        <source>Justified</source>
+        <translation>Blocksatz</translation>
+    </message>
+    <message>
+        <source>List</source>
+        <translation>Liste</translation>
+    </message>
+    <message>
+        <source>Restart numbering</source>
+        <translation>Neu nummerieren</translation>
+    </message>
+    <message>
+        <source>Continue numbering</source>
+        <translation>Nummerierung fortsetzen</translation>
+    </message>
+    <message>
+        <source>More indent</source>
+        <translation>Einzug vergrößern</translation>
+    </message>
+    <message>
+        <source>Less indent</source>
+        <translation>Einzug verkleinern</translation>
+    </message>
+    <message>
+        <source>Spacing</source>
+        <translation>Abstand</translation>
+    </message>
+    <message>
+        <source>Line spacing</source>
+        <translation>Zeilenabstand</translation>
+    </message>
+    <message>
+        <source>Space before</source>
+        <translation>Abstand vor</translation>
+    </message>
+    <message>
+        <source>%1 pt</source>
+        <translation>%1 pt</translation>
+    </message>
+    <message>
+        <source>Space after</source>
+        <translation>Abstand nach</translation>
+    </message>
+    <message>
+        <source>First line</source>
+        <translation>Erste Zeile</translation>
+    </message>
+    <message>
+        <source>No indent</source>
+        <translation>Kein Einzug</translation>
+    </message>
+    <message>
+        <source>Indented</source>
+        <translation>Eingezogen</translation>
+    </message>
+    <message>
+        <source>Hanging</source>
+        <translation>Hängend</translation>
+    </message>
+    <message>
+        <source>Right to left</source>
+        <translation>Rechts nach links</translation>
+    </message>
+    <message>
+        <source>For languages such as Arabic and Hebrew</source>
+        <translation>Für Sprachen wie Arabisch und Hebräisch</translation>
     </message>
 </context>
 <context>
@@ -792,6 +989,13 @@
     <message>
         <source>Pull down to open a document</source>
         <translation>Nach unten ziehen, um ein Dokument zu öffnen</translation>
+    </message>
+</context>
+<context>
+    <name>StylePage</name>
+    <message>
+        <source>Style</source>
+        <translation>Formatvorlage</translation>
     </message>
 </context>
 <context>

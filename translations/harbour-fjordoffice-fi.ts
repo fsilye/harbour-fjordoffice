@@ -85,6 +85,10 @@
         <translation>Useita fontteja</translation>
     </message>
     <message>
+        <source>Several styles</source>
+        <translation>Useita tyylejä</translation>
+    </message>
+    <message>
         <source>Undo</source>
         <translation>Kumoa</translation>
     </message>
@@ -159,6 +163,81 @@
     <message>
         <source>Encoding and delimiter</source>
         <translation>Merkistö ja erotin</translation>
+    </message>
+</context>
+<context>
+    <name>TextFormats</name>
+    <message>
+        <source>No list</source>
+        <translation>Ei luetteloa</translation>
+    </message>
+    <message>
+        <source>Numbered headings</source>
+        <translation>Numeroidut otsikot</translation>
+    </message>
+    <message>
+        <source>Contents %1</source>
+        <translation>Sisällysluettelo %1</translation>
+    </message>
+    <message>
+        <source>Heading %1</source>
+        <translation>Otsikko %1</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normaali</translation>
+    </message>
+    <message>
+        <source>No Spacing</source>
+        <translation>Ei välistystä</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Otsikko</translation>
+    </message>
+    <message>
+        <source>Subtitle</source>
+        <translation>Alaotsikko</translation>
+    </message>
+    <message>
+        <source>Quote</source>
+        <translation>Lainaus</translation>
+    </message>
+    <message>
+        <source>Intense Quote</source>
+        <translation>Erottuva lainaus</translation>
+    </message>
+    <message>
+        <source>List Paragraph</source>
+        <translation>Luettelokappale</translation>
+    </message>
+    <message>
+        <source>Header</source>
+        <translation>Ylätunniste</translation>
+    </message>
+    <message>
+        <source>Footer</source>
+        <translation>Alatunniste</translation>
+    </message>
+    <message>
+        <source>Caption</source>
+        <translation>Kuvaotsikko</translation>
+    </message>
+    <message>
+        <source>Footnote Text</source>
+        <translation>Alaviitteen teksti</translation>
+    </message>
+    <message>
+        <source>Endnote Text</source>
+        <translation>Loppuviitteen teksti</translation>
+    </message>
+    <message>
+        <source>Contents Heading</source>
+        <translation>Sisällysluettelon otsikko</translation>
+    </message>
+    <message>
+        <source>Table of Figures</source>
+        <translation>Kuvaluettelo</translation>
     </message>
 </context>
 <context>
@@ -556,6 +635,13 @@
     </message>
 </context>
 <context>
+    <name>ListPage</name>
+    <message>
+        <source>List</source>
+        <translation>Luettelo</translation>
+    </message>
+</context>
+<context>
     <name>NewDocumentDialog</name>
     <message>
         <source>Folder</source>
@@ -580,6 +666,117 @@
     <message>
         <source>An empty text document (docx).</source>
         <translation>Tyhjä tekstiasiakirja (docx).</translation>
+    </message>
+</context>
+<context>
+    <name>ParagraphPage</name>
+    <message>
+        <source>Bullets</source>
+        <translation>Luettelomerkit</translation>
+    </message>
+    <message>
+        <source>Numbers</source>
+        <translation>Numerointi</translation>
+    </message>
+    <message>
+        <source>No list</source>
+        <translation>Ei luetteloa</translation>
+    </message>
+    <message>
+        <source>Paragraph</source>
+        <translation>Kappale</translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <translation>Tyyli</translation>
+    </message>
+    <message>
+        <source>Several styles</source>
+        <translation>Useita tyylejä</translation>
+    </message>
+    <message>
+        <source>Alignment</source>
+        <translation>Tasaus</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation>Vasen</translation>
+    </message>
+    <message>
+        <source>Centre</source>
+        <translation>Keskitetty</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>Oikea</translation>
+    </message>
+    <message>
+        <source>Justified</source>
+        <translation>Tasattu</translation>
+    </message>
+    <message>
+        <source>List</source>
+        <translation>Luettelo</translation>
+    </message>
+    <message>
+        <source>Restart numbering</source>
+        <translation>Aloita numerointi alusta</translation>
+    </message>
+    <message>
+        <source>Continue numbering</source>
+        <translation>Jatka numerointia</translation>
+    </message>
+    <message>
+        <source>More indent</source>
+        <translation>Suurenna sisennystä</translation>
+    </message>
+    <message>
+        <source>Less indent</source>
+        <translation>Pienennä sisennystä</translation>
+    </message>
+    <message>
+        <source>Spacing</source>
+        <translation>Välit</translation>
+    </message>
+    <message>
+        <source>Line spacing</source>
+        <translation>Riviväli</translation>
+    </message>
+    <message>
+        <source>Space before</source>
+        <translation>Väli ennen</translation>
+    </message>
+    <message>
+        <source>%1 pt</source>
+        <translation>%1 pt</translation>
+    </message>
+    <message>
+        <source>Space after</source>
+        <translation>Väli jälkeen</translation>
+    </message>
+    <message>
+        <source>First line</source>
+        <translation>Ensimmäinen rivi</translation>
+    </message>
+    <message>
+        <source>No indent</source>
+        <translation>Ei sisennystä</translation>
+    </message>
+    <message>
+        <source>Indented</source>
+        <translation>Sisennetty</translation>
+    </message>
+    <message>
+        <source>Hanging</source>
+        <translation>Riippuva</translation>
+    </message>
+    <message>
+        <source>Right to left</source>
+        <translation>Oikealta vasemmalle</translation>
+    </message>
+    <message>
+        <source>For languages such as Arabic and Hebrew</source>
+        <translation>Kielille kuten arabia ja heprea</translation>
     </message>
 </context>
 <context>
@@ -792,6 +989,13 @@
     <message>
         <source>Pull down to open a document</source>
         <translation>Avaa asiakirja vetämällä alas</translation>
+    </message>
+</context>
+<context>
+    <name>StylePage</name>
+    <message>
+        <source>Style</source>
+        <translation>Tyyli</translation>
     </message>
 </context>
 <context>

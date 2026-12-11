@@ -211,6 +211,38 @@ private slots:
         QVERIFY(!script(TextEdit::Size, false, 0, QString()).contains(QLatin1String("setFontSize")));
         QVERIFY(!script(TextEdit::Size, false, 301, QString()).contains(QLatin1String("setFontSize")));
         QVERIFY(!script(TextEdit::Font, false, 0, QStringLiteral("  ")).contains(QLatin1String("setFontName")));
+
+        // Paragraphs
+        QVERIFY(script(TextEdit::Style, false, 0, QStringLiteral("Heading 1")).contains(QLatin1String("eoEngine.setStyle(\"Heading 1\");")));
+        QVERIFY(script(TextEdit::Align, false, TextFormat::AlignJustify, QString()).contains(QLatin1String("eoEngine.setAlign(3);")));
+        QVERIFY(!script(TextEdit::Align, false, 4, QString()).contains(QLatin1String("setAlign")));
+        QVERIFY(script(TextEdit::List, false, 0, QStringLiteral("i.")).contains(QLatin1String("eoEngine.setList(1, 7);")));
+        QVERIFY(script(TextEdit::List, false, 0, QStringLiteral("1.1.")).contains(QLatin1String("eoEngine.setListPreset(\"multilevel\", 1);")));
+        QVERIFY(script(TextEdit::List, false, 0, QStringLiteral("none")).contains(QLatin1String("RemoveNumPr")));
+        QVERIFY(!script(TextEdit::List, false, 0, QStringLiteral("x")).contains(QLatin1String("List")));
+        QCOMPARE(TextEdit::listKinds().size(), 14);
+        QVERIFY(script(TextEdit::Indent, true, 0, QString()).contains(QLatin1String("eoEngine.indent(true);")));
+        QVERIFY(script(TextEdit::LineSpacing, false, 1.15, QString()).contains(QLatin1String("eoEngine.setLineSpacing(1, 1.15);")));
+        QVERIFY(script(TextEdit::SpaceAfter, false, 4.2333, QString()).contains(QLatin1String("put_LineSpacingBeforeAfter(1, 4.23);")));
+        QVERIFY(script(TextEdit::FirstLine, false, -6.35, QString()).contains(QLatin1String("eoEngine.setFirstLineIndent(-6.35);")));
+        QVERIFY(script(TextEdit::Rtl, true, 0, QString()).contains(QLatin1String("eoEngine.setRtl(true);")));
+        QVERIFY(!script(TextEdit::LineSpacing, false, 0, QString()).contains(QLatin1String("setLineSpacing")));
+        QVERIFY(!script(TextEdit::SpaceBefore, false, -1, QString()).contains(QLatin1String("put_LineSpacing")));
+
+        selection.read("{\"interface\": {\"PrAlign\": 2}, \"format\": {\"FontSize\": 11, \"Style\": \"Title\", \"List\": 1,"
+                       " \"LineRule\": 1, \"Line\": 1.5, \"SpacingBefore\": 4.2, \"SpacingAfter\": 2.1, \"FirstLine\": -6.35, \"Rtl\": true}}",
+                       "{}", twoPages(), true);
+        QCOMPARE(selection.format.style, QStringLiteral("Title"));
+        QCOMPARE(selection.format.align, int(TextFormat::AlignCenter));
+        QCOMPARE(selection.format.list, int(TextFormat::Numbers));
+        QCOMPARE(selection.format.line, 1.5);
+        QCOMPARE(selection.format.spaceBefore, 4.2);
+        QCOMPARE(selection.format.firstLine, -6.35);
+        QVERIFY(selection.format.rtl);
+        // Paragraphs with more than one alignment
+        selection.read("{\"interface\": {}, \"format\": {\"FontSize\": 11}}", "{}", twoPages(), true);
+        QCOMPARE(selection.format.align, int(TextFormat::AlignUnknown));
+        QCOMPARE(selection.format.list, int(TextFormat::NoList));
     }
 };
 

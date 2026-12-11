@@ -11,12 +11,20 @@
 
 #include <algorithm>
 #include <climits>
+#include <cmath>
 
 namespace
 {
     const uint StackSize = 16 * 1024 * 1024; // layout and JavaScript recurse deeply
     const int CopyAfterMs = 30000; // a copy of the work, at most this long after a change
     const int QuietMs = 3000; // and not while the user types
+    const double MmPerPoint = 25.4 / 72;
+
+    // mm as points, to a tenth
+    double points(double mm)
+    {
+        return std::round(mm / MmPerPoint * 10) / 10;
+    }
 
     // Those the engine writes, of text documents (editors-engine's Document::SaveWithPassword)
     bool canWrite(const QString &suffix)
@@ -210,8 +218,9 @@ void DocumentController::reset(State state)
     m_selection = TextSelection();
     if (hadSelection)
         emit selectionChanged();
-    if (!m_documentFonts.isEmpty()) {
+    if (!m_documentFonts.isEmpty() || !m_styles.isEmpty()) {
         m_documentFonts.clear();
+        m_styles.clear();
         emit fontsChanged();
     }
     if (m_editing) {
@@ -345,7 +354,15 @@ QVariantMap DocumentController::format() const
         {QStringLiteral("font"), known ? format.font : QString()},
         {QStringLiteral("size"), known ? format.size : 0.0},
         {QStringLiteral("color"), known ? format.color : QString()},
-        {QStringLiteral("highlight"), known ? format.highlight : QString()}
+        {QStringLiteral("highlight"), known ? format.highlight : QString()},
+        {QStringLiteral("style"), known ? format.style : QString()},
+        {QStringLiteral("align"), known ? format.align : int(AlignUnknown)},
+        {QStringLiteral("list"), known ? format.list : int(NoList)},
+        {QStringLiteral("lineSpacing"), known && format.lineRule == TextFormat::Multiple ? format.line : 0.0},
+        {QStringLiteral("spaceBefore"), known ? points(format.spaceBefore) : 0.0},
+        {QStringLiteral("spaceAfter"), known ? points(format.spaceAfter) : 0.0},
+        {QStringLiteral("firstLine"), known ? std::round(format.firstLine * 10) / 10 : 0.0},
+        {QStringLiteral("rtl"), known && format.rtl}
     };
 }
 
@@ -370,13 +387,25 @@ void DocumentController::setFontSize(qreal points) { changeFormat(TextEdit::Size
 void DocumentController::setTextColor(const QString &color) { changeFormat(TextEdit::Color, false, 0, color); }
 void DocumentController::setHighlight(const QString &color) { changeFormat(TextEdit::Highlight, false, 0, color); }
 void DocumentController::clearFormat() { changeFormat(TextEdit::ClearFormat, false); }
+void DocumentController::setStyle(const QString &name) { changeFormat(TextEdit::Style, false, 0, name); }
+void DocumentController::setAlign(int align) { changeFormat(TextEdit::Align, false, align); }
+void DocumentController::setList(const QString &kind) { changeFormat(TextEdit::List, false, 0, kind); }
+void DocumentController::indent(bool more) { changeFormat(TextEdit::Indent, more); }
+void DocumentController::setLineSpacing(qreal multiple) { changeFormat(TextEdit::LineSpacing, false, multiple); }
+void DocumentController::setSpaceBefore(qreal points) { changeFormat(TextEdit::SpaceBefore, false, points * MmPerPoint); }
+void DocumentController::setSpaceAfter(qreal points) { changeFormat(TextEdit::SpaceAfter, false, points * MmPerPoint); }
+void DocumentController::setFirstLine(qreal mm) { changeFormat(TextEdit::FirstLine, false, mm); }
+void DocumentController::setRtl(bool on) { changeFormat(TextEdit::Rtl, on); }
+void DocumentController::restartNumbering() { changeFormat(TextEdit::RestartNumbering, false); }
+void DocumentController::continueNumbering() { changeFormat(TextEdit::ContinueNumbering, false); }
 
-void DocumentController::onFontsRead(int id, const QStringList &fonts, const QStringList &documentFonts)
+void DocumentController::onFontsRead(int id, const QStringList &fonts, const QStringList &documentFonts, const QStringList &styles)
 {
-    if (id != m_id || (fonts == m_fonts && documentFonts == m_documentFonts))
+    if (id != m_id || (fonts == m_fonts && documentFonts == m_documentFonts && styles == m_styles))
         return;
     m_fonts = fonts;
     m_documentFonts = documentFonts;
+    m_styles = styles;
     emit fontsChanged();
 }
 

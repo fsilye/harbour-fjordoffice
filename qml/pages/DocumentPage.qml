@@ -71,7 +71,7 @@ Page {
     property bool restoring
     // A new document: written in at once
     property bool startEditing
-    // The keyboard was up when the text format page came
+    // The keyboard was up when the text or paragraph format page came
     property bool typingAgain
 
     function open(password) {
@@ -125,7 +125,7 @@ Page {
     onStatusChanged: {
         if (status === PageStatus.Deactivating)
             savePlace()
-        // Back from the text format
+        // Back from the text or paragraph format
         if (status === PageStatus.Active && typingAgain) {
             typingAgain = false
             if (openDocument.editing)
@@ -441,6 +441,23 @@ Page {
             selection.finishWord()
             page.typingAgain = Qt.inputMethod.visible
             pageStack.push(Qt.resolvedUrl("TextFormatPage.qml"))
+        }
+        onParagraphWanted: {
+            selection.finishWord()
+            page.typingAgain = Qt.inputMethod.visible
+            pageStack.push(Qt.resolvedUrl("ParagraphPage.qml"))
+        }
+        onBullets: {
+            selection.finishWord()
+            openDocument.setList(on ? "dot" : "none")
+        }
+        onNumbers: {
+            selection.finishWord()
+            openDocument.setList(on ? "1." : "none")
+        }
+        onIndent: {
+            selection.finishWord()
+            openDocument.indent(more)
         }
         onUndo: {
             selection.finishWord()

@@ -1046,10 +1046,11 @@ private slots:
         // Cleared: as the style has it
         m_document->selectAll();
         m_document->clearFormat();
-        QTRY_VERIFY(!format("underline").toBool());
+        // Not underline: a selection with and without it has none either
+        QTRY_COMPARE(format("font").toString(), font);
+        QVERIFY(!format("underline").toBool());
         QCOMPARE(format("color").toString(), QString());
         QCOMPARE(format("highlight").toString(), QString());
-        QCOMPARE(format("font").toString(), font);
         QCOMPARE(format("size").toReal(), size);
 
         // Not after editing
@@ -1061,6 +1062,147 @@ private slots:
         QTRY_VERIFY(format("known").toBool());
         m_document->pressKey(TextEdit::Home);
         QTRY_VERIFY(!format("bold").toBool());
+        m_document->close(id);
+    }
+
+    void paragraphs()
+    {
+        QSignalSpy saved(m_document.data(), &DocumentController::saved);
+        QSignalSpy copied(m_document.data(), &DocumentController::copied);
+        const auto type = [this](const QString &done) {
+            TextEdit edit;
+            edit.action = TextEdit::Type;
+            edit.text = done;
+            m_document->type(edit);
+        };
+        const auto format = [this](const char *name) { return m_document->format().value(QLatin1String(name)); };
+        const auto openReady = [this](const QString &path) {
+            const int id = m_document->open(path);
+            if (!QTest::qWaitFor([&] { return m_document->state() == DocumentController::Ready
+                                              || m_document->state() == DocumentController::Failed; }, OpenTimeout)
+                    || m_document->state() != DocumentController::Ready)
+                return 0;
+            m_document->setEditing(true);
+            return QTest::qWaitFor([&] { return m_document->hasCursor(); }, 5000) ? id : 0;
+        };
+        // The text of the document, with the lists' numbers
+        const auto text = [this, &copied] {
+            m_document->selectAll();
+            m_document->copy();
+            const int before = copied.size();
+            if (!QTest::qWaitFor([&] { return copied.size() > before; }, 5000))
+                return QString();
+            m_document->pressKey(TextEdit::Right);
+            return copied.last().first().toString();
+        };
+        const auto line = [this](int number) {
+            m_document->selectAll();
+            m_document->pressKey(TextEdit::Left);
+            for (int i = 0; i < number; ++i)
+                m_document->pressKey(TextEdit::Down);
+        };
+
+        const QString path = m_document->newDocument(m_home.filePath(QStringLiteral("files")), QStringLiteral("Avsnitt"));
+        int id = openReady(path);
+        QVERIFY(id);
+        QTRY_VERIFY(!m_document->styles().isEmpty());
+        qInfo() << "styles:" << m_document->styles();
+        QVERIFY(m_document->styles().contains(QStringLiteral("Heading 1")));
+        QTRY_COMPARE(format("style").toString(), QStringLiteral("Normal"));
+        QCOMPARE(format("list").toInt(), int(DocumentController::NoList));
+        QCOMPARE(format("align").toInt(), int(DocumentController::AlignLeft));
+        QVERIFY(!format("rtl").toBool());
+        qInfo() << "the paragraph:" << format("lineSpacing") << format("spaceBefore") << format("spaceAfter") << format("firstLine");
+
+        // A heading, and the paragraph after it as the style has it
+        type(QStringLiteral("Innhold"));
+        m_document->setStyle(QStringLiteral("Heading 1"));
+        QTRY_COMPARE(format("style").toString(), QStringLiteral("Heading 1"));
+        m_document->pressKey(TextEdit::Enter);
+        QTRY_COMPARE(format("style").toString(), QStringLiteral("Normal"));
+
+        // A list of two levels: the second one by indenting
+        m_document->setList(QStringLiteral("1.1."));
+        QTRY_COMPARE(format("list").toInt(), int(DocumentController::Numbers));
+        type(QStringLiteral("Første"));
+        m_document->pressKey(TextEdit::Enter);
+        m_document->indent(true);
+        type(QStringLiteral("Under"));
+        m_document->pressKey(TextEdit::Enter);
+        m_document->indent(false);
+        type(QStringLiteral("Andre"));
+        QTRY_VERIFY(text().contains(QStringLiteral("1.1.")));
+        QString all = text();
+        qInfo() << "the list:" << all;
+        QVERIFY(all.contains(QStringLiteral("2.")));
+        // Out of the list, and bullets
+        m_document->pressKey(TextEdit::Enter);
+        m_document->setList(QStringLiteral("none"));
+        QTRY_COMPARE(format("list").toInt(), int(DocumentController::NoList));
+        // Only that paragraph
+        QCOMPARE(text(), all + QStringLiteral("\r\n"));
+        m_document->setList(QStringLiteral("dot"));
+        QTRY_COMPARE(format("list").toInt(), int(DocumentController::Bullets));
+        type(QStringLiteral("Punkt"));
+        m_document->pressKey(TextEdit::Enter);
+        m_document->pressKey(TextEdit::Enter); // an empty item ends the list
+        QTRY_COMPARE(format("list").toInt(), int(DocumentController::NoList));
+
+        // The paragraph's layout
+        type(QStringLiteral("Slutt"));
+        m_document->setAlign(DocumentController::AlignCenter);
+        m_document->setLineSpacing(1.5);
+        m_document->setSpaceBefore(12);
+        m_document->setSpaceAfter(6);
+        m_document->setFirstLine(12.5);
+        m_document->setRtl(true);
+        QTRY_VERIFY(format("rtl").toBool());
+        QCOMPARE(format("align").toInt(), int(DocumentController::AlignCenter));
+        QCOMPARE(format("lineSpacing").toReal(), 1.5);
+        QCOMPARE(format("spaceBefore").toReal(), 12.0);
+        QCOMPARE(format("spaceAfter").toReal(), 6.0);
+        QCOMPARE(format("firstLine").toReal(), 12.5);
+        m_document->setRtl(false);
+        // Nonsense changes nothing
+        m_document->setList(QStringLiteral("x"));
+        m_document->setAlign(9);
+        m_document->setLineSpacing(0);
+        m_document->setStyle(QStringLiteral(" "));
+        m_document->setSpaceBefore(-3);
+        QTRY_VERIFY(!format("rtl").toBool());
+        QCOMPARE(format("align").toInt(), int(DocumentController::AlignCenter));
+        QCOMPARE(format("lineSpacing").toReal(), 1.5);
+        QCOMPARE(format("spaceBefore").toReal(), 12.0);
+        QCOMPARE(format("list").toInt(), int(DocumentController::NoList));
+        QCOMPARE(format("style").toString(), QStringLiteral("Normal"));
+        m_document->undo();
+        QTRY_VERIFY(format("rtl").toBool());
+        m_document->redo();
+        QTRY_VERIFY(!format("rtl").toBool());
+
+        // Kept in the file
+        m_document->save();
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(), 1, OpenTimeout);
+        QCOMPARE(saved.last().at(0).toInt(), int(DocumentController::Saved));
+        m_document->close(id);
+        id = openReady(path);
+        QVERIFY(id);
+        QTRY_COMPARE(format("style").toString(), QStringLiteral("Heading 1"));
+        line(2);
+        QTRY_COMPARE(format("list").toInt(), int(DocumentController::Numbers));
+        line(6);
+        QTRY_COMPARE(format("align").toInt(), int(DocumentController::AlignCenter));
+        QCOMPARE(format("lineSpacing").toReal(), 1.5);
+        QCOMPARE(format("firstLine").toReal(), 12.5);
+        QCOMPARE(text(), all.left(all.lastIndexOf(QStringLiteral("Andre")) + 5) + QStringLiteral("\r\n\u00B7\tPunkt\r\nSlutt\r\n"));
+
+        // Numbering from 1 again, and on
+        line(3);
+        m_document->restartNumbering();
+        QTRY_VERIFY(text().contains(QStringLiteral("1. Andre")) || text().contains(QStringLiteral("1.\tAndre")));
+        line(3); // text() put the cursor at the end
+        m_document->continueNumbering();
+        QTRY_VERIFY(text().contains(QStringLiteral("2. Andre")) || text().contains(QStringLiteral("2.\tAndre")));
         m_document->close(id);
     }
 

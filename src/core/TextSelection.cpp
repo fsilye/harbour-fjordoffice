@@ -79,6 +79,62 @@ void TextFormat::read(const QJsonObject &state)
     size = format.value(QStringLiteral("FontSize")).toDouble();
     color = format.value(QStringLiteral("Color")).toString();
     highlight = format.value(QStringLiteral("Highlight")).toString();
+    style = format.value(QStringLiteral("Style")).toString();
+    const QJsonValue alignment = toolbar.value(QStringLiteral("PrAlign"));
+    align = alignment.isDouble() ? qBound(int(AlignUnknown), alignment.toInt(), int(AlignJustify)) : int(AlignUnknown);
+    list = qBound(int(NoList), format.value(QStringLiteral("List")).toInt(NoList), int(Numbers));
+    lineRule = qBound(int(AtLeast), format.value(QStringLiteral("LineRule")).toInt(Multiple), int(Exactly));
+    line = format.value(QStringLiteral("Line")).toDouble();
+    spaceBefore = format.value(QStringLiteral("SpacingBefore")).toDouble();
+    spaceAfter = format.value(QStringLiteral("SpacingAfter")).toDouble();
+    firstLine = format.value(QStringLiteral("FirstLine")).toDouble();
+    rtl = format.value(QStringLiteral("Rtl")).toBool();
+}
+
+namespace
+{
+    struct ListKind
+    {
+        const char *name;
+        const char *command;
+    };
+
+    // sdkjs' old list types and subtypes (NumberingCommon.js), and the engine's presets. In a list,
+    // sdkjs changes all of its level; but none is only for the paragraphs at the cursor or selected,
+    // as in Word
+    const ListKind ListKinds[] = {
+        {"none", "if (!logic.IsSelectionLocked(AscCommon.changestype_Paragraph_Properties)) {"
+                 " logic.StartAction(AscDFH.historydescription_Document_SetParagraphNumbering);"
+                 " logic.GetSelectedParagraphs().forEach(function (paragraph) { paragraph.RemoveNumPr(); });"
+                 " logic.Recalculate(); logic.UpdateSelection(); logic.UpdateInterface(); logic.FinalizeAction(); }"},
+        {"dot", "eoEngine.setList(0, 1);"},
+        {"circle", "eoEngine.setList(0, 2);"},
+        {"square", "eoEngine.setList(0, 3);"},
+        {"dash", "eoEngine.setList(0, 8);"},
+        {"1.", "eoEngine.setList(1, 1);"},
+        {"1)", "eoEngine.setList(1, 2);"},
+        {"I.", "eoEngine.setList(1, 3);"},
+        {"A.", "eoEngine.setList(1, 4);"},
+        {"a)", "eoEngine.setList(1, 5);"},
+        {"a.", "eoEngine.setList(1, 6);"},
+        {"i.", "eoEngine.setList(1, 7);"},
+        {"1.1.", "eoEngine.setListPreset(\"multilevel\", 1);"},
+        {"headings", "eoEngine.setListPreset(\"multilevel\", 6);"}
+    };
+
+    // Points as mm, as the paragraphs have them
+    QString millimetres(double value)
+    {
+        return QString::number(value, 'f', 2);
+    }
+}
+
+QStringList TextEdit::listKinds()
+{
+    QStringList names;
+    for (const ListKind &kind : ListKinds)
+        names.append(QLatin1String(kind.name));
+    return names;
 }
 
 void TextSelection::read(const QByteArray &state, const QByteArray &bounds, const DocumentInfo &info, bool editing)
@@ -246,6 +302,48 @@ QString TextEdit::formatScript() const
         break;
     case ClearFormat:
         command = QStringLiteral("eoEngine.clearFormatting();");
+        break;
+    case Style:
+        if (!text.trimmed().isEmpty())
+            command = QStringLiteral("eoEngine.setStyle(%1);").arg(quoted(text.trimmed()));
+        break;
+    case Align:
+        if (value >= TextFormat::AlignRight && value <= TextFormat::AlignJustify)
+            command = QStringLiteral("eoEngine.setAlign(%1);").arg(int(value));
+        break;
+    case List:
+        for (const ListKind &kind : ListKinds) {
+            if (text == QLatin1String(kind.name))
+                command = QLatin1String(kind.command);
+        }
+        break;
+    case Indent:
+        command = QStringLiteral("eoEngine.indent(%1);").arg(on);
+        break;
+    case LineSpacing:
+        if (value >= 0.5 && value <= 10)
+            command = QStringLiteral("eoEngine.setLineSpacing(%1, %2);").arg(int(TextFormat::Multiple)).arg(value);
+        break;
+    case SpaceBefore:
+        if (value >= 0 && value <= 500)
+            command = QStringLiteral("Asc.editor.put_LineSpacingBeforeAfter(0, %1);").arg(millimetres(value));
+        break;
+    case SpaceAfter:
+        if (value >= 0 && value <= 500)
+            command = QStringLiteral("Asc.editor.put_LineSpacingBeforeAfter(1, %1);").arg(millimetres(value));
+        break;
+    case FirstLine:
+        if (value >= -500 && value <= 500)
+            command = QStringLiteral("eoEngine.setFirstLineIndent(%1);").arg(millimetres(value));
+        break;
+    case Rtl:
+        command = QStringLiteral("eoEngine.setRtl(%1);").arg(on);
+        break;
+    case RestartNumbering:
+        command = QStringLiteral("eoEngine.restartNumbering();");
+        break;
+    case ContinueNumbering:
+        command = QStringLiteral("eoEngine.continueNumbering();");
         break;
     }
     return command.isEmpty() ? command : QStringLiteral("eoEngine.finishComposingText(); ") + command;

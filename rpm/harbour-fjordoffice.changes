@@ -1,3 +1,12 @@
+* Fri Dec 11 2026 Frank Paul Silye 0.19-1
+- Paragraphs while editing: the bar at the bottom shows the paragraph's style,
+  turns bullets and numbers on and off, and changes the indent, which in a
+  list is its level.
+- The style opens the paragraph page: style, list (bullets, numbers and
+  lists of more levels), restart or continue numbering, alignment, line
+  spacing, space before and after, first line, and right to left.
+- No list takes only the paragraphs at the cursor or selected out of a list.
+
 * Fri Dec 11 2026 Frank Paul Silye 0.18-1
 - Text format while editing: bold, italic, underline and strikethrough in the
   bar at the bottom, which shows the format at the cursor with its font and
