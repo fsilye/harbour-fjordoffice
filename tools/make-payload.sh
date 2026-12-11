@@ -66,7 +66,7 @@ cp upstream/document-templates/sample/sample.{docx,xlsx,pptx,pdf} "$out/samples/
 python3 engine-test/make-long-docx.py "$out/samples/long.docx"
 python3 engine-test/make-large-xlsx.py "$out/samples/large.xlsx"
 python3 engine-test/make-contents.py upstream/liberation-fonts/*/LiberationSans-Regular.ttf "$out/samples"
-cp tests/files/{contents.djvu,password.docx,endless.ods,memory.odt} "$out/samples/"
+cp tests/files/{contents.djvu,semicolon.csv,cyrillic.txt,password.docx,password.pdf,endless.ods,memory.odt} "$out/samples/"
 head -c 200000 "$out/samples/sample.docx" > "$out/samples/damaged.docx"
 
 for font in caladea crosextra openoffice opensans; do

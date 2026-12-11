@@ -26,6 +26,8 @@ class DocumentController : public QObject
     Q_PROPERTY(int currentSheet READ currentSheet WRITE setCurrentSheet NOTIFY currentSheetChanged)
     Q_PROPERTY(QVariantList contents READ contents NOTIFY changed)
     Q_PROPERTY(bool layoutPending READ layoutPending NOTIFY changed)
+    Q_PROPERTY(int encoding READ encoding NOTIFY changed)
+    Q_PROPERTY(int delimiter READ delimiter NOTIFY changed)
     Q_PROPERTY(int openingTime READ openingTime NOTIFY changed)
     Q_PROPERTY(int layoutTime READ layoutTime NOTIFY changed)
     Q_PROPERTY(int drawingTime READ drawingTime NOTIFY tilesDrawn)
@@ -51,6 +53,7 @@ public:
         Empty = int(OpenError::Empty),
         NoSpace = int(OpenError::NoSpace),
         NeedsPassword = int(OpenError::NeedsPassword),
+        WrongPassword = int(OpenError::WrongPassword),
         Protected = int(OpenError::Protected),
         Unsupported = int(OpenError::Unsupported),
         TooLarge = int(OpenError::TooLarge),
@@ -87,6 +90,9 @@ public:
     // in DocumentView.placeAt().y
     QVariantList contents() const;
     bool layoutPending() const { return m_info.layoutPending; }
+    // How a text file was read (core/TextOptions.h); -1 for everything else
+    int encoding() const { return m_info.text.encoding; }
+    int delimiter() const { return m_info.text.delimiter; }
     // In ms: until the first pages were there, and until all were; 0 before that
     int openingTime() const { return m_openingTime; }
     int layoutTime() const { return m_layoutTime; }
@@ -100,8 +106,9 @@ public:
     // What a file picker should show
     QStringList namePatterns() const { return DocumentInfo::namePatterns(); }
 
-    // Opens a file instead of the one that is open. Returns a number for close().
-    Q_INVOKABLE int open(const QString &path);
+    // Opens a file instead of the one that is open. Returns a number for close(). password isn't
+    // kept; encoding and delimiter are for text files, -1 to guess
+    Q_INVOKABLE int open(const QString &path, const QString &password = QString(), int encoding = -1, int delimiter = -1);
     // Closes that document, nothing if another is open by now. One that is being opened is
     // cancelled: its conversion stops at once, what comes after that runs on and is dropped
     Q_INVOKABLE void close(int id);

@@ -74,6 +74,25 @@
     </message>
 </context>
 <context>
+    <name>PasswordRequest</name>
+    <message>
+        <source>The document needs a password</source>
+        <translation>The document needs a password</translation>
+    </message>
+    <message>
+        <source>Wrong password</source>
+        <translation>Wrong password</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Password</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Open</translation>
+    </message>
+</context>
+<context>
     <name>Presentation</name>
     <message>
         <source>Details</source>
@@ -93,6 +112,10 @@
     <message>
         <source>Details</source>
         <translation>Details</translation>
+    </message>
+    <message>
+        <source>Encoding and delimiter</source>
+        <translation>Encoding and delimiter</translation>
     </message>
 </context>
 <context>
@@ -195,10 +218,6 @@
         <translation>Not enough space on the phone</translation>
     </message>
     <message>
-        <source>The document needs a password</source>
-        <translation>The document needs a password</translation>
-    </message>
-    <message>
         <source>The document is protected</source>
         <translation>The document is protected</translation>
     </message>
@@ -235,10 +254,6 @@
         <translation>Delete something you don't need, and try again.</translation>
     </message>
     <message>
-        <source>This version can't open it yet.</source>
-        <translation>This version can't open it yet.</translation>
-    </message>
-    <message>
         <source>FjordOffice doesn't know this kind of protection.</source>
         <translation>FjordOffice doesn't know this kind of protection.</translation>
     </message>
@@ -257,6 +272,10 @@
     <message>
         <source>Details</source>
         <translation>Details</translation>
+    </message>
+    <message>
+        <source>Encoding</source>
+        <translation>Encoding</translation>
     </message>
     <message>
         <source>Contents</source>
@@ -380,12 +399,24 @@
         <translation>DjVu with contents and links</translation>
     </message>
     <message>
+        <source>CSV with semicolons</source>
+        <translation>CSV with semicolons</translation>
+    </message>
+    <message>
+        <source>Text in another encoding</source>
+        <translation>Text in another encoding</translation>
+    </message>
+    <message>
         <source>Damaged document</source>
         <translation>Damaged document</translation>
     </message>
     <message>
-        <source>Document with a password</source>
-        <translation>Document with a password</translation>
+        <source>Document with the password “%1”</source>
+        <translation>Document with the password “%1”</translation>
+    </message>
+    <message>
+        <source>PDF with the password “%1”</source>
+        <translation>PDF with the password “%1”</translation>
     </message>
     <message>
         <source>Spreadsheet that never finishes opening</source>
@@ -453,6 +484,109 @@
     <message>
         <source>Pull down to open a document</source>
         <translation>Pull down to open a document</translation>
+    </message>
+</context>
+<context>
+    <name>TextOptionsDialog</name>
+    <message>
+        <source>Western European (%1)</source>
+        <translation>Western European (%1)</translation>
+    </message>
+    <message>
+        <source>Nordic (%1)</source>
+        <translation>Nordic (%1)</translation>
+    </message>
+    <message>
+        <source>Central European (%1)</source>
+        <translation>Central European (%1)</translation>
+    </message>
+    <message>
+        <source>Baltic (%1)</source>
+        <translation>Baltic (%1)</translation>
+    </message>
+    <message>
+        <source>Cyrillic (%1)</source>
+        <translation>Cyrillic (%1)</translation>
+    </message>
+    <message>
+        <source>Greek (%1)</source>
+        <translation>Greek (%1)</translation>
+    </message>
+    <message>
+        <source>Turkish (%1)</source>
+        <translation>Turkish (%1)</translation>
+    </message>
+    <message>
+        <source>Hebrew (%1)</source>
+        <translation>Hebrew (%1)</translation>
+    </message>
+    <message>
+        <source>Arabic (%1)</source>
+        <translation>Arabic (%1)</translation>
+    </message>
+    <message>
+        <source>Vietnamese (%1)</source>
+        <translation>Vietnamese (%1)</translation>
+    </message>
+    <message>
+        <source>Thai (%1)</source>
+        <translation>Thai (%1)</translation>
+    </message>
+    <message>
+        <source>Japanese (%1)</source>
+        <translation>Japanese (%1)</translation>
+    </message>
+    <message>
+        <source>Korean (%1)</source>
+        <translation>Korean (%1)</translation>
+    </message>
+    <message>
+        <source>Chinese, simplified (%1)</source>
+        <translation>Chinese, simplified (%1)</translation>
+    </message>
+    <message>
+        <source>Chinese, traditional (%1)</source>
+        <translation>Chinese, traditional (%1)</translation>
+    </message>
+    <message>
+        <source>Semicolon</source>
+        <translation>Semicolon</translation>
+    </message>
+    <message>
+        <source>Comma</source>
+        <translation>Comma</translation>
+    </message>
+    <message>
+        <source>Tab</source>
+        <translation>Tab</translation>
+    </message>
+    <message>
+        <source>Space</source>
+        <translation>Space</translation>
+    </message>
+    <message>
+        <source>Colon</source>
+        <translation>Colon</translation>
+    </message>
+    <message>
+        <source>Open again</source>
+        <translation>Open again</translation>
+    </message>
+    <message>
+        <source>The file doesn't say how it is written. Choose something else if letters or columns are wrong.</source>
+        <translation>The file doesn't say how it is written. Choose something else if letters or columns are wrong.</translation>
+    </message>
+    <message>
+        <source>The file doesn't say how it is written. Choose something else if letters are wrong.</source>
+        <translation>The file doesn't say how it is written. Choose something else if letters are wrong.</translation>
+    </message>
+    <message>
+        <source>Encoding</source>
+        <translation>Encoding</translation>
+    </message>
+    <message>
+        <source>Delimiter</source>
+        <translation>Delimiter</translation>
     </message>
 </context>
 </TS>

@@ -7,6 +7,7 @@
 #include "engine/DocumentController.h"
 
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QScopedPointer>
 #include <QTemporaryDir>
@@ -192,6 +193,75 @@ private slots:
         m_document->findLink(99, 0.5, 0.5, 0.02);
         QVERIFY(!found.wait(300));
         m_document->close(id);
+    }
+
+    void passwords_data()
+    {
+        QTest::addColumn<QString>("file");
+        QTest::addColumn<QString>("password");
+        QTest::addColumn<int>("kind");
+        QTest::newRow("docx") << QStringLiteral("password.docx") << QStringLiteral("fjord") << int(DocumentController::Text);
+        QTest::newRow("xlsx") << QStringLiteral("password.xlsx") << QStringLiteral("fjord") << int(DocumentController::Spreadsheet);
+        QTest::newRow("pdf") << QStringLiteral("password.pdf") << QStringLiteral("fjord") << int(DocumentController::Pdf);
+        // Encrypted with a password that every program knows: nobody is asked
+        QTest::newRow("write-protected") << QStringLiteral("write-protected.xlsx") << QString() << int(DocumentController::Spreadsheet);
+    }
+
+    void passwords()
+    {
+        QFETCH(QString, file);
+        QFETCH(QString, password);
+        QFETCH(int, kind);
+        const QString path = QStringLiteral(SOURCE_DIR "/files/") + file;
+        if (!password.isEmpty()) {
+            m_document->open(path);
+            QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Failed, OpenTimeout);
+            QCOMPARE(m_document->error(), DocumentController::NeedsPassword);
+            m_document->open(path, QStringLiteral("blåbær & <fjell>"));
+            QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Failed, OpenTimeout);
+            QCOMPARE(m_document->error(), DocumentController::WrongPassword);
+        }
+        const int id = m_document->open(path, password);
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        QCOMPARE(int(m_document->kind()), kind);
+        QVERIFY(m_document->pageCount() > 0);
+        QCOMPARE(m_document->encoding(), -1);
+        // The password isn't written anywhere
+        if (!password.isEmpty()) {
+            QDirIterator files(m_home.path(), QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+            while (files.hasNext()) {
+                QFile one(files.next());
+                if (one.fileName().contains(QLatin1String("/runtime/")) || one.fileName().endsWith(QLatin1String("/turned.pdf"))
+                        || !one.open(QIODevice::ReadOnly))
+                    continue;
+                const QByteArray content = one.readAll();
+                QVERIFY2(!content.contains(password.toUtf8()), qPrintable(one.fileName()));
+            }
+        }
+        m_document->close(id);
+    }
+
+    void textFiles()
+    {
+        // Guessed
+        int id = m_document->open(QStringLiteral(SOURCE_DIR "/files/semicolon.csv"));
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        QCOMPARE(m_document->kind(), DocumentController::Spreadsheet);
+        QCOMPARE(m_document->encoding(), 44);
+        QCOMPARE(m_document->delimiter(), 2);
+        // Chosen
+        id = m_document->open(QStringLiteral(SOURCE_DIR "/files/semicolon.csv"), QString(), 46, 4);
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        QCOMPARE(m_document->encoding(), 46);
+        QCOMPARE(m_document->delimiter(), 4);
+        id = m_document->open(QStringLiteral(SOURCE_DIR "/files/cyrillic.txt"), QString(), 14);
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        QCOMPARE(m_document->kind(), DocumentController::Text);
+        QCOMPARE(m_document->encoding(), 14);
+        QCOMPARE(m_document->delimiter(), -1);
+        QCOMPARE(m_document->pageCount(), 1);
+        m_document->close(id);
+        QCOMPARE(m_document->encoding(), -1);
     }
 
     // The first pages come first, and the count grows until all are laid out

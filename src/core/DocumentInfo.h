@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "TextOptions.h"
+
 #include <QByteArray>
 #include <QMetaType>
 #include <QSizeF>
@@ -50,6 +52,8 @@ struct DocumentInfo
     int frozenColumns = 0; // these stay in place when the sheet is scrolled
     int frozenRows = 0;
 
+    TextOptions text; // what was used, only for a text file
+
     bool isSpreadsheet() const { return !sheets.isEmpty(); }
 
     static Kind kindOf(const QString &fileName);
@@ -62,6 +66,8 @@ struct DocumentInfo
     // changes nothing, if that isn't a state. changedPages, if given: adds those to draw again.
     // The engine leaves out columns and rows when they are as the last time; they are empty then.
     bool readState(const QByteArray &json, QVector<int> *changedPages = nullptr);
+    // From JSON: an object with both, or anything else for none
+    void readTextOptions(const QByteArray &json);
     // From fo_contents() (engine_api.h); the pages must be there already
     void readContents(const QByteArray &lines);
     // How far down a page that is, as a part of its height
@@ -83,7 +89,7 @@ inline bool operator==(const DocumentInfo &a, const DocumentInfo &b)
     return a.pageCount == b.pageCount && a.pages == b.pages && a.layoutPending == b.layoutPending
             && a.sheets == b.sheets && a.sheet == b.sheet && a.columns == b.columns && a.rows == b.rows
             && a.frozenColumns == b.frozenColumns && a.frozenRows == b.frozenRows
-            && a.finished == b.finished && a.contents == b.contents;
+            && a.finished == b.finished && a.contents == b.contents && a.text == b.text;
 }
 
 inline bool operator!=(const DocumentInfo &a, const DocumentInfo &b)

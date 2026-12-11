@@ -47,7 +47,8 @@ public:
 public slots:
     void removeTemporaryFiles(); // after a crash, too
     // id names the request in the signals
-    void open(int id, const QString &path);
+    // password: empty for none. text: only for text files
+    void open(int id, const QString &path, const QString &password, const TextOptions &text);
     void close();
     // sheet: a place in DocumentInfo::sheets. sheetShown() follows, if that document is open
     void showSheet(int id, int sheet);

@@ -20,7 +20,7 @@ namespace
                     result.insert(extension, kind);
             };
             add(DocumentInfo::Text, "doc docx docm dotx odt ott rtf txt");
-            add(DocumentInfo::Spreadsheet, "xls xlsx xlsm xltx ods ots csv");
+            add(DocumentInfo::Spreadsheet, "xls xlsx xlsm xltx ods ots csv tsv");
             add(DocumentInfo::Presentation, "ppt pptx pptm ppsx odp otp");
             add(DocumentInfo::Pdf, "pdf xps oxps djvu djv");
             return result;
@@ -123,4 +123,13 @@ void DocumentInfo::readContents(const QByteArray &lines)
         entry.place = page + partOf(page, fields.at(2).toDouble());
         contents.append(entry);
     }
+}
+
+void DocumentInfo::readTextOptions(const QByteArray &json)
+{
+    const QJsonObject options = QJsonDocument::fromJson(json).object();
+    text.encoding = options.value(QStringLiteral("encoding")).toInt(-1);
+    text.delimiter = options.value(QStringLiteral("delimiter")).toInt(-1);
+    if (!text.isValid())
+        text = TextOptions();
 }

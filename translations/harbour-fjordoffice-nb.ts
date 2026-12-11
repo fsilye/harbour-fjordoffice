@@ -74,6 +74,25 @@
     </message>
 </context>
 <context>
+    <name>PasswordRequest</name>
+    <message>
+        <source>The document needs a password</source>
+        <translation>Dokumentet krever passord</translation>
+    </message>
+    <message>
+        <source>Wrong password</source>
+        <translation>Feil passord</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Passord</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Åpne</translation>
+    </message>
+</context>
+<context>
     <name>Presentation</name>
     <message>
         <source>Details</source>
@@ -93,6 +112,10 @@
     <message>
         <source>Details</source>
         <translation>Detaljer</translation>
+    </message>
+    <message>
+        <source>Encoding and delimiter</source>
+        <translation>Tegnkoding og skilletegn</translation>
     </message>
 </context>
 <context>
@@ -195,10 +218,6 @@
         <translation>Ikke nok plass på telefonen</translation>
     </message>
     <message>
-        <source>The document needs a password</source>
-        <translation>Dokumentet krever passord</translation>
-    </message>
-    <message>
         <source>The document is protected</source>
         <translation>Dokumentet er beskyttet</translation>
     </message>
@@ -235,10 +254,6 @@
         <translation>Slett noe du ikke trenger, og prøv igjen.</translation>
     </message>
     <message>
-        <source>This version can't open it yet.</source>
-        <translation>Denne versjonen kan ikke åpne det ennå.</translation>
-    </message>
-    <message>
         <source>FjordOffice doesn't know this kind of protection.</source>
         <translation>FjordOffice kjenner ikke denne typen beskyttelse.</translation>
     </message>
@@ -257,6 +272,10 @@
     <message>
         <source>Details</source>
         <translation>Detaljer</translation>
+    </message>
+    <message>
+        <source>Encoding</source>
+        <translation>Tegnkoding</translation>
     </message>
     <message>
         <source>Contents</source>
@@ -380,12 +399,24 @@
         <translation>DjVu med innhold og lenker</translation>
     </message>
     <message>
+        <source>CSV with semicolons</source>
+        <translation>CSV med semikolon</translation>
+    </message>
+    <message>
+        <source>Text in another encoding</source>
+        <translation>Tekst i en annen tegnkoding</translation>
+    </message>
+    <message>
         <source>Damaged document</source>
         <translation>Skadet dokument</translation>
     </message>
     <message>
-        <source>Document with a password</source>
-        <translation>Dokument med passord</translation>
+        <source>Document with the password “%1”</source>
+        <translation>Dokument med passordet «%1»</translation>
+    </message>
+    <message>
+        <source>PDF with the password “%1”</source>
+        <translation>PDF med passordet «%1»</translation>
     </message>
     <message>
         <source>Spreadsheet that never finishes opening</source>
@@ -453,6 +484,109 @@
     <message>
         <source>Pull down to open a document</source>
         <translation>Dra ned for å åpne et dokument</translation>
+    </message>
+</context>
+<context>
+    <name>TextOptionsDialog</name>
+    <message>
+        <source>Western European (%1)</source>
+        <translation>Vesteuropeisk (%1)</translation>
+    </message>
+    <message>
+        <source>Nordic (%1)</source>
+        <translation>Nordisk (%1)</translation>
+    </message>
+    <message>
+        <source>Central European (%1)</source>
+        <translation>Sentraleuropeisk (%1)</translation>
+    </message>
+    <message>
+        <source>Baltic (%1)</source>
+        <translation>Baltisk (%1)</translation>
+    </message>
+    <message>
+        <source>Cyrillic (%1)</source>
+        <translation>Kyrillisk (%1)</translation>
+    </message>
+    <message>
+        <source>Greek (%1)</source>
+        <translation>Gresk (%1)</translation>
+    </message>
+    <message>
+        <source>Turkish (%1)</source>
+        <translation>Tyrkisk (%1)</translation>
+    </message>
+    <message>
+        <source>Hebrew (%1)</source>
+        <translation>Hebraisk (%1)</translation>
+    </message>
+    <message>
+        <source>Arabic (%1)</source>
+        <translation>Arabisk (%1)</translation>
+    </message>
+    <message>
+        <source>Vietnamese (%1)</source>
+        <translation>Vietnamesisk (%1)</translation>
+    </message>
+    <message>
+        <source>Thai (%1)</source>
+        <translation>Thai (%1)</translation>
+    </message>
+    <message>
+        <source>Japanese (%1)</source>
+        <translation>Japansk (%1)</translation>
+    </message>
+    <message>
+        <source>Korean (%1)</source>
+        <translation>Koreansk (%1)</translation>
+    </message>
+    <message>
+        <source>Chinese, simplified (%1)</source>
+        <translation>Kinesisk, forenklet (%1)</translation>
+    </message>
+    <message>
+        <source>Chinese, traditional (%1)</source>
+        <translation>Kinesisk, tradisjonell (%1)</translation>
+    </message>
+    <message>
+        <source>Semicolon</source>
+        <translation>Semikolon</translation>
+    </message>
+    <message>
+        <source>Comma</source>
+        <translation>Komma</translation>
+    </message>
+    <message>
+        <source>Tab</source>
+        <translation>Tabulator</translation>
+    </message>
+    <message>
+        <source>Space</source>
+        <translation>Mellomrom</translation>
+    </message>
+    <message>
+        <source>Colon</source>
+        <translation>Kolon</translation>
+    </message>
+    <message>
+        <source>Open again</source>
+        <translation>Åpne på nytt</translation>
+    </message>
+    <message>
+        <source>The file doesn't say how it is written. Choose something else if letters or columns are wrong.</source>
+        <translation>Filen sier ikke selv hvordan den er skrevet. Velg noe annet hvis bokstaver eller kolonner er feil.</translation>
+    </message>
+    <message>
+        <source>The file doesn't say how it is written. Choose something else if letters are wrong.</source>
+        <translation>Filen sier ikke selv hvordan den er skrevet. Velg noe annet hvis bokstaver er feil.</translation>
+    </message>
+    <message>
+        <source>Encoding</source>
+        <translation>Tegnkoding</translation>
+    </message>
+    <message>
+        <source>Delimiter</source>
+        <translation>Skilletegn</translation>
     </message>
 </context>
 </TS>

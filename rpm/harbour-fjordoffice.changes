@@ -1,3 +1,15 @@
+* Fri Dec 11 2026 Frank Paul Silye 0.13-1
+- Documents with a password can be opened: Word, Excel, PowerPoint and PDF. The
+  password isn't kept; it is asked for each time.
+- Write-protected Office files that are encrypted with the usual standard
+  password open without asking. Before, they came up empty.
+- Text and CSV files: if letters or columns are wrong, choose another encoding
+  or delimiter in the pulley menu. The choice is remembered for the file.
+- TSV files can be opened.
+- A damaged file that asks for lines far outside the page no longer crashes the
+  app.
+- Samples with a password, with semicolons and in another encoding.
+
 * Fri Dec 11 2026 Frank Paul Silye 0.12-1
 - All pages of a PDF are shown. Before, only the first one was.
 - PDFs open much faster, as they no longer go through the editor.

@@ -12,7 +12,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-ALREADY_BAD = {"cut", "damaged", "endless", "memory"}  # copied as they are
+ALREADY_BAD = {"cut", "damaged", "endless", "memory", "password"}  # copied as they are
 ZIPPED = {".docx", ".xlsx", ".pptx", ".odt", ".ods", ".odp", ".xps"}
 
 

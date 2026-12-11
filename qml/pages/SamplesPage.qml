@@ -18,8 +18,11 @@ Page {
         "contents.pdf": qsTr("PDF with contents and links"),
         "contents.xps": qsTr("XPS with contents and links"),
         "contents.djvu": qsTr("DjVu with contents and links"),
+        "semicolon.csv": qsTr("CSV with semicolons"),
+        "cyrillic.txt": qsTr("Text in another encoding"),
         "damaged.docx": qsTr("Damaged document"),
-        "password.docx": qsTr("Document with a password"),
+        "password.docx": qsTr("Document with the password “%1”").arg("fjord"),
+        "password.pdf": qsTr("PDF with the password “%1”").arg("fjord"),
         "endless.ods": qsTr("Spreadsheet that never finishes opening"),
         "memory.odt": qsTr("Document that fills the memory")
     })
@@ -38,8 +41,11 @@ Page {
         ListElement { file: "contents.pdf"; kind: "pdf"; difficult: false }
         ListElement { file: "contents.xps"; kind: "pages"; difficult: false }
         ListElement { file: "contents.djvu"; kind: "pages"; difficult: false }
+        ListElement { file: "semicolon.csv"; kind: "spreadsheet"; difficult: false }
+        ListElement { file: "cyrillic.txt"; kind: "text"; difficult: false }
         ListElement { file: "damaged.docx"; kind: "text"; difficult: true }
         ListElement { file: "password.docx"; kind: "text"; difficult: true }
+        ListElement { file: "password.pdf"; kind: "pdf"; difficult: true }
         ListElement { file: "endless.ods"; kind: "spreadsheet"; difficult: true }
         ListElement { file: "memory.odt"; kind: "text"; difficult: true }
     }

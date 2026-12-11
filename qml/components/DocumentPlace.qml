@@ -19,6 +19,7 @@
 
     Functions:
         place() - where it is; go(real at); back()
+        stay() - the document is opened once more: go to where it is now, then
 
     Uses nothing of Silica, so that the tests can load it.
 */
@@ -68,6 +69,12 @@ Item {
             _show(at, 0)
         else
             _scroll(0)
+    }
+
+    function stay() {
+        start = place()
+        _waiting = start > 0
+        _history = []
     }
 
     function _show(at, inset) {

@@ -13,6 +13,7 @@
 
     Signals:
         left(real at) - came to rest there. save() gives it at once
+        textOptionsWanted() - chosen in the menu, which a text file has for it
 */
 import QtQuick 2.6
 import Sailfish.Silica 1.0
@@ -33,6 +34,7 @@ Item {
     readonly property color _headingColor: Theme.rgba(Theme.highlightBackgroundColor, 0.15)
 
     signal left(real at)
+    signal textOptionsWanted()
 
     function save() {
         place.save()
@@ -156,6 +158,11 @@ Item {
             MenuItem {
                 text: qsTr("Details")
                 onClicked: pageStack.push(Qt.resolvedUrl("../pages/DetailsPage.qml"))
+            }
+            MenuItem {
+                visible: openDocument.encoding >= 0
+                text: qsTr("Encoding and delimiter")
+                onClicked: spreadsheet.textOptionsWanted()
             }
         }
 

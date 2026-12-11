@@ -63,11 +63,18 @@ private slots:
             files.setPlace(a, 12.25);
             files.setPlace(QStringLiteral("/not/in/the/list.docx"), 3);
             files.setPlace(b, -1);
+            files.setTextOptions(b, 14, 2);
+            files.setTextOptions(b, 99, 2);
+            files.setTextOptions(QStringLiteral("/not/in/the/list.csv"), 14, 2);
         }
         RecentFiles files(store());
         QCOMPARE(names(files), list({"b # 100% æøå.odt", "a.docx"}));
         QCOMPARE(files.place(a), 12.25);
         QCOMPARE(files.place(b), 0.0);
+        QCOMPARE(files.encoding(b), 14);
+        QCOMPARE(files.delimiter(b), 2);
+        QCOMPARE(files.encoding(a), -1);
+        QCOMPARE(files.delimiter(QStringLiteral("/not/in/the/list.csv")), -1);
         QCOMPARE(files.place(QStringLiteral("/not/in/the/list.docx")), 0.0);
         QVERIFY(value(files, 0, RecentFiles::OpenedRole).toDateTime().isValid());
         // Opening it again doesn't forget the place

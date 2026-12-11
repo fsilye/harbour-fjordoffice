@@ -23,6 +23,7 @@ DocumentController::DocumentController(const EnginePaths &paths, QObject *parent
     qRegisterMetaType<DocumentInfo>();
     qRegisterMetaType<OpenError>();
     qRegisterMetaType<PageLink>();
+    qRegisterMetaType<TextOptions>();
     qRegisterMetaType<TileKey>();
     qRegisterMetaType<QVector<TileKey>>();
     qRegisterMetaType<QVector<int>>();
@@ -64,7 +65,7 @@ bool DocumentController::stop(int timeoutMs)
     return false;
 }
 
-int DocumentController::open(const QString &path)
+int DocumentController::open(const QString &path, const QString &password, int encoding, int delimiter)
 {
     reset(m_engineStarted ? Opening : Starting);
     m_id = ++m_lastId;
@@ -73,7 +74,13 @@ int DocumentController::open(const QString &path)
     m_fileName = QFileInfo(path).fileName();
     m_kind = Kind(DocumentInfo::kindOf(m_fileName));
     m_time.start();
-    QMetaObject::invokeMethod(m_worker, "open", Qt::QueuedConnection, Q_ARG(int, m_id), Q_ARG(QString, path));
+    TextOptions text;
+    text.encoding = encoding;
+    text.delimiter = delimiter;
+    if (!text.isValid())
+        text = TextOptions();
+    QMetaObject::invokeMethod(m_worker, "open", Qt::QueuedConnection, Q_ARG(int, m_id), Q_ARG(QString, path),
+                              Q_ARG(QString, password), Q_ARG(TextOptions, text));
     emit changed();
     return m_id;
 }

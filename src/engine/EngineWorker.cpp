@@ -49,7 +49,7 @@ bool EngineWorker::start(QString *error)
     return m_started;
 }
 
-void EngineWorker::open(int id, const QString &path)
+void EngineWorker::open(int id, const QString &path, const QString &password, const TextOptions &text)
 {
     close();
     if (id != m_wanted)
@@ -77,7 +77,8 @@ void EngineWorker::open(int id, const QString &path)
         return request->wanted != request->id;
     };
     const int result = m_engine.open(QFile::encodeName(path).constData(), QFile::encodeName(m_tempDir).constData(),
-                                     "", language.toLatin1().constData(), cancelled, &request);
+                                     password.toUtf8().constData(), language.toLatin1().constData(),
+                                     text.encoding, text.delimiter, cancelled, &request);
     if (result != FO_OK) {
         // Before the temporary files go
         const bool full = isFull(m_paths.cache, m_paths.spareBytes / 10);
@@ -92,6 +93,8 @@ void EngineWorker::open(int id, const QString &path)
     QVector<int> changedPages; // nobody has seen any yet
     m_info = DocumentInfo();
     m_info = readInfo(&changedPages);
+    if (!m_info.finished)
+        m_info.readTextOptions(m_engine.execute("JSON.stringify(eoEngine.textOptions || null)"));
     if (m_info.isSpreadsheet() && m_info.sheet < 0)
         switchTo(0);
     emit opened(id, m_info);
@@ -286,6 +289,7 @@ DocumentInfo EngineWorker::readInfo(QVector<int> *changedPages)
                                     " sizes.push(eoEngine.getPageWidth(i), eoEngine.getPageHeight(i));"
                                     " return JSON.stringify(sizes); })()"));
     info.readState(m_engine.execute("eoEngine.getState()"), changedPages);
+    info.text = m_info.text;
     if (info.columns.isEmpty() && info.rows.isEmpty() && info.sheet == m_info.sheet) {
         info.columns = m_info.columns;
         info.rows = m_info.rows;

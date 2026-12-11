@@ -116,6 +116,23 @@ namespace
         return start.find("%PDF-") != std::string::npos ? PagesKind::Pdf : PagesKind::None;
     }
 
+    // Write-protected spreadsheets and documents may be encrypted with this, which every program knows
+    // and nobody is asked for
+    const char CommonPassword[] = "VelvetSweatshop";
+
+    int openDocument(const char *path, const char *tempDir, const char *password, const eo::TextOptions &text,
+                     const char *language)
+    {
+        delete g_document;
+        g_document = nullptr;
+        g_document = new eo::Document;
+        const int opened = g_document->Open(wide(path), wide(tempDir), wide(password), text, wide(language));
+        // x2t converts a file with the common password, but the editor doesn't load what it gets
+        if (opened == FO_OK && g_document->Execute(L"typeof eoEngine === \"object\" ? \"there\" : \"\"") != "there")
+            return *password ? int(FO_ERROR) : openDocument(path, tempDir, CommonPassword, text, language);
+        return opened;
+    }
+
     int openPages(const char *path, const char *tempDir, const char *password)
     {
         g_pages = new eo::DrawingDocument;
@@ -263,7 +280,7 @@ int fo_start(const char *installDir, const char *dataDir, const char *buildId, c
 }
 
 int fo_open(const char *path, const char *tempDir, const char *password, const char *language,
-            bool (*cancelled)(void *), void *context)
+            int encoding, int delimiter, bool (*cancelled)(void *), void *context)
 {
     fo_close();
     g_error.clear();
@@ -275,8 +292,13 @@ int fo_open(const char *path, const char *tempDir, const char *password, const c
             return openPages(path, tempDir, password);
         if (!conversion::survives(path))
             return int(FO_ERROR);
-        g_document = new eo::Document;
-        const int opened = g_document->Open(wide(path), wide(tempDir), wide(password), eo::TextOptions(), wide(language));
+        eo::TextOptions text;
+        text.encoding = encoding;
+        text.delimiter = delimiter;
+        int opened = openDocument(path, tempDir, password, text, language);
+        // x2t doesn't always tell these two apart
+        if (opened == FO_NEEDS_PASSWORD || opened == FO_WRONG_PASSWORD)
+            opened = *password ? FO_WRONG_PASSWORD : FO_NEEDS_PASSWORD;
         if (opened == FO_OK) {
             g_document->Execute(LimitCurves);
             g_document->Execute(KeepFonts);

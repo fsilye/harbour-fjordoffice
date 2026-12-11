@@ -34,6 +34,8 @@
 - One document at a time. `open()` returns a number, and `close(number)` does nothing once another document is open: a page that goes away may say so late.
 - x2t converts in a process of its own: the app's program started with `--convert <task file>` (`Converter`), with a memory limit. Damaged files make x2t crash, run forever or fill the memory. If that process can't be started, x2t runs in the app.
 - The engine looks into old Office containers (`.doc`, encrypted files) inside the app before that, and bad ones crash it or fill the memory there too. `CompoundFile` refuses damaged ones, and the other process tries the rest first (`--check`).
+- Passwords: `open()` takes one, and nothing keeps it. x2t gets it in a file in the cache folder that is deleted at once, and so is the decrypted copy after opening. `CommonPassword` in `engine_api.cpp` is for files that only are write-protected; without it the editor doesn't load them, and they look empty. The samples' password is "fjord". Core can't open encrypted `ott`, `ots` and `otp`, nor some old or unusual kinds of encryption.
+- Text files: the engine guesses encoding and delimiter (editors-engine's `TextFile`), `TextOptions` has its numbers, and `TextOptionsDialog` lets the user choose others; the document is opened again then. `RecentFiles` keeps the choice.
 - Cancelling kills the converter. What comes after it, loading the document in JavaScript, can't be interrupted; its result is dropped. If that still runs when the app is closed, the process ends with `_exit()`.
 - `opening` in the app's data folder names the document until it is laid out; if it is there at the start, the app crashed.
 - Drawing: `DocumentView` asks for the tiles near the screen, the most urgent first, and each new list replaces the one before. With several views, `DocumentController` puts their lists together by `priority`. The worker draws one at a time and looks for a new list in between. Drawing a small part of a page takes the engine nearly as long as all of it, so tiles are large (`TileKey::Edge`) and previews in low resolution gain nothing.
@@ -46,6 +48,7 @@
 - Going somewhere: `DocumentPlace.go()` and `back()`; `ContentsPage` chooses, `PageNumber` opens it.
 - `SheetView` is as large as the screen and lies under a transparent Flickable (`Spreadsheet.qml`), which only says how far the sheet is scrolled: positions far down a sheet are too large for the graphics chip's numbers, and Silica's menu and scroll bars have to be above the cells.
 - Drawing can't be interrupted either. `LimitCurves` in `engine_api.cpp` stops the one case known to run forever.
+- `engine/drawing_limits.cpp` replaces two functions inside core's `libgraphics.so`, through the symbol table: coordinates far outside the page overflowed there and crashed, on arm64 only. It needs the app to load `libfjordengine.so` first and core to keep exporting `add_vertex`; `tst_badfiles` on arm64 shows if that stops working. So a green amd64 build doesn't say the phone is fine.
 - The engine runs from a folder of links under `~/.local/share` (`engine/runtime_folder.h`), renewed when the build changes.
 
 ## Files

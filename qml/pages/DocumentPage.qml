@@ -14,6 +14,9 @@ Page {
     property int documentId
     // Among the recent documents; not for the samples
     property bool listed: true
+    // For a text file, as chosen by the user; -1 to guess
+    property int encoding: listed ? recentFiles.encoding(path) : -1
+    property int delimiter: listed ? recentFiles.delimiter(path) : -1
 
     readonly property bool ready: openDocument.state === DocumentController.Ready
     readonly property bool failed: openDocument.state === DocumentController.Failed
@@ -21,6 +24,8 @@ Page {
     readonly property bool presentation: openDocument.kind === DocumentController.Presentation
     // Pages below each other; the others have an item of their own
     readonly property bool pages: ready && !spreadsheet && !presentation
+    readonly property bool needsPassword: failed && (openDocument.error === DocumentController.NeedsPassword
+                                                     || openDocument.error === DocumentController.WrongPassword)
     readonly property bool busy: openDocument.state === DocumentController.Starting
                                  || openDocument.state === DocumentController.Opening
 
@@ -31,7 +36,6 @@ Page {
         case DocumentController.NoAccess: return qsTr("No access to the file")
         case DocumentController.Empty: return qsTr("The file is empty")
         case DocumentController.NoSpace: return qsTr("Not enough space on the phone")
-        case DocumentController.NeedsPassword: return qsTr("The document needs a password")
         case DocumentController.Protected: return qsTr("The document is protected")
         case DocumentController.Unsupported: return qsTr("Can't open this kind of file")
         case DocumentController.TooLarge: return qsTr("The document needs too much memory")
@@ -46,7 +50,6 @@ Page {
         case DocumentController.NoAccess: return qsTr("FjordOffice can open files in Documents and Downloads, and on memory cards.")
         case DocumentController.Empty: return qsTr("There is nothing to open.")
         case DocumentController.NoSpace: return qsTr("Delete something you don't need, and try again.")
-        case DocumentController.NeedsPassword: return qsTr("This version can't open it yet.")
         case DocumentController.Protected: return qsTr("FjordOffice doesn't know this kind of protection.")
         case DocumentController.Unsupported: return qsTr("FjordOffice opens text documents, spreadsheets, presentations, and PDF, XPS and DjVu files.")
         case DocumentController.TooLarge: return qsTr("It is very large, or damaged.")
@@ -63,6 +66,25 @@ Page {
             sheets.item.save()
     }
 
+    function open(password) {
+        documentId = openDocument.open(path, password, encoding, delimiter)
+    }
+
+    function chooseTextOptions() {
+        var dialog = pageStack.push(Qt.resolvedUrl("TextOptionsDialog.qml"),
+                                    { encoding: openDocument.encoding, delimiter: openDocument.delimiter })
+        dialog.accepted.connect(function() {
+            if (dialog.encoding === openDocument.encoding && dialog.delimiter === openDocument.delimiter)
+                return
+            encoding = dialog.encoding
+            delimiter = dialog.delimiter
+            if (listed)
+                recentFiles.setTextOptions(path, encoding, delimiter)
+            place.stay()
+            open("")
+        })
+    }
+
     function openContents() {
         var contents = pageStack.push(Qt.resolvedUrl("ContentsPage.qml"), { place: place.place() })
         contents.chosen.connect(place.go)
@@ -77,10 +99,12 @@ Page {
                     : slides.item ? slides.item.canGoBack
                                   : !zoom.zooming && (!zoom.zoomed || atLeftEdge)
 
-    Component.onCompleted: documentId = openDocument.open(path)
+    Component.onCompleted: open("")
     Component.onDestruction: openDocument.close(documentId)
     onStatusChanged: if (status === PageStatus.Deactivating) savePlace()
     onReadyChanged: {
+        if (ready)
+            passwordRequest.clear()
         // A page on its way out hears of the next document too
         if (ready && listed && status !== PageStatus.Inactive)
             recentFiles.add(path)
@@ -138,6 +162,11 @@ Page {
                 onClicked: pageStack.push(Qt.resolvedUrl("DetailsPage.qml"))
             }
             MenuItem {
+                visible: openDocument.encoding >= 0
+                text: qsTr("Encoding")
+                onClicked: page.chooseTextOptions()
+            }
+            MenuItem {
                 visible: openDocument.pageCount > 1
                 text: openDocument.contents.length > 0 ? qsTr("Contents") : qsTr("Go to page")
                 onClicked: page.openContents()
@@ -167,6 +196,15 @@ Page {
                 x: flickable.contentX
                 width: flickable.width
                 title: openDocument.fileName
+            }
+
+            PasswordRequest {
+                id: passwordRequest
+
+                width: flickable.width
+                visible: page.needsPassword
+                wrong: openDocument.error === DocumentController.WrongPassword
+                onEntered: page.open(password)
             }
 
             DocumentView {
@@ -210,7 +248,7 @@ Page {
         }
 
         ViewPlaceholder {
-            enabled: page.failed
+            enabled: page.failed && !page.needsPassword
             text: page.errorText(openDocument.error)
             hintText: page.errorHint(openDocument.error)
         }
@@ -227,6 +265,7 @@ Page {
         sourceComponent: Spreadsheet {
             topInset: page.orientation === Orientation.Portrait ? Screen.topCutout.height : 0
             onLeft: if (page.listed) recentFiles.setPlace(page.path, at)
+            onTextOptionsWanted: page.chooseTextOptions()
             Component.onCompleted: start = page.listed ? recentFiles.place(page.path) : 0
         }
     }

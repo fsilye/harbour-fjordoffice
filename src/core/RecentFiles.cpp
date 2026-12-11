@@ -158,6 +158,30 @@ void RecentFiles::setPlace(const QString &path, double place)
     save();
 }
 
+int RecentFiles::encoding(const QString &path) const
+{
+    const int row = rowOf(realPath(path));
+    return row < 0 ? -1 : m_files.at(row).text.encoding;
+}
+
+int RecentFiles::delimiter(const QString &path) const
+{
+    const int row = rowOf(realPath(path));
+    return row < 0 ? -1 : m_files.at(row).text.delimiter;
+}
+
+void RecentFiles::setTextOptions(const QString &path, int encoding, int delimiter)
+{
+    const int row = rowOf(realPath(path));
+    TextOptions text;
+    text.encoding = encoding;
+    text.delimiter = delimiter;
+    if (row < 0 || !text.isValid() || m_files.at(row).text == text)
+        return;
+    m_files[row].text = text;
+    save();
+}
+
 QString RecentFiles::folderOf(const QString &path)
 {
     const QString folder = QFileInfo(path).path();
@@ -194,6 +218,10 @@ void RecentFiles::load()
             continue;
         if (!isPlace(file.place))
             file.place = 0;
+        file.text.encoding = entry.value(QStringLiteral("encoding")).toInt(-1);
+        file.text.delimiter = entry.value(QStringLiteral("delimiter")).toInt(-1);
+        if (!file.text.isValid())
+            file.text = TextOptions();
         m_files.append(file);
     }
     refresh();
@@ -207,6 +235,10 @@ void RecentFiles::save() const
         entry.insert(QStringLiteral("path"), file.path);
         entry.insert(QStringLiteral("opened"), file.opened.toString(Qt::ISODate));
         entry.insert(QStringLiteral("place"), file.place);
+        if (!(file.text == TextOptions())) {
+            entry.insert(QStringLiteral("encoding"), file.text.encoding);
+            entry.insert(QStringLiteral("delimiter"), file.text.delimiter);
+        }
         entries.append(entry);
     }
     QDir().mkpath(QFileInfo(m_storeFile).path());

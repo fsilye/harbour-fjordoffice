@@ -36,8 +36,9 @@ OpenError openErrorOf(int code, DocumentInfo::Kind kind)
     case FO_OK:
         return OpenError::None;
     case FO_NEEDS_PASSWORD:
-    case FO_WRONG_PASSWORD:
         return OpenError::NeedsPassword;
+    case FO_WRONG_PASSWORD:
+        return OpenError::WrongPassword;
     case FO_DRM:
         return OpenError::Protected;
     case FO_OUT_OF_MEMORY:

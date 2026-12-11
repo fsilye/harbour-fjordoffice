@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include "TextOptions.h"
+
 #include <QAbstractListModel>
 #include <QDateTime>
 #include <QVector>
@@ -46,6 +48,11 @@ public:
     // Does nothing for a file that isn't in the list
     Q_INVOKABLE void setPlace(const QString &path, double place);
 
+    // How to read a text file, as the user chose it (TextOptions.h); -1 to guess
+    Q_INVOKABLE int encoding(const QString &path) const;
+    Q_INVOKABLE int delimiter(const QString &path) const;
+    Q_INVOKABLE void setTextOptions(const QString &path, int encoding, int delimiter);
+
     static QString folderOf(const QString &path);
 
 signals:
@@ -57,6 +64,7 @@ private:
         QString path;
         QDateTime opened;
         double place = 0;
+        TextOptions text;
         bool missing = false;
     };
 

@@ -64,6 +64,18 @@ private slots:
         }
     }
 
+    void textOptions()
+    {
+        DocumentInfo info;
+        info.readTextOptions("{\"encoding\": 44, \"delimiter\": 2}");
+        QCOMPARE(info.text.encoding, 44);
+        QCOMPARE(info.text.delimiter, 2);
+        for (const char *json : {"null", "", "{\"encoding\": 4000}", "{}"}) {
+            info.readTextOptions(json);
+            QVERIFY(info.text == TextOptions());
+        }
+    }
+
     void pageSizes()
     {
         DocumentInfo info;

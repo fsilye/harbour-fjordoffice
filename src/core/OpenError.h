@@ -17,6 +17,7 @@ enum class OpenError {
     Empty,
     NoSpace, // for the temporary files
     NeedsPassword,
+    WrongPassword,
     Protected, // in a way the engine doesn't know
     Unsupported,
     TooLarge, // for the memory

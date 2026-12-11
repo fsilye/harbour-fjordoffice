@@ -31,10 +31,12 @@ extern "C"
     int fo_start(const char *installDir, const char *dataDir, const char *buildId, const char *converter);
 
     // Opens a document, after closing the one before. tempDir is for this document only.
-    // language: the user's ("nb-NO"), for guessing a text file's encoding. cancelled is asked while
-    // the document is converted, which stops when it returns true. Returns FO_OK or why not.
+    // password: "" for none. language: the user's ("nb-NO"), for guessing a text file's encoding.
+    // encoding and delimiter, only for text files: numbers of x2t's (src/core/TextOptions.h), or -1
+    // to guess. cancelled is asked while the document is converted, which stops when it returns
+    // true. Returns FO_OK or why not.
     int fo_open(const char *path, const char *tempDir, const char *password, const char *language,
-                bool (*cancelled)(void *context), void *context);
+                int encoding, int delimiter, bool (*cancelled)(void *context), void *context);
     void fo_close();
 
     // Whether the file has finished pages: PDF, XPS or DjVu. There is no JavaScript then, and nothing
