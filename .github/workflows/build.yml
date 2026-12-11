@@ -131,6 +131,17 @@ jobs:
           name: payload
           path: build
 
+      # Docker Hub doesn't always answer in time
+      - name: Fetch the Sailfish SDK
+        run: |
+          source versions.env
+          for attempt in 1 2 3; do
+            docker pull "coderus/sailfishos-platform-sdk:$SAILFISH_SDK" && exit 0
+            echo "Attempt $attempt failed"
+            [ "$attempt" -lt 3 ] && sleep $((attempt * 60))
+          done
+          exit 1
+
       - name: Build the RPM for the phone
         run: |
           source versions.env
