@@ -49,7 +49,15 @@ Page {
         }
     }
 
+    // Where a zoomed page can still be moved to the right, a swipe does that instead of going back
+    property bool atLeftEdge: true
+
+    function updateLeftEdge() {
+        atLeftEdge = flickable.contentX <= 0
+    }
+
     allowedOrientations: Orientation.All
+    backNavigation: !zoom.zooming && (!zoom.zoomed || atLeftEdge)
 
     Component.onCompleted: documentId = openDocument.open(path)
     Component.onDestruction: openDocument.close(documentId)
@@ -58,7 +66,11 @@ Page {
         id: flickable
 
         anchors.fill: parent
+        contentWidth: page.ready && !page.spreadsheet ? Math.max(width, view.width) : width
         contentHeight: content.height
+        // Both fingers have to reach the zoom
+        pressDelay: 0
+        onMovementEnded: page.updateLeftEdge()
 
         PullDownMenu {
             visible: page.ready && !page.spreadsheet
@@ -69,22 +81,34 @@ Page {
             }
         }
 
+        DocumentZoom {
+            id: zoom
+
+            width: flickable.contentWidth
+            height: Math.max(flickable.contentHeight, flickable.height)
+            enabled: page.ready && !page.spreadsheet
+            flickable: flickable
+            view: view
+            onZoomingChanged: page.updateLeftEdge()
+        }
+
         Column {
             id: content
 
-            width: parent.width
-
             PageHeader {
+                x: flickable.contentX
+                width: flickable.width
                 title: openDocument.fileName
             }
 
             DocumentDetails {
-                width: parent.width
+                width: flickable.width
                 visible: page.ready && page.spreadsheet
             }
 
             ParagraphLabel {
                 visible: page.ready && page.spreadsheet
+                width: flickable.width - 2 * Theme.horizontalPageMargin
                 color: Theme.secondaryHighlightColor
                 font.pixelSize: Theme.fontSizeSmall
                 text: qsTr("The spreadsheet is open. This version can't show spreadsheets yet.")
@@ -93,17 +117,12 @@ Page {
             DocumentView {
                 id: view
 
-                width: parent.width
+                width: implicitWidth
                 visible: !page.spreadsheet
                 document: page.spreadsheet ? null : openDocument
                 spacing: Theme.paddingMedium
-                visibleTop: flickable.contentY - y
-                visibleHeight: flickable.height
-                onMoved: {
-                    // The header stays where it is
-                    if (flickable.contentY > y)
-                        flickable.contentY = Math.round(y + top)
-                }
+                pageWidth: flickable.width
+                visibleArea: Qt.rect(flickable.contentX, flickable.contentY - y, flickable.width, flickable.height)
             }
         }
 
@@ -114,6 +133,7 @@ Page {
         }
 
         VerticalScrollDecorator {}
+        HorizontalScrollDecorator {}
     }
 
     // Where in the document this is, while it is scrolled

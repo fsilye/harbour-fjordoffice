@@ -5,6 +5,14 @@
 
 #include <QtTest>
 
+namespace
+{
+    QVector<TileKey> tiles(const PageLayout &layout, double top, double bottom)
+    {
+        return layout.tiles(QRectF(0, top, 10000, bottom - top));
+    }
+}
+
 class TestPageLayout : public QObject
 {
     Q_OBJECT
@@ -30,7 +38,7 @@ private slots:
     {
         PageLayout layout;
         QCOMPARE(layout.pageAt(0), -1);
-        QVERIFY(layout.tiles(0, 1000).isEmpty());
+        QVERIFY(tiles(layout, 0, 1000).isEmpty());
         QCOMPARE(layout.position(layout.placeAt(10)), 0.0);
         layout.set({{210, 297}}, 0, 20);
         QCOMPARE(layout.pageCount(), 0);
@@ -48,34 +56,65 @@ private slots:
     }
 
     // Together the tiles cover each page exactly, and only those that can be seen are there
-    void tiles()
+    void coveringTiles()
     {
         PageLayout layout;
         layout.set(QVector<QSizeF>(3, QSizeF(210, 297)), 2340, 20);
-        const QVector<TileKey> all = layout.tiles(0, layout.height());
+        const QVector<TileKey> all = tiles(layout, 0, layout.height());
         QCOMPARE(all.size(), 3 * 2 * 3);
         qint64 area = 0;
         for (const TileKey &tile : all) {
-            QVERIFY(layout.page(tile.page).contains(layout.tileRect(tile)));
+            QVERIFY(layout.page(tile.page).contains(layout.tileRect(tile).toRect()));
             area += qint64(tile.rect().width()) * tile.rect().height();
         }
         QCOMPARE(area, qint64(3) * layout.page(0).width() * layout.page(0).height());
-        const QVector<TileKey> seen = layout.tiles(100, 1100);
+        const QVector<TileKey> seen = tiles(layout, 100, 1100);
         QCOMPARE(seen.size(), 2);
         QCOMPARE(seen.at(0).row, 0);
         QCOMPARE(seen.at(1).column, 1);
         // Touching isn't seeing
-        QCOMPARE(layout.tiles(0, TileKey::Edge).size(), 2);
-        QCOMPARE(layout.tiles(TileKey::Edge, TileKey::Edge + 1).first().row, 1);
+        QCOMPARE(tiles(layout, 0, TileKey::Edge).size(), 2);
+        QCOMPARE(tiles(layout, TileKey::Edge, TileKey::Edge + 1).first().row, 1);
         // The gap between two pages
-        QVERIFY(layout.tiles(layout.page(1).y() - 15, layout.page(1).y() - 5).isEmpty());
+        QVERIFY(tiles(layout, layout.page(1).y() - 15, layout.page(1).y() - 5).isEmpty());
+    }
+
+    void onlyTheVisibleColumns()
+    {
+        PageLayout layout;
+        layout.set({{210, 297}}, 5400, 20);
+        const QVector<TileKey> seen = layout.tiles(QRectF(1600, 1600, 1000, 1000));
+        QCOMPARE(seen.size(), 1);
+        QCOMPARE(seen.first().column, 1);
+        QCOMPARE(seen.first().row, 1);
+    }
+
+    // Tiles drawn for one width, shown in another
+    void stretchedTiles()
+    {
+        PageLayout drawn, shown;
+        drawn.set(QVector<QSizeF>(3, QSizeF(210, 297)), 2340, 20);
+        shown.set(QVector<QSizeF>(3, QSizeF(210, 297)), 5000, 20);
+        const QRectF page = shown.page(1);
+        const QVector<TileKey> tiles = shown.tiles(page, drawn);
+        QCOMPARE(tiles.size(), 2 * 3);
+        double area = 0;
+        for (const TileKey &tile : tiles) {
+            QVERIFY(drawn.fits(tile) && !shown.fits(tile));
+            const QRectF rect = shown.tileRect(tile);
+            QVERIFY(page.adjusted(-0.01, -0.01, 0.01, 0.01).contains(rect));
+            area += rect.width() * rect.height();
+        }
+        QVERIFY(qAbs(area / (page.width() * page.height()) - 1) < 1e-9);
+        // Neighbours meet exactly
+        QCOMPARE(shown.tileRect(tiles.at(0)).right(), shown.tileRect(tiles.at(1)).left());
     }
 
     void onePagePerTileOnThePhone()
     {
         PageLayout layout;
         layout.set({{210, 297}, {215.9, 279.4}}, 1080, 20);
-        QCOMPARE(layout.tiles(0, layout.height()).size(), 2);
+        QCOMPARE(tiles(layout, 0, layout.height()).size(), 2);
     }
 };
 

@@ -8,6 +8,7 @@
 #include <QHash>
 #include <QMetaType>
 #include <QRect>
+#include <QRectF>
 #include <QSize>
 #include <QSizeF>
 #include <QVector>
@@ -69,9 +70,17 @@ public:
     Place placeAt(double y) const;
     double position(const Place &place) const;
 
-    // The tiles between top and bottom, downwards
-    QVector<TileKey> tiles(double top, double bottom) const;
-    QRect tileRect(const TileKey &key) const { return key.rect().translated(m_pages.at(key.page).topLeft()); }
+    // The tiles that are at least partly in the area, downwards. Their pages are as large as in
+    // drawn, the same document with another width: such tiles are stretched to the pages here
+    QVector<TileKey> tiles(const QRectF &area, const PageLayout &drawn) const;
+    QVector<TileKey> tiles(const QRectF &area) const { return tiles(area, *this); }
+    // Where a tile of any size belongs
+    QRectF tileRect(const TileKey &key) const;
+    // Whether a tile is drawn in the size the pages have here
+    bool fits(const TileKey &key) const
+    {
+        return key.page >= 0 && key.page < m_pages.size() && key.pageSize == m_pages.at(key.page).size();
+    }
 
 private:
     QVector<QRect> m_pages;

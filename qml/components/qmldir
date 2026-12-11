@@ -4,4 +4,5 @@
 singleton FontScale 1.0 FontScale.qml
 DocumentDetails 1.0 DocumentDetails.qml
 DocumentIcon 1.0 DocumentIcon.qml
+DocumentZoom 1.0 DocumentZoom.qml
 ParagraphLabel 1.0 ParagraphLabel.qml

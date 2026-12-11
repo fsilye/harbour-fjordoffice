@@ -68,7 +68,7 @@ private slots:
             if (ended && document.state() == DocumentController::Ready) {
                 PageLayout layout;
                 layout.set(document.pages().mid(0, 3), 1080, 0);
-                const QVector<TileKey> tiles = layout.tiles(0, layout.height()).mid(0, 6);
+                const QVector<TileKey> tiles = layout.tiles(QRectF(0, 0, 1080, layout.height())).mid(0, 6);
                 int drawn = 0;
                 const auto count = connect(&document, &DocumentController::tileDrawn, this, [&drawn] { ++drawn; });
                 document.draw(tiles);

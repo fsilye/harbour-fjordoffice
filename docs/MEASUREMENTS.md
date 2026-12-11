@@ -1,5 +1,9 @@
 # Measurements on the phone
 
+## Version 0.7, 11 December 2026
+
+The 94 pages of the long text document scroll smoothly, with the page number. Not noted yet: "Drawing a page" and "Memory, at most" from the app's details.
+
 ## Version 0.5, 11 December 2026
 
 Jolla Phone (2026), 12 GB, inside the sandbox. Read from the app ("Opened in", "All pages after"), one reading each. Not noted: whether a document had been opened before, and whether the time includes starting the engine.

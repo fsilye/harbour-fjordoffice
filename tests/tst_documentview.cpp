@@ -28,20 +28,26 @@ Flickable {
     id: flickable
     objectName: "flickable"
     width: 540; height: 1170
+    contentWidth: view.width
     contentHeight: content.height
     Rectangle { width: parent.width; height: content.height; color: "yellow" } // as light as paper: not ink
+    DocumentZoom {
+        objectName: "zoom"
+        width: flickable.contentWidth; height: flickable.contentHeight
+        flickable: flickable
+        view: view
+    }
     Column {
         id: content
-        width: parent.width
         Item { width: 1; height: 100 }
         DocumentView {
+            id: view
             objectName: "view"
-            width: parent.width
+            width: implicitWidth
+            pageWidth: flickable.width
             document: openDocument
             spacing: 12
-            visibleTop: flickable.contentY - y
-            visibleHeight: flickable.height
-            onMoved: if (flickable.contentY > y) flickable.contentY = Math.round(y + top)
+            visibleArea: Qt.rect(flickable.contentX, flickable.contentY - y, flickable.width, flickable.height)
         }
     }
 }
@@ -79,7 +85,10 @@ private slots:
         m_window.reset(new QQuickView);
         m_window->rootContext()->setContextProperty(QStringLiteral("openDocument"), m_document.data());
         QQmlComponent *component = new QQmlComponent(m_window->engine(), m_window.data());
-        component->setData(Page, QUrl());
+        // The app's own DocumentZoom, away from its neighbours that need Silica
+        QVERIFY(QFile::copy(QStringLiteral(SOURCE_DIR "/../qml/components/DocumentZoom.qml"),
+                            m_home.filePath(QStringLiteral("DocumentZoom.qml"))));
+        component->setData(Page, QUrl::fromLocalFile(m_home.filePath(QStringLiteral("test.qml"))));
         m_flickable = qobject_cast<QQuickItem *>(component->create());
         QVERIFY2(m_flickable, qPrintable(component->errorString()));
         m_window->setContent(QUrl(), component, m_flickable);
@@ -95,6 +104,8 @@ private slots:
     void init()
     {
         m_drawn.clear();
+        m_view->setZoom(1);
+        m_flickable->setProperty("contentX", 0);
         m_flickable->setProperty("contentY", 0);
         QTest::qWait(0);
     }
@@ -201,6 +212,97 @@ private slots:
         QVERIFY(qAbs(m_flickable->property("contentY").toInt() - (100 + 20 * (764 + 12) + 382)) <= 2);
     }
 
+    void pinch()
+    {
+        open(QStringLiteral("long.docx"));
+        QTRY_VERIFY_WITH_TIMEOUT(!m_document->layoutPending(), Timeout);
+        m_flickable->setProperty("contentY", 5000);
+        QTest::qWait(300);
+        m_drawn.clear();
+        const QPointF middle(200, 600);
+        const QPointF place = placeOn(middle);
+        QTouchDevice *device = QTest::createTouchDevice();
+        const auto finger = [&middle](int side, int apart) { return (middle + QPointF(side * apart, 0)).toPoint(); };
+        QTest::touchEvent(m_window.data(), device).press(0, finger(-1, 40), m_window.data());
+        QTest::qWait(30); // Qt puts touches of the same frame together
+        QTest::touchEvent(m_window.data(), device).move(0, finger(-1, 40), m_window.data()).press(1, finger(1, 40), m_window.data());
+        for (int apart = 42; apart <= 120; apart += 2) {
+            QTest::touchEvent(m_window.data(), device).move(0, finger(-1, apart), m_window.data())
+                    .move(1, finger(1, apart), m_window.data());
+            QTest::qWait(5);
+        }
+        QVERIFY(m_view->zooming());
+        QVERIFY2(m_view->zoom() > 2 && m_view->zoom() < 3.1, qPrintable(QString::number(m_view->zoom())));
+        for (const TileKey &tile : m_drawn)
+            QCOMPARE(tile.pageSize.width(), Screen.width()); // nothing for the sizes on the way
+        // Stretched meanwhile, not white
+        QVERIFY(ink(picture(QStringLiteral("pinching")), QRect(0, 0, 540, 1170)) > 0.01);
+        near(placeOn(middle), place, 12);
+        QTest::touchEvent(m_window.data(), device).release(0, finger(-1, 120), m_window.data())
+                .release(1, finger(1, 120), m_window.data());
+        QTRY_VERIFY(!m_view->zooming());
+        QTRY_VERIFY(sharp());
+        near(placeOn(middle), place, 12);
+        QVERIFY(ink(picture(QStringLiteral("pinched")), QRect(0, 0, 540, 1170)) > 0.01);
+    }
+
+    void doubleTap()
+    {
+        open(QStringLiteral("long.docx"));
+        QTRY_VERIFY_WITH_TIMEOUT(!m_document->layoutPending(), Timeout);
+        m_flickable->setProperty("contentY", 5000);
+        QTest::qWait(300);
+        const QPoint tap(400, 500);
+        const QPointF place = placeOn(tap);
+        QTest::mouseDClick(m_window.data(), Qt::LeftButton, Qt::NoModifier, tap);
+        QTRY_COMPARE(m_view->zoom(), 2.5);
+        QTRY_VERIFY(!m_view->zooming());
+        near(placeOn(tap), place, 3);
+        QCOMPARE(m_view->width(), 1350.0);
+        QTRY_VERIFY(sharp());
+        picture(QStringLiteral("tapped"));
+
+        // Across the page and to the next: what isn't sharp yet shows the page at zoom 1
+        m_flickable->setProperty("contentX", 800);
+        m_flickable->setProperty("contentY", m_flickable->property("contentY").toInt() + 1000);
+        QTRY_VERIFY(sharp());
+
+        QTest::qWait(600); // not a triple tap
+        QTest::mouseDClick(m_window.data(), Qt::LeftButton, Qt::NoModifier, tap);
+        QTRY_COMPARE(m_view->zoom(), 1.0);
+        QTRY_VERIFY(!m_view->zooming());
+        QCOMPARE(m_flickable->property("contentX").toInt(), 0);
+        QCOMPARE(m_view->width(), 540.0);
+    }
+
+    // The same place of a page, small and sharply enlarged, has the same shapes
+    void sharpPicture()
+    {
+        open(QStringLiteral("sample.pdf"));
+        QTRY_VERIFY_WITH_TIMEOUT(!m_document->layoutPending(), Timeout);
+        QTRY_VERIFY(sharp());
+        const QImage small = picture(QString()).copy(0, 100, 270, 535).scaled(1080, 2140, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        m_view->setZoom(4);
+        m_flickable->setProperty("contentY", 100);
+        QTRY_VERIFY(sharp());
+        QTest::qWait(300);
+        const QImage large = picture(QStringLiteral("sharp"));
+        qint64 difference = 0;
+        for (int y = 0; y < 1170; ++y)
+            for (int x = 0; x < 540; ++x)
+                difference += qAbs(qGray(large.pixel(x, y)) - qGray(small.pixel(x, y)));
+        const double mean = double(difference) / (540 * 1170);
+        qInfo() << "mean difference" << mean;
+        QVERIFY(mean > 0.2 && mean < 15);
+        // The whole way down at the highest zoom, with bounded memory
+        m_view->setZoom(5);
+        for (int y = 0; y < 12000; y += 400) {
+            m_flickable->setProperty("contentY", y);
+            QTest::qWait(30);
+        }
+        QTRY_VERIFY(sharp());
+    }
+
     // From Apache POI's test files: curves of 70 km, some without a length. Core would divide them for ever
     void endlessCurves()
     {
@@ -233,6 +335,29 @@ private:
     {
         m_id = m_document->open(QStringLiteral(PAYLOAD_DIR "/samples/") + file);
         QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, Timeout);
+    }
+
+    QPointF placeOn(const QPointF &screen) const
+    {
+        return m_view->placeAt(m_flickable->property("contentX").toDouble() + screen.x(),
+                               m_flickable->property("contentY").toDouble() + screen.y() - m_view->y());
+    }
+
+    // Within so many pixels of the screen
+    void near(const QPointF &a, const QPointF &b, double pixels) const
+    {
+        const QPointF apart = m_view->pointOf(a) - m_view->pointOf(b);
+        QVERIFY2(qAbs(apart.x()) <= pixels && qAbs(apart.y()) <= pixels,
+                 qPrintable(QStringLiteral("%1 %2").arg(apart.x()).arg(apart.y())));
+    }
+
+    // All tiles on the screen have been drawn in its size
+    bool sharp() const
+    {
+        PageLayout layout;
+        layout.set(m_document->pages(), qRound(m_view->pageWidth() * m_view->zoom()), m_view->spacing());
+        const QVector<TileKey> tiles = layout.tiles(m_view->visibleArea());
+        return !tiles.isEmpty() && std::all_of(tiles.begin(), tiles.end(), [this](const TileKey &tile) { return m_drawn.contains(tile); });
     }
 
     QImage picture(const QString &name)

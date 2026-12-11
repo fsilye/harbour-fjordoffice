@@ -1,9 +1,10 @@
 // Copyright (c) 2026 Frank Paul Silye
 // SPDX-License-Identifier: AGPL-3.0-only
 
-// Shows the open document's pages below each other, as wide as the item. It is as high as all of
-// them, for a Flickable to scroll; visibleTop and visibleHeight say what is on the screen. Scrolling
-// uses the tiles that are ready and never waits: a page without one yet is white paper.
+// Shows the open document's pages below each other, pageWidth * zoom wide. Its implicit size is
+// that of all of them, for a Flickable to scroll; visibleArea says what is on the screen. Scrolling
+// and zooming use what is drawn already and never wait: tiles of another size are stretched until
+// the sharp ones are there, and a page without any is white paper.
 
 #pragma once
 
@@ -19,8 +20,10 @@ class DocumentView : public QQuickItem
 {
     Q_OBJECT
     Q_PROPERTY(DocumentController *document READ document WRITE setDocument NOTIFY documentChanged)
-    Q_PROPERTY(qreal visibleTop READ visibleTop WRITE setVisibleTop NOTIFY visibleTopChanged)
-    Q_PROPERTY(qreal visibleHeight READ visibleHeight WRITE setVisibleHeight NOTIFY visibleHeightChanged)
+    Q_PROPERTY(int pageWidth READ pageWidth WRITE setPageWidth NOTIFY pageWidthChanged)
+    Q_PROPERTY(qreal zoom READ zoom WRITE setZoom NOTIFY zoomChanged)
+    Q_PROPERTY(bool zooming READ zooming WRITE setZooming NOTIFY zoomingChanged)
+    Q_PROPERTY(QRectF visibleArea READ visibleArea WRITE setVisibleArea NOTIFY visibleAreaChanged)
     Q_PROPERTY(int spacing READ spacing WRITE setSpacing NOTIFY spacingChanged)
     Q_PROPERTY(int currentPage READ currentPage NOTIFY currentPageChanged)
 
@@ -29,26 +32,38 @@ public:
 
     DocumentController *document() const { return m_document; }
     void setDocument(DocumentController *document);
-    qreal visibleTop() const { return m_visibleTop; }
-    void setVisibleTop(qreal top);
-    qreal visibleHeight() const { return m_visibleHeight; }
-    void setVisibleHeight(qreal height);
+    // At zoom 1, in pixels
+    int pageWidth() const { return m_pageWidth; }
+    void setPageWidth(int width);
+    qreal zoom() const { return m_zoom; }
+    void setZoom(qreal zoom);
+    // While the zoom keeps changing nothing is drawn for it
+    bool zooming() const { return m_zooming; }
+    void setZooming(bool zooming);
+    QRectF visibleArea() const { return m_visible; }
+    void setVisibleArea(const QRectF &area);
     int spacing() const { return m_spacing; }
     void setSpacing(int spacing);
     // The page in the middle of the screen, from 0; -1 without pages
     int currentPage() const { return m_currentPage; }
 
+    // A place in the document that stays the same at any zoom: how far from the left, as a part
+    // of the page's width, and the page plus how far down it. And where such a place is now.
+    Q_INVOKABLE QPointF placeAt(qreal x, qreal y) const;
+    Q_INVOKABLE QPointF pointOf(const QPointF &place) const;
+
 signals:
     void documentChanged();
-    void visibleTopChanged();
-    void visibleHeightChanged();
+    void pageWidthChanged();
+    void zoomChanged();
+    void zoomingChanged();
+    void visibleAreaChanged();
     void spacingChanged();
     void currentPageChanged();
-    // The width changed, and with it all heights: what was at visibleTop is now at top
-    void moved(qreal top);
+    // pageWidth changed, and with it everything: what was at the top left of visibleArea is now here
+    void moved(const QPointF &point);
 
 protected:
-    void geometryChanged(const QRectF &newGeometry, const QRectF &oldGeometry) override;
     QSGNode *updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *data) override;
 
 private:
@@ -63,18 +78,22 @@ private:
     void onTileDrawn(const TileKey &key, const QImage &image);
     void layOut();
     void refresh();
+    QRectF nearArea() const;
     QVector<TileKey> tilesNear() const;
-    void dropFarTiles(const QVector<TileKey> &near);
+    void dropTiles(const QVector<TileKey> &near, bool sharp);
 
     QPointer<DocumentController> m_document;
-    PageLayout m_layout;
     QVector<QSizeF> m_sizes;
+    PageLayout m_layout;
+    PageLayout m_base; // at zoom 1: these tiles are always there, under the sharp ones
     QHash<TileKey, Tile> m_tiles;
     qint64 m_bytes = 0; // of their images
     QVector<TileKey> m_asked;
-    qreal m_visibleTop = 0;
-    qreal m_visibleHeight = 0;
+    QRectF m_visible;
     bool m_upwards = false;
+    int m_pageWidth = 0;
+    qreal m_zoom = 1;
+    bool m_zooming = false;
     int m_spacing = 0;
     int m_currentPage = -1;
 };

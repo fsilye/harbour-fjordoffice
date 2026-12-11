@@ -35,6 +35,7 @@
 - Cancelling kills the converter. What comes after it, loading the document in JavaScript, can't be interrupted; its result is dropped. If that still runs when the app is closed, the process ends with `_exit()`.
 - `opening` in the app's data folder names the document until it is laid out; if it is there at the start, the app crashed.
 - Drawing: `DocumentView` asks for the tiles near the screen, the most urgent first, and each new list replaces the one before. The worker draws one at a time and looks for a new list in between. Drawing a small part of a page takes the engine nearly as long as all of it, so tiles are large (`TileKey::Edge`) and previews in low resolution gain nothing.
+- Zoom: `DocumentZoom` (no Silica, so that the tests load it) changes `DocumentView.zoom` and keeps the place under the fingers. While `zooming` only tiles of zoom 1 are drawn. Those stay under the sharp ones; tiles of other sizes are stretched, and go when the screen is sharp. `PinchArea`'s `pinch.active` works only with a target.
 - Drawing can't be interrupted either. `LimitCurves` in `engine_api.cpp` stops the one case known to run forever.
 - The engine runs from a folder of links under `~/.local/share` (`engine/runtime_folder.h`), renewed when the build changes.
 

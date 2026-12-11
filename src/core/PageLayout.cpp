@@ -51,22 +51,30 @@ double PageLayout::position(const Place &place) const
     return page.y() + place.part * page.height();
 }
 
-QVector<TileKey> PageLayout::tiles(double top, double bottom) const
+QRectF PageLayout::tileRect(const TileKey &key) const
+{
+    const QRect &page = m_pages.at(key.page);
+    const QRect part = key.rect();
+    const double x = double(page.width()) / key.pageSize.width();
+    const double y = double(page.height()) / key.pageSize.height();
+    // Both corners in the same way, so that neighbours meet exactly
+    return QRectF(QPointF(page.x() + part.x() * x, page.y() + part.y() * y),
+                  QPointF(page.x() + (part.x() + part.width()) * x, page.y() + (part.y() + part.height()) * y));
+}
+
+QVector<TileKey> PageLayout::tiles(const QRectF &area, const PageLayout &drawn) const
 {
     QVector<TileKey> result;
-    if (m_pages.isEmpty() || bottom <= top)
+    if (m_pages.isEmpty() || area.isEmpty())
         return result;
-    for (int index = pageAt(top); index < m_pages.size() && m_pages.at(index).y() < bottom; ++index) {
-        const QRect &page = m_pages.at(index);
+    for (int index = pageAt(area.top()); index < m_pages.size() && m_pages.at(index).y() < area.bottom(); ++index) {
         TileKey key;
         key.page = index;
-        key.pageSize = page.size();
-        for (key.row = 0; key.row * TileKey::Edge < page.height(); ++key.row) {
-            const int y = page.y() + key.row * TileKey::Edge;
-            if (y >= bottom || y + key.rect().height() <= top)
-                continue;
-            for (key.column = 0; key.column * TileKey::Edge < page.width(); ++key.column)
-                result.append(key);
+        key.pageSize = drawn.m_pages.at(index).size();
+        for (key.row = 0; key.row * TileKey::Edge < key.pageSize.height(); ++key.row) {
+            for (key.column = 0; key.column * TileKey::Edge < key.pageSize.width(); ++key.column)
+                if (tileRect(key).intersects(area))
+                    result.append(key);
             key.column = 0;
         }
     }

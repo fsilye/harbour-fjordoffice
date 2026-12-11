@@ -8,20 +8,31 @@
 #include <QSGSimpleTextureNode>
 
 #include <algorithm>
+#include <cmath>
 
 namespace
 {
     const qint64 MaxBytes = 128 * 1024 * 1024; // of images, about 20 pages on the phone's width
-    // What is drawn beforehand, in heights of the screen
+    // What is drawn beforehand, in sizes of the screen. Less when zoomed in: it takes more tiles,
+    // and there is something to see until then
     const double Ahead = 1.5;
     const double Behind = 0.5;
+    const double AheadZoomed = 0.5;
+    const double BehindZoomed = 0.1;
 
     qint64 bytesOf(const QImage &image)
     {
         return qint64(image.bytesPerLine()) * image.height();
     }
 
-    // The pages' paper, and above it the tiles
+    // How far apart they are, 0 if they touch
+    double distance(const QRectF &a, const QRectF &b)
+    {
+        return std::max({0.0, a.left() - b.right(), b.left() - a.right()})
+                + std::max({0.0, a.top() - b.bottom(), b.top() - a.bottom()});
+    }
+
+    // The pages' paper, and above it the tiles: of zoom 1, of other sizes, and the sharp ones
     class PagesNode : public QSGNode
     {
     public:
@@ -33,14 +44,25 @@ namespace
 
         PagesNode()
         {
-            appendChildNode(&papers);
-            appendChildNode(&textures);
-            papers.setFlag(QSGNode::OwnedByParent, false);
-            textures.setFlag(QSGNode::OwnedByParent, false);
+            for (QSGNode *layer : {&papers, &base, &others, &sharp}) {
+                layer->setFlag(QSGNode::OwnedByParent, false);
+                appendChildNode(layer);
+            }
+        }
+
+        static void move(QSGNode *node, QSGNode *layer)
+        {
+            if (node->parent() == layer)
+                return;
+            if (node->parent())
+                node->parent()->removeChildNode(node);
+            layer->appendChildNode(node);
         }
 
         QSGNode papers;
-        QSGNode textures;
+        QSGNode base;
+        QSGNode others;
+        QSGNode sharp;
         QHash<TileKey, Texture> tiles;
     };
 }
@@ -67,23 +89,46 @@ void DocumentView::setDocument(DocumentController *document)
     emit documentChanged();
 }
 
-void DocumentView::setVisibleTop(qreal top)
+void DocumentView::setPageWidth(int width)
 {
-    if (top == m_visibleTop)
+    if (width == m_pageWidth)
         return;
-    m_upwards = top < m_visibleTop;
-    m_visibleTop = top;
-    refresh();
-    emit visibleTopChanged();
+    const QPointF place = placeAt(m_visible.x(), m_visible.y());
+    const bool hadPages = m_layout.pageCount() > 0;
+    m_pageWidth = width;
+    layOut();
+    emit pageWidthChanged();
+    if (hadPages && m_layout.pageCount() > 0)
+        emit moved(pointOf(place));
 }
 
-void DocumentView::setVisibleHeight(qreal height)
+void DocumentView::setZoom(qreal zoom)
 {
-    if (height == m_visibleHeight)
+    if (zoom == m_zoom || !(zoom > 0))
         return;
-    m_visibleHeight = height;
+    m_zoom = zoom;
+    layOut();
+    emit zoomChanged();
+}
+
+void DocumentView::setZooming(bool zooming)
+{
+    if (zooming == m_zooming)
+        return;
+    m_zooming = zooming;
     refresh();
-    emit visibleHeightChanged();
+    emit zoomingChanged();
+}
+
+void DocumentView::setVisibleArea(const QRectF &area)
+{
+    if (area == m_visible)
+        return;
+    if (area.y() != m_visible.y())
+        m_upwards = area.y() < m_visible.y();
+    m_visible = area;
+    refresh();
+    emit visibleAreaChanged();
 }
 
 void DocumentView::setSpacing(int spacing)
@@ -95,18 +140,23 @@ void DocumentView::setSpacing(int spacing)
     emit spacingChanged();
 }
 
-void DocumentView::geometryChanged(const QRectF &newGeometry, const QRectF &oldGeometry)
+QPointF DocumentView::placeAt(qreal x, qreal y) const
 {
-    QQuickItem::geometryChanged(newGeometry, oldGeometry);
-    if (int(newGeometry.width()) == int(oldGeometry.width()))
-        return;
-    const PageLayout::Place place = m_layout.placeAt(m_visibleTop);
-    const bool hadPages = m_layout.pageCount() > 0;
-    m_tiles.clear();
-    m_bytes = 0;
-    layOut();
-    if (hadPages && m_layout.pageCount() > 0)
-        emit moved(m_layout.position(place));
+    if (m_layout.pageCount() == 0)
+        return QPointF();
+    const PageLayout::Place place = m_layout.placeAt(y);
+    // What is between two pages counts as the end of the first
+    return QPointF(x / m_layout.page(place.page).width(), place.page + qMin(place.part, 0.999999));
+}
+
+QPointF DocumentView::pointOf(const QPointF &place) const
+{
+    if (m_layout.pageCount() == 0)
+        return QPointF();
+    PageLayout::Place vertical;
+    vertical.page = qBound(0, int(std::floor(place.y())), m_layout.pageCount() - 1);
+    vertical.part = place.y() - vertical.page;
+    return QPointF(place.x() * m_layout.page(vertical.page).width(), m_layout.position(vertical));
 }
 
 void DocumentView::onDocumentChanged()
@@ -136,49 +186,81 @@ void DocumentView::onPagesChanged(const QVector<int> &pages)
 void DocumentView::onTileDrawn(const TileKey &key, const QImage &image)
 {
     m_asked.removeOne(key);
-    // For another width, or a page that is gone
-    if (key.page >= m_layout.pageCount() || key.pageSize != m_layout.page(key.page).size())
+    // For another size, or a page that is gone
+    if (!m_layout.fits(key) && !m_base.fits(key))
         return;
     Tile &tile = m_tiles[key];
     m_bytes += bytesOf(image) - bytesOf(tile.image);
     tile.image = image;
     tile.old = false;
     refresh();
-    update();
 }
 
 void DocumentView::layOut()
 {
-    m_layout.set(m_sizes, int(width()), m_spacing);
-    setImplicitHeight(m_layout.height());
+    m_base.set(m_sizes, m_pageWidth, m_spacing);
+    m_layout.set(m_sizes, qRound(m_pageWidth * m_zoom), m_spacing);
+    setImplicitSize(qRound(m_pageWidth * m_zoom), m_layout.height());
     refresh();
-    update();
 }
 
-// The visible ones first, then those that come next when scrolling goes on
+QRectF DocumentView::nearArea() const
+{
+    const bool zoomed = m_zoom > 1;
+    const double ahead = (zoomed ? AheadZoomed : Ahead) * m_visible.height();
+    const double behind = (zoomed ? BehindZoomed : Behind) * m_visible.height();
+    const double beside = zoomed ? BehindZoomed * m_visible.width() : 0;
+    return m_visible.adjusted(-beside, m_upwards ? -ahead : -behind, beside, m_upwards ? behind : ahead);
+}
+
+// In the order to draw them: what is on the screen, then what comes next when scrolling goes on.
+// Those of zoom 1 go first, as they show a whole page at once
 QVector<TileKey> DocumentView::tilesNear() const
 {
-    const double bottom = m_visibleTop + m_visibleHeight;
-    QVector<TileKey> result = m_layout.tiles(m_visibleTop, bottom);
-    QVector<TileKey> below = m_layout.tiles(bottom, bottom + (m_upwards ? Behind : Ahead) * m_visibleHeight);
-    QVector<TileKey> above = m_layout.tiles(m_visibleTop - (m_upwards ? Ahead : Behind) * m_visibleHeight, m_visibleTop);
-    std::reverse(above.begin(), above.end());
-    for (const TileKey &key : m_upwards ? above + below : below + above)
-        if (!result.contains(key))
-            result.append(key);
+    QVector<TileKey> result;
+    const auto add = [&result](const QVector<TileKey> &tiles) {
+        for (const TileKey &key : tiles)
+            if (!result.contains(key))
+                result.append(key);
+    };
+    add(m_layout.tiles(m_visible, m_base));
+    if (!m_zooming)
+        add(m_layout.tiles(m_visible));
+    QVector<TileKey> next = m_layout.tiles(nearArea(), m_base);
+    if (!m_zooming)
+        next += m_layout.tiles(nearArea());
+    const double middle = m_visible.center().y();
+    const auto urgency = [this, middle](const TileKey &key) {
+        const QRectF rect = m_layout.tileRect(key);
+        const bool behind = (rect.center().y() < middle) != m_upwards;
+        return distance(rect, m_visible) + (behind ? m_visible.height() : 0);
+    };
+    std::stable_sort(next.begin(), next.end(),
+                     [&urgency](const TileKey &a, const TileKey &b) { return urgency(a) < urgency(b); });
+    add(next);
     return result;
 }
 
-void DocumentView::dropFarTiles(const QVector<TileKey> &near)
+// sharp: everything on the screen is
+void DocumentView::dropTiles(const QVector<TileKey> &near, bool sharp)
 {
+    for (auto tile = m_tiles.begin(); tile != m_tiles.end();) {
+        const TileKey &key = tile.key();
+        if (key.page >= m_layout.pageCount() || (sharp && !m_layout.fits(key) && !m_base.fits(key))) {
+            m_bytes -= bytesOf(tile->image);
+            tile = m_tiles.erase(tile);
+        } else {
+            ++tile;
+        }
+    }
     while (m_bytes > MaxBytes) {
         auto farthest = m_tiles.end();
-        int distance = -1;
+        double most = 0;
         for (auto tile = m_tiles.begin(); tile != m_tiles.end(); ++tile) {
-            const int pages = qAbs(tile.key().page - m_currentPage);
-            if (pages > distance && !near.contains(tile.key())) {
+            const double away = distance(m_layout.tileRect(tile.key()), m_visible);
+            if (away > most && !near.contains(tile.key())) {
                 farthest = tile;
-                distance = pages;
+                most = away;
             }
         }
         if (farthest == m_tiles.end())
@@ -191,19 +273,22 @@ void DocumentView::dropFarTiles(const QVector<TileKey> &near)
 // What is on the screen has changed, or what there is to show
 void DocumentView::refresh()
 {
-    const int page = m_layout.pageAt(m_visibleTop + m_visibleHeight / 2);
+    const int page = m_layout.pageAt(m_visible.center().y());
     if (page != m_currentPage) {
         m_currentPage = page;
         emit currentPageChanged();
     }
     const QVector<TileKey> near = tilesNear();
-    dropFarTiles(near);
     QVector<TileKey> missing;
     for (const TileKey &key : near) {
         const auto tile = m_tiles.constFind(key);
         if (tile == m_tiles.constEnd() || tile->old)
             missing.append(key);
     }
+    bool sharp = !m_zooming;
+    for (const TileKey &key : m_layout.tiles(m_visible))
+        sharp = sharp && m_tiles.contains(key);
+    dropTiles(near, sharp);
     if (missing != m_asked) {
         m_asked = missing;
         if (m_document)
@@ -219,13 +304,12 @@ QSGNode *DocumentView::updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *)
     if (!node)
         node = new PagesNode;
     const QVector<TileKey> near = tilesNear();
+    const QRectF area = nearArea();
 
     QVector<QRect> papers;
-    for (const TileKey &key : near) {
-        const QRect paper = m_layout.page(key.page);
-        if (!papers.contains(paper))
-            papers.append(paper);
-    }
+    for (int page = qMax(0, m_layout.pageAt(area.top()));
+         page < m_layout.pageCount() && m_layout.page(page).y() < area.bottom(); ++page)
+        papers.append(m_layout.page(page));
     while (node->papers.childCount() > papers.size())
         delete node->papers.lastChild();
     while (node->papers.childCount() < papers.size())
@@ -238,45 +322,56 @@ QSGNode *DocumentView::updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *)
         child = child->nextSibling();
     }
 
-    for (auto texture = node->tiles.begin(); texture != node->tiles.end();) {
-        if (near.contains(texture.key()) && m_tiles.contains(texture.key())) {
-            ++texture;
-        } else {
-            delete texture->node;
-            texture = node->tiles.erase(texture);
-        }
-    }
     // Copying an image to the graphics chip takes a good part of a frame: one at a time
     bool copied = false, more = false;
     for (const TileKey &key : near) {
         const QImage image = m_tiles.value(key).image;
         const auto present = node->tiles.constFind(key);
         const bool isThere = present != node->tiles.constEnd();
-        if (!image.isNull() && (!isThere || present->image != image.cacheKey())) {
-            if (copied) {
-                more = true;
-                break;
-            }
-            QSGTexture *texture = window()->createTextureFromImage(image, QQuickWindow::TextureIsOpaque);
-            if (!texture)
-                continue;
-            if (isThere)
-                delete present->node;
-            QSGSimpleTextureNode *tile = new QSGSimpleTextureNode;
-            tile->setOwnsTexture(true);
-            tile->setTexture(texture);
-            tile->setFiltering(QSGTexture::Linear);
-            tile->setRect(m_layout.tileRect(key));
-            node->textures.appendChildNode(tile);
-            node->tiles.insert(key, PagesNode::Texture{tile, image.cacheKey()});
-            copied = true;
-        } else if (isThere) {
-            const QRectF rect = m_layout.tileRect(key);
-            if (present->node->rect() != rect)
-                present->node->setRect(rect);
+        if (image.isNull() || (isThere && present->image == image.cacheKey()))
+            continue;
+        if (copied) {
+            more = true;
+            break;
         }
+        QSGTexture *texture = window()->createTextureFromImage(image, QQuickWindow::TextureIsOpaque);
+        if (!texture)
+            continue;
+        if (isThere)
+            delete present->node;
+        QSGSimpleTextureNode *tile = new QSGSimpleTextureNode;
+        tile->setOwnsTexture(true);
+        tile->setTexture(texture);
+        tile->setFiltering(QSGTexture::Linear);
+        node->tiles.insert(key, PagesNode::Texture{tile, image.cacheKey()});
+        copied = true;
     }
     if (more)
         QMetaObject::invokeMethod(this, "update", Qt::QueuedConnection);
+
+    // Tiles of other sizes stay until the screen is sharp without them
+    bool sharp = !m_zooming;
+    for (const TileKey &key : m_layout.tiles(m_visible)) {
+        const auto tile = m_tiles.constFind(key);
+        sharp = sharp && (node->tiles.contains(key) || (tile != m_tiles.constEnd() && tile->image.isNull()));
+    }
+    for (auto texture = node->tiles.begin(); texture != node->tiles.end();) {
+        const TileKey &key = texture.key();
+        const bool current = m_layout.fits(key);
+        const bool other = !current && !m_base.fits(key);
+        const bool keep = key.page < m_layout.pageCount()
+                && (other ? !sharp && m_layout.tileRect(key).intersects(area)
+                          : near.contains(key) || (m_zooming && m_layout.tileRect(key).intersects(area)));
+        if (!keep || m_sizes.isEmpty()) {
+            delete texture->node;
+            texture = node->tiles.erase(texture);
+            continue;
+        }
+        PagesNode::move(texture->node, current ? &node->sharp : other ? &node->others : &node->base);
+        const QRectF rect = m_layout.tileRect(key);
+        if (texture->node->rect() != rect)
+            texture->node->setRect(rect);
+        ++texture;
+    }
     return node;
 }

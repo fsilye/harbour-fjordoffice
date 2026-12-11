@@ -1,3 +1,10 @@
+* Fri Dec 11 2026 Frank Paul Silye 0.8-1
+- Zoom with two fingers, up to five times, or with a double tap: in to that
+  place, and out again. The page is stretched meanwhile and then drawn sharply.
+- A zoomed page moves in all directions. Where it isn't sharp yet, it shows the
+  page as it was before zooming, instead of white.
+- Turning the phone no longer shows white pages either.
+
 * Fri Dec 11 2026 Frank Paul Silye 0.7-1
 - Text documents, presentations and PDFs are shown: all pages below each other,
   as wide as the screen. Scrolling never waits; a page that isn't drawn yet is
