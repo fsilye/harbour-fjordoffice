@@ -511,6 +511,112 @@ private slots:
         }
     }
 
+    // As the keyboard sends it: words composed letter by letter, suggestions, corrections
+    void typing()
+    {
+        QSignalSpy copied(m_document.data(), &DocumentController::copied);
+        // All of it, and the cursor at the end again
+        const auto text = [this, &copied] {
+            m_document->selectAll();
+            m_document->copy();
+            const int before = copied.size();
+            if (!QTest::qWaitFor([&] { return copied.size() > before; }, 5000))
+                return QString();
+            m_document->pressKey(TextEdit::Right);
+            QString all = copied.last().first().toString();
+            if (all.endsWith(QLatin1String("\r\n")))
+                all.chop(2);
+            return all;
+        };
+        const auto type = [this](const QString &done, const QString &compose = QString(), int replaceStart = 0,
+                                 int replaceLength = 0, bool dropComposed = false) {
+            TextEdit edit;
+            edit.action = TextEdit::Type;
+            edit.text = done;
+            edit.compose = compose;
+            edit.replaceStart = replaceStart;
+            edit.replaceLength = replaceLength;
+            edit.dropComposed = dropComposed;
+            m_document->type(edit);
+        };
+        const auto composeWord = [&type](const QString &word) {
+            for (int i = 1; i <= word.size(); ++i)
+                type(QString(), word.left(i));
+        };
+        const int id = m_document->open(payload("runtime/empty/new.docx"));
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        // Not while viewing
+        type(QStringLiteral("x"));
+        m_document->pressKey(TextEdit::Enter);
+        m_document->setEditing(true);
+        QTRY_VERIFY(m_document->hasCursor());
+        QVERIFY(!m_document->modified());
+        QCOMPARE(m_document->selection().before, QString());
+
+        // A suggestion taken, and words finished with a space
+        composeWord(QStringLiteral("Blåbærsy"));
+        type(QStringLiteral("Blåbærsyltetøy "));
+        composeWord(QStringLiteral("er"));
+        type(QStringLiteral("er "));
+        composeWord(QStringLiteral("Hyvä"));
+        type(QStringLiteral("Hyvää "));
+        composeWord(QStringLiteral("päivää"));
+        type(QStringLiteral("päivää"));
+        const QString words = QStringLiteral("Blåbærsyltetøy er Hyvää päivää");
+        QCOMPARE(text(), words);
+        QTRY_COMPARE(m_document->selection().before, words);
+        QCOMPARE(m_document->selection().after, QString());
+
+        // While a word is composed, the keyboard doesn't see it around the cursor
+        composeWord(QStringLiteral(" og"));
+        QTest::qWait(300);
+        QCOMPARE(m_document->selection().before, words);
+        // The keyboard takes it back
+        type(QString(), QString(), 0, 0, true);
+        QCOMPARE(text(), words);
+
+        // The keyboard corrects the word before the cursor
+        type(QStringLiteral(" ok"));
+        type(QStringLiteral("OK"), QString(), -2, 2);
+        QCOMPARE(text(), words + QStringLiteral(" OK"));
+        // It takes the word up again, and finishes it otherwise; a word in the middle
+        type(QString(), QStringLiteral("OK"), -2, 2);
+        type(QStringLiteral("Okei"));
+        QCOMPARE(text(), words + QStringLiteral(" Okei"));
+        type(QStringLiteral("x"), QString(), -5, 1);
+        QCOMPARE(text(), words + QStringLiteral("xOkei"));
+        m_document->pressKey(TextEdit::End);
+
+        // Keys, and a new line among the text
+        type(QStringLiteral("\na"));
+        m_document->pressKey(TextEdit::Backspace);
+        type(QStringLiteral("b"));
+        composeWord(QStringLiteral("cd"));
+        m_document->pressKey(TextEdit::Enter); // the word stays
+        type(QStringLiteral("e"));
+        const QString all = text();
+        QVERIFY2(all == words + QStringLiteral("xOkei\r\nbcd\r\ne") || all == words + QStringLiteral("xOkei\nbcd\ne"),
+                 qPrintable(all));
+        QTRY_COMPARE(m_document->selection().before, QStringLiteral("e"));
+
+        // Over a selection
+        m_document->selectAll();
+        QTRY_VERIFY(m_document->hasSelection());
+        composeWord(QStringLiteral("Ny"));
+        type(QStringLiteral("Ny "));
+        QCOMPARE(text(), QStringLiteral("Ny "));
+
+        // Many letters quickly, without waiting
+        QElapsedTimer time;
+        time.start();
+        const QString many = QStringLiteral("abcdefghij klmnopqrst uvwxyzæøå ").repeated(5);
+        for (const QChar letter : many)
+            type(QString(letter));
+        QCOMPARE(text(), QStringLiteral("Ny ") + many);
+        qInfo() << many.size() << "letters typed in" << time.elapsed() << "ms";
+        m_document->close(id);
+    }
+
     void memoryDoesNotGrow()
     {
         long afterFive = 0;

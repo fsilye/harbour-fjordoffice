@@ -151,6 +151,10 @@ public:
     Q_INVOKABLE void cut();
     // The text from the clipboard; if it was copied here, the formatting and pictures come with it
     Q_INVOKABLE void paste(const QString &text);
+    // From the keyboard, while editing: TextEdit::Type or Key
+    void type(const TextEdit &edit);
+    // TextEdit::KeyCode
+    Q_INVOKABLE void pressKey(int key, bool shift = false);
 
     // Stops the engine's thread. Returns false if it is still busy after timeoutMs: the
     // engine can't be interrupted after the conversion. The process must then end with _exit().

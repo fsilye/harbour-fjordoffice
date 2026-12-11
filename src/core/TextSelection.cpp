@@ -108,21 +108,75 @@ void TextSelection::read(const QByteArray &state, const QByteArray &bounds, cons
         end = lineOf(edges.value(QStringLiteral("end")).toObject(), info);
     } else if (editing) {
         cursor = lineOf(engine.value(QStringLiteral("cursor")).toObject(), info);
+        if (cursor.isValid()) {
+            before = edges.value(QStringLiteral("before")).toString();
+            after = edges.value(QStringLiteral("after")).toString();
+        }
     }
 }
 
-// sdkjs' own, which its mobile editors put their handles on; turned with text in a shape
+void TextSelection::leaveOut(const QString &composed)
+{
+    if (!composed.isEmpty() && before.endsWith(composed))
+        before.chop(composed.size());
+}
+
+// sdkjs' own, which its mobile editors put their handles on; turned with text in a shape. The text
+// around the cursor as Paragraph.GetCurrentSentence() reads it, from the paragraph's start
 const char *TextSelection::boundsScript()
 {
     return "(function () { try {"
-           " var bounds = Asc.editor.WordControl.m_oLogicDocument.GetSelectionBounds();"
-           " if (!bounds || !bounds.Start || !bounds.End) return \"\";"
+           " var logic = Asc.editor.WordControl.m_oLogicDocument, result = {};"
+           " var bounds = logic.GetSelectionBounds();"
            " var matrix = Asc.editor.WordControl.m_oDrawingDocument.SelectionMatrix;"
            " function point(x, y) { return matrix ? [matrix.TransformPointX(x, y), matrix.TransformPointY(x, y)] : [x, y]; }"
            " function line(edge) { var top = point(edge.X, edge.Y), bottom = point(edge.X, edge.Y + edge.H);"
            " return { page: edge.Page, x1: top[0], y1: top[1], x2: bottom[0], y2: bottom[1] }; }"
-           " return JSON.stringify({ start: line(bounds.Start), end: line(bounds.End) });"
+           " if (bounds && bounds.Start && bounds.End) { result.start = line(bounds.Start); result.end = line(bounds.End); }"
+           " if (!logic.IsSelectionUse()) {"
+           "  var paragraph = logic.GetCurrentParagraph();"
+           "  if (paragraph && paragraph.GetStartPos && !paragraph.IsSelectionUse()) {"
+           "   var state = paragraph.SaveSelectionState(), at = paragraph.Get_ParaContentPos(false, false);"
+           "   function text(from, to) { paragraph.Selection.Use = true; paragraph.Set_SelectionContentPos(from, to);"
+           "    return paragraph.GetSelectedText(true, { Numbering: false }); }"
+           "   try { result.before = text(paragraph.GetStartPos(), at).slice(-500);"
+           "    result.after = text(at, paragraph.GetEndPos(false)).slice(0, 500); }"
+           "   finally { paragraph.LoadSelectionState(state); }"
+           "  }"
+           " }"
+           " return JSON.stringify(result);"
            " } catch (e) { return \"\"; } })()";
+}
+
+// As Qt's text fields: the replaced text goes, the text comes in its place, and the cursor is
+// after it. The engine counts letters as JavaScript does, as Qt
+QString TextEdit::typeScript() const
+{
+    QString script;
+    const auto keys = [&script](int code, int times) {
+        if (times > 0)
+            script += QStringLiteral("for (var i = 0; i < %1; ++i) eoEngine.keyDown(%2, false, false);").arg(times).arg(code);
+    };
+    if (dropComposed)
+        script += QStringLiteral("eoEngine.setComposingText(\"\"); eoEngine.finishComposingText();");
+    if (replaceLength > 0) {
+        // To the end of it, and back over it
+        const int end = replaceStart + replaceLength;
+        keys(Right, end);
+        keys(Left, -end);
+        keys(Backspace, replaceLength);
+    }
+    // A new line is the Enter key; only the first piece takes the place of the composed text
+    const QStringList pieces = text.split(QLatin1Char('\n'));
+    for (int i = 0; i < pieces.size(); ++i) {
+        if (i > 0)
+            keys(Enter, 1);
+        if (!pieces.at(i).isEmpty())
+            script += QStringLiteral("eoEngine.commitText(%1);").arg(quoted(pieces.at(i)));
+    }
+    if (!compose.isEmpty())
+        script += QStringLiteral("eoEngine.setComposingText(%1);").arg(quoted(compose));
+    return script;
 }
 
 QByteArray TextEdit::script(const QVector<QSizeF> &pages) const
@@ -169,6 +223,12 @@ QByteArray TextEdit::script(const QVector<QSizeF> &pages) const
                " catch (e) { eoEngine.reportError(e); return \"\"; } })()";
     case Paste:
         script = QStringLiteral("eoEngine.paste(%1, %2);").arg(quoted(text), quoted(internal));
+        break;
+    case Type:
+        script = typeScript();
+        break;
+    case Key:
+        script = QStringLiteral("eoEngine.keyDown(%1, %2, false);").arg(key).arg(QLatin1String(shift ? "true" : "false"));
         break;
     }
     // Without a selection the engine's cursor stays where it was; at the start of the page, if there was none

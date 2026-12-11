@@ -12,9 +12,13 @@
         color, handleColor, cursorColor
         handleSize (real) - the handle's diameter; touchSize (real) - where it can be grabbed
         dragging (bool) - a handle or a held finger moves the selection
+        typing (bool) - the keyboard writes in the document
 
     Functions:
         reveal() - scrolls to the cursor once it has moved: after pasting
+        startTyping(), stopTyping() - take the keyboard's text, and show the keyboard; or not. Ends
+            with editing
+        finishWord() - before the cursor is put elsewhere: the word the keyboard composes is done
 
     Uses nothing of Silica, so that the tests can load it.
 */
@@ -34,6 +38,7 @@ Item {
     property real touchSize: 80
 
     readonly property bool dragging: _holding || _handle >= 0
+    readonly property bool typing: input.activeFocus
 
     property bool _holding
     property point _from // where the finger was held down, as view.placeAt()
@@ -41,9 +46,10 @@ Item {
     property point _fixed // the other end, as view.placeAt()
     property point _finger // in the Flickable
     property point _offset // from the finger to the line it moves, in the Flickable
-    property bool _revealing
+    property bool _revealing // for a moment: the page may grow, and the cursor go to a new one
 
     function begin(place) {
+        input.finishWord()
         _from = place
         _holding = true
         _offset = Qt.point(0, 0)
@@ -62,6 +68,22 @@ Item {
 
     function reveal() {
         _revealing = true
+        revealing.restart()
+    }
+
+    function startTyping() {
+        input.forceActiveFocus()
+        Qt.inputMethod.show()
+    }
+
+    function stopTyping() {
+        input.finishWord()
+        input.focus = false
+        Qt.inputMethod.hide()
+    }
+
+    function finishWord() {
+        input.finishWord()
     }
 
     function _placeAt(point) {
@@ -89,7 +111,6 @@ Item {
     function _showCursor() {
         if (!_revealing || !marks.hasCursor)
             return
-        _revealing = false
         var top = mapToItem(flickable.contentItem, marks.cursorTop.x, marks.cursorTop.y)
         var bottom = mapToItem(flickable.contentItem, marks.cursorBottom.x, marks.cursorBottom.y)
         var margin = 2 * touchSize
@@ -97,6 +118,31 @@ Item {
             flickable.contentY = Math.max(0, top.y - margin)
         else if (bottom.y > flickable.contentY + flickable.height)
             flickable.contentY = Math.min(bottom.y + margin - flickable.height, flickable.contentHeight - flickable.height)
+    }
+
+    DocumentInput {
+        id: input
+
+        anchors.fill: parent
+        document: root.document
+        cursorRectangle: Qt.rect(marks.cursorTop.x - 1, marks.cursorTop.y, 2, Math.max(1, marks.cursorBottom.y - marks.cursorTop.y))
+        onTyped: root.reveal()
+    }
+
+    Connections {
+        target: root.document
+        onEditingChanged: if (!root.document.editing) root.stopTyping()
+    }
+
+    // The keyboard came, and the screen got smaller
+    Connections {
+        target: root.flickable
+        onHeightChanged: {
+            if (!root.typing)
+                return
+            root.reveal()
+            root._showCursor()
+        }
     }
 
     SelectionView {
@@ -170,6 +216,7 @@ Item {
                 height: root.touchSize
                 preventStealing: true
                 onPressed: {
+                    input.finishWord()
                     var other = root._middle(!handle.isStart)
                     root._fixed = root._placeAt(other)
                     var finger = mapToItem(root.flickable, mouse.x, mouse.y)
@@ -195,6 +242,13 @@ Item {
                 }
             }
         }
+    }
+
+    Timer {
+        id: revealing
+
+        interval: 1000
+        onTriggered: root._revealing = false
     }
 
     // While a finger is at an edge

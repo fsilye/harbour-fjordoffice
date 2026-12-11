@@ -32,6 +32,7 @@ add_library(app STATIC
     ${APP}/src/platform/FileOpener.cpp ${APP}/src/platform/FileOpener.h
     ${APP}/src/view/DocumentView.cpp ${APP}/src/view/DocumentView.h
     ${APP}/src/view/SelectionView.cpp ${APP}/src/view/SelectionView.h
+    ${APP}/src/view/DocumentInput.cpp ${APP}/src/view/DocumentInput.h
     ${APP}/src/view/SheetHeadings.cpp ${APP}/src/view/SheetHeadings.h
     ${APP}/src/view/SheetView.cpp ${APP}/src/view/SheetView.h
 )

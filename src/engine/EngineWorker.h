@@ -58,8 +58,9 @@ public slots:
     void draw(int id, const QVector<TileKey> &tiles, int received);
     // linkFound() follows, if there is one. point and reach: as PageLinks::at()
     void findLink(int id, int page, const QPointF &point, double reach);
-    // Text documents only; edited() follows, and copied() before it if something was
-    void edit(int id, const TextEdit &edit);
+    // Text documents only, one after the other; edited() follows once, and copied() before it for
+    // each that copied something
+    void edit(int id, const QVector<TextEdit> &edits);
 
 signals:
     void opening(int id);   // the engine has started
@@ -110,5 +111,7 @@ private:
     QHash<int, QVector<PageLink>> m_links; // of the pages that were asked for
     bool m_editing = false;
     TextSelection m_selection;
+    QString m_composed; // by the keyboard, in the document but not done
+
     QTimer m_workTimer;
 };

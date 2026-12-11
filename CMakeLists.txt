@@ -40,6 +40,7 @@ add_executable(harbour-fjordoffice
     src/platform/FileOpener.cpp
     src/view/DocumentView.cpp
     src/view/SelectionView.cpp
+    src/view/DocumentInput.cpp
     src/view/SheetHeadings.cpp
     src/view/SheetView.cpp
 )

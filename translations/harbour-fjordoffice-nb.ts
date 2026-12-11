@@ -148,8 +148,8 @@
         <translation>Versjon %1</translation>
     </message>
     <message>
-        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, but can't edit yet.</source>
-        <translation>Tekstdokumenter, regneark, presentasjoner og PDF-, XPS- og DjVu-filer på Sailfish OS. Denne tidlige versjonen viser dokumenter, men kan ikke redigere ennå.</translation>
+        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents and can write in text documents, but can't save yet.</source>
+        <translation>Tekstdokumenter, regneark, presentasjoner og PDF-, XPS- og DjVu-filer på Sailfish OS. Denne tidlige versjonen viser dokumenter og kan skrive i tekstdokumenter, men kan ikke lagre ennå.</translation>
     </message>
     <message>
         <source>Based on ONLYOFFICE</source>

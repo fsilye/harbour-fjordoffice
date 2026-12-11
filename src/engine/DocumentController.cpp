@@ -25,6 +25,7 @@ DocumentController::DocumentController(const EnginePaths &paths, QObject *parent
     qRegisterMetaType<PageLink>();
     qRegisterMetaType<TextOptions>();
     qRegisterMetaType<TextEdit>();
+    qRegisterMetaType<QVector<TextEdit>>();
     qRegisterMetaType<TextSelection>();
     qRegisterMetaType<TileKey>();
     qRegisterMetaType<QVector<TileKey>>();
@@ -212,24 +213,42 @@ void DocumentController::paste(const QString &text)
         ask(edit);
 }
 
+void DocumentController::type(const TextEdit &edit)
+{
+    if (m_editing && (edit.action == TextEdit::Type || edit.action == TextEdit::Key))
+        ask(edit);
+}
+
+void DocumentController::pressKey(int key, bool shift)
+{
+    TextEdit edit;
+    edit.action = TextEdit::Key;
+    edit.key = key;
+    edit.shift = shift;
+    type(edit);
+}
+
 void DocumentController::ask(const TextEdit &edit)
 {
     if (!canEdit())
         return;
-    if (edit.replaceable() && !m_edits.isEmpty() && m_edits.last().action == edit.action)
+    if (!m_edits.isEmpty() && ((edit.replaceable() && m_edits.last().action == edit.action)
+                               || (edit.composesOnly() && m_edits.last().composesOnly())))
         m_edits.last() = edit;
     else
         m_edits.append(edit);
     sendEdit();
 }
 
-// One at a time: a finger sends more than the engine can do
+// What came while the engine was busy goes together: a finger sends more than the engine can do,
+// and letters shouldn't wait for each other
 void DocumentController::sendEdit()
 {
     if (m_editSent || m_edits.isEmpty())
         return;
     m_editSent = true;
-    QMetaObject::invokeMethod(m_worker, "edit", Qt::QueuedConnection, Q_ARG(int, m_id), Q_ARG(TextEdit, m_edits.takeFirst()));
+    QMetaObject::invokeMethod(m_worker, "edit", Qt::QueuedConnection, Q_ARG(int, m_id), Q_ARG(QVector<TextEdit>, m_edits));
+    m_edits.clear();
 }
 
 void DocumentController::onEdited(int id, const TextSelection &selection, bool answer)

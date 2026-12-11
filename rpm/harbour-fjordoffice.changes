@@ -1,3 +1,10 @@
+* Fri Dec 11 2026 Frank Paul Silye 0.15-1
+- Typing in text documents with the Sailfish keyboard: tap where you want to
+  write while editing, and the keyboard comes. Suggestions, corrections,
+  capitals at the start of a sentence, Enter and Backspace work, and the page
+  follows the cursor.
+- Changes can't be saved yet.
+
 * Fri Dec 11 2026 Frank Paul Silye 0.14-1
 - Text in documents can be selected: hold a finger on a word, then drag, or move
   the handles. Copy and Select all are in the bar at the bottom; the text goes

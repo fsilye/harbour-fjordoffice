@@ -125,6 +125,7 @@ void EngineWorker::close()
     m_links.clear();
     m_editing = false;
     m_selection = TextSelection();
+    m_composed.clear();
     m_engine.close();
     removeTemporaryFiles();
     setMarker(QString());
@@ -206,7 +207,7 @@ void EngineWorker::findLink(int id, int page, const QPointF &point, double reach
         emit linkFound(m_id, page, link);
 }
 
-void EngineWorker::edit(int id, const TextEdit &edit)
+void EngineWorker::edit(int id, const QVector<TextEdit> &edits)
 {
     if (id != m_id)
         return;
@@ -214,15 +215,19 @@ void EngineWorker::edit(int id, const TextEdit &edit)
         emit edited(m_id, m_selection, true);
         return;
     }
-    if (edit.action == TextEdit::Edit)
-        m_editing = edit.on;
-    const QByteArray result = m_engine.execute(edit.script(m_info.pages).constData());
-    if (edit.action == TextEdit::Copy || edit.action == TextEdit::Cut) {
-        const QJsonObject clip = QJsonDocument::fromJson(result).object();
-        const QString text = clip.value(QStringLiteral("text")).toString();
-        const QString internal = clip.value(QStringLiteral("internal")).toString();
-        if (!text.isEmpty() || !internal.isEmpty())
-            emit copied(m_id, text, internal);
+    for (const TextEdit &edit : edits) {
+        if (edit.action == TextEdit::Edit)
+            m_editing = edit.on;
+        const QByteArray result = m_engine.execute(edit.script(m_info.pages).constData());
+        // Everything else ends the word the keyboard composed, where it is
+        m_composed = edit.action == TextEdit::Type ? edit.compose : QString();
+        if (edit.action == TextEdit::Copy || edit.action == TextEdit::Cut) {
+            const QJsonObject clip = QJsonDocument::fromJson(result).object();
+            const QString text = clip.value(QStringLiteral("text")).toString();
+            const QString internal = clip.value(QStringLiteral("internal")).toString();
+            if (!text.isEmpty() || !internal.isEmpty())
+                emit copied(m_id, text, internal);
+        }
     }
     QVector<int> changedPages;
     QByteArray state;
@@ -240,6 +245,7 @@ void EngineWorker::readSelection(const QByteArray &state)
     if (!error.isEmpty())
         qWarning() << "The engine:" << error;
     m_selection.read(state, m_engine.execute(TextSelection::boundsScript()), m_info, m_editing);
+    m_selection.leaveOut(m_composed);
 }
 
 // One piece at a time and back to the event loop, so that new requests get their turn

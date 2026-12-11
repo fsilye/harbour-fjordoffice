@@ -203,8 +203,11 @@ Page {
             onHoldMoved: selection.drag(x, y)
             onHoldEnded: selection.end()
             onTapped: {
+                // As in a text field: the keyboard comes
                 if (openDocument.editing) {
+                    selection.finishWord()
                     openDocument.putCursor(place)
+                    selection.startTyping()
                     return
                 }
                 if (openDocument.hasSelection) {
@@ -337,13 +340,23 @@ Page {
         editing: openDocument.editing
         hasSelection: openDocument.hasSelection
         canPaste: Clipboard.hasText && (openDocument.hasCursor || openDocument.hasSelection)
-        onCut: openDocument.cut()
-        onCopy: openDocument.copy()
+        onCut: {
+            selection.finishWord()
+            openDocument.cut()
+        }
+        onCopy: {
+            selection.finishWord()
+            openDocument.copy()
+        }
         onPaste: {
+            selection.finishWord()
             selection.reveal()
             openDocument.paste(Clipboard.text)
         }
-        onSelectAll: openDocument.selectAll()
+        onSelectAll: {
+            selection.finishWord()
+            openDocument.selectAll()
+        }
     }
 
     PageNumber {

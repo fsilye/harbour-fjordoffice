@@ -11,6 +11,7 @@
 #include <QMetaType>
 #include <QRectF>
 #include <QString>
+#include <QStringList>
 #include <QVector>
 
 // Everything is on a page, as parts of its width and height
@@ -36,14 +37,20 @@ struct TextSelection
     Line end;
     Line cursor; // without a selection, and only while editing
     bool modified = false; // since the document was opened
+    // With the cursor: the text of its paragraph before and after it, some of it; for the keyboard.
+    // Without the text being composed
+    QString before;
+    QString after;
 
     bool isEmpty() const { return areas.isEmpty(); }
 
     // From the engine's state (eoEngine.getState()) and the selection's bounds (boundsScript()),
     // both JSON. The pages are those of info
     void read(const QByteArray &state, const QByteArray &bounds, const DocumentInfo &info, bool editing);
-    // JavaScript for the lines where the selection starts and ends
+    // JavaScript for the lines where the selection starts and ends, and the text around the cursor
     static const char *boundsScript();
+    // Takes the text the keyboard is composing out of before
+    void leaveOut(const QString &composed);
 };
 
 inline bool operator==(const TextSelection::Line &a, const TextSelection::Line &b)
@@ -58,7 +65,8 @@ inline bool operator==(const TextSelection::Area &a, const TextSelection::Area &
 
 inline bool operator==(const TextSelection &a, const TextSelection &b)
 {
-    return a.areas == b.areas && a.start == b.start && a.end == b.end && a.cursor == b.cursor && a.modified == b.modified;
+    return a.areas == b.areas && a.start == b.start && a.end == b.end && a.cursor == b.cursor && a.modified == b.modified
+            && a.before == b.before && a.after == b.after;
 }
 
 inline bool operator!=(const TextSelection &a, const TextSelection &b) { return !(a == b); }
@@ -76,20 +84,51 @@ struct TextEdit
         PutCursor, // only while editing
         Copy,
         Cut,
-        Paste
+        Paste,
+        Type, // from the keyboard, as a QInputMethodEvent: replace, then text, then compose
+        Key // a key, as the web's key codes
+    };
+
+    enum KeyCode {
+        Tab = 9,
+        Backspace = 8,
+        Enter = 13,
+        PageUp = 33,
+        PageDown = 34,
+        End = 35,
+        Home = 36,
+        Left = 37,
+        Up = 38,
+        Right = 39,
+        Down = 40,
+        Delete = 46
     };
 
     Action action = Clear;
     QPointF from;
     QPointF to;
     bool on = false;
-    QString text; // to paste, and as the engine's own format if internal isn't empty
+    QString text; // to paste, and as the engine's own format if internal isn't empty; typed
     QString internal;
+    // Typing. The keyboard composes a word (suggestions) until it is done, and replaces text: from
+    // replaceStart, from the cursor, replaceLength characters. dropComposed: the word composed so
+    // far goes first (the keyboard took it back, or replaces from where it began)
+    QString compose;
+    int replaceStart = 0;
+    int replaceLength = 0;
+    bool dropComposed = false;
+    int key = 0; // KeyCode
+    bool shift = false;
 
     // Whether a later one of these can take its place before it is done
     bool replaceable() const { return action == SelectWords || action == Select || action == PutCursor; }
+    // A word composed, nothing else
+    bool composesOnly() const { return action == Type && text.isEmpty() && !replaceLength && !dropComposed && !compose.isEmpty(); }
     // As JavaScript for the engine, in a document of those pages
     QByteArray script(const QVector<QSizeF> &pages) const;
+
+private:
+    QString typeScript() const;
 };
 
 Q_DECLARE_METATYPE(TextSelection)

@@ -108,6 +108,63 @@ private slots:
         edit.on = false;
         QVERIFY(edit.script(twoPages().pages).contains("c_oAscRestrictionType.View"));
         QVERIFY(edit.script(QVector<QSizeF>()).isEmpty());
+
+        // Typing: what was composed goes, the replaced text, then the new
+        TextEdit type;
+        type.action = TextEdit::Type;
+        type.compose = QStringLiteral("blå");
+        QVERIFY(type.composesOnly());
+        QVERIFY(!type.script(twoPages().pages).contains("keyDown") && !type.script(twoPages().pages).contains("commitText"));
+        QVERIFY(type.script(twoPages().pages).contains("eoEngine.setComposingText(\"blå\");"));
+        type.text = QStringLiteral("a\nb");
+        type.replaceStart = -3;
+        type.replaceLength = 2;
+        type.dropComposed = true;
+        QVERIFY(!type.composesOnly());
+        const QString typed = QString::fromUtf8(type.script(twoPages().pages));
+        const QStringList steps = {
+            QStringLiteral("eoEngine.setComposingText(\"\"); eoEngine.finishComposingText();"),
+            QStringLiteral("for (var i = 0; i < 1; ++i) eoEngine.keyDown(37, false, false);"),
+            QStringLiteral("for (var i = 0; i < 2; ++i) eoEngine.keyDown(8, false, false);"),
+            QStringLiteral("eoEngine.commitText(\"a\");"),
+            QStringLiteral("for (var i = 0; i < 1; ++i) eoEngine.keyDown(13, false, false);"),
+            QStringLiteral("eoEngine.commitText(\"b\");"),
+            QStringLiteral("eoEngine.setComposingText(\"blå\");")
+        };
+        int at = 0;
+        for (const QString &step : steps) {
+            const int found = typed.indexOf(step, at);
+            QVERIFY2(found >= at, qPrintable(step + QStringLiteral(" in ") + typed));
+            at = found + step.size();
+        }
+        // Replaced after the cursor: right first
+        type.replaceStart = 1;
+        type.replaceLength = 1;
+        QVERIFY(type.script(twoPages().pages).contains("i < 2; ++i) eoEngine.keyDown(39,"));
+        TextEdit key;
+        key.action = TextEdit::Key;
+        key.key = TextEdit::Left;
+        key.shift = true;
+        QVERIFY(key.script(twoPages().pages).contains("eoEngine.keyDown(37, true, false);"));
+        QVERIFY(!key.composesOnly() && !key.replaceable());
+    }
+
+    // The text the keyboard composes isn't there yet for it
+    void around()
+    {
+        TextSelection selection;
+        selection.read("{\"cursor\": {\"page\": 0, \"x1\": 10, \"y1\": 10, \"x2\": 10, \"y2\": 15}}",
+                       "{\"before\": \"Hei på\", \"after\": \" deg\"}", twoPages(), true);
+        QCOMPARE(selection.before, QStringLiteral("Hei på"));
+        QCOMPARE(selection.after, QStringLiteral(" deg"));
+        selection.leaveOut(QStringLiteral("på"));
+        QCOMPARE(selection.before, QStringLiteral("Hei "));
+        selection.leaveOut(QStringLiteral("x"));
+        QCOMPARE(selection.before, QStringLiteral("Hei "));
+        // Only with the cursor
+        selection.read("{\"cursor\": {\"page\": 0, \"x1\": 10, \"y1\": 10, \"x2\": 10, \"y2\": 15}}",
+                       "{\"before\": \"Hei\"}", twoPages(), false);
+        QVERIFY(selection.before.isEmpty());
     }
 };
 

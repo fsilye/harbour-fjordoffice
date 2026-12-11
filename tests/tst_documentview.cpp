@@ -5,6 +5,7 @@
 // engine, scrolls, and looks at the picture. With $PICTURES set, keeps the pictures there.
 
 #include "view/DocumentView.h"
+#include "view/DocumentInput.h"
 #include "view/SelectionView.h"
 
 #include <QGuiApplication>
@@ -110,6 +111,7 @@ private slots:
         m_document.reset(new DocumentController(paths));
         qmlRegisterUncreatableType<DocumentController>("FjordOffice", 1, 0, "DocumentController", QString());
         qmlRegisterType<DocumentView>("FjordOffice", 1, 0, "DocumentView");
+        qmlRegisterType<DocumentInput>("FjordOffice", 1, 0, "DocumentInput");
         qmlRegisterType<SelectionView>("FjordOffice", 1, 0, "SelectionView");
         m_window.reset(new QQuickView);
         m_window->rootContext()->setContextProperty(QStringLiteral("openDocument"), m_document.data());
@@ -484,6 +486,72 @@ private slots:
         const int stopped = m_flickable->property("contentY").toInt();
         QTest::qWait(100);
         QCOMPARE(m_flickable->property("contentY").toInt(), stopped);
+    }
+
+    // The keyboard's text goes to the document; the page follows the cursor
+    void types()
+    {
+        open(QStringLiteral("sample.docx"));
+        QTRY_VERIFY_WITH_TIMEOUT(!m_document->layoutPending(), Timeout);
+        QObject *selection = m_flickable->findChild<QObject *>(QStringLiteral("selection"));
+        DocumentInput *input = m_flickable->findChild<DocumentInput *>();
+        QVERIFY(selection && input);
+        QVERIFY(!input->accepting());
+        QVERIFY(!input->inputMethodQuery(Qt::ImEnabled).toBool());
+        m_document->setEditing(true);
+        // Low on the screen
+        const QPointF place = m_view->placeAt(m_view->width() / 2, m_view->mapFromItem(m_window->contentItem(),
+                                                                                        QPointF(0, Screen.height() - 40)).y());
+        m_document->putCursor(place);
+        QTRY_VERIFY(input->accepting());
+        QVERIFY(QMetaObject::invokeMethod(selection, "startTyping"));
+        QTRY_VERIFY(input->hasActiveFocus());
+        QVERIFY(selection->property("typing").toBool());
+        QVERIFY(input->inputMethodQuery(Qt::ImEnabled).toBool());
+        QVERIFY(!input->inputMethodQuery(Qt::ImCursorRectangle).toRectF().isEmpty());
+        QCOMPARE(m_flickable->property("contentY").toInt(), 0);
+
+        const auto send = [input](const QString &commit, const QString &preedit = QString(), int start = 0, int length = 0) {
+            QInputMethodEvent event(preedit, {});
+            event.setCommitString(commit, start, length);
+            QCoreApplication::sendEvent(input, &event);
+            return event.isAccepted();
+        };
+        const QString before = m_document->selection().before;
+        QVERIFY(send(QString(), QStringLiteral("S")));
+        QVERIFY(send(QString(), QStringLiteral("Sm")));
+        QCOMPARE(input->composing(), QStringLiteral("Sm"));
+        QVERIFY(send(QStringLiteral("Smørbrød ")));
+        QCOMPARE(input->composing(), QString());
+        QTRY_COMPARE(input->inputMethodQuery(Qt::ImSurroundingText).toString().left(before.size() + 9),
+                     before + QStringLiteral("Smørbrød "));
+        QCOMPARE(input->inputMethodQuery(Qt::ImCursorPosition).toInt(), before.size() + 9);
+        // Words being composed aren't in it
+        QVERIFY(send(QString(), QStringLiteral("o")));
+        QTest::qWait(200);
+        QCOMPARE(input->inputMethodQuery(Qt::ImCursorPosition).toInt(), before.size() + 9);
+        // A tap ends the word, which stays
+        QMetaObject::invokeMethod(selection, "finishWord");
+        QCOMPARE(input->composing(), QString());
+        QTest::keyClick(m_window.data(), Qt::Key_Backspace);
+        QTRY_COMPARE(input->inputMethodQuery(Qt::ImCursorPosition).toInt(), before.size() + 9);
+        QTest::keyClick(m_window.data(), Qt::Key_X);
+        QTRY_COMPARE(input->inputMethodQuery(Qt::ImCursorPosition).toInt(), before.size() + 10);
+
+        // New lines move the cursor below the screen; the page follows
+        SelectionView *marks = m_flickable->findChild<SelectionView *>();
+        for (int i = 0; i < 8; ++i)
+            QTest::keyClick(m_window.data(), Qt::Key_Return);
+        QTRY_VERIFY(m_flickable->property("contentY").toInt() > 0);
+        QTRY_VERIFY(marks->hasCursor() && marks->mapToItem(m_window->contentItem(), marks->cursorTop()).y() > 0);
+        const QPointF cursor = marks->mapToItem(m_window->contentItem(), marks->cursorBottom());
+        QVERIFY2(cursor.y() < Screen.height(), qPrintable(QString::number(cursor.y())));
+
+        // Not after editing
+        m_document->setEditing(false);
+        QTRY_VERIFY(!input->accepting());
+        QVERIFY(!input->hasActiveFocus());
+        QVERIFY(!send(QStringLiteral("nei")));
     }
 
     // As if an edit had changed a page that is drawn
