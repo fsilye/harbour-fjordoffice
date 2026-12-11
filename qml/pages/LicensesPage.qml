@@ -18,6 +18,7 @@ Page {
         "sdkjs-third-party.md": qsTr("Libraries in the editors"),
         "document-templates.txt": qsTr("Sample documents"),
         "hunspell.txt": "Hunspell",
+        "icon.txt": qsTr("App icon: Material Symbols by Google"),
         "font-caladea.txt": "Caladea",
         "font-crosextra.txt": "Carlito",
         "font-liberation.txt": "Liberation",

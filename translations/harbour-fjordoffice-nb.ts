@@ -14,8 +14,8 @@
         <translation>Versjon %1</translation>
     </message>
     <message>
-        <source>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version can't open documents yet.</source>
-        <translation>Tekstdokumenter, regneark, presentasjoner og PDF-er på Sailfish OS. Denne tidlige versjonen kan ikke åpne dokumenter ennå.</translation>
+        <source>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version opens its samples but can't show their pages yet.</source>
+        <translation>Tekstdokumenter, regneark, presentasjoner og PDF-er på Sailfish OS. Denne tidlige versjonen åpner eksemplene sine, men kan ikke vise sidene ennå.</translation>
     </message>
     <message>
         <source>Based on ONLYOFFICE</source>
@@ -59,6 +59,69 @@
     </message>
 </context>
 <context>
+    <name>DocumentPage</name>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>Sheets</source>
+        <translation>Ark</translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation>Lysbilder</translation>
+    </message>
+    <message>
+        <source>Pages</source>
+        <translation>Sider</translation>
+    </message>
+    <message>
+        <source>%1, counting…</source>
+        <translation>%1, teller …</translation>
+    </message>
+    <message>
+        <source>Slide size</source>
+        <translation>Lysbildestørrelse</translation>
+    </message>
+    <message>
+        <source>Page size</source>
+        <translation>Sidestørrelse</translation>
+    </message>
+    <message>
+        <source>%1 × %2 mm</source>
+        <translation>%1 × %2 mm</translation>
+    </message>
+    <message>
+        <source>Opened in</source>
+        <translation>Åpnet på</translation>
+    </message>
+    <message>
+        <source>All pages after</source>
+        <translation>Alle sider etter</translation>
+    </message>
+    <message>
+        <source>The document is open. This version can't show its pages yet.</source>
+        <translation>Dokumentet er åpent. Denne versjonen kan ikke vise sidene ennå.</translation>
+    </message>
+    <message>
+        <source>The document needs a password</source>
+        <translation>Dokumentet krever passord</translation>
+    </message>
+    <message>
+        <source>Can't open the document</source>
+        <translation>Kan ikke åpne dokumentet</translation>
+    </message>
+    <message>
+        <source>Starting</source>
+        <translation>Starter</translation>
+    </message>
+    <message>
+        <source>Opening document</source>
+        <translation>Åpner dokumentet</translation>
+    </message>
+</context>
+<context>
     <name>LicensesPage</name>
     <message>
         <source>FjordOffice: GNU AGPL 3.0</source>
@@ -89,6 +152,10 @@
         <translation>Eksempeldokumenter</translation>
     </message>
     <message>
+        <source>App icon: Material Symbols by Google</source>
+        <translation>Appikon: Material Symbols fra Google</translation>
+    </message>
+    <message>
         <source>Licenses</source>
         <translation>Lisenser</translation>
     </message>
@@ -108,20 +175,32 @@
         <translation>Om</translation>
     </message>
     <message>
-        <source>Engine test</source>
-        <translation>Motortest</translation>
+        <source>Documents</source>
+        <translation>Dokumenter</translation>
     </message>
     <message>
-        <source>Recent documents</source>
-        <translation>Nylige dokumenter</translation>
+        <source>Samples</source>
+        <translation>Eksempler</translation>
     </message>
     <message>
-        <source>No documents</source>
-        <translation>Ingen dokumenter</translation>
+        <source>Text document</source>
+        <translation>Tekstdokument</translation>
     </message>
     <message>
-        <source>This early version can't open documents yet. Pull down to test the document engine on this phone.</source>
-        <translation>Denne tidlige versjonen kan ikke åpne dokumenter ennå. Dra ned for å teste dokumentmotoren på denne telefonen.</translation>
+        <source>Long text document</source>
+        <translation>Langt tekstdokument</translation>
+    </message>
+    <message>
+        <source>Spreadsheet</source>
+        <translation>Regneark</translation>
+    </message>
+    <message>
+        <source>Presentation</source>
+        <translation>Presentasjon</translation>
+    </message>
+    <message>
+        <source>PDF</source>
+        <translation>PDF</translation>
     </message>
 </context>
 </TS>

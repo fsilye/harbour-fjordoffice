@@ -36,7 +36,7 @@ Consequences:
 - **aarch64 only**, which is what we want. The SDK emulator (i486) cannot run the engine, so UI testing needs the phone.
 - `libatomic.so.1` is needed but is not on Harbour's list of allowed libraries, so we ship it with the app.
 
-The engine test passes on Linux x64 and arm64 in GitHub Actions, with and without JIT, and so do the 47 regression tests of `editors-engine` (x64). Nothing has been run on a phone yet.
+The engine test passes on Linux x64 and arm64 in GitHub Actions, with and without JIT, and so do the 47 regression tests of `editors-engine` (x64). It also passed on the Jolla Phone, in the sandbox.
 
 ## Architecture
 
@@ -69,7 +69,7 @@ Design points:
 - **Writable runtime folder.** The engine writes its code cache and slide themes beside `sdkjs`, but `/usr/share` is read-only. We create a folder under `~/.local/share` that links to the installed files.
 - **Conversion inside the process.** Android does this already; on Linux the engine starts a separate `x2t` program. We try the in-process route first. The prebuilt package exports what we need; the engine itself needs a small change, which we offer upstream.
 - **Safe saving.** Write to a temporary file, then replace the original. Keep a recovery copy while editing.
-- **Own look.** System theme icons and our own artwork only. This avoids the CC BY-SA icons from ONLYOFFICE.
+- **Look.** As native as possible: Silica and system icons, with Euro-Office's app icon and document colours. Euro-Office's symbol is a Material icon by Google (Apache-2.0), so using it is allowed. No icons from ONLYOFFICE, which are CC BY-SA.
 
 ## Project conventions
 

@@ -1,0 +1,25 @@
+// Copyright (c) 2026 Frank Paul Silye
+// SPDX-License-Identifier: AGPL-3.0-only
+
+// The engine's library (engine/engine_api.h), loaded at run time. Use it on one thread.
+
+#pragma once
+
+#include "engine_api.h"
+
+#include <QString>
+
+class EngineLibrary
+{
+public:
+    // Returns false and sets error if the library or one of its functions is missing
+    bool load(const QString &installDir, QString *error);
+
+    decltype(&fo_start) start = nullptr;
+    decltype(&fo_open) open = nullptr;
+    decltype(&fo_close) close = nullptr;
+    decltype(&fo_page_count) pageCount = nullptr;
+    decltype(&fo_page_size) pageSize = nullptr;
+    decltype(&fo_execute) execute = nullptr;
+    decltype(&fo_last_error) lastError = nullptr;
+};

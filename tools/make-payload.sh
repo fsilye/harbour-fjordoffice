@@ -14,8 +14,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 mkdir -p "$out"/{lib,samples,licenses} "$out"/runtime/{bundled-fonts,empty}
 
 # Our two libraries, and every library they load that the system (or Harbour) doesn't give us
-cp "$build/libenginetest.so" "$build/editors-engine/libeoengine.so" "$out/lib/"
-LD_LIBRARY_PATH="$core/bin" ldd "$out/lib/libenginetest.so" "$out/lib/libeoengine.so" |
+cp "$build/libfjordengine.so" "$build/editors-engine/libeoengine.so" "$out/lib/"
+LD_LIBRARY_PATH="$core/bin" ldd "$out/lib/libfjordengine.so" "$out/lib/libeoengine.so" |
     awk '$2 == "=>" { print $1, $3 }' | sort -u | while read -r name path; do
         case "$path" in
             "$core"/*) cp -L "$path" "$out/lib/$name" ;;
@@ -24,7 +24,7 @@ LD_LIBRARY_PATH="$core/bin" ldd "$out/lib/libenginetest.so" "$out/lib/libeoengin
         esac
     done
 strip --strip-unneeded "$out"/lib/*
-patchelf --set-rpath '$ORIGIN' "$out"/lib/lib{enginetest,eoengine}.so
+patchelf --set-rpath '$ORIGIN' "$out"/lib/lib{fjordengine,eoengine}.so
 
 # Nothing newer than the phone's libraries (glibc 2.41 and GCC 13 in the 5.1 SDK)
 newest() { objdump -T "$out"/lib/* | grep -oE "$1_[0-9.]+" | sort -Vu | tail -1 | cut -d_ -f2; }
@@ -60,6 +60,7 @@ for font in caladea crosextra openoffice opensans; do
 done
 cp upstream/liberation-fonts/*/LICENSE "$out/licenses/font-liberation.txt"
 cp LICENSE NOTICE versions.env "$out/licenses/"
+cp upstream/core/LICENSES/Apache-2.0.txt "$out/licenses/icon.txt" # the app icon's symbol
 cp upstream/core/LICENSE "$out/licenses/core.txt"
 cp -r upstream/core/LICENSES "$out/licenses/core-third-party"
 mv "$out/runtime/sdkjs/LICENSES" "$out/licenses/sdkjs-third-party"

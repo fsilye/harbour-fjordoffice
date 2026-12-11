@@ -39,6 +39,10 @@ Included, at the commits listed in versions.env (the files named here are in
                    SIL Open Font License 1.1 (font-liberation.txt)
   document-templates  https://github.com/Euro-Office/document-templates
                    Apache-2.0 (the sample documents)
+  app icon         https://fonts.google.com/icons
+                   Euro-Office's: Material Symbols "description", Copyright
+                   Google LLC, Apache-2.0 (icon.txt); redrawn by
+                   tools/render-icon.py
 
 The complete source code is this repository together with the repositories
 above at those commits; tools/fetch-upstream.sh downloads them, and

@@ -1,38 +1,98 @@
 // Copyright (c) 2026 Frank Paul Silye
 // SPDX-License-Identifier: AGPL-3.0-only
 
-// The documents opened last. Nothing can be opened yet, so the list is always empty.
+// The app's first page. Until documents can be picked from the phone it lists the samples.
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import "../components"
 
 Page {
+    readonly property string samplesDir: "/usr/share/harbour-fjordoffice/samples/"
+
     allowedOrientations: Orientation.All
 
-    SilicaListView {
-        id: documents
+    ListModel {
+        id: samples
 
+        ListElement { file: "sample.docx"; kind: "text" }
+        ListElement { file: "long.docx"; kind: "text" }
+        ListElement { file: "sample.xlsx"; kind: "spreadsheet" }
+        ListElement { file: "sample.pptx"; kind: "presentation" }
+        ListElement { file: "sample.pdf"; kind: "pdf" }
+    }
+
+    SilicaListView {
         anchors.fill: parent
+        model: samples
 
         PullDownMenu {
             MenuItem {
                 text: qsTr("About")
                 onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml"))
             }
+        }
 
-            MenuItem {
-                text: qsTr("Engine test")
-                onClicked: pageStack.push(Qt.resolvedUrl("EngineTestPage.qml"))
+        header: Column {
+            width: parent.width
+
+            PageHeader {
+                title: qsTr("Documents")
+            }
+
+            SectionHeader {
+                text: qsTr("Samples")
             }
         }
 
-        header: PageHeader {
-            title: qsTr("Recent documents")
-        }
+        delegate: ListItem {
+            id: item
 
-        ViewPlaceholder {
-            enabled: documents.count === 0
-            text: qsTr("No documents")
-            hintText: qsTr("This early version can't open documents yet. Pull down to test the document engine on this phone.")
+            readonly property var titles: ({
+                "sample.docx": qsTr("Text document"),
+                "long.docx": qsTr("Long text document"),
+                "sample.xlsx": qsTr("Spreadsheet"),
+                "sample.pptx": qsTr("Presentation"),
+                "sample.pdf": qsTr("PDF")
+            })
+
+            contentHeight: Math.max(Theme.itemSizeMedium, texts.height + 2 * Theme.paddingSmall)
+            onClicked: pageStack.push(Qt.resolvedUrl("DocumentPage.qml"), { path: samplesDir + file })
+
+            DocumentIcon {
+                id: icon
+
+                x: Theme.horizontalPageMargin
+                anchors.verticalCenter: parent.verticalCenter
+                kind: model.kind
+                highlighted: item.highlighted
+            }
+
+            Column {
+                id: texts
+
+                anchors {
+                    left: icon.right
+                    leftMargin: Theme.paddingMedium
+                    right: parent.right
+                    rightMargin: Theme.horizontalPageMargin
+                    verticalCenter: parent.verticalCenter
+                }
+
+                Label {
+                    width: parent.width
+                    truncationMode: TruncationMode.Fade
+                    text: item.titles[file]
+                    color: item.highlighted ? Theme.highlightColor : Theme.primaryColor
+                }
+
+                Label {
+                    width: parent.width
+                    truncationMode: TruncationMode.Fade
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    text: file
+                    color: item.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
+                }
+            }
         }
 
         VerticalScrollDecorator {}

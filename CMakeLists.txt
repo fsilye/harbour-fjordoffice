@@ -15,7 +15,7 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
 # Passed by the RPM spec (-DAPP_VERSION=%{version})
 set(APP_VERSION "dev" CACHE STRING "Application version shown in the app")
 
-if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/payload/lib/libenginetest.so")
+if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/payload/lib/libfjordengine.so")
     message(FATAL_ERROR "payload/ is missing: make it with tools/make-payload.sh, or let GitHub Actions build")
 endif()
 
@@ -25,11 +25,14 @@ pkg_search_module(SAILFISH sailfishapp REQUIRED)
 
 add_executable(harbour-fjordoffice
     src/main.cpp
-    src/engine/EngineTest.cpp
+    src/core/DocumentInfo.cpp
+    src/engine/DocumentController.cpp
+    src/engine/EngineLibrary.cpp
+    src/engine/EngineWorker.cpp
 )
 target_include_directories(harbour-fjordoffice PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
-    ${CMAKE_CURRENT_SOURCE_DIR}/engine-test
+    ${CMAKE_CURRENT_SOURCE_DIR}/engine
     ${SAILFISH_INCLUDE_DIRS}
 )
 target_compile_definitions(harbour-fjordoffice PRIVATE

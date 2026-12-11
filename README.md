@@ -2,19 +2,11 @@
 
 Office documents on Sailfish OS, for 64-bit phones (aarch64). FjordOffice is a port of the [Euro-Office](https://github.com/Euro-Office) mobile editors with a native Silica interface.
 
-**Early version:** it can't open your documents yet. It has the app's frame and an engine test, which opens, draws, edits and saves sample documents on the phone and measures the time and memory it takes. The plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
+**Early version:** it opens its sample documents and counts their pages, but can't show them yet, nor open your own documents. The plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Install
 
 Every build on GitHub makes an RPM: open the newest run under **Actions**, download the artifact `rpm`, unpack it on the phone and tap the RPM. Versions with a tag are also under **Releases**. Installing apps from outside the store must be allowed in **Settings > Untrusted software**.
-
-## Test the engine
-
-1. Open FjordOffice, pull down and choose **Engine test**.
-2. Tap **Run the test** and keep the app open with the screen on.
-3. The log and pictures are saved in `Documents/engine-test-<time>`. **Copy log** in the pulley menu copies the log.
-
-If the app closes during the test, open it again: the log up to that point is kept. Then try **Run without JIT**.
 
 ## Build
 

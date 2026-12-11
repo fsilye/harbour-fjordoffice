@@ -1,3 +1,10 @@
+* Fri Dec 11 2026 Frank Paul Silye 0.5-1
+- The document engine runs inside the app: it opens the samples and shows how
+  many pages, sheets or slides they have. The app stays responsive meanwhile.
+- Euro-Office's icon and its colors for kinds of documents, with Sailfish OS'
+  own file icons.
+- The engine test page is gone; the test runs when the app is built.
+
 * Fri Dec 11 2026 Frank Paul Silye 0.4-1
 - First version: start page, cover, About page with the licences, in English
   and Norwegian. It doesn't open documents yet.

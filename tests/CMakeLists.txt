@@ -1,0 +1,35 @@
+# Copyright (c) 2026 Frank Paul Silye
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Tests of the app's own code without its interface, on Linux with Qt 5 and the real engine:
+#   cmake -S tests -B build/tests -DPAYLOAD_DIR=... && cmake --build build/tests && ctest --test-dir build/tests
+
+cmake_minimum_required(VERSION 3.16)
+project(fjordoffice_tests CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+set(PAYLOAD_DIR "" CACHE PATH "The app's collected files (tools/make-payload.sh)")
+
+find_package(Qt5 REQUIRED COMPONENTS Core Test)
+enable_testing()
+
+set(APP "${CMAKE_CURRENT_SOURCE_DIR}/..")
+add_library(app STATIC
+    ${APP}/src/core/DocumentInfo.cpp
+    ${APP}/src/engine/DocumentController.cpp ${APP}/src/engine/DocumentController.h
+    ${APP}/src/engine/EngineLibrary.cpp
+    ${APP}/src/engine/EngineWorker.cpp ${APP}/src/engine/EngineWorker.h
+)
+target_include_directories(app PUBLIC ${APP}/src ${APP}/engine)
+target_compile_definitions(app PUBLIC QT_NO_CAST_FROM_ASCII)
+target_compile_options(app PUBLIC -Wall -Wextra)
+target_link_libraries(app PUBLIC Qt5::Core ${CMAKE_DL_LIBS})
+
+foreach(test documentinfo document)
+    add_executable(tst_${test} tst_${test}.cpp)
+    target_link_libraries(tst_${test} app Qt5::Test)
+    target_compile_definitions(tst_${test} PRIVATE PAYLOAD_DIR="${PAYLOAD_DIR}")
+    add_test(NAME ${test} COMMAND tst_${test})
+endforeach()

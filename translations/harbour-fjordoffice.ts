@@ -14,8 +14,8 @@
         <translation>Version %1</translation>
     </message>
     <message>
-        <source>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version can't open documents yet.</source>
-        <translation>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version can't open documents yet.</translation>
+        <source>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version opens its samples but can't show their pages yet.</source>
+        <translation>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version opens its samples but can't show their pages yet.</translation>
     </message>
     <message>
         <source>Based on ONLYOFFICE</source>
@@ -59,6 +59,69 @@
     </message>
 </context>
 <context>
+    <name>DocumentPage</name>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>Sheets</source>
+        <translation>Sheets</translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation>Slides</translation>
+    </message>
+    <message>
+        <source>Pages</source>
+        <translation>Pages</translation>
+    </message>
+    <message>
+        <source>%1, counting…</source>
+        <translation>%1, counting…</translation>
+    </message>
+    <message>
+        <source>Slide size</source>
+        <translation>Slide size</translation>
+    </message>
+    <message>
+        <source>Page size</source>
+        <translation>Page size</translation>
+    </message>
+    <message>
+        <source>%1 × %2 mm</source>
+        <translation>%1 × %2 mm</translation>
+    </message>
+    <message>
+        <source>Opened in</source>
+        <translation>Opened in</translation>
+    </message>
+    <message>
+        <source>All pages after</source>
+        <translation>All pages after</translation>
+    </message>
+    <message>
+        <source>The document is open. This version can't show its pages yet.</source>
+        <translation>The document is open. This version can't show its pages yet.</translation>
+    </message>
+    <message>
+        <source>The document needs a password</source>
+        <translation>The document needs a password</translation>
+    </message>
+    <message>
+        <source>Can't open the document</source>
+        <translation>Can't open the document</translation>
+    </message>
+    <message>
+        <source>Starting</source>
+        <translation>Starting</translation>
+    </message>
+    <message>
+        <source>Opening document</source>
+        <translation>Opening document</translation>
+    </message>
+</context>
+<context>
     <name>LicensesPage</name>
     <message>
         <source>FjordOffice: GNU AGPL 3.0</source>
@@ -89,6 +152,10 @@
         <translation>Sample documents</translation>
     </message>
     <message>
+        <source>App icon: Material Symbols by Google</source>
+        <translation>App icon: Material Symbols by Google</translation>
+    </message>
+    <message>
         <source>Licenses</source>
         <translation>Licenses</translation>
     </message>
@@ -108,20 +175,32 @@
         <translation>About</translation>
     </message>
     <message>
-        <source>Engine test</source>
-        <translation>Engine test</translation>
+        <source>Documents</source>
+        <translation>Documents</translation>
     </message>
     <message>
-        <source>Recent documents</source>
-        <translation>Recent documents</translation>
+        <source>Samples</source>
+        <translation>Samples</translation>
     </message>
     <message>
-        <source>No documents</source>
-        <translation>No documents</translation>
+        <source>Text document</source>
+        <translation>Text document</translation>
     </message>
     <message>
-        <source>This early version can't open documents yet. Pull down to test the document engine on this phone.</source>
-        <translation>This early version can't open documents yet. Pull down to test the document engine on this phone.</translation>
+        <source>Long text document</source>
+        <translation>Long text document</translation>
+    </message>
+    <message>
+        <source>Spreadsheet</source>
+        <translation>Spreadsheet</translation>
+    </message>
+    <message>
+        <source>Presentation</source>
+        <translation>Presentation</translation>
+    </message>
+    <message>
+        <source>PDF</source>
+        <translation>PDF</translation>
     </message>
 </context>
 </TS>

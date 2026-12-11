@@ -1,0 +1,32 @@
+// Copyright (c) 2026 Frank Paul Silye
+// SPDX-License-Identifier: AGPL-3.0-only
+
+#include "EngineLibrary.h"
+
+#include <QFile>
+
+#include <dlfcn.h>
+
+namespace
+{
+    template <typename Function>
+    bool resolve(void *library, const char *name, Function *function)
+    {
+        *function = reinterpret_cast<Function>(dlsym(library, name));
+        return *function != nullptr;
+    }
+}
+
+bool EngineLibrary::load(const QString &installDir, QString *error)
+{
+    // Never unloaded: V8 doesn't survive that
+    void *library = dlopen(QFile::encodeName(installDir + QStringLiteral("/lib/libfjordengine.so")).constData(),
+                           RTLD_NOW | RTLD_LOCAL);
+    const bool ok = library && resolve(library, "fo_start", &start) && resolve(library, "fo_open", &open)
+            && resolve(library, "fo_close", &close) && resolve(library, "fo_page_count", &pageCount)
+            && resolve(library, "fo_page_size", &pageSize) && resolve(library, "fo_execute", &execute)
+            && resolve(library, "fo_last_error", &lastError);
+    if (!ok)
+        *error = QString::fromLocal8Bit(dlerror());
+    return ok;
+}

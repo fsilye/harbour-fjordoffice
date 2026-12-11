@@ -1,11 +1,13 @@
 // Copyright (c) 2026 Frank Paul Silye
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "engine_test.h"
+// Opens, draws, edits and saves the sample documents with the engine, and measures it. Runs in the
+// pipeline; version 0.4 of the app had it as a page, for the first test on the phone.
+// Usage: engine-test <install dir> <work dir> [--jitless]
 
 #include "Document.h"
+#include "runtime_folder.h"
 
-#include "DesktopEditor/fontengine/ApplicationFontsWorker.h"
 #include "DesktopEditor/raster/BgraFrame.h"
 
 #include <algorithm>
@@ -47,8 +49,6 @@ namespace
     const int SliceMs = 30;     // as the Android app runs sdkjs' timers
     const int Letters = 20;
 
-    engine_test_log g_log = nullptr;
-    void *g_user = nullptr;
     int g_logFile = -1;
     int g_failed = 0;
     char g_step[200] = "";
@@ -64,8 +64,8 @@ namespace
         // Straight to the file: a crash in the next step must not lose it
         const std::string withEnd = std::string(text) + "\n";
         if (write(g_logFile, withEnd.data(), withEnd.size()) < 0) {}
-        if (g_log)
-            g_log(text, g_user);
+        std::puts(text);
+        std::fflush(stdout);
     }
 
     void step(const std::string &name)
@@ -145,35 +145,6 @@ namespace
         line("  memory made executable later: %s", turned ? "allowed" : strerror(errno));
         if (later != MAP_FAILED)
             munmap(later, 4096);
-    }
-
-    // The engine writes its code cache beside the scripts, and /usr is read-only: a folder of
-    // our own with links to the installed files
-    void linkTree(const fs::path &from, const fs::path &to)
-    {
-        fs::create_directories(to);
-        for (const fs::directory_entry &entry : fs::directory_iterator(from)) {
-            const fs::path target = to / entry.path().filename();
-            if (entry.is_directory())
-                linkTree(entry.path(), target);
-            else
-                fs::create_symlink(entry.path(), target);
-        }
-    }
-
-    void makeFontIndex(const fs::path &runtime)
-    {
-        // A folder of its own: making the index removes the folder's other files
-        fs::create_directories(runtime / "fonts");
-        CApplicationFontsWorker worker;
-        worker.m_bIsUseOpenType = true;
-        worker.m_bIsUseSystemFonts = true;
-        worker.m_arAdditionalFolders.push_back(wide((runtime / "bundled-fonts").string()));
-        worker.m_sDirectory = wide((runtime / "fonts").string());
-        worker.m_bIsNeedThumbnails = false;
-        NSFonts::IApplicationFonts *fonts = worker.Check();
-        if (fonts)
-            fonts->Release();
     }
 
     bool draw(eo::Document &document, int page, const std::string &png)
@@ -301,12 +272,9 @@ namespace
     }
 }
 
-extern "C" int engine_test_run(const char *installDir, const char *workDir, int jitless,
-                               engine_test_log log, void *user)
+// Returns the number of failed steps
+static int run(const char *installDir, const char *workDir, bool jitless)
 {
-    g_log = log;
-    g_user = user;
-    g_failed = 0;
     // Absolute: the links and the font index keep these paths
     const fs::path install = fs::absolute(installDir);
     const fs::path work = fs::absolute(workDir);
@@ -336,14 +304,17 @@ extern "C" int engine_test_run(const char *installDir, const char *workDir, int 
         fs::remove_all(runtime);
         fs::remove_all(paths.results);
         fs::create_directories(paths.results);
-        linkTree(install / "runtime", runtime);
+        runtime_folder::prepare(install / "runtime", runtime, ENGINE_TEST_VERSION);
         line("  links: %.0f ms", msSince(start));
 
         step("make the font index");
         start = Clock::now();
-        makeFontIndex(runtime);
+        const bool indexed = runtime_folder::indexFonts(runtime);
         line("  fonts: %.0f ms", msSince(start));
-        check(fs::exists(runtime / "fonts" / "AllFonts.js"), "font index");
+        check(indexed, "font index");
+        start = Clock::now();
+        runtime_folder::indexFonts(runtime);
+        line("  the same fonts again: %.0f ms", msSince(start));
 
         step("start the engine");
         if (jitless)
@@ -370,4 +341,11 @@ extern "C" int engine_test_run(const char *installDir, const char *workDir, int 
     step("finished");
     line("Result: %s (%d failed)", g_failed == 0 ? "everything works" : "NOT everything works", g_failed);
     return g_failed;
+}
+
+int main(int argc, char *argv[])
+{
+    if (argc < 3)
+        return 2;
+    return run(argv[1], argv[2], argc > 3 && std::strcmp(argv[3], "--jitless") == 0) == 0 ? 0 : 1;
 }

@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Frank Paul Silye
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Render the FjordOffice app icon.
+"""Draws the app icon: Euro-Office's, on a round plate.
 
-One geometry description produces both the scalable SVG (icons/harbour-fjordoffice.svg,
-the drawing to edit from) and the launcher PNGs in every size Sailfish OS needs, plus the
-logo in the app. Only Pillow is required, so it runs without Inkscape or librsvg.
-
-Usage: python3 tools/render-icon.py   (run from the repository root)
+Euro-Office's logo is the Material Symbols icon "description" by Google (Apache License 2.0),
+white on #0082C9 in its Android app. The proportions are those of that app's round icon.
+Only Pillow is needed. Usage: python3 tools/render-icon.py
 """
 
 from pathlib import Path
@@ -15,140 +13,71 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 NAME = "harbour-fjordoffice"
-CANVAS = 1024
 SIZES = (86, 108, 128, 172)
 LOGO = 256
+CANVAS = 2048
 ROOT = Path(__file__).resolve().parent.parent
 
-SKY_TOP = (18, 58, 107)
-SKY_BOTTOM = (96, 170, 214)
-WATER = (14, 52, 86)
-BACK_RIDGE = (45, 104, 140)
-FRONT_LEFT = (20, 66, 98)
-FRONT_RIGHT = (26, 78, 112)
-SHINE = (150, 205, 235)
-PAPER = (255, 255, 255)
-FOLD = (190, 212, 230)
-TEXT = (96, 150, 190)
+BLUE = "#0082C9"
+WHITE = "#FFFFFF"
 
-CENTER = CANVAS / 2
-RADIUS = 480
-HORIZON = 640
+# The symbol as Google draws it, on a field of 960 x 960 with y from -960 to 0
+SYMBOL = (
+    "M320,-240h320v-80H320v80Zm0,-160h320v-80H320v80ZM240,-80q-33,0 -56.5,-23.5T160,-160v-640"
+    "q0,-33 23.5,-56.5T240,-880h320l240,240v480q0,33 -23.5,56.5T720,-80H240Zm280,-520v-200H240"
+    "v640h480v-440H520Z"
+)
+FIELD = 960
+PLATE = 1200  # the plate's diameter: 108 units of the Android icon show 72, and the symbol takes 57.6
 
-BACK = [(32, 640), (250, 420), (360, 500), (512, 380), (660, 470), (780, 400), (992, 640)]
-LEFT = [(32, 640), (32, 470), (180, 330), (330, 520), (430, 640)]
-RIGHT = [(594, 640), (720, 500), (860, 300), (992, 470), (992, 640)]
-SHINE_LINES = [(380, 700, 644, 700), (430, 760, 594, 760), (470, 820, 554, 820)]
-# A sheet of paper with a folded corner, standing in the fjord like a sail
-SHEET = [(350, 170), (590, 170), (690, 270), (690, 650), (350, 650)]
-CORNER = [(590, 170), (590, 270), (690, 270)]
-TEXT_LINES = [(410, 350, 630, 350), (410, 430, 630, 430), (410, 510, 630, 510), (410, 590, 540, 590)]
-
-
-def hexcol(rgb):
-    return "#%02x%02x%02x" % rgb
-
-
-def points(poly):
-    return " ".join("%d,%d" % p for p in poly)
+# The same shape for Pillow: the sheet, its inside and the two lines of text
+SHEET = (160, -880, 800, -80)
+RADIUS = 80
+CUT = [(560, -880), (800, -880), (800, -640)]
+INSIDE = [(240, -800), (520, -800), (520, -600), (720, -600), (720, -160), (240, -160)]
+LINES = [(320, -480, 640, -400), (320, -320, 640, -240)]
 
 
 def svg():
-    shine = "".join(
-        '<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="18" '
-        'stroke-linecap="round"/>' % (*line, hexcol(SHINE))
-        for line in SHINE_LINES
-    )
-    text = "".join(
-        '<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="26" '
-        'stroke-linecap="round"/>' % (*line, hexcol(TEXT))
-        for line in TEXT_LINES
-    )
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {CANVAS} {CANVAS}">
-<!-- FjordOffice app icon. Copyright (c) 2026 Frank Paul Silye. SPDX-License-Identifier: AGPL-3.0-only -->
-<defs>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="{hexcol(SKY_TOP)}"/><stop offset="0.62" stop-color="{hexcol(SKY_BOTTOM)}"/>
-</linearGradient>
-<clipPath id="disc"><circle cx="{CENTER:g}" cy="{CENTER:g}" r="{RADIUS}"/></clipPath>
-</defs>
-<g clip-path="url(#disc)">
-<rect width="{CANVAS}" height="{HORIZON}" fill="url(#sky)"/>
-<rect y="{HORIZON}" width="{CANVAS}" height="{CANVAS - HORIZON}" fill="{hexcol(WATER)}"/>
-<polygon points="{points(BACK)}" fill="{hexcol(BACK_RIDGE)}"/>
-<polygon points="{points(LEFT)}" fill="{hexcol(FRONT_LEFT)}"/>
-<polygon points="{points(RIGHT)}" fill="{hexcol(FRONT_RIGHT)}"/>
-{shine}
-</g>
-<polygon points="{points(SHEET)}" fill="{hexcol(PAPER)}"/>
-<polygon points="{points(CORNER)}" fill="{hexcol(FOLD)}"/>
-{text}
+    margin = (PLATE - FIELD) / 2
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {PLATE} {PLATE}">
+<!-- Material Symbols "description" by Google, Apache License 2.0; on a blue plate as Euro-Office has it -->
+<circle cx="{PLATE / 2:g}" cy="{PLATE / 2:g}" r="{PLATE / 2:g}" fill="{BLUE}"/>
+<path transform="translate({margin:g} {margin + FIELD:g})" fill="{WHITE}" d="{SYMBOL}"/>
 </svg>
 """
 
 
-def gradient():
-    img = Image.new("RGB", (CANVAS, CANVAS), WATER)
-    draw = ImageDraw.Draw(img)
-    for y in range(HORIZON):
-        t = y / HORIZON
-        draw.line(
-            [(0, y), (CANVAS, y)],
-            fill=tuple(int(a + (b - a) * t) for a, b in zip(SKY_TOP, SKY_BOTTOM)),
-        )
-    return img
-
-
-def scene():
-    img = gradient()
-    draw = ImageDraw.Draw(img)
-    draw.polygon(BACK, fill=BACK_RIDGE)
-    draw.polygon(LEFT, fill=FRONT_LEFT)
-    draw.polygon(RIGHT, fill=FRONT_RIGHT)
-    for x0, y0, x1, y1 in SHINE_LINES:
-        draw.line([(x0, y0), (x1, y1)], fill=SHINE, width=18)
-    return img
-
-
-def disc_mask():
-    mask = Image.new("L", (CANVAS, CANVAS), 0)
-    ImageDraw.Draw(mask).ellipse(
-        (CENTER - RADIUS, CENTER - RADIUS, CENTER + RADIUS, CENTER + RADIUS), fill=255
-    )
-    return mask
-
-
-def round_line(draw, line, fill, width):
-    x0, y0, x1, y1 = line
-    draw.line([(x0, y0), (x1, y1)], fill=fill, width=width)
-    for x, y in ((x0, y0), (x1, y1)):
-        draw.ellipse((x - width / 2, y - width / 2, x + width / 2, y + width / 2), fill=fill)
-
-
-def sheet(img):
-    draw = ImageDraw.Draw(img)
-    draw.polygon(SHEET, fill=PAPER + (255,))
-    draw.polygon(CORNER, fill=FOLD + (255,))
-    for line in TEXT_LINES:
-        round_line(draw, line, TEXT + (255,), 26)
-
-
 def raster():
-    out = Image.new("RGBA", (CANVAS, CANVAS), (0, 0, 0, 0))
-    out.paste(scene(), (0, 0), disc_mask())
-    sheet(out)
-    return out
+    scale = CANVAS / PLATE
+    margin = (PLATE - FIELD) / 2
+
+    def place(points):
+        return [((x + margin) * scale, (y + FIELD + margin) * scale) for x, y in points]
+
+    def box(x0, y0, x1, y1):
+        (left, top), (right, bottom) = place([(x0, y0), (x1, y1)])
+        return left, top, right - 1, bottom - 1
+
+    image = Image.new("RGBA", (CANVAS, CANVAS), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    draw.ellipse((0, 0, CANVAS - 1, CANVAS - 1), fill=BLUE)
+    draw.rounded_rectangle(box(*SHEET), radius=RADIUS * scale, fill=WHITE)
+    draw.polygon(place(CUT), fill=BLUE)
+    draw.polygon(place(INSIDE), fill=BLUE)
+    for line in LINES:
+        draw.rectangle(box(*line), fill=WHITE)
+    return image
 
 
 def main():
     (ROOT / "icons" / f"{NAME}.svg").write_text(svg())
-    big = raster()
-    big.resize((LOGO, LOGO), Image.LANCZOS).save(ROOT / "qml" / "images" / "logo.png")
+    icon = raster()
+    icon.resize((LOGO, LOGO), Image.LANCZOS).save(ROOT / "qml" / "images" / "logo.png")
     for size in SIZES:
         target = ROOT / "icons" / f"{size}x{size}" / f"{NAME}.png"
         target.parent.mkdir(parents=True, exist_ok=True)
-        big.resize((size, size), Image.LANCZOS).save(target)
-    print("icons written")
+        icon.resize((size, size), Image.LANCZOS).save(target)
 
 
 if __name__ == "__main__":
