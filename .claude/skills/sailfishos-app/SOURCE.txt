@@ -1,0 +1,1 @@
+Source: https://github.com/ilpianista/sailfishos-skills (commit fa0c294, MIT, Andrea Scarpino)

@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Frank Paul Silye
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Collects what the engine test needs beside the app: lib/, runtime/, samples/, licenses/.
+# Usage: tools/make-payload.sh <engine build dir> <core package dir> <sdkjs dir> <target dir>
+
+set -euo pipefail
+build=$(realpath "$1") core=$(realpath "$2") sdkjs=$(realpath "$3")
+mkdir -p "$4"
+out=$(realpath "$4")
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+mkdir -p "$out"/{lib,samples,licenses} "$out"/runtime/{bundled-fonts,empty}
+
+# Our two libraries, and every library they load that the system (or Harbour) doesn't give us
+cp "$build/libenginetest.so" "$build/editors-engine/libeoengine.so" "$out/lib/"
+LD_LIBRARY_PATH="$core/bin" ldd "$out/lib/libenginetest.so" "$out/lib/libeoengine.so" |
+    awk '$2 == "=>" { print $1, $3 }' | sort -u | while read -r name path; do
+        case "$path" in
+            "$core"/*) cp -L "$path" "$out/lib/$name" ;;
+            *libatomic*) cp -L "$path" "$out/lib/$name" ;;
+            not) echo "missing: $name" >&2; exit 1 ;;
+        esac
+    done
+strip --strip-unneeded "$out"/lib/*
+patchelf --set-rpath '$ORIGIN' "$out"/lib/lib{enginetest,eoengine}.so
+
+# Nothing newer than the phone's libraries (glibc 2.41 and GCC 13 in the 5.1 SDK)
+newest() { objdump -T "$out"/lib/* | grep -oE "$1_[0-9.]+" | sort -Vu | tail -1 | cut -d_ -f2; }
+for limit in "GLIBC 2.41" "GLIBCXX 3.4.32"; do
+    set -- $limit
+    version=$(newest "$1")
+    echo "newest $1: $version (at most $2)"
+    [ "$(printf '%s\n' "$version" "$2" | sort -V | tail -1)" = "$2" ] || exit 1
+done
+
+cp -r "$sdkjs" "$out/runtime/sdkjs"
+for font in caladea crosextra liberation openoffice opensans ASC.ttf; do
+    cp -r "upstream/core-fonts/$font" "$out/runtime/bundled-fonts/"
+done
+cp upstream/document-templates/new/en-US/new.docx "$out/runtime/empty/"
+# sdkjs before 10 December 2026 also needs xregexp
+{
+    echo '<Settings>'
+    echo '<file>./sdkjs/common/Native/native.js</file>'
+    [ ! -e "$out/runtime/sdkjs/vendor/xregexp-all-min.js" ] || echo '<file>./sdkjs/vendor/xregexp-all-min.js</file>'
+    echo '<allfonts>./fonts/AllFonts.js</allfonts>'
+    echo '<sdkjs>./sdkjs</sdkjs>'
+    echo '</Settings>'
+} > "$out/runtime/DoctRenderer.config"
+
+cp upstream/document-templates/sample/sample.{docx,xlsx,pptx,pdf} "$out/samples/"
+python3 engine-test/make-long-docx.py "$out/samples/long.docx"
+
+cp LICENSE NOTICE versions.env "$out/licenses/"
+cp upstream/core/LICENSE "$out/licenses/core.txt"
+cp upstream/core/3DPARTY.md "$out/licenses/core-third-party.md"
+cp upstream/core/MODIFICATIONS.txt "$out/licenses/core-modifications.txt"
+cp upstream/document-templates/LICENSE "$out/licenses/document-templates.txt"
+cp upstream/editors-engine/third_party/hunspell/COPYING.MPL "$out/licenses/hunspell.txt"
+chmod -R u=rwX,go=rX "$out"
+du -sh "$out"/*

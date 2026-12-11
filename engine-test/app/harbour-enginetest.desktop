@@ -1,0 +1,14 @@
+# Copyright (c) 2026 Frank Paul Silye
+# SPDX-License-Identifier: AGPL-3.0-only
+
+[Desktop Entry]
+Type=Application
+X-Nemo-Application-Type=silica-qt5
+Icon=harbour-enginetest
+Exec=harbour-enginetest
+Name=Engine test
+
+[X-Sailjail]
+Permissions=Documents
+OrganizationName=io.github.fsilye
+ApplicationName=harbour-enginetest

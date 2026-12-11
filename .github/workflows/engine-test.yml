@@ -1,0 +1,137 @@
+# Copyright (c) 2026 Frank Paul Silye
+# SPDX-License-Identifier: AGPL-3.0-only
+
+# Stages 1 and 2: builds the engine, runs the engine test on Linux (arm64 is the same code as on
+# the phone) and packs it as an app for the phone. The RPM is in the run's artifacts.
+name: Engine test
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '**.md']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sdkjs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Find an earlier build of the same sources
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: build/sdkjs.tar
+          key: sdkjs-${{ hashFiles('versions.env', 'tools/fetch-upstream.sh') }}
+
+      - name: Build sdkjs for the engine
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          tools/fetch-upstream.sh sdkjs
+          rm -rf upstream/sdkjs/.git upstream/sdkjs-forms/.git
+          docker buildx build --file upstream/sdkjs/.docker/sdkjs.bake.Dockerfile \
+            --target sdkjs-native --output type=local,dest=build/sdkjs upstream
+          tar -C build -cf build/sdkjs.tar sdkjs
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdkjs
+          path: build/sdkjs.tar
+          retention-days: 7
+
+  engine:
+    needs: sdkjs
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+          - { arch: amd64, runner: ubuntu-24.04 }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: sdkjs
+          path: build
+
+      - name: Install the build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends g++ cmake ninja-build libboost-dev patchelf
+
+      - name: Fetch the sources and core's package
+        run: |
+          tar -C build -xf build/sdkjs.tar
+          tools/fetch-upstream.sh engine
+          python3 tools/fetch-core.py ${{ matrix.arch }} build/core
+
+      - name: Build the engine and the test
+        run: |
+          cmake -S engine-test -B build/engine -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DEDITORS_ENGINE_DIR="$PWD/upstream/editors-engine" \
+            -DCORE_SOURCE_DIR="$PWD/upstream/core" -DCORE_LIBS_DIR="$PWD/build/core/bin" \
+            -DENGINE_TEST_VERSION="${GITHUB_SHA::7}"
+          cmake --build build/engine
+
+      - name: Collect the app's files
+        run: |
+          tools/make-payload.sh build/engine build/core build/sdkjs build/payload
+          tar -C build -cf build/payload.tar payload
+
+      # From the collected files, as on the phone
+      - name: Run the test with and without JIT
+        run: |
+          patchelf --set-rpath "$PWD/build/payload/lib" build/engine/engine-test
+          build/engine/engine-test build/payload build/results-jit
+          build/engine/engine-test build/payload build/results-no-jit --jitless
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-${{ matrix.arch }}
+          path: |
+            build/results-*/*.log
+            build/results-*/results/
+          retention-days: 30
+
+      - uses: actions/upload-artifact@v4
+        if: matrix.arch == 'arm64'
+        with:
+          name: payload
+          path: build/payload.tar
+          retention-days: 7
+
+  app:
+    needs: engine
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: payload
+          path: build
+
+      - name: Build the RPM for the phone
+        run: |
+          source versions.env
+          cp -r engine-test/app build/app
+          tar -C build/app -xf build/payload.tar
+          chmod -R a+rwX build/app
+          docker run --rm --privileged -v "$PWD/build/app:/source" \
+            "coderus/sailfishos-platform-sdk:$SAILFISH_SDK" /bin/bash -exc "
+              cp -r /source ~/app && cd ~/app
+              mb2 -t SailfishOS-$SAILFISH_SDK-aarch64 build
+              mkdir -p /source/RPMS && cp RPMS/*.rpm /source/RPMS/"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engine-test-rpm
+          path: build/app/RPMS/*.rpm
+          retention-days: 30

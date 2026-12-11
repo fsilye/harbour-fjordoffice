@@ -1,0 +1,37 @@
+A port of the Euro-Office mobile editors to Sailfish OS
+Copyright (c) 2026 Frank Paul Silye
+
+This program is free software under the GNU Affero General Public License,
+version 3 (see LICENSE), without any warranty.
+
+It is a modified version of, and based on, the original ONLYOFFICE software
+developed by Ascensio System SIA (https://www.onlyoffice.com), as modified by
+the Euro-Office contributors (https://github.com/Euro-Office) since 2026 and
+by this project since December 2026. It is not made, approved or supported by
+Ascensio System SIA or by the Euro-Office project. ONLYOFFICE is a trademark
+of Ascensio System SIA.
+
+Included, at the commits listed in versions.env:
+
+  core             https://github.com/Euro-Office/core
+                   Copyright (C) Ascensio System SIA and the Euro-Office
+                   contributors. AGPL-3.0 with additional terms (core.txt);
+                   third-party parts in core-third-party.md
+  sdkjs            https://github.com/Euro-Office/sdkjs
+  sdkjs-forms      https://github.com/Euro-Office/sdkjs-forms
+                   Copyright (C) Ascensio System SIA and the Euro-Office
+                   contributors. AGPL-3.0 with the same additional terms
+                   (core.txt); third-party parts in runtime/sdkjs/3DPARTY.md
+  editors-engine   https://github.com/Euro-Office/editors-engine
+                   Copyright (C) 2026 Euro-Office contributors. AGPL-3.0.
+                   Modified here: patches/editors-engine-x2t-in-process.patch
+                   (December 2026)
+  hunspell         https://github.com/hunspell/hunspell
+                   MPL 1.1, GPL 2.0 or LGPL 2.1
+  core-fonts       https://github.com/Euro-Office/core-fonts
+                   The licence of each font is beside it
+  document-templates  https://github.com/Euro-Office/document-templates
+                   Apache-2.0 (the sample documents)
+
+The complete source code is this repository together with the repositories
+above at those commits; tools/fetch-upstream.sh downloads them.

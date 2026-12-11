@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Frank Paul Silye
+# SPDX-License-Identifier: AGPL-3.0-only
+
+*~
+.DS_Store
+*.user
+*.user.*
+*.autosave
+__pycache__/
+RPMS/
+/build/
+/upstream/
+/engine-test/app/payload/
