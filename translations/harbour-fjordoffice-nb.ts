@@ -262,6 +262,10 @@
         <translation>Eksempeldokumenter</translation>
     </message>
     <message>
+        <source>Libraries in V8</source>
+        <translation>Biblioteker i V8</translation>
+    </message>
+    <message>
         <source>App icon: Material Symbols by Google</source>
         <translation>Appikon: Material Symbols fra Google</translation>
     </message>

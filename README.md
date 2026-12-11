@@ -6,7 +6,7 @@ Office documents on Sailfish OS, for 64-bit phones (aarch64). FjordOffice is a p
 
 ## Install
 
-Every build on GitHub makes an RPM: open the newest run under **Actions**, download the artifact `rpm`, unpack it on the phone and tap the RPM. Versions with a tag are also under **Releases**. Installing apps from outside the store must be allowed in **Settings > Untrusted software**.
+Every build on GitHub makes an RPM: open the newest run under **Actions**, download the artifact `rpm`, unpack it on the phone and tap the RPM. Versions with a tag are also under **Releases**. The source code of exactly that version is beside it, as the artifact `source` or the file `...-source.tar`. Installing apps from outside the store must be allowed in **Settings > Untrusted software**.
 
 ## Build
 
@@ -14,4 +14,4 @@ GitHub Actions does everything (`.github/workflows/build.yml`): it builds Euro-O
 
 ## Licence
 
-GNU AGPL 3.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). FjordOffice is a modified version of, and based on, ONLYOFFICE, originally developed by Ascensio System SIA, as modified by the Euro-Office contributors. It is not made, approved or supported by either. ONLYOFFICE is a trademark of Ascensio System SIA.
+GNU AGPL 3.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). The complete source code, with the libraries inside the engine, is what `tools/make-source-archive.sh` collects; every build and release has it. Whoever passes the app on has to offer it too. FjordOffice is a modified version of, and based on, ONLYOFFICE, originally developed by Ascensio System SIA, as modified by the Euro-Office contributors. It is not made, approved or supported by either. ONLYOFFICE is a trademark of Ascensio System SIA.

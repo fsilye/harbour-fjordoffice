@@ -10,6 +10,7 @@ build=$(realpath "$1") core=$(realpath "$2") sdkjs=$(realpath "$3")
 mkdir -p "$4"
 out=$(realpath "$4")
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
+source versions.env
 
 mkdir -p "$out"/{lib,samples,licenses} "$out"/runtime/{bundled-fonts,empty}
 
@@ -24,6 +25,12 @@ LD_LIBRARY_PATH="$core/bin" ldd "$out/lib/libfjordengine.so" "$out/lib/libeoengi
         esac
     done
 strip --strip-unneeded "$out"/lib/*
+# The source archive has the source of the phone's libatomic
+found=$(dpkg-query -W -f '${Version}' libatomic1)
+[ "$(uname -m)" != aarch64 ] || [ "$found" = "$LIBATOMIC_VERSION" ] || {
+    echo "libatomic1 is $found, versions.env has $LIBATOMIC_VERSION: change its LIBATOMIC_ lines" >&2
+    exit 1
+}
 patchelf --set-rpath '$ORIGIN' "$out"/lib/lib{fjordengine,eoengine}.so
 
 # Nothing newer than the phone's libraries (glibc 2.41 and GCC 13 in the 5.1 SDK)
@@ -39,6 +46,9 @@ cp -r "$sdkjs" "$out/runtime/sdkjs"
 for font in caladea crosextra openoffice opensans ASC.ttf; do
     cp -r "upstream/core-fonts/$font" "$out/runtime/bundled-fonts/"
 done
+# ASC.ttf came without a licence, but is also in an AGPL source file of sdkjs (NOTICE): the same one?
+grep -qF "$(base64 -w0 "$out/runtime/bundled-fonts/ASC.ttf")" "$out/runtime/sdkjs/word/sdk-all.js" ||
+    { echo "ASC.ttf isn't the font in sdkjs" >&2; exit 1; }
 mkdir "$out/runtime/bundled-fonts/liberation"
 cp upstream/liberation-fonts/*/{*.ttf,LICENSE} "$out/runtime/bundled-fonts/liberation/"
 cp upstream/document-templates/new/en-US/new.docx "$out/runtime/empty/"
@@ -70,6 +80,8 @@ mv "$out/runtime/sdkjs/3DPARTY.md" "$out/licenses/sdkjs-third-party.md"
 cp upstream/core/3DPARTY.md "$out/licenses/core-third-party.md"
 cp upstream/core/MODIFICATIONS.txt "$out/licenses/core-modifications.txt"
 cp upstream/document-templates/LICENSE "$out/licenses/document-templates.txt"
+cp tools/licenses/v8-parts.txt "$out/licenses/"
+cat /usr/share/doc/libatomic1/copyright /usr/share/common-licenses/GPL-3 > "$out/licenses/libatomic.txt"
 cp upstream/editors-engine/third_party/hunspell/COPYING.MPL "$out/licenses/hunspell.txt"
 chmod -R u=rwX,go=rX "$out"
 du -sh "$out"/*

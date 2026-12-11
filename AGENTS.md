@@ -24,6 +24,7 @@
 | `tests/` | Tests of `src/` with the real engine, on Linux with Qt 5; `make-bad-files.py` makes the damaged files for `tst_badfiles` (or give it a directory in `$BAD_FILES`) |
 | `patches/` | Our changes to Euro-Office's code, as few as possible |
 | `tools/` | Fetching, packing and testing; `render-icon.py` draws the icons |
+| `tools/third-party-sources.txt` | The libraries inside core's prebuilt package and V8, for the source archive. `make-source-archive.sh` compares it with core's scripts and fails if they differ: correct it after changing `CORE`, and `tools/licenses/v8-parts.txt` after a new V8 |
 | `versions.env` | The upstream commits and checksums. Change them together |
 | `payload/` | The ready-made engine, put here by the build; not in git |
 

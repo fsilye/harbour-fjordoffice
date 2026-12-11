@@ -1,3 +1,9 @@
+* Fri Dec 11 2026 Frank Paul Silye 0.9.1-1
+- The source archive beside the app is complete: it also has the libraries
+  inside the document engine, such as DjVuLibre, libheif and V8, and the fonts.
+- The licenses of libatomic and of the parts of V8 are in the app, and the
+  notices say where each part comes from.
+
 * Fri Dec 11 2026 Frank Paul Silye 0.9-1
 - The start page has the documents opened last, the newest first. Hold one to
   remove it from the list, or clear the list in the pulley menu. The files

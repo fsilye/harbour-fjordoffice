@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Frank Paul Silye
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# The libraries inside core's prebuilt package, for tools/make-source-archive.sh: the script in
+# core's Common/3dParty that fetches each (or V8, for what its DEPS file names), the library, its
+# repository and the tag or commit. The archive isn't made if core's scripts say otherwise.
+
+apple         glm            https://github.com/g-truc/glm.git                  33b4a621a697a305bc3a7610d290677b96beb181
+apple         mdds           https://github.com/kohei-us/mdds.git               0783158939c6ce4b0b1b89e345ab983ccb0f0ad0
+apple         librevenge     https://github.com/Distrotech/librevenge.git       becd044b519ab83893ad6398e3cbb499a7f0aaf4
+apple         libodfgen      https://github.com/Distrotech/libodfgen.git        8ef8c171ebe3c5daebdce80ee422cf7bb96aa3bc
+apple         libetonyek     https://github.com/LibreOffice/libetonyek.git      cb396b4a9453a457469b62a740d8fb933c9442c3
+brotli        brotli         https://github.com/google/brotli.git               db24a98aed38a16de78cc05ca15cdd8dc2a0d92d
+cryptopp      cryptopp       https://github.com/weidai11/cryptopp.git           843d74c7c97f9e19a615b8ff3c0ca06599ca501b
+djvulibre     djvulibre      https://git.code.sf.net/p/djvu/djvulibre-git       4f2359aa9533f6f125102cec874aaf6e718585f0
+freetype      freetype       https://github.com/freetype/freetype.git           37515cf56ba3349656049edbed89ffc6f6466f2d
+harfbuzz      harfbuzz       https://github.com/harfbuzz/harfbuzz               8.5.0
+html          katana-parser  https://github.com/jasenhuang/katana-parser.git    be6df458d4540eee375c513958dcb862a391cdd1
+html          gumbo-parser   https://github.com/google/gumbo-parser.git         aa91b27b02c0c80c482e24348a457ed7c3c088e0
+hunspell      hunspell       https://github.com/hunspell/hunspell.git           v1.7.2
+hyphen        hyphen         https://github.com/hunspell/hyphen                 c281a3334362f78a1a6a85561807a63856afa1ae
+icu           icu            https://github.com/unicode-org/icu.git             release-74-2
+jbig2enc      jbig2enc       https://github.com/agl/jbig2enc.git                309b2d55c7dfdcf0ab6afccb6d88834afc0bf2c0
+leptonica     leptonica      https://github.com/DanBloomberg/leptonica.git      1.87.0
+libaom        libaom         https://aomedia.googlesource.com/aom               v3.15.3
+libde265      libde265       https://github.com/strukturag/libde265.git         v1.1.3
+libheif       libheif        https://github.com/strukturag/libheif.git          v1.23.7
+libjpeg-turbo libjpeg-turbo  https://github.com/libjpeg-turbo/libjpeg-turbo.git 3.2.1
+libpng        libpng         https://github.com/pnggroup/libpng.git             v1.6.59
+libtiff       libtiff        https://gitlab.com/libtiff/libtiff.git             v4.7.2
+libwebp       libwebp        https://github.com/webmproject/libwebp.git         v1.6.0
+libxml2       libxml2        https://gitlab.gnome.org/GNOME/libxml2.git         v2.15.4
+md            md4c           https://github.com/mity/md4c.git                   481fbfbdf72daab2912380d62bb5f2187d438408
+nlohmann_json nlohmann-json  https://github.com/nlohmann/json.git               65ee68451d8eb2b5f3a30b410476ab83deb3289b
+openjpeg      openjpeg       https://github.com/uclouvain/openjpeg.git          6c4a29b00211eb0430fa0e5e890f1ce5c80f409f
+openssl       openssl        https://github.com/openssl/openssl.git             openssl-4.0.1
+sioxx         sioxx          https://github.com/jfayot/sioxx.git                ec2b423d87b6d05f20b15baa96331f67b74c1971
+zlib-ng       zlib-ng        https://github.com/zlib-ng/zlib-ng.git             2.3.3
+zlib-ng       minizip-ng     https://github.com/zlib-ng/minizip-ng.git          4.2.2
+v8            v8             https://chromium.googlesource.com/v8/v8.git        14.6.202.34
+
+# What V8 is built from beside its own code. Its DEPS file lists more: tools, tests, and what is
+# turned off in core's build
+V8  v8-build        https://chromium.googlesource.com/chromium/src/build.git                                  483cecced32ce8b098d65eb08eb77925afa90bec
+V8  v8-buildtools   https://chromium.googlesource.com/chromium/src/buildtools.git                             6a18683f555b4ac8b05ac8395c29c84483ac9588
+V8  v8-abseil-cpp   https://chromium.googlesource.com/chromium/src/third_party/abseil-cpp.git                 6d5ac0f7d3f0af5d13b78044fc31c793aa3549f8
+V8  v8-dragonbox    https://chromium.googlesource.com/external/github.com/jk-jeon/dragonbox.git               beeeef91cf6fef89a4d4ba5e95d47ca64ccb3a44
+V8  v8-fast_float   https://chromium.googlesource.com/external/github.com/fastfloat/fast_float.git            cb1d42aaa1e14b09e1452cfdef373d051b8c02a4
+V8  v8-fp16         https://chromium.googlesource.com/external/github.com/Maratyszcza/FP16.git                3d2de1816307bac63c16a297e8c4dc501b4076df
+V8  v8-highway      https://chromium.googlesource.com/external/github.com/google/highway.git                  84379d1c73de9681b54fbe1c035a23c7bd5d272d
+V8  v8-simdutf      https://chromium.googlesource.com/chromium/src/third_party/simdutf                        93b35aec29256f705c97f675fe4623578bd7a395
+V8  v8-zlib         https://chromium.googlesource.com/chromium/src/third_party/zlib.git                       980253c1cc835c893c57b5cfc10c5b942e10bc46
+V8  v8-jinja2       https://chromium.googlesource.com/chromium/src/third_party/jinja2.git                     c3027d884967773057bf74b957e3fea87e5df4d7
+V8  v8-markupsafe   https://chromium.googlesource.com/chromium/src/third_party/markupsafe.git                 4256084ae14175d38a3ff7d739dca83ae49ccec6

@@ -18,7 +18,8 @@ Included, at the commits listed in versions.env (the files named here are in
                    Copyright (C) Ascensio System SIA and the Euro-Office
                    contributors. AGPL-3.0 with additional terms (core.txt);
                    third-party parts in core-third-party.md and
-                   core-third-party/
+                   core-third-party/, and those inside V8 in
+                   v8-parts.txt
   sdkjs            https://github.com/Euro-Office/sdkjs
   sdkjs-forms      https://github.com/Euro-Office/sdkjs-forms
                    Copyright (C) Ascensio System SIA and the Euro-Office
@@ -34,9 +35,16 @@ Included, at the commits listed in versions.env (the files named here are in
   core-fonts       https://github.com/Euro-Office/core-fonts
                    Caladea, Carlito, Open Sans and OpenSymbol: the licence of
                    each is in font-*.txt. ASC.ttf: Copyright (c) Ascensio
-                   System SIA
+                   System SIA; the repository has no licence for it, but
+                   the same font is in sdkjs, in
+                   common/Drawings/Externals.js, under AGPL-3.0 with the
+                   additional terms (core.txt)
   Liberation fonts https://github.com/liberationfonts/liberation-fonts
                    SIL Open Font License 1.1 (font-liberation.txt)
+  libatomic        https://gcc.gnu.org
+                   From GCC, as built by Ubuntu. Copyright (C) Free Software
+                   Foundation, Inc. GPL-3.0-or-later with the GCC Runtime
+                   Library Exception (libatomic.txt)
   document-templates  https://github.com/Euro-Office/document-templates
                    Apache-2.0 (the sample documents)
   app icon         https://fonts.google.com/icons
@@ -48,6 +56,9 @@ Included, at the commits listed in versions.env (the files named here are in
                    only, not in the app)
 
 The complete source code is this repository together with the repositories
-above at those commits; tools/fetch-upstream.sh downloads them, and
-tools/make-source-archive.sh collects them in one file. Every release has that
-file beside the app.
+above at those commits, and the third-party libraries that are inside core's
+prebuilt package and V8, listed in tools/third-party-sources.txt.
+tools/make-source-archive.sh collects all of it in one file. That file is
+beside the app wherever this project offers it: the artifact "source" of every
+build, and a file of every release. Its SOURCES.txt says where each part is
+from.
