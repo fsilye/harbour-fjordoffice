@@ -1,9 +1,11 @@
 // Copyright (c) 2026 Frank Paul Silye
 // SPDX-License-Identifier: AGPL-3.0-only
 
+// Tries the engine on this phone and measures it, for developers; English only. It goes away
+// once the app itself shows that the engine works.
 import QtQuick 2.6
 import Sailfish.Silica 1.0
-import EngineTest 1.0
+import FjordOffice 1.0
 
 Page {
     allowedOrientations: Orientation.All
@@ -108,17 +110,6 @@ Page {
                     sourceSize.width: width
                     source: modelData
                 }
-            }
-
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * x
-                wrapMode: Text.Wrap
-                font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.secondaryColor
-                text: "Free software under the GNU AGPL 3.0, without any warranty. A modified version based on "
-                      + "ONLYOFFICE, originally developed by Ascensio System SIA, and on Euro-Office. Not made or "
-                      + "supported by either. Licences: /usr/share/harbour-enginetest/licenses"
             }
         }
 

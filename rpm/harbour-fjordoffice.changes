@@ -1,0 +1,5 @@
+* Fri Dec 11 2026 Frank Paul Silye 0.4-1
+- First version: start page, cover, About page with the licences, in English
+  and Norwegian. It doesn't open documents yet.
+- Engine test: opens, draws, edits and saves sample documents on the phone and
+  measures the time and memory it takes.

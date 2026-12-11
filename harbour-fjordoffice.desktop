@@ -4,11 +4,13 @@
 [Desktop Entry]
 Type=Application
 X-Nemo-Application-Type=silica-qt5
-Icon=harbour-enginetest
-Exec=harbour-enginetest
-Name=Engine test
+Icon=harbour-fjordoffice
+Exec=harbour-fjordoffice
+Name=FjordOffice
+Comment=Office documents on Sailfish OS
+Comment[nb]=Kontordokumenter på Sailfish OS
 
 [X-Sailjail]
 Permissions=Documents
 OrganizationName=io.github.fsilye
-ApplicationName=harbour-enginetest
+ApplicationName=harbour-fjordoffice

@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Frank Paul Silye
 # SPDX-License-Identifier: AGPL-3.0-only
 #
-# Collects what the engine test needs beside the app: lib/, runtime/, samples/, licenses/.
+# Collects what the app needs beside its own code: lib/, runtime/, samples/, licenses/.
 # Usage: tools/make-payload.sh <engine build dir> <core package dir> <sdkjs dir> <target dir>
 
 set -euo pipefail
@@ -36,9 +36,11 @@ for limit in "GLIBC 2.41" "GLIBCXX 3.4.32"; do
 done
 
 cp -r "$sdkjs" "$out/runtime/sdkjs"
-for font in caladea crosextra liberation openoffice opensans ASC.ttf; do
+for font in caladea crosextra openoffice opensans ASC.ttf; do
     cp -r "upstream/core-fonts/$font" "$out/runtime/bundled-fonts/"
 done
+mkdir "$out/runtime/bundled-fonts/liberation"
+cp upstream/liberation-fonts/*/{*.ttf,LICENSE} "$out/runtime/bundled-fonts/liberation/"
 cp upstream/document-templates/new/en-US/new.docx "$out/runtime/empty/"
 # sdkjs before 10 December 2026 also needs xregexp
 {
@@ -53,8 +55,15 @@ cp upstream/document-templates/new/en-US/new.docx "$out/runtime/empty/"
 cp upstream/document-templates/sample/sample.{docx,xlsx,pptx,pdf} "$out/samples/"
 python3 engine-test/make-long-docx.py "$out/samples/long.docx"
 
+for font in caladea crosextra openoffice opensans; do
+    cp "upstream/core-fonts/$font/LICENSE.txt" "$out/licenses/font-$font.txt"
+done
+cp upstream/liberation-fonts/*/LICENSE "$out/licenses/font-liberation.txt"
 cp LICENSE NOTICE versions.env "$out/licenses/"
 cp upstream/core/LICENSE "$out/licenses/core.txt"
+cp -r upstream/core/LICENSES "$out/licenses/core-third-party"
+mv "$out/runtime/sdkjs/LICENSES" "$out/licenses/sdkjs-third-party"
+mv "$out/runtime/sdkjs/3DPARTY.md" "$out/licenses/sdkjs-third-party.md"
 cp upstream/core/3DPARTY.md "$out/licenses/core-third-party.md"
 cp upstream/core/MODIFICATIONS.txt "$out/licenses/core-modifications.txt"
 cp upstream/document-templates/LICENSE "$out/licenses/document-templates.txt"

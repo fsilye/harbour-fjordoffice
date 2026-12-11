@@ -10,4 +10,4 @@ __pycache__/
 RPMS/
 /build/
 /upstream/
-/engine-test/app/payload/
+/payload/

@@ -1,6 +1,6 @@
 # FjordOffice: outline of a Sailfish OS port of Euro-Office Mobile
 
-Working title; package `harbour-fjordoffice`. Researched 11 December 2026. Target: Jolla Phone (2026), aarch64 only.
+Package `harbour-fjordoffice`. Researched 11 December 2026. Target: Jolla Phone (2026), aarch64 only.
 
 ## Summary
 
@@ -36,7 +36,7 @@ Consequences:
 - **aarch64 only**, which is what we want. The SDK emulator (i486) cannot run the engine, so UI testing needs the phone.
 - `libatomic.so.1` is needed but is not on Harbour's list of allowed libraries, so we ship it with the app.
 
-Nothing has been run on a phone yet.
+The engine test passes on Linux x64 and arm64 in GitHub Actions, with and without JIT, and so do the 47 regression tests of `editors-engine` (x64). Nothing has been run on a phone yet.
 
 ## Architecture
 

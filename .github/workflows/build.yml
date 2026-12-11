@@ -1,13 +1,15 @@
 # Copyright (c) 2026 Frank Paul Silye
 # SPDX-License-Identifier: AGPL-3.0-only
 
-# Stages 1 and 2: builds the engine, runs the engine test on Linux (arm64 is the same code as on
-# the phone) and packs it as an app for the phone. The RPM is in the run's artifacts.
-name: Engine test
+# Builds the engine, tests it on Linux (arm64 is the same code as on the phone), and makes the
+# RPM for the phone and the source archive that the AGPL asks for. Both are in the run's
+# artifacts; for a tag v* they are also attached to a release.
+name: Build
 
 on:
   push:
     branches: [main]
+    tags: ['v*']
     paths-ignore: ['docs/**', '**.md']
   pull_request:
   workflow_dispatch:
@@ -26,7 +28,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build/sdkjs.tar
-          key: sdkjs-${{ hashFiles('versions.env', 'tools/fetch-upstream.sh') }}
+          key: sdkjs-${{ hashFiles('versions.env', 'tools/fetch-upstream.sh') }}-2
 
       - name: Build sdkjs for the engine
         if: steps.cache.outputs.cache-hit != 'true'
@@ -35,6 +37,7 @@ jobs:
           rm -rf upstream/sdkjs/.git upstream/sdkjs-forms/.git
           docker buildx build --file upstream/sdkjs/.docker/sdkjs.bake.Dockerfile \
             --target sdkjs-native --output type=local,dest=build/sdkjs upstream
+          cp -r upstream/sdkjs/LICENSES build/sdkjs/
           tar -C build -cf build/sdkjs.tar sdkjs
 
       - uses: actions/upload-artifact@v4
@@ -71,10 +74,10 @@ jobs:
           tools/fetch-upstream.sh engine
           python3 tools/fetch-core.py ${{ matrix.arch }} build/core
 
-      - name: Build the engine and the test
+      - name: Build the engine and its tests
         run: |
           cmake -S engine-test -B build/engine -G Ninja -DCMAKE_BUILD_TYPE=Release \
-            -DEDITORS_ENGINE_DIR="$PWD/upstream/editors-engine" \
+            -DEDITORS_ENGINE_DIR="$PWD/upstream/editors-engine" -DEO_ENGINE_TOOLS=ON \
             -DCORE_SOURCE_DIR="$PWD/upstream/core" -DCORE_LIBS_DIR="$PWD/build/core/bin" \
             -DENGINE_TEST_VERSION="${GITHUB_SHA::7}"
           cmake --build build/engine
@@ -85,11 +88,14 @@ jobs:
           tar -C build -cf build/payload.tar payload
 
       # From the collected files, as on the phone
-      - name: Run the test with and without JIT
+      - name: Run our test with and without JIT
         run: |
           patchelf --set-rpath "$PWD/build/payload/lib" build/engine/engine-test
           build/engine/engine-test build/payload build/results-jit
           build/engine/engine-test build/payload build/results-no-jit --jitless
+
+      - name: Run Euro-Office's own engine tests
+        run: tools/run-upstream-tests.sh build/engine build/core build/payload build/results-upstream
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -121,7 +127,8 @@ jobs:
       - name: Build the RPM for the phone
         run: |
           source versions.env
-          cp -r engine-test/app build/app
+          mkdir -p build/app
+          git archive HEAD | tar -C build/app -x
           tar -C build/app -xf build/payload.tar
           chmod -R a+rwX build/app
           docker run --rm --privileged -v "$PWD/build/app:/source" \
@@ -129,9 +136,61 @@ jobs:
               cp -r /source ~/app && cd ~/app
               mb2 -t SailfishOS-$SAILFISH_SDK-aarch64 build
               mkdir -p /source/RPMS && cp RPMS/*.rpm /source/RPMS/"
+          ls -l build/app/RPMS
 
       - uses: actions/upload-artifact@v4
         with:
-          name: engine-test-rpm
+          name: rpm
           path: build/app/RPMS/*.rpm
           retention-days: 30
+
+      # For information: what Jolla's store would say
+      - name: Check the RPM with the Harbour validator
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y --no-install-recommends rpm cpio file binutils-aarch64-linux-gnu
+          git clone -q https://github.com/sailfishos/sdk-harbour-rpmvalidator build/validator
+          git -C build/validator checkout -q f4f085718c419cae10a1102f9e6b9894fcc25f29
+          cd build/validator && ./rpmvalidation.sh ../app/RPMS/harbour-fjordoffice-*.aarch64.rpm
+
+  source:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Collect the source code
+        run: |
+          mkdir -p build
+          tools/make-source-archive.sh "build/harbour-fjordoffice-$(sed -n 's/^Version: *//p' rpm/harbour-fjordoffice.spec)-source.tar"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source
+          path: build/*-source.tar
+          compression-level: 0
+          retention-days: 30
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [app, source]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v5
+        with:
+          path: build
+          merge-multiple: true
+          pattern: '{rpm,source}'
+
+      # core's package too: Euro-Office may remove it, and the app can't be built without it
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/fetch-core.py arm64 build/core
+          tar -C build -czf build/core-linux-arm64.tar.gz core
+          gh release create "$GITHUB_REF_NAME" --title "FjordOffice ${GITHUB_REF_NAME#v}" --generate-notes \
+            build/*.rpm build/*-source.tar build/core-linux-arm64.tar.gz

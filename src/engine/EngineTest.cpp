@@ -17,7 +17,7 @@
 
 namespace
 {
-    const char InstallDir[] = "/usr/share/harbour-enginetest";
+    const char InstallDir[] = "/usr/share/harbour-fjordoffice";
     const uint StackSize = 16 * 1024 * 1024; // layout and JavaScript recurse deeply
 
     QString readText(const QString &path)
@@ -29,7 +29,8 @@ namespace
 
 EngineTest::EngineTest(QObject *parent)
     : QThread(parent)
-    , m_workDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
+    , m_workDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)
+                + QStringLiteral("/engine-test"))
 {
     setStackSize(StackSize);
     connect(this, &QThread::finished, this, &EngineTest::finish);
@@ -41,6 +42,7 @@ EngineTest::EngineTest(QObject *parent)
         m_log = last + QStringLiteral("\n--- engine output ---\n")
                 + readText(m_workDir + QStringLiteral("/engine-output.log")).right(4000);
         m_savedTo = saveResults();
+        QFile::remove(m_workDir + QStringLiteral("/test.log")); // told once, not at every start
     }
 }
 

@@ -1,21 +1,24 @@
 # Copyright (c) 2026 Frank Paul Silye
 # SPDX-License-Identifier: AGPL-3.0-only
 
-Name:       harbour-enginetest
+Name:       harbour-fjordoffice
 
-Summary:    Test of the Euro-Office engine on Sailfish OS
-Version:    0.0.1
+Summary:    Office documents on Sailfish OS
+Version:    0.4
 Release:    1
 License:    AGPL-3.0-only
-URL:        https://github.com/fsilye
+URL:        https://github.com/fsilye/harbour-fjordoffice
 Source0:    %{name}-%{version}.tar.bz2
 ExclusiveArch: aarch64
 Requires:   sailfishsilica-qt5
+Requires:   qt5-qtdeclarative-import-folderlistmodel
 BuildRequires:  pkgconfig(sailfishapp)
 BuildRequires:  pkgconfig(Qt5Core)
 BuildRequires:  pkgconfig(Qt5Gui)
 BuildRequires:  pkgconfig(Qt5Qml)
 BuildRequires:  pkgconfig(Qt5Quick)
+BuildRequires:  qt5-qttools-linguist
+BuildRequires:  desktop-file-utils
 BuildRequires:  cmake
 
 # The engine's libraries come ready and stripped, and are the app's own
@@ -25,18 +28,27 @@ BuildRequires:  cmake
 %define __requires_exclude_from ^%{_datadir}/.*$
 
 %description
-Opens, draws and edits sample documents with the Euro-Office engine on the
-phone and measures the time and memory it takes. For developers.
+FjordOffice is being made to view and edit text documents, spreadsheets,
+presentations and PDFs on 64-bit Sailfish OS phones. This early version
+doesn't open your documents yet; it can test the document engine.
+
+It is a modified version of, and based on, ONLYOFFICE, originally developed
+by Ascensio System SIA, and Euro-Office. It is not made or supported by
+either.
 
 %prep
 %setup -q -n %{name}-%{version}
 
 %build
-%cmake
+%cmake -DAPP_VERSION=%{version}
 %make_build
 
 %install
 %make_install
+
+desktop-file-install --delete-original \
+    --dir %{buildroot}%{_datadir}/applications \
+    %{buildroot}%{_datadir}/applications/*.desktop
 
 %files
 %defattr(-,root,root,-)

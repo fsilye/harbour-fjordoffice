@@ -1,5 +1,7 @@
 # Stages 1-6: the foundation
 
+**Status, 11 December 2026:** stages 1 and 2 are one test, built into the app as the page "Engine test", so that it runs with the app's own sandbox and libraries and needs no SSH. It passes on Linux arm64; the phone remains. Stage 3 is `.github/workflows/build.yml`. Upstream sources are pinned in `versions.env` instead of submodules, and a copy of the `core` package is kept with each release. Stage 4 is version 0.4.
+
 Goal: the Euro-Office engine running inside an installed Sailfish app on the Jolla Phone. No document is shown on screen before stage 7.
 
 Order: 1 → 2 → decision → 3 → 4 → 5 → 6. Stages 1 and 2 are a test and may be thrown away. From stage 3 everything is kept.

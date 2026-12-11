@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<!-- FjordOffice app icon. Copyright (c) 2026 Frank Paul Silye. SPDX-License-Identifier: AGPL-3.0-only -->
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#123a6b"/><stop offset="0.62" stop-color="#60aad6"/>
+</linearGradient>
+<clipPath id="disc"><circle cx="512" cy="512" r="480"/></clipPath>
+</defs>
+<g clip-path="url(#disc)">
+<rect width="1024" height="640" fill="url(#sky)"/>
+<rect y="640" width="1024" height="384" fill="#0e3456"/>
+<polygon points="32,640 250,420 360,500 512,380 660,470 780,400 992,640" fill="#2d688c"/>
+<polygon points="32,640 32,470 180,330 330,520 430,640" fill="#144262"/>
+<polygon points="594,640 720,500 860,300 992,470 992,640" fill="#1a4e70"/>
+<line x1="380" y1="700" x2="644" y2="700" stroke="#96cdeb" stroke-width="18" stroke-linecap="round"/><line x1="430" y1="760" x2="594" y2="760" stroke="#96cdeb" stroke-width="18" stroke-linecap="round"/><line x1="470" y1="820" x2="554" y2="820" stroke="#96cdeb" stroke-width="18" stroke-linecap="round"/>
+</g>
+<polygon points="350,170 590,170 690,270 690,650 350,650" fill="#ffffff"/>
+<polygon points="590,170 590,270 690,270" fill="#bed4e6"/>
+<line x1="410" y1="350" x2="630" y2="350" stroke="#6096be" stroke-width="26" stroke-linecap="round"/><line x1="410" y1="430" x2="630" y2="430" stroke="#6096be" stroke-width="26" stroke-linecap="round"/><line x1="410" y1="510" x2="630" y2="510" stroke="#6096be" stroke-width="26" stroke-linecap="round"/><line x1="410" y1="590" x2="540" y2="590" stroke="#6096be" stroke-width="26" stroke-linecap="round"/>
+</svg>

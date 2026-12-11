@@ -1,0 +1,5 @@
+# Copyright (c) 2026 Frank Paul Silye
+# SPDX-License-Identifier: AGPL-3.0-only
+
+singleton FontScale 1.0 FontScale.qml
+ParagraphLabel 1.0 ParagraphLabel.qml

@@ -32,11 +32,15 @@ case "${1:-}" in
     engine)
         # core: the headers the engine needs; its libraries come prebuilt (fetch-core.py)
         fetch core "$CORE" /DesktopEditor/ /X2tConverter/ /Common/*.h /Common/*.cpp /Common/3dParty/misc/ \
-            /OOXML/ /OfficeUtils/ /UnicodeConverter/ /DocxRenderer/ /PdfFile/ /XpsFile/ /DjVuFile/ /LICENSE /3DPARTY.md /MODIFICATIONS.txt
+            /OOXML/ /OfficeUtils/ /UnicodeConverter/ /DocxRenderer/ /PdfFile/ /XpsFile/ /DjVuFile/ /LICENSE /LICENSES/ /3DPARTY.md /MODIFICATIONS.txt
         fetch editors-engine "$EDITORS_ENGINE"
         git -C upstream/editors-engine submodule --quiet update --init --depth 1
+        [ "$(git -C upstream/editors-engine/third_party/hunspell rev-parse HEAD)" = "$HUNSPELL" ] ||
+            { echo "HUNSPELL in versions.env is not the commit editors-engine uses" >&2; exit 1; }
         git -C upstream/editors-engine apply "$PWD/patches/editors-engine-x2t-in-process.patch"
-        fetch core-fonts "$CORE_FONTS" /ASC.ttf /caladea/ /crosextra/ /liberation/ /openoffice/ /opensans/
+        fetch core-fonts "$CORE_FONTS" /ASC.ttf /caladea/ /crosextra/ /openoffice/ /opensans/
+        # Liberation from its own project: core-fonts has the old GPL version without its licence
+        python3 tools/fetch-checked.py "$LIBERATION_URL" "$LIBERATION_SHA256" upstream/liberation-fonts
         fetch document-templates "$DOCUMENT_TEMPLATES" /LICENSE /sample/ /new/en-US/
         ;;
     *)
