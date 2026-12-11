@@ -4,8 +4,10 @@
 #include "DocumentController.h"
 
 #include <QDebug>
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QGuiApplication>
 
 #include <algorithm>
 #include <climits>
@@ -13,12 +15,37 @@
 namespace
 {
     const uint StackSize = 16 * 1024 * 1024; // layout and JavaScript recurse deeply
+    const int CopyAfterMs = 30000; // a copy of the work, at most this long after a change
+    const int QuietMs = 3000; // and not while the user types
+
+    // Those the engine writes, of text documents (editors-engine's Document::SaveWithPassword)
+    bool canWrite(const QString &suffix)
+    {
+        static const QStringList formats = {
+            QStringLiteral("docx"), QStringLiteral("docm"), QStringLiteral("dotx"), QStringLiteral("dotm"),
+            QStringLiteral("docxf"), QStringLiteral("oform"), QStringLiteral("odt"), QStringLiteral("ott"),
+            QStringLiteral("rtf"), QStringLiteral("txt"), QStringLiteral("html"), QStringLiteral("epub"), QStringLiteral("fb2")
+        };
+        return formats.contains(suffix);
+    }
+
+    // name.docx beside the file, or name (2).docx, ...
+    QString freeName(const QString &path, const QString &suffix)
+    {
+        const QFileInfo file(path);
+        const QString start = file.absolutePath() + QLatin1Char('/') + file.completeBaseName();
+        QString name = start + QLatin1Char('.') + suffix;
+        for (int number = 2; QFileInfo::exists(name); ++number)
+            name = QStringLiteral("%1 (%2).%3").arg(start).arg(number).arg(suffix);
+        return name;
+    }
 }
 
 DocumentController::DocumentController(const EnginePaths &paths, QObject *parent)
     : QObject(parent)
     , m_marker(paths.marker())
     , m_worker(new EngineWorker(paths))
+    , m_recovery(paths.data + QStringLiteral("/recovery"))
 {
     qRegisterMetaType<DocumentInfo>();
     qRegisterMetaType<OpenError>();
@@ -30,6 +57,14 @@ DocumentController::DocumentController(const EnginePaths &paths, QObject *parent
     qRegisterMetaType<TileKey>();
     qRegisterMetaType<QVector<TileKey>>();
     qRegisterMetaType<QVector<int>>();
+    qRegisterMetaType<SaveError>();
+    m_copyTimer.setSingleShot(true);
+    connect(&m_copyTimer, &QTimer::timeout, this, &DocumentController::onCopyTimer);
+    if (QGuiApplication *app = qobject_cast<QGuiApplication *>(QCoreApplication::instance()))
+        connect(app, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
+            if (state != Qt::ApplicationActive)
+                keepWork();
+        });
     QFile marker(m_marker);
     if (marker.open(QIODevice::ReadOnly)) {
         m_crashedFile = QString::fromUtf8(marker.readAll());
@@ -47,6 +82,7 @@ DocumentController::DocumentController(const EnginePaths &paths, QObject *parent
     connect(m_worker, &EngineWorker::failed, this, &DocumentController::onFailed);
     connect(m_worker, &EngineWorker::edited, this, &DocumentController::onEdited);
     connect(m_worker, &EngineWorker::copied, this, &DocumentController::onCopied);
+    connect(m_worker, &EngineWorker::saved, this, &DocumentController::onSaved);
     m_thread.setObjectName(QStringLiteral("engine"));
     m_thread.setStackSize(StackSize);
     m_thread.start();
@@ -72,19 +108,36 @@ bool DocumentController::stop(int timeoutMs)
 
 int DocumentController::open(const QString &path, const QString &password, int encoding, int delimiter)
 {
+    TextOptions text;
+    text.encoding = encoding;
+    text.delimiter = delimiter;
+    if (!text.isValid())
+        text = TextOptions();
+    return openFile(path, path, password, text);
+}
+
+int DocumentController::restore(const QString &path, const QString &password)
+{
+    const Recovery::Copy copy = m_recovery.find(path);
+    if (!copy.isValid())
+        return open(path, password);
+    const int id = openFile(copy.copy, path, password, TextOptions());
+    m_restoring = true;
+    return id;
+}
+
+// file is what the engine opens, path the document's file
+int DocumentController::openFile(const QString &file, const QString &path, const QString &password, const TextOptions &text)
+{
     reset(m_engineStarted ? Opening : Starting);
+    m_path = path;
     m_id = ++m_lastId;
     m_worker->setWanted(m_id);
     m_crashedFile.clear();
     m_fileName = QFileInfo(path).fileName();
     m_kind = Kind(DocumentInfo::kindOf(m_fileName));
     m_time.start();
-    TextOptions text;
-    text.encoding = encoding;
-    text.delimiter = delimiter;
-    if (!text.isValid())
-        text = TextOptions();
-    QMetaObject::invokeMethod(m_worker, "open", Qt::QueuedConnection, Q_ARG(int, m_id), Q_ARG(QString, path),
+    QMetaObject::invokeMethod(m_worker, "open", Qt::QueuedConnection, Q_ARG(int, m_id), Q_ARG(QString, file),
                               Q_ARG(QString, password), Q_ARG(TextOptions, text));
     emit changed();
     return m_id;
@@ -94,10 +147,28 @@ void DocumentController::close(int id)
 {
     if (id == 0 || id != m_id)
         return;
+    // What was asked is done first: saving, before leaving
+    if (!m_edits.isEmpty())
+        QMetaObject::invokeMethod(m_worker, "edit", Qt::QueuedConnection, Q_ARG(int, m_id), Q_ARG(QVector<TextEdit>, m_edits));
+    // Its work was undone, or saved
+    else if (m_state == Ready && !modified() && !m_editSent && !m_saving && !m_restoring && m_recovery.find(m_path).isValid()) {
+        m_recovery.forget(m_path);
+        emit recoveryChanged();
+    }
     reset(Closed);
     m_worker->setWanted(0);
     QMetaObject::invokeMethod(m_worker, "close", Qt::QueuedConnection);
     emit changed();
+}
+
+void DocumentController::leave(int id)
+{
+    if (id != 0 && id == m_id && canEdit() && (modified() || m_changed)) {
+        m_changed = true;
+        keepWork();
+        save();
+    }
+    close(id);
 }
 
 void DocumentController::reset(State state)
@@ -122,6 +193,14 @@ void DocumentController::reset(State state)
     m_longestDrawingTime = 0;
     m_edits.clear();
     m_editSent = false;
+    m_restoring = false;
+    m_restoreMarked = false;
+    m_changed = false;
+    m_copyTimer.stop();
+    if (m_saving) {
+        m_saving = false; // the answer comes, but not for this one
+        emit savingChanged();
+    }
     const bool hadSelection = m_selection != TextSelection();
     m_selection = TextSelection();
     if (hadSelection)
@@ -215,7 +294,8 @@ void DocumentController::paste(const QString &text)
 
 void DocumentController::type(const TextEdit &edit)
 {
-    if (m_editing && (edit.action == TextEdit::Type || edit.action == TextEdit::Key))
+    if (m_editing && (edit.action == TextEdit::Type || edit.action == TextEdit::Key || edit.action == TextEdit::Undo
+                      || edit.action == TextEdit::Redo))
         ask(edit);
 }
 
@@ -228,10 +308,125 @@ void DocumentController::pressKey(int key, bool shift)
     type(edit);
 }
 
+void DocumentController::undo()
+{
+    TextEdit edit;
+    edit.action = TextEdit::Undo;
+    type(edit);
+}
+
+void DocumentController::redo()
+{
+    TextEdit edit;
+    edit.action = TextEdit::Redo;
+    type(edit);
+}
+
+void DocumentController::save()
+{
+    if (!canEdit() || m_saving)
+        return;
+    TextEdit edit;
+    edit.action = TextEdit::Save;
+    edit.internal = QFileInfo(m_path).suffix().toLower();
+    edit.text = m_path;
+    if (!canWrite(edit.internal)) {
+        edit.internal = QStringLiteral("docx");
+        edit.text = freeName(m_path, edit.internal);
+    }
+    m_savingFrom = m_path;
+    m_saving = true;
+    emit savingChanged();
+    ask(edit);
+}
+
+void DocumentController::keepWork()
+{
+    if (!m_changed || !canEdit())
+        return;
+    m_changed = false;
+    m_copyTimer.stop();
+    m_copyingFor = m_path;
+    TextEdit edit;
+    edit.action = TextEdit::Save;
+    edit.text = m_recovery.copyFor(m_path);
+    edit.internal = Recovery::format();
+    edit.on = true;
+    ask(edit);
+}
+
+void DocumentController::onCopyTimer()
+{
+    const qint64 quiet = m_lastChange.isValid() ? m_lastChange.elapsed() : QuietMs;
+    if (quiet < QuietMs)
+        m_copyTimer.start(int(QuietMs - quiet));
+    else
+        keepWork();
+}
+
+QDateTime DocumentController::recoveryTime(const QString &path) const
+{
+    return m_recovery.find(path).time;
+}
+
+void DocumentController::discardRecovery(const QString &path)
+{
+    m_recovery.forget(path);
+    emit recoveryChanged();
+}
+
+QStringList DocumentController::recoveredFiles() const
+{
+    QStringList paths;
+    for (const Recovery::Copy &copy : m_recovery.all())
+        paths.append(copy.path);
+    return paths;
+}
+
+void DocumentController::onSaved(int id, const QString &path, SaveError error, bool copy)
+{
+    if (copy) {
+        if (error == SaveError::None && m_recovery.remember(m_copyingFor))
+            emit recoveryChanged();
+        return;
+    }
+    const bool current = id == m_id;
+    if (current && m_saving) {
+        m_saving = false;
+        emit savingChanged();
+    }
+    const bool other = path != m_savingFrom;
+    if (error == SaveError::None) {
+        m_recovery.forget(m_savingFrom);
+        m_recovery.forget(path);
+        emit recoveryChanged();
+        if (current) {
+            m_changed = false;
+            m_copyTimer.stop();
+            if (other) {
+                m_path = path;
+                m_fileName = QFileInfo(path).fileName();
+                emit changed();
+            }
+        }
+    } else if (current) {
+        // Kept, at least
+        m_changed = true;
+        keepWork();
+    }
+    emit saved(int(error), QFileInfo(path).fileName(), other);
+}
+
 void DocumentController::ask(const TextEdit &edit)
 {
     if (!canEdit())
         return;
+    if (edit.changes() && m_editing) {
+        m_changed = true;
+        m_lastChange.start();
+        if (!m_copyTimer.isActive())
+            m_copyTimer.start(CopyAfterMs);
+    }
     if (!m_edits.isEmpty() && ((edit.replaceable() && m_edits.last().action == edit.action)
                                || (edit.composesOnly() && m_edits.last().composesOnly())))
         m_edits.last() = edit;
@@ -257,6 +452,8 @@ void DocumentController::onEdited(int id, const TextSelection &selection, bool a
         return;
     if (answer)
         m_editSent = false;
+    if (selection.modified && m_restoreMarked)
+        m_restoring = false;
     if (selection != m_selection) {
         m_selection = selection;
         emit selectionChanged();
@@ -396,12 +593,27 @@ void DocumentController::onOpened(int id, const DocumentInfo &info)
     m_state = Ready;
     m_openingTime = int(m_time.elapsed());
     setInfo(info);
+    markRestored();
+}
+
+// What was restored counts as changed, until it is saved. Once it is laid out: the engine counts a
+// document it has just opened as unchanged then
+void DocumentController::markRestored()
+{
+    if (!m_restoring || m_restoreMarked || m_state != Ready || m_info.layoutPending)
+        return;
+    m_restoreMarked = true;
+    TextEdit edit;
+    edit.action = TextEdit::Modified;
+    ask(edit);
 }
 
 void DocumentController::onChanged(int id, const DocumentInfo &info)
 {
-    if (id == m_id)
-        setInfo(info);
+    if (id != m_id)
+        return;
+    setInfo(info);
+    markRestored();
 }
 
 void DocumentController::onSheetShown(int id, const DocumentInfo &info)

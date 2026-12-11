@@ -7,10 +7,12 @@
 #pragma once
 
 #include "EngineWorker.h"
+#include "core/Recovery.h"
 
 #include <QElapsedTimer>
 #include <QObject>
 #include <QThread>
+#include <QTimer>
 #include <QVariant>
 
 class DocumentController : public QObject
@@ -39,6 +41,11 @@ class DocumentController : public QObject
     Q_PROPERTY(bool hasSelection READ hasSelection NOTIFY selectionChanged)
     Q_PROPERTY(bool hasCursor READ hasCursor NOTIFY selectionChanged)
     Q_PROPERTY(bool modified READ modified NOTIFY selectionChanged)
+    Q_PROPERTY(bool canUndo READ canUndo NOTIFY selectionChanged)
+    Q_PROPERTY(bool canRedo READ canRedo NOTIFY selectionChanged)
+    Q_PROPERTY(QString filePath READ filePath NOTIFY changed)
+    Q_PROPERTY(bool saving READ saving NOTIFY savingChanged)
+    Q_PROPERTY(QStringList recoveredFiles READ recoveredFiles NOTIFY recoveryChanged)
 
 public:
     enum State {
@@ -75,10 +82,20 @@ public:
     };
     Q_ENUM(Kind)
 
+    enum SaveResult {
+        Saved = int(SaveError::None),
+        SaveFailed = int(SaveError::Failed),
+        SaveNoSpace = int(SaveError::NoSpace),
+        SaveNoAccess = int(SaveError::NoAccess)
+    };
+    Q_ENUM(SaveResult)
+
     explicit DocumentController(const EnginePaths &paths, QObject *parent = nullptr);
     ~DocumentController() override;
 
     State state() const { return m_state; }
+    // The file that is open, or being opened; the one it is saved to
+    QString filePath() const { return m_path; }
     Error error() const { return m_error; }
     Kind kind() const { return m_kind; }
     QString fileName() const { return m_fileName; }
@@ -117,6 +134,9 @@ public:
     // Closes that document, nothing if another is open by now. One that is being opened is
     // cancelled: its conversion stops at once, what comes after that runs on and is dropped
     Q_INVOKABLE void close(int id);
+    // Closes it, saving the changes first. A copy of them is kept until they are saved: if saving
+    // doesn't work, they are offered the next time
+    Q_INVOKABLE void leave(int id);
 
     // The tiles to draw next for one view, the most urgent first. Replaces what that view asked for
     // before and isn't drawn yet; each comes with tileDrawn(). Views with a lower priority number
@@ -135,8 +155,11 @@ public:
     const TextSelection &selection() const { return m_selection; }
     bool hasSelection() const { return !m_selection.isEmpty(); }
     bool hasCursor() const { return m_selection.cursor.isValid(); }
-    // Since it was opened
+    // Since it was opened or saved
     bool modified() const { return m_selection.modified; }
+    bool canUndo() const { return m_editing && m_selection.canUndo; }
+    bool canRedo() const { return m_editing && m_selection.canRedo; }
+    bool saving() const { return m_saving; }
 
     // Places as DocumentView.placeAt(). A finger held down and moved selects words, a handle
     // characters; selectionChanged() follows each, and they don't wait for each other: only the
@@ -151,10 +174,27 @@ public:
     Q_INVOKABLE void cut();
     // The text from the clipboard; if it was copied here, the formatting and pictures come with it
     Q_INVOKABLE void paste(const QString &text);
-    // From the keyboard, while editing: TextEdit::Type or Key
+    // From the keyboard, while editing: TextEdit::Type, Key, Undo or Redo
     void type(const TextEdit &edit);
     // TextEdit::KeyCode
     Q_INVOKABLE void pressKey(int key, bool shift = false);
+    Q_INVOKABLE void undo();
+    Q_INVOKABLE void redo();
+
+    // Into the file, after what was asked before; saved() follows. A file the engine can't write
+    // (.doc) gets a .docx beside it instead, which is the document's file from then on
+    Q_INVOKABLE void save();
+    // Unsaved work is kept: a copy, written a while after a change and when the app goes to the
+    // background. It goes when the document is saved, or closed unchanged
+    // When there is a copy of that document's unsaved work; invalid if there is none
+    Q_INVOKABLE QDateTime recoveryTime(const QString &path) const;
+    Q_INVOKABLE void discardRecovery(const QString &path);
+    // Opens the copy of the unsaved work in place of the file, as changed
+    Q_INVOKABLE int restore(const QString &path, const QString &password = QString());
+    // The documents with unsaved work, the newest first
+    QStringList recoveredFiles() const;
+    // Now, if there are changes since the last copy
+    Q_INVOKABLE void keepWork();
 
     // Stops the engine's thread. Returns false if it is still busy after timeoutMs: the
     // engine can't be interrupted after the conversion. The process must then end with _exit().
@@ -173,6 +213,10 @@ signals:
     void editingChanged();
     void selectionChanged();
     void copied(const QString &text);
+    void savingChanged();
+    // result: SaveResult. fileName: the file's, another one if it couldn't be written as it was
+    void saved(int result, const QString &fileName, bool otherFile);
+    void recoveryChanged();
 
 private slots:
     void onOpening(int id);
@@ -185,6 +229,8 @@ private slots:
     void onFailed(int id, OpenError error, const QString &details);
     void onEdited(int id, const TextSelection &selection, bool answer);
     void onCopied(int id, const QString &text, const QString &internal);
+    void onSaved(int id, const QString &path, SaveError error, bool copy);
+    void onCopyTimer();
     void sendRequests();
 
 private:
@@ -192,8 +238,10 @@ private:
     void setInfo(const DocumentInfo &info);
     void askForSheet();
     void sendSoon();
+    int openFile(const QString &file, const QString &path, const QString &password, const TextOptions &text);
     void ask(const TextEdit &edit);
     void sendEdit();
+    void markRestored();
 
     struct Request
     {
@@ -230,4 +278,14 @@ private:
     bool m_editSent = false; // and not answered yet
     QString m_copiedText;
     QString m_copiedInternal;
+    QString m_path;
+    Recovery m_recovery;
+    bool m_restoring = false; // until the engine counts it as changed
+    bool m_restoreMarked = false; // asked for that
+    bool m_saving = false;
+    QString m_savingFrom; // the file before saving: another one, perhaps
+    QString m_copyingFor; // the document whose copy is being written
+    bool m_changed = false; // since the last copy of the work
+    QElapsedTimer m_lastChange;
+    QTimer m_copyTimer;
 };

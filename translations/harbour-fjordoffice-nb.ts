@@ -69,6 +69,14 @@
 <context>
     <name>EditBar</name>
     <message>
+        <source>Undo</source>
+        <translation>Angre</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>Gjør om</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Klipp ut</translation>
     </message>
@@ -138,6 +146,29 @@
     </message>
 </context>
 <context>
+    <name>harbour-fjordoffice</name>
+    <message>
+        <source>Saved as %1</source>
+        <translation>Lagret som %1</translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation>Lagret</translation>
+    </message>
+    <message>
+        <source>Not saved: not enough space on the phone. The changes are kept.</source>
+        <translation>Ikke lagret: ikke nok plass på telefonen. Endringene er tatt vare på.</translation>
+    </message>
+    <message>
+        <source>Not saved: no access to the folder. The changes are kept.</source>
+        <translation>Ikke lagret: ingen tilgang til mappen. Endringene er tatt vare på.</translation>
+    </message>
+    <message>
+        <source>Not saved. The changes are kept.</source>
+        <translation>Ikke lagret. Endringene er tatt vare på.</translation>
+    </message>
+</context>
+<context>
     <name>AboutPage</name>
     <message>
         <source>About</source>
@@ -148,8 +179,8 @@
         <translation>Versjon %1</translation>
     </message>
     <message>
-        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents and can write in text documents, but can't save yet.</source>
-        <translation>Tekstdokumenter, regneark, presentasjoner og PDF-, XPS- og DjVu-filer på Sailfish OS. Denne tidlige versjonen viser dokumenter og kan skrive i tekstdokumenter, men kan ikke lagre ennå.</translation>
+        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, and can edit and save text documents.</source>
+        <translation>Tekstdokumenter, regneark, presentasjoner og PDF-, XPS- og DjVu-filer på Sailfish OS. Denne tidlige versjonen viser dokumenter, og kan redigere og lagre tekstdokumenter.</translation>
     </message>
     <message>
         <source>Based on ONLYOFFICE</source>
@@ -305,6 +336,10 @@
         <translation>Rediger</translation>
     </message>
     <message>
+        <source>Save</source>
+        <translation>Lagre</translation>
+    </message>
+    <message>
         <source>Encoding</source>
         <translation>Tegnkoding</translation>
     </message>
@@ -317,8 +352,28 @@
         <translation>Gå til side</translation>
     </message>
     <message>
-        <source>Changes can't be saved yet</source>
-        <translation>Endringer kan ikke lagres ennå</translation>
+        <source>Saving</source>
+        <translation>Lagrer</translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation>Ulagrede endringer</translation>
+    </message>
+    <message>
+        <source>Changes to this document from %1 weren't saved. FjordOffice kept them.</source>
+        <translation>Endringer i dette dokumentet fra %1 ble ikke lagret. FjordOffice tok vare på dem.</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Gjenopprett</translation>
+    </message>
+    <message>
+        <source>Discard</source>
+        <translation>Forkast</translation>
+    </message>
+    <message>
+        <source>Changes discarded</source>
+        <translation>Endringene er forkastet</translation>
     </message>
     <message>
         <source>Starting</source>
@@ -499,6 +554,10 @@
     <message>
         <source>Recent documents</source>
         <translation>Nylige dokumenter</translation>
+    </message>
+    <message>
+        <source>Unsaved changes were kept: %1. Open the document to get them back.</source>
+        <translation>Ulagrede endringer er tatt vare på: %1. Åpne dokumentet for å få dem tilbake.</translation>
     </message>
     <message>
         <source>FjordOffice stopped unexpectedly the last time, while opening %1. The file may be damaged.</source>

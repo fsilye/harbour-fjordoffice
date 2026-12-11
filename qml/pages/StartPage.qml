@@ -81,6 +81,12 @@ Page {
             }
 
             ParagraphLabel {
+                visible: openDocument.recoveredFiles.length > 0
+                text: qsTr("Unsaved changes were kept: %1. Open the document to get them back.")
+                      .arg(openDocument.recoveredFiles.map(function(path) { return path.split("/").pop() }).join(", "))
+            }
+
+            ParagraphLabel {
                 visible: openDocument.crashedFile.length > 0
                 text: qsTr("FjordOffice stopped unexpectedly the last time, while opening %1. The file may be damaged.")
                       .arg(openDocument.crashedFile.split("/").pop())

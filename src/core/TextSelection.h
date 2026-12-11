@@ -36,7 +36,9 @@ struct TextSelection
     Line start;
     Line end;
     Line cursor; // without a selection, and only while editing
-    bool modified = false; // since the document was opened
+    bool modified = false; // since the document was opened or saved
+    bool canUndo = false;
+    bool canRedo = false;
     // With the cursor: the text of its paragraph before and after it, some of it; for the keyboard.
     // Without the text being composed
     QString before;
@@ -66,7 +68,7 @@ inline bool operator==(const TextSelection::Area &a, const TextSelection::Area &
 inline bool operator==(const TextSelection &a, const TextSelection &b)
 {
     return a.areas == b.areas && a.start == b.start && a.end == b.end && a.cursor == b.cursor && a.modified == b.modified
-            && a.before == b.before && a.after == b.after;
+            && a.canUndo == b.canUndo && a.canRedo == b.canRedo && a.before == b.before && a.after == b.after;
 }
 
 inline bool operator!=(const TextSelection &a, const TextSelection &b) { return !(a == b); }
@@ -86,7 +88,11 @@ struct TextEdit
         Cut,
         Paste,
         Type, // from the keyboard, as a QInputMethodEvent: replace, then text, then compose
-        Key // a key, as the web's key codes
+        Key, // a key, as the web's key codes
+        Undo,
+        Redo,
+        Save, // to text (a file), in the format internal; on: a copy, the document stays modified
+        Modified // counts as changed: what was restored
     };
 
     enum KeyCode {
@@ -120,6 +126,8 @@ struct TextEdit
     int key = 0; // KeyCode
     bool shift = false;
 
+    // Whether it changes the document
+    bool changes() const { return action == Type || action == Key || action == Cut || action == Paste || action == Undo || action == Redo; }
     // Whether a later one of these can take its place before it is done
     bool replaceable() const { return action == SelectWords || action == Select || action == PutCursor; }
     // A word composed, nothing else

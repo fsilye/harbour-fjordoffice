@@ -4,7 +4,7 @@
 Name:       harbour-fjordoffice
 
 Summary:    Office documents on Sailfish OS
-Version:    0.15
+Version:    0.16
 Release:    1
 License:    AGPL-3.0-only
 URL:        https://github.com/fsilye/harbour-fjordoffice
@@ -31,8 +31,7 @@ BuildRequires:  cmake
 %description
 FjordOffice is being made to view and edit text documents, spreadsheets,
 presentations and PDFs on 64-bit Sailfish OS phones. This early version
-shows them, and XPS and DjVu files, and can write in text documents, but
-can't save yet.
+shows them, and XPS and DjVu files, and can edit and save text documents.
 
 It is a modified version of, and based on, ONLYOFFICE, originally developed
 by Ascensio System SIA, and Euro-Office. It is not made or supported by

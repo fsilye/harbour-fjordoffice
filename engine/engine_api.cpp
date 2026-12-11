@@ -366,6 +366,26 @@ int fo_draw(int page, int pageWidth, int pageHeight, int x, int y, int width, in
     });
 }
 
+int fo_save(const char *path, const char *extension, const char *tempDir)
+{
+    g_error.clear();
+    if (!g_document)
+        return FO_ERROR;
+    conversion::prepare(fs::absolute(tempDir), nullptr, nullptr);
+    const int result = guarded(int(FO_ERROR), [&] {
+        fs::create_directories(tempDir);
+        return g_document->Save(wide(path), wide(extension));
+    });
+    switch (conversion::failure()) {
+    case conversion::Failure::Crashed:
+        return FO_CRASHED;
+    case conversion::Failure::OutOfMemory:
+        return FO_OUT_OF_MEMORY;
+    default:
+        return result;
+    }
+}
+
 const char *fo_execute(const char *script)
 {
     g_result = guarded(std::string(), [&] { return g_document ? g_document->Execute(wide(script)) : std::string(); });

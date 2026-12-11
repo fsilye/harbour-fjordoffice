@@ -3,6 +3,7 @@
 
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import FjordOffice 1.0
 import "pages"
 import "cover"
 
@@ -19,6 +20,26 @@ ApplicationWindow {
     initialPage: Component { StartPage {} }
     cover: Component { CoverPage {} }
     allowedOrientations: defaultAllowedOrientations
+
+    // Also when the document's page is gone: it saves as it goes
+    Connections {
+        target: openDocument
+        onSaved: {
+            switch (result) {
+            case DocumentController.Saved:
+                Notices.show(otherFile ? qsTr("Saved as %1").arg(fileName) : qsTr("Saved"), Notice.Short)
+                break
+            case DocumentController.SaveNoSpace:
+                Notices.show(qsTr("Not saved: not enough space on the phone. The changes are kept."), Notice.Long)
+                break
+            case DocumentController.SaveNoAccess:
+                Notices.show(qsTr("Not saved: no access to the folder. The changes are kept."), Notice.Long)
+                break
+            default:
+                Notices.show(qsTr("Not saved. The changes are kept."), Notice.Long)
+            }
+        }
+    }
 
     // From other apps
     Connections {

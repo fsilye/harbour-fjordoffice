@@ -1,3 +1,14 @@
+* Fri Dec 11 2026 Frank Paul Silye 0.16-1
+- Text documents can be saved: Save in the pulley menu, and when you leave the
+  document. The file is written beside the old one first, and takes its place
+  only when it is whole.
+- Files FjordOffice can't write, such as .doc, are saved as a .docx beside
+  them.
+- Undo and Redo in the bar at the bottom.
+- Unsaved work is kept while you edit and when the app goes to the background.
+  If the app was closed or stopped before saving, opening the document offers
+  the changes again.
+
 * Fri Dec 11 2026 Frank Paul Silye 0.15-1
 - Typing in text documents with the Sailfish keyboard: tap where you want to
   write while editing, and the keyboard comes. Suggestions, corrections,

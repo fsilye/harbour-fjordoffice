@@ -69,6 +69,14 @@
 <context>
     <name>EditBar</name>
     <message>
+        <source>Undo</source>
+        <translation>Undo</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>Redo</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Cut</translation>
     </message>
@@ -138,6 +146,29 @@
     </message>
 </context>
 <context>
+    <name>harbour-fjordoffice</name>
+    <message>
+        <source>Saved as %1</source>
+        <translation>Saved as %1</translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation>Saved</translation>
+    </message>
+    <message>
+        <source>Not saved: not enough space on the phone. The changes are kept.</source>
+        <translation>Not saved: not enough space on the phone. The changes are kept.</translation>
+    </message>
+    <message>
+        <source>Not saved: no access to the folder. The changes are kept.</source>
+        <translation>Not saved: no access to the folder. The changes are kept.</translation>
+    </message>
+    <message>
+        <source>Not saved. The changes are kept.</source>
+        <translation>Not saved. The changes are kept.</translation>
+    </message>
+</context>
+<context>
     <name>AboutPage</name>
     <message>
         <source>About</source>
@@ -148,8 +179,8 @@
         <translation>Version %1</translation>
     </message>
     <message>
-        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents and can write in text documents, but can't save yet.</source>
-        <translation>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents and can write in text documents, but can't save yet.</translation>
+        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, and can edit and save text documents.</source>
+        <translation>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, and can edit and save text documents.</translation>
     </message>
     <message>
         <source>Based on ONLYOFFICE</source>
@@ -305,6 +336,10 @@
         <translation>Edit</translation>
     </message>
     <message>
+        <source>Save</source>
+        <translation>Save</translation>
+    </message>
+    <message>
         <source>Encoding</source>
         <translation>Encoding</translation>
     </message>
@@ -317,8 +352,28 @@
         <translation>Go to page</translation>
     </message>
     <message>
-        <source>Changes can't be saved yet</source>
-        <translation>Changes can't be saved yet</translation>
+        <source>Saving</source>
+        <translation>Saving</translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation>Unsaved changes</translation>
+    </message>
+    <message>
+        <source>Changes to this document from %1 weren't saved. FjordOffice kept them.</source>
+        <translation>Changes to this document from %1 weren't saved. FjordOffice kept them.</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Restore</translation>
+    </message>
+    <message>
+        <source>Discard</source>
+        <translation>Discard</translation>
+    </message>
+    <message>
+        <source>Changes discarded</source>
+        <translation>Changes discarded</translation>
     </message>
     <message>
         <source>Starting</source>
@@ -499,6 +554,10 @@
     <message>
         <source>Recent documents</source>
         <translation>Recent documents</translation>
+    </message>
+    <message>
+        <source>Unsaved changes were kept: %1. Open the document to get them back.</source>
+        <translation>Unsaved changes were kept: %1. Open the document to get them back.</translation>
     </message>
     <message>
         <source>FjordOffice stopped unexpectedly the last time, while opening %1. The file may be damaged.</source>

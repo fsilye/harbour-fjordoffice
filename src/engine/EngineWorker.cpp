@@ -11,10 +11,34 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QDebug>
+#include <QFileInfo>
 #include <QLocale>
+
+#include <fcntl.h>
+#include <stdio.h>
+#include <unistd.h>
 
 namespace
 {
+    // On the disk before it takes the place of the file: after a power cut there is one or the other
+    bool sync(const QString &path, int flags)
+    {
+        const int file = ::open(QFile::encodeName(path).constData(), flags);
+        if (file < 0)
+            return false;
+        const bool done = ::fsync(file) == 0;
+        ::close(file);
+        return done;
+    }
+
+    bool replace(const QString &from, const QString &to)
+    {
+        if (!sync(from, O_RDONLY) || ::rename(QFile::encodeName(from).constData(), QFile::encodeName(to).constData()) != 0)
+            return false;
+        sync(QFileInfo(to).absolutePath(), O_RDONLY | O_DIRECTORY);
+        return true;
+    }
+
     // As Euro-Office's Android app: closing a document waits for one slice at most
     const int SliceMs = 30;
     const int RestMs = 5; // when a slice had little to do
@@ -218,6 +242,11 @@ void EngineWorker::edit(int id, const QVector<TextEdit> &edits)
     for (const TextEdit &edit : edits) {
         if (edit.action == TextEdit::Edit)
             m_editing = edit.on;
+        if (edit.action == TextEdit::Save) {
+            m_composed.clear(); // saving finishes it
+            emit saved(m_id, edit.text, saveTo(edit.text, edit.internal, edit.on), edit.on);
+            continue;
+        }
         const QByteArray result = m_engine.execute(edit.script(m_info.pages).constData());
         // Everything else ends the word the keyboard composed, where it is
         m_composed = edit.action == TextEdit::Type ? edit.compose : QString();
@@ -236,6 +265,39 @@ void EngineWorker::edit(int id, const QVector<TextEdit> &edits)
     readSelection(state);
     emit edited(m_id, m_selection, true);
     workOn();
+}
+
+// Beside the file first, which then takes its place: a failure leaves the file as it was
+SaveError EngineWorker::saveTo(const QString &path, const QString &format, bool copy)
+{
+    const QFileInfo target(path);
+    const QString folder = target.absolutePath();
+    if (!QFileInfo(folder).isWritable() || (target.exists() && !target.isWritable()))
+        return SaveError::NoAccess;
+    const QString temporary = folder + QStringLiteral("/.") + target.fileName() + QStringLiteral(".saving");
+    QFile::remove(temporary);
+    QElapsedTimer time;
+    time.start();
+    const int result = m_engine.save(QFile::encodeName(temporary).constData(), format.toLatin1().constData(),
+                                     QFile::encodeName(m_tempDir + QStringLiteral("/saving")).constData());
+    bool done = result == FO_OK && QFileInfo(temporary).size() > 0;
+    if (done) {
+        if (target.exists())
+            QFile::setPermissions(temporary, QFile::permissions(path));
+        done = replace(temporary, path);
+    }
+    qInfo() << (copy ? "Kept a copy of the work:" : "Saved:") << time.elapsed() << "ms, result" << result << done;
+    SaveError error = SaveError::None;
+    if (!done) {
+        error = isFull(folder, m_paths.spareBytes / 10) ? SaveError::NoSpace : SaveError::Failed;
+        if (result != FO_OK)
+            qWarning() << "Can't save:" << result << m_engine.lastError();
+        QFile::remove(temporary);
+    }
+    // The engine counts it as saved when it has written the file
+    if (result == FO_OK && (copy || !done))
+        m_engine.execute("Asc.editor.SetDocumentModified(true); \"\"");
+    return error;
 }
 
 void EngineWorker::readSelection(const QByteArray &state)

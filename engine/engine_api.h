@@ -59,6 +59,12 @@ extern "C"
     // (-1: none) and how far down that one, and the address if it leads out of the file
     const char *fo_links(int page);
 
+    // Writes the document with its edits to path, in the format of extension ("docx", "odt", "rtf",
+    // "txt", ...), converted in the converter's process; tempDir is for that. An encrypted document
+    // keeps its password. Returns FO_OK, x2t's code, FO_CRASHED, FO_OUT_OF_MEMORY, or FO_ERROR for
+    // a format the engine can't write ("doc") and for PDF, XPS and DjVu files.
+    int fo_save(const char *path, const char *extension, const char *tempDir);
+
     // Runs JavaScript in the document; returns its result if that is a string, until the next call
     const char *fo_execute(const char *script);
 

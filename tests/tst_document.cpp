@@ -617,6 +617,168 @@ private slots:
         m_document->close(id);
     }
 
+    // Into the file, safely; undo and redo; the unsaved work kept, and offered again
+    void saving()
+    {
+        QSignalSpy copied(m_document.data(), &DocumentController::copied);
+        QSignalSpy saved(m_document.data(), &DocumentController::saved);
+        const auto text = [this, &copied] {
+            m_document->selectAll();
+            m_document->copy();
+            const int before = copied.size();
+            if (!QTest::qWaitFor([&] { return copied.size() > before; }, 5000))
+                return QString();
+            m_document->pressKey(TextEdit::Right);
+            QString all = copied.last().first().toString();
+            if (all.endsWith(QLatin1String("\r\n")))
+                all.chop(2);
+            return all;
+        };
+        const auto type = [this](const QString &done) {
+            TextEdit edit;
+            edit.action = TextEdit::Type;
+            edit.text = done;
+            m_document->type(edit);
+        };
+        const auto openReady = [this](const QString &path, bool restore = false) {
+            const int id = restore ? m_document->restore(path) : m_document->open(path);
+            if (!QTest::qWaitFor([&] { return m_document->state() == DocumentController::Ready; }, OpenTimeout))
+                return 0;
+            m_document->setEditing(true);
+            return QTest::qWaitFor([&] { return m_document->hasCursor(); }, 5000) ? id : 0;
+        };
+        const QString folder = m_home.filePath(QStringLiteral("saving"));
+        QVERIFY(QDir().mkpath(folder));
+        const QString path = folder + QStringLiteral("/brev.docx");
+        QVERIFY(QFile::copy(payload("runtime/empty/new.docx"), path));
+        QVERIFY(QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup));
+
+        int id = openReady(path);
+        QVERIFY(id);
+        QCOMPARE(m_document->filePath(), path);
+        QVERIFY(!m_document->canUndo() && !m_document->modified());
+        type(QStringLiteral("Hei"));
+        QTRY_VERIFY(m_document->canUndo() && m_document->modified());
+        type(QStringLiteral(" på deg"));
+        m_document->undo();
+        QTRY_VERIFY(m_document->canRedo());
+        QCOMPARE(text(), QStringLiteral("Hei"));
+        m_document->redo();
+        QTRY_COMPARE(text(), QStringLiteral("Hei på deg"));
+        // Typed, then saved at once: after what was typed
+        type(QStringLiteral("!"));
+        m_document->save();
+        QVERIFY(m_document->saving());
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(), 1, OpenTimeout);
+        QCOMPARE(saved.last().at(0).toInt(), int(DocumentController::Saved));
+        QCOMPARE(saved.last().at(1).toString(), QStringLiteral("brev.docx"));
+        QVERIFY(!saved.last().at(2).toBool());
+        QVERIFY(!m_document->saving());
+        QTRY_VERIFY(!m_document->modified());
+        QCOMPARE(QFile::permissions(path) & 0x0FFF, QFileDevice::ReadUser | QFileDevice::WriteUser | QFileDevice::ReadGroup);
+        QCOMPARE(QDir(folder).entryList(QDir::Files | QDir::Hidden), QStringList{QStringLiteral("brev.docx")});
+        m_document->close(id);
+        id = openReady(path);
+        QCOMPARE(text(), QStringLiteral("Hei på deg!"));
+
+        // A copy of the work, after a while or when the app goes away; not the file
+        QSignalSpy kept(m_document.data(), &DocumentController::recoveryChanged);
+        type(QStringLiteral(" Mer."));
+        m_document->keepWork();
+        QTRY_COMPARE_WITH_TIMEOUT(kept.size(), 1, OpenTimeout);
+        QVERIFY(m_document->recoveryTime(path).isValid());
+        QCOMPARE(m_document->recoveredFiles(), QStringList{path});
+        QTRY_VERIFY(m_document->modified()); // still
+        m_document->close(id);
+        QVERIFY(m_document->recoveryTime(path).isValid());
+        id = openReady(path);
+        QCOMPARE(text(), QStringLiteral("Hei på deg!"));
+        m_document->close(id);
+        // Restored: changed, until it is saved into the file
+        id = openReady(path, true);
+        QVERIFY(id);
+        QCOMPARE(m_document->filePath(), path);
+        QCOMPARE(m_document->fileName(), QStringLiteral("brev.docx"));
+        QTRY_VERIFY(m_document->modified());
+        QCOMPARE(text(), QStringLiteral("Hei på deg! Mer."));
+        m_document->save();
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(), 2, OpenTimeout);
+        QCOMPARE(saved.last().at(0).toInt(), int(DocumentController::Saved));
+        QVERIFY(!m_document->recoveryTime(path).isValid());
+        QVERIFY(m_document->recoveredFiles().isEmpty());
+        m_document->close(id);
+
+        // Saving as it leaves: done before the document closes
+        id = openReady(path);
+        type(QStringLiteral(" Sist."));
+        m_document->save();
+        m_document->close(id);
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(), 3, OpenTimeout);
+        QCOMPARE(saved.last().at(0).toInt(), int(DocumentController::Saved));
+        id = openReady(path);
+        QCOMPARE(text(), QStringLiteral(" Sist.Hei på deg! Mer.")); // the cursor was at the start
+        m_document->close(id);
+
+        // A format the engine can't write: a .docx beside it
+        const QString old = folder + QStringLiteral("/gammel.doc");
+        QVERIFY(QFile::copy(path, old));
+        QVERIFY(QFile::copy(path, folder + QStringLiteral("/gammel.docx")));
+        id = openReady(old);
+        QVERIFY(id);
+        type(QStringLiteral(" Ny."));
+        m_document->save();
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(), 4, OpenTimeout);
+        QCOMPARE(saved.last().at(0).toInt(), int(DocumentController::Saved));
+        QCOMPARE(saved.last().at(1).toString(), QStringLiteral("gammel (2).docx"));
+        QVERIFY(saved.last().at(2).toBool());
+        QCOMPARE(m_document->filePath(), folder + QStringLiteral("/gammel (2).docx"));
+        QCOMPARE(m_document->fileName(), QStringLiteral("gammel (2).docx"));
+        m_document->close(id);
+        QCOMPARE(QFileInfo(old).size(), QFileInfo(path).size()); // as it was
+        id = openReady(folder + QStringLiteral("/gammel (2).docx"));
+        QVERIFY(text().startsWith(QLatin1String(" Ny.")));
+        m_document->close(id);
+
+        // Plain text stays plain text
+        const QString notes = folder + QStringLiteral("/notater.txt");
+        {
+            QFile file(notes);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            file.write("Første linje\n");
+        }
+        id = openReady(notes);
+        QVERIFY(id);
+        m_document->pressKey(TextEdit::End);
+        type(QStringLiteral("æøå"));
+        m_document->save();
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(), 5, OpenTimeout);
+        QCOMPARE(saved.last().at(0).toInt(), int(DocumentController::Saved));
+        m_document->close(id);
+        QFile file(notes);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QString written = QString::fromUtf8(file.readAll());
+        QVERIFY2(written.contains(QStringLiteral("Første linje")) && written.contains(QStringLiteral("æøå")), qPrintable(written));
+        QVERIFY(!written.contains(QLatin1String("PK")));
+
+        // A folder it can't write in: the file stays, the work is kept
+        const QString locked = m_home.filePath(QStringLiteral("locked"));
+        QVERIFY(QDir().mkpath(locked));
+        const QString fixed = locked + QStringLiteral("/fast.docx");
+        QVERIFY(QFile::copy(path, fixed));
+        QVERIFY(QFile::setPermissions(locked, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
+        id = openReady(fixed);
+        type(QStringLiteral("y"));
+        m_document->save();
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(), 6, OpenTimeout);
+        QCOMPARE(saved.last().at(0).toInt(), int(DocumentController::SaveNoAccess));
+        QTRY_VERIFY_WITH_TIMEOUT(m_document->recoveryTime(fixed).isValid(), OpenTimeout);
+        QVERIFY(m_document->modified());
+        m_document->close(id);
+        QVERIFY(QFile::setPermissions(locked, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
+        m_document->discardRecovery(fixed);
+        QVERIFY(m_document->recoveredFiles().isEmpty());
+    }
+
     void memoryDoesNotGrow()
     {
         long afterFive = 0;

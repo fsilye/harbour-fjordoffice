@@ -24,6 +24,7 @@ add_library(app STATIC
     ${APP}/src/core/PageLinks.cpp
     ${APP}/src/core/RecentFiles.cpp ${APP}/src/core/RecentFiles.h
     ${APP}/src/core/SheetLayout.cpp
+    ${APP}/src/core/Recovery.cpp
     ${APP}/src/core/TextSelection.cpp
     ${APP}/src/engine/Converter.cpp
     ${APP}/src/engine/DocumentController.cpp ${APP}/src/engine/DocumentController.h

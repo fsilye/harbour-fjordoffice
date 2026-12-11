@@ -66,8 +66,20 @@ Page {
             sheets.item.save()
     }
 
+    // Unsaved work from before, kept: asked about before the document opens
+    property bool asking
+    property bool restoring
+
     function open(password) {
-        documentId = openDocument.open(path, password, encoding, delimiter)
+        documentId = restoring ? openDocument.restore(path, password) : openDocument.open(path, password, encoding, delimiter)
+    }
+
+    function answer(restore) {
+        asking = false
+        restoring = restore
+        if (!restore)
+            openDocument.discardRecovery(path)
+        open("")
     }
 
     function chooseTextOptions() {
@@ -99,8 +111,13 @@ Page {
                     : slides.item ? slides.item.canGoBack
                                   : !zoom.zooming && (!zoom.zoomed || atLeftEdge) && !selection.dragging
 
-    Component.onCompleted: open("")
-    Component.onDestruction: openDocument.close(documentId)
+    Component.onCompleted: {
+        asking = listed && !isNaN(openDocument.recoveryTime(path).getTime())
+        if (!asking)
+            open("")
+    }
+    // Leaving saves; if that doesn't work, the work is kept
+    Component.onDestruction: openDocument.leave(documentId)
     onStatusChanged: if (status === PageStatus.Deactivating) savePlace()
     onReadyChanged: {
         if (ready)
@@ -143,6 +160,14 @@ Page {
             Clipboard.text = text
             Notices.show(qsTr("Copied"), Notice.Short)
         }
+        // A .docx beside a file the engine can't write
+        onSaved: {
+            if (result !== DocumentController.Saved || !otherFile || openDocument.filePath === page.path)
+                return
+            page.path = openDocument.filePath
+            if (page.listed)
+                recentFiles.add(page.path)
+        }
     }
 
     // The app may be closed from there
@@ -176,6 +201,15 @@ Page {
                 visible: openDocument.canEdit
                 text: openDocument.editing ? qsTr("Stop editing") : qsTr("Edit")
                 onClicked: openDocument.editing = !openDocument.editing
+            }
+            MenuItem {
+                visible: openDocument.canEdit && openDocument.modified
+                enabled: !openDocument.saving
+                text: qsTr("Save")
+                onClicked: {
+                    selection.finishWord()
+                    openDocument.save()
+                }
             }
             MenuItem {
                 visible: openDocument.encoding >= 0
@@ -226,8 +260,9 @@ Page {
             PageHeader {
                 x: flickable.contentX
                 width: flickable.width
-                title: openDocument.fileName
-                description: openDocument.editing || openDocument.modified ? qsTr("Changes can't be saved yet") : ""
+                title: page.asking ? page.path.split("/").pop() : openDocument.fileName
+                description: openDocument.saving ? qsTr("Saving")
+                             : openDocument.modified ? qsTr("Unsaved changes") : ""
             }
 
             PasswordRequest {
@@ -237,6 +272,28 @@ Page {
                 visible: page.needsPassword
                 wrong: openDocument.error === DocumentController.WrongPassword
                 onEntered: page.open(password)
+            }
+
+            Column {
+                width: flickable.width
+                visible: page.asking
+                spacing: Theme.paddingLarge
+
+                ParagraphLabel {
+                    text: qsTr("Changes to this document from %1 weren't saved. FjordOffice kept them.")
+                          .arg(page.asking ? Format.formatDate(openDocument.recoveryTime(page.path), Formatter.TimepointRelative) : "")
+                }
+
+                ButtonLayout {
+                    Button {
+                        text: qsTr("Restore")
+                        onClicked: page.answer(true)
+                    }
+                    Button {
+                        text: qsTr("Discard")
+                        onClicked: Remorse.popupAction(page, qsTr("Changes discarded"), function() { page.answer(false) })
+                    }
+                }
             }
 
             DocumentView {
@@ -339,7 +396,19 @@ Page {
         shown: page.pages && (openDocument.editing || openDocument.hasSelection)
         editing: openDocument.editing
         hasSelection: openDocument.hasSelection
+        canUndo: openDocument.canUndo
+        canRedo: openDocument.canRedo
         canPaste: Clipboard.hasText && (openDocument.hasCursor || openDocument.hasSelection)
+        onUndo: {
+            selection.finishWord()
+            selection.reveal()
+            openDocument.undo()
+        }
+        onRedo: {
+            selection.finishWord()
+            selection.reveal()
+            openDocument.redo()
+        }
         onCut: {
             selection.finishWord()
             openDocument.cut()

@@ -28,7 +28,7 @@ bool EngineLibrary::load(const QString &installDir, QString *error)
             && resolve(library, "fo_finished_pages", &finishedPages) && resolve(library, "fo_contents", &contents)
             && resolve(library, "fo_links", &links) && resolve(library, "fo_execute", &execute)
             && resolve(library, "fo_last_error", &lastError)
-            && resolve(library, "fo_convert", &convert);
+            && resolve(library, "fo_convert", &convert) && resolve(library, "fo_save", &save);
     if (!ok)
         *error = QString::fromLocal8Bit(dlerror());
     return ok;

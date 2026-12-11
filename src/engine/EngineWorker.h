@@ -20,6 +20,14 @@
 
 #include <atomic>
 
+// Why a document wasn't saved
+enum class SaveError {
+    None,
+    Failed, // the engine or the converter
+    NoSpace,
+    NoAccess // to the folder
+};
+
 struct EnginePaths
 {
     QString install; // has lib/ and runtime/
@@ -59,7 +67,7 @@ public slots:
     // linkFound() follows, if there is one. point and reach: as PageLinks::at()
     void findLink(int id, int page, const QPointF &point, double reach);
     // Text documents only, one after the other; edited() follows once, and copied() before it for
-    // each that copied something
+    // each that copied something, saved() for each TextEdit::Save
     void edit(int id, const QVector<TextEdit> &edits);
 
 signals:
@@ -77,6 +85,8 @@ signals:
     void edited(int id, const TextSelection &selection, bool answer);
     // text for other apps, internal for this one: it keeps more
     void copied(int id, const QString &text, const QString &internal);
+    // To path; copy: of unsaved work, the document is still modified
+    void saved(int id, const QString &path, SaveError error, bool copy);
     // details are for the log. Not sent for a request that isn't wanted any more
     void failed(int id, OpenError error, const QString &details);
 
@@ -95,6 +105,7 @@ private:
     void layOut();
     void workOn();
     void setMarker(const QString &path);
+    SaveError saveTo(const QString &path, const QString &format, bool copy);
 
     const EnginePaths m_paths;
     EngineLibrary m_engine;
@@ -115,3 +126,5 @@ private:
 
     QTimer m_workTimer;
 };
+
+Q_DECLARE_METATYPE(SaveError)

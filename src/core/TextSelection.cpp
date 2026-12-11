@@ -65,6 +65,9 @@ void TextSelection::read(const QByteArray &state, const QByteArray &bounds, cons
     *this = TextSelection();
     const QJsonObject engine = QJsonDocument::fromJson(state).object();
     modified = engine.value(QStringLiteral("modified")).toBool();
+    const QJsonObject edges = QJsonDocument::fromJson(bounds).object();
+    canUndo = edges.value(QStringLiteral("canUndo")).toBool();
+    canRedo = edges.value(QStringLiteral("canRedo")).toBool();
     for (const QJsonValue &value : engine.value(QStringLiteral("selection")).toArray()) {
         const QJsonObject one = value.toObject();
         const int page = one.value(QStringLiteral("page")).toInt(-1);
@@ -102,7 +105,6 @@ void TextSelection::read(const QByteArray &state, const QByteArray &bounds, cons
         }
         areas.append(Area{page, QRectF(part(left, top, size), part(right, bottom, size))});
     }
-    const QJsonObject edges = QJsonDocument::fromJson(bounds).object();
     if (!areas.isEmpty()) {
         start = lineOf(edges.value(QStringLiteral("start")).toObject(), info);
         end = lineOf(edges.value(QStringLiteral("end")).toObject(), info);
@@ -126,7 +128,8 @@ void TextSelection::leaveOut(const QString &composed)
 const char *TextSelection::boundsScript()
 {
     return "(function () { try {"
-           " var logic = Asc.editor.WordControl.m_oLogicDocument, result = {};"
+           " var logic = Asc.editor.WordControl.m_oLogicDocument;"
+           " var result = { canUndo: Asc.editor.asc_getCanUndo(), canRedo: Asc.editor.asc_getCanRedo() };"
            " var bounds = logic.GetSelectionBounds();"
            " var matrix = Asc.editor.WordControl.m_oDrawingDocument.SelectionMatrix;"
            " function point(x, y) { return matrix ? [matrix.TransformPointX(x, y), matrix.TransformPointY(x, y)] : [x, y]; }"
@@ -195,7 +198,10 @@ QByteArray TextEdit::script(const QVector<QSizeF> &pages) const
     switch (action) {
     case Edit:
         // Viewing: a press can't change anything, a content control's box for one
-        script = QStringLiteral("Asc.editor.asc_setRestriction(Asc.c_oAscRestrictionType.%1); clear();")
+        // The engine counts the document as unchanged after that
+        script = QStringLiteral("var changed = Asc.editor.isDocumentModified();"
+                                " Asc.editor.asc_setRestriction(Asc.c_oAscRestrictionType.%1); clear();"
+                                " if (changed) Asc.editor.SetDocumentModified(true);")
                 .arg(on ? QStringLiteral("None") : QStringLiteral("View"));
         break;
     case Clear:
@@ -229,6 +235,17 @@ QByteArray TextEdit::script(const QVector<QSizeF> &pages) const
         break;
     case Key:
         script = QStringLiteral("eoEngine.keyDown(%1, %2, false);").arg(key).arg(QLatin1String(shift ? "true" : "false"));
+        break;
+    case Undo:
+        script = QStringLiteral("eoEngine.finishComposingText(); eoEngine.undo();");
+        break;
+    case Redo:
+        script = QStringLiteral("eoEngine.finishComposingText(); eoEngine.redo();");
+        break;
+    case Save: // the worker does it
+        return QByteArray();
+    case Modified:
+        script = QStringLiteral("Asc.editor.SetDocumentModified(true);");
         break;
     }
     // Without a selection the engine's cursor stays where it was; at the start of the page, if there was none
