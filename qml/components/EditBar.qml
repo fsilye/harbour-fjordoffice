@@ -3,13 +3,16 @@
 
 /*!
     EditBar - undo, redo, cut, copy, paste and select all, at the bottom of the page. Viewing, only
-    copy and select all.
+    copy and select all. While editing, above them the format at the cursor: bold, italic,
+    underline and strikeout to turn on and off, and the font and its size, which open the rest.
 
     Properties:
         shown (bool) - it comes up from below; shownHeight (real) - how much of it is up
         editing, hasSelection, canPaste, canUndo, canRedo (bool)
+        format (var) - DocumentController.format
 
-    Signals: undo(), redo(), cut(), copy(), paste(), selectAll()
+    Signals: undo(), redo(), cut(), copy(), paste(), selectAll(); bold(bool on), italic(bool on),
+    underline(bool on), strikeout(bool on), formatWanted()
 */
 import QtQuick 2.6
 import Sailfish.Silica 1.0
@@ -23,6 +26,8 @@ Item {
     property bool canPaste
     property bool canUndo
     property bool canRedo
+    property var format: ({})
+    readonly property bool formatShown: editing && !!format.known
     readonly property real shownHeight: Math.max(0, parent.height - y)
 
     signal undo()
@@ -31,9 +36,14 @@ Item {
     signal copy()
     signal paste()
     signal selectAll()
+    signal bold(bool on)
+    signal italic(bool on)
+    signal underline(bool on)
+    signal strikeout(bool on)
+    signal formatWanted()
 
     width: parent.width
-    height: Theme.itemSizeSmall
+    height: Theme.itemSizeSmall * (formatShown ? 2 : 1)
     y: parent.height - (shown ? height : 0)
     visible: y < parent.height
 
@@ -49,11 +59,85 @@ Item {
     }
 
     Row {
+        id: styles
+
+        width: parent.width
+        height: Theme.itemSizeSmall
+        visible: bar.formatShown
+
+        Repeater {
+            // The letters are those of the language's word processors; strikeout is the same in all
+            model: [
+                { name: "bold", text: qsTr("B") },
+                { name: "italic", text: qsTr("I") },
+                { name: "underline", text: qsTr("U") },
+                { name: "strikeout", text: "abc" }
+            ]
+
+            BackgroundItem {
+                readonly property bool on: !!bar.format[modelData.name]
+
+                width: Theme.itemSizeSmall
+                height: styles.height
+                highlighted: down || on
+                onClicked: bar[modelData.name](!on)
+
+                Label {
+                    anchors.centerIn: parent
+                    font.pixelSize: Theme.fontSizeLarge
+                    font.family: Theme.fontFamilyHeading
+                    font.bold: modelData.name === "bold"
+                    font.italic: modelData.name === "italic"
+                    font.underline: modelData.name === "underline"
+                    font.strikeout: modelData.name === "strikeout"
+                    color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
+                    text: modelData.text
+                }
+            }
+        }
+
+        BackgroundItem {
+            width: styles.width - 4 * Theme.itemSizeSmall
+            height: styles.height
+            onClicked: bar.formatWanted()
+
+            Label {
+                id: fontName
+
+                anchors {
+                    left: parent.left
+                    leftMargin: Theme.paddingMedium
+                    right: fontSize.left
+                    rightMargin: Theme.paddingMedium
+                    verticalCenter: parent.verticalCenter
+                }
+                truncationMode: TruncationMode.Fade
+                color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
+                text: bar.format.font || qsTr("Several fonts")
+            }
+
+            Label {
+                id: fontSize
+
+                anchors {
+                    right: parent.right
+                    rightMargin: Theme.horizontalPageMargin
+                    verticalCenter: parent.verticalCenter
+                }
+                color: parent.highlighted ? Theme.highlightColor : Theme.secondaryColor
+                text: bar.format.size > 0 ? Number(bar.format.size).toLocaleString(Qt.locale(), "f", bar.format.size % 1 ? 1 : 0) : ""
+            }
+        }
+    }
+
+    Row {
         id: buttons
 
         readonly property int count: bar.editing ? 6 : 2
 
-        anchors.fill: parent
+        width: parent.width
+        height: Theme.itemSizeSmall
+        anchors.bottom: parent.bottom
 
         Repeater {
             model: [

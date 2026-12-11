@@ -166,6 +166,52 @@ private slots:
                        "{\"before\": \"Hei\"}", twoPages(), false);
         QVERIFY(selection.before.isEmpty());
     }
+
+    void format()
+    {
+        const QByteArray state = "{\"interface\": {\"Bold\": true, \"Italic\": false, \"Underline\": true},"
+                                 " \"format\": {\"FontName\": \"Liberation Serif\", \"FontSize\": 10.5, \"Strikeout\": true,"
+                                 " \"VertAlign\": 2, \"Color\": \"C00000\", \"Highlight\": \"\"}}";
+        TextSelection selection;
+        selection.read(state, "{}", twoPages(), true);
+        const TextFormat &format = selection.format;
+        QVERIFY(format.known);
+        QVERIFY(format.bold && !format.italic && format.underline && format.strikeout);
+        QCOMPARE(format.baseline, int(TextFormat::Superscript));
+        QCOMPARE(format.font, QStringLiteral("Liberation Serif"));
+        QCOMPARE(format.size, 10.5);
+        QCOMPARE(format.color, QStringLiteral("C00000"));
+        QCOMPARE(format.highlight, QString());
+        // Only while editing, and only when the engine says
+        selection.read(state, "{}", twoPages(), false);
+        QVERIFY(!selection.format.known);
+        selection.read("{\"interface\": {\"Bold\": true}}", "{}", twoPages(), true);
+        QVERIFY(!selection.format.known && !selection.format.bold);
+
+        TextEdit edit;
+        edit.action = TextEdit::Format;
+        QVERIFY(edit.changes());
+        const auto script = [&edit](int property, bool on, double value, const QString &text) {
+            edit.property = property;
+            edit.on = on;
+            edit.value = value;
+            edit.text = text;
+            return QString::fromUtf8(edit.script(twoPages().pages));
+        };
+        QVERIFY(script(TextEdit::Bold, true, 0, QString()).contains(QLatin1String("eoEngine.finishComposingText(); eoEngine.setBold(true);")));
+        QVERIFY(script(TextEdit::Size, false, 10.4, QString()).contains(QLatin1String("eoEngine.setFontSize(10.5);")));
+        QVERIFY(script(TextEdit::Baseline, false, 7, QString()).contains(QLatin1String("eoEngine.setBaseline(2);")));
+        QVERIFY(script(TextEdit::Font, false, 0, QStringLiteral(" Ein \"skrift\" ")).contains(QLatin1String("eoEngine.setFontName(\"Ein \\\"skrift\\\"\");")));
+        QVERIFY(script(TextEdit::Color, false, 0, QStringLiteral("c00000")).contains(QLatin1String("eoEngine.setTextColor(\"C00000\");")));
+        QVERIFY(script(TextEdit::Highlight, false, 0, QString()).contains(QLatin1String("eoEngine.setHighlight(\"\");")));
+        QVERIFY(script(TextEdit::ClearFormat, false, 0, QString()).contains(QLatin1String("eoEngine.clearFormatting();")));
+        // Nothing for nonsense
+        for (const QString &bad : {QStringLiteral("red"), QStringLiteral("C00000\"); x(\""), QStringLiteral("C0000")})
+            QVERIFY(!script(TextEdit::Color, false, 0, bad).contains(QLatin1String("setTextColor")));
+        QVERIFY(!script(TextEdit::Size, false, 0, QString()).contains(QLatin1String("setFontSize")));
+        QVERIFY(!script(TextEdit::Size, false, 301, QString()).contains(QLatin1String("setFontSize")));
+        QVERIFY(!script(TextEdit::Font, false, 0, QStringLiteral("  ")).contains(QLatin1String("setFontName")));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestTextSelection)

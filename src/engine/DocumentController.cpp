@@ -83,6 +83,7 @@ DocumentController::DocumentController(const EnginePaths &paths, QObject *parent
     connect(m_worker, &EngineWorker::failed, this, &DocumentController::onFailed);
     connect(m_worker, &EngineWorker::edited, this, &DocumentController::onEdited);
     connect(m_worker, &EngineWorker::copied, this, &DocumentController::onCopied);
+    connect(m_worker, &EngineWorker::fontsRead, this, &DocumentController::onFontsRead);
     connect(m_worker, &EngineWorker::saved, this, &DocumentController::onSaved);
     m_thread.setObjectName(QStringLiteral("engine"));
     m_thread.setStackSize(StackSize);
@@ -209,6 +210,10 @@ void DocumentController::reset(State state)
     m_selection = TextSelection();
     if (hadSelection)
         emit selectionChanged();
+    if (!m_documentFonts.isEmpty()) {
+        m_documentFonts.clear();
+        emit fontsChanged();
+    }
     if (m_editing) {
         m_editing = false;
         emit editingChanged();
@@ -299,7 +304,7 @@ void DocumentController::paste(const QString &text)
 void DocumentController::type(const TextEdit &edit)
 {
     if (m_editing && (edit.action == TextEdit::Type || edit.action == TextEdit::Key || edit.action == TextEdit::Undo
-                      || edit.action == TextEdit::Redo))
+                      || edit.action == TextEdit::Redo || edit.action == TextEdit::Format))
         ask(edit);
 }
 
@@ -324,6 +329,55 @@ void DocumentController::redo()
     TextEdit edit;
     edit.action = TextEdit::Redo;
     type(edit);
+}
+
+QVariantMap DocumentController::format() const
+{
+    const TextFormat &format = m_selection.format;
+    const bool known = m_editing && format.known;
+    return QVariantMap{
+        {QStringLiteral("known"), known},
+        {QStringLiteral("bold"), known && format.bold},
+        {QStringLiteral("italic"), known && format.italic},
+        {QStringLiteral("underline"), known && format.underline},
+        {QStringLiteral("strikeout"), known && format.strikeout},
+        {QStringLiteral("baseline"), known ? format.baseline : int(Normal)},
+        {QStringLiteral("font"), known ? format.font : QString()},
+        {QStringLiteral("size"), known ? format.size : 0.0},
+        {QStringLiteral("color"), known ? format.color : QString()},
+        {QStringLiteral("highlight"), known ? format.highlight : QString()}
+    };
+}
+
+void DocumentController::changeFormat(int property, bool on, qreal number, const QString &text)
+{
+    TextEdit edit;
+    edit.action = TextEdit::Format;
+    edit.property = property;
+    edit.on = on;
+    edit.value = number;
+    edit.text = text;
+    type(edit);
+}
+
+void DocumentController::setBold(bool on) { changeFormat(TextEdit::Bold, on); }
+void DocumentController::setItalic(bool on) { changeFormat(TextEdit::Italic, on); }
+void DocumentController::setUnderline(bool on) { changeFormat(TextEdit::Underline, on); }
+void DocumentController::setStrikeout(bool on) { changeFormat(TextEdit::Strikeout, on); }
+void DocumentController::setBaseline(int baseline) { changeFormat(TextEdit::Baseline, false, baseline); }
+void DocumentController::setFont(const QString &name) { changeFormat(TextEdit::Font, false, 0, name); }
+void DocumentController::setFontSize(qreal points) { changeFormat(TextEdit::Size, false, points); }
+void DocumentController::setTextColor(const QString &color) { changeFormat(TextEdit::Color, false, 0, color); }
+void DocumentController::setHighlight(const QString &color) { changeFormat(TextEdit::Highlight, false, 0, color); }
+void DocumentController::clearFormat() { changeFormat(TextEdit::ClearFormat, false); }
+
+void DocumentController::onFontsRead(int id, const QStringList &fonts, const QStringList &documentFonts)
+{
+    if (id != m_id || (fonts == m_fonts && documentFonts == m_documentFonts))
+        return;
+    m_fonts = fonts;
+    m_documentFonts = documentFonts;
+    emit fontsChanged();
 }
 
 void DocumentController::save()

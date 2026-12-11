@@ -910,6 +910,160 @@ private slots:
         m_document->close(id);
     }
 
+    void textFormat()
+    {
+        QSignalSpy saved(m_document.data(), &DocumentController::saved);
+        const auto type = [this](const QString &done) {
+            TextEdit edit;
+            edit.action = TextEdit::Type;
+            edit.text = done;
+            m_document->type(edit);
+        };
+        const auto format = [this](const char *name) { return m_document->format().value(QLatin1String(name)); };
+        const auto openReady = [this](const QString &path) {
+            const int id = m_document->open(path);
+            if (!QTest::qWaitFor([&] { return m_document->state() == DocumentController::Ready
+                                              || m_document->state() == DocumentController::Failed; }, OpenTimeout)
+                    || m_document->state() != DocumentController::Ready)
+                return 0;
+            m_document->setEditing(true);
+            return QTest::qWaitFor([&] { return m_document->hasCursor(); }, 5000) ? id : 0;
+        };
+        // Into the first line, after that many letters
+        const auto cursorAfter = [this](int letters) {
+            m_document->pressKey(TextEdit::Up);
+            m_document->pressKey(TextEdit::Up);
+            m_document->pressKey(TextEdit::Home);
+            for (int i = 0; i < letters; ++i)
+                m_document->pressKey(TextEdit::Right);
+        };
+
+        const QString path = m_document->newDocument(m_home.filePath(QStringLiteral("files")), QStringLiteral("Format"));
+        int id = openReady(path);
+        QVERIFY(id);
+        QTRY_VERIFY(format("known").toBool());
+        QTRY_VERIFY(!m_document->fonts().isEmpty());
+        qInfo() << m_document->fonts().size() << "fonts, the document's:" << m_document->documentFonts();
+        const QString font = format("font").toString();
+        const qreal size = format("size").toReal();
+        QVERIFY(!font.isEmpty());
+        QVERIFY(size > 0);
+        QVERIFY(!format("bold").toBool());
+        QCOMPARE(format("color").toString(), QString());
+        QCOMPARE(format("highlight").toString(), QString());
+        QVERIFY(!m_document->modified());
+
+        // For what comes next at the cursor
+        m_document->setBold(true);
+        type(QStringLiteral("Fet"));
+        QTRY_VERIFY(format("bold").toBool());
+        QVERIFY(m_document->modified());
+        m_document->setBold(false);
+        m_document->setItalic(true);
+        type(QStringLiteral(" kursiv"));
+        QTRY_VERIFY(format("italic").toBool());
+        QVERIFY(!format("bold").toBool());
+        m_document->setItalic(false);
+        m_document->pressKey(TextEdit::Enter);
+        type(QStringLiteral("Andre linje"));
+        QTRY_VERIFY(!format("italic").toBool());
+
+        // The toolbar follows the cursor
+        cursorAfter(2);
+        QTRY_VERIFY(format("bold").toBool());
+        QVERIFY(!format("italic").toBool());
+        cursorAfter(7);
+        QTRY_VERIFY(format("italic").toBool());
+        QVERIFY(!format("bold").toBool());
+
+        // The selected text: the second line
+        m_document->pressKey(TextEdit::Down);
+        m_document->pressKey(TextEdit::Home);
+        m_document->pressKey(TextEdit::End, true);
+        QTRY_VERIFY(m_document->hasSelection());
+        QString other;
+        for (const QString &name : m_document->fonts()) {
+            if (name != font && name.startsWith(QLatin1String("Liberation"))) {
+                other = name;
+                break;
+            }
+        }
+        QVERIFY(!other.isEmpty());
+        m_document->setFont(other);
+        m_document->setFontSize(18);
+        m_document->setUnderline(true);
+        m_document->setStrikeout(true);
+        m_document->setTextColor(QStringLiteral("c00000"));
+        m_document->setHighlight(QStringLiteral("FFFF00"));
+        m_document->setBaseline(DocumentController::Superscript);
+        QTRY_COMPARE(format("baseline").toInt(), int(DocumentController::Superscript));
+        QCOMPARE(format("font").toString(), other);
+        QCOMPARE(format("size").toReal(), 18.0);
+        QVERIFY(format("underline").toBool());
+        QVERIFY(format("strikeout").toBool());
+        QCOMPARE(format("color").toString(), QStringLiteral("C00000"));
+        QCOMPARE(format("highlight").toString(), QStringLiteral("FFFF00"));
+        // Nonsense changes nothing
+        m_document->setFontSize(0);
+        m_document->setTextColor(QStringLiteral("red\"); x("));
+        m_document->setFont(QStringLiteral("  "));
+        m_document->setBaseline(DocumentController::Normal);
+        QTRY_COMPARE(format("baseline").toInt(), int(DocumentController::Normal));
+        QCOMPARE(format("size").toReal(), 18.0);
+        QCOMPARE(format("color").toString(), QStringLiteral("C00000"));
+        QCOMPARE(format("font").toString(), other);
+
+        // Undone, and again
+        m_document->undo();
+        QTRY_COMPARE(format("baseline").toInt(), int(DocumentController::Superscript));
+        m_document->redo();
+        QTRY_COMPARE(format("baseline").toInt(), int(DocumentController::Normal));
+
+        // All of it: more than one font and size
+        m_document->selectAll();
+        QTRY_COMPARE(format("font").toString(), QString());
+        QCOMPARE(format("size").toReal(), 0.0);
+        m_document->pressKey(TextEdit::Right);
+        QTRY_VERIFY(!m_document->hasSelection());
+
+        // Kept in the file
+        m_document->save();
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(), 1, OpenTimeout);
+        QCOMPARE(saved.last().at(0).toInt(), int(DocumentController::Saved));
+        m_document->close(id);
+        id = openReady(path);
+        QVERIFY(id);
+        QTRY_VERIFY(m_document->documentFonts().contains(other));
+        cursorAfter(2);
+        QTRY_VERIFY(format("bold").toBool());
+        m_document->pressKey(TextEdit::Down);
+        m_document->pressKey(TextEdit::End);
+        QTRY_COMPARE(format("color").toString(), QStringLiteral("C00000"));
+        QCOMPARE(format("size").toReal(), 18.0);
+        QCOMPARE(format("highlight").toString(), QStringLiteral("FFFF00"));
+        QVERIFY(format("underline").toBool());
+
+        // Cleared: as the style has it
+        m_document->selectAll();
+        m_document->clearFormat();
+        QTRY_VERIFY(!format("underline").toBool());
+        QCOMPARE(format("color").toString(), QString());
+        QCOMPARE(format("highlight").toString(), QString());
+        QCOMPARE(format("font").toString(), font);
+        QCOMPARE(format("size").toReal(), size);
+
+        // Not after editing
+        m_document->setEditing(false);
+        QTRY_VERIFY(!format("known").toBool());
+        m_document->setBold(true);
+        QTest::qWait(500);
+        m_document->setEditing(true);
+        QTRY_VERIFY(format("known").toBool());
+        m_document->pressKey(TextEdit::Home);
+        QTRY_VERIFY(!format("bold").toBool());
+        m_document->close(id);
+    }
+
     void memoryDoesNotGrow()
     {
         long afterFive = 0;

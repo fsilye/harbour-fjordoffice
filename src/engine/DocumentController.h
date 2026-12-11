@@ -48,6 +48,9 @@ class DocumentController : public QObject
     Q_PROPERTY(QStringList recoveredFiles READ recoveredFiles NOTIFY recoveryChanged)
     Q_PROPERTY(bool hasPassword READ hasPassword NOTIFY changed)
     Q_PROPERTY(bool canSetPassword READ canSetPassword NOTIFY changed)
+    Q_PROPERTY(QVariantMap format READ format NOTIFY selectionChanged)
+    Q_PROPERTY(QStringList fonts READ fonts NOTIFY fontsChanged)
+    Q_PROPERTY(QStringList documentFonts READ documentFonts NOTIFY fontsChanged)
 
 public:
     enum State {
@@ -91,6 +94,13 @@ public:
         SaveNoAccess = int(SaveError::NoAccess)
     };
     Q_ENUM(SaveResult)
+
+    enum Baseline {
+        Normal = TextFormat::Normal,
+        Subscript = TextFormat::Subscript,
+        Superscript = TextFormat::Superscript
+    };
+    Q_ENUM(Baseline)
 
     explicit DocumentController(const EnginePaths &paths, QObject *parent = nullptr);
     ~DocumentController() override;
@@ -212,6 +222,27 @@ public:
     // An empty text document, name.docx in folder (name (2).docx, ...). Returns its path, or ""
     Q_INVOKABLE QString newDocument(const QString &folder, const QString &name) const;
 
+    // The format of the text at the cursor, or of the selected text, while editing: known (bool:
+    // there is one), bold, italic, underline, strikeout (bool), baseline (Baseline), font
+    // (string), size (points), color ("RRGGBB", "" for automatic) and highlight ("RRGGBB", ""
+    // for none). A selected text with more than one font has "" for it, and 0 for more than one size
+    QVariantMap format() const;
+    // Changes it, while editing; for the selected text, or for what is typed at the cursor next
+    Q_INVOKABLE void setBold(bool on);
+    Q_INVOKABLE void setItalic(bool on);
+    Q_INVOKABLE void setUnderline(bool on);
+    Q_INVOKABLE void setStrikeout(bool on);
+    Q_INVOKABLE void setBaseline(int baseline);
+    Q_INVOKABLE void setFont(const QString &name);
+    Q_INVOKABLE void setFontSize(qreal points);
+    Q_INVOKABLE void setTextColor(const QString &color);
+    Q_INVOKABLE void setHighlight(const QString &color);
+    // Back to the paragraph style's format
+    Q_INVOKABLE void clearFormat();
+    // The fonts the engine has, and those the document uses; sorted. They come when editing starts
+    QStringList fonts() const { return m_fonts; }
+    QStringList documentFonts() const { return m_documentFonts; }
+
     // Stops the engine's thread. Returns false if it is still busy after timeoutMs: the
     // engine can't be interrupted after the conversion. The process must then end with _exit().
     bool stop(int timeoutMs);
@@ -228,6 +259,7 @@ signals:
     void tileDrawn(const TileKey &tile, const QImage &image);
     void editingChanged();
     void selectionChanged();
+    void fontsChanged();
     void copied(const QString &text);
     void savingChanged();
     // result: SaveResult. fileName: the file's, another one if it couldn't be written as it was
@@ -247,6 +279,7 @@ private slots:
     void onFailed(int id, OpenError error, const QString &details);
     void onEdited(int id, const TextSelection &selection, bool answer);
     void onCopied(int id, const QString &text, const QString &internal);
+    void onFontsRead(int id, const QStringList &fonts, const QStringList &documentFonts);
     void onSaved(int id, const QString &path, SaveError error, bool copy, bool recovery);
     void onCopyTimer();
     void sendRequests();
@@ -258,6 +291,7 @@ private:
     void sendSoon();
     int openFile(const QString &file, const QString &path, const QString &password, const TextOptions &text);
     void ask(const TextEdit &edit);
+    void changeFormat(int property, bool on, qreal number = 0, const QString &text = QString());
     void sendEdit();
     void markRestored();
 
@@ -292,6 +326,8 @@ private:
     int m_layoutTime = 0;
     bool m_editing = false;
     TextSelection m_selection;
+    QStringList m_fonts;
+    QStringList m_documentFonts;
     QVector<TextEdit> m_edits; // to send
     bool m_editSent = false; // and not answered yet
     QString m_copiedText;

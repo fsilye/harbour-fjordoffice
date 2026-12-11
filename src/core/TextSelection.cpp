@@ -5,7 +5,7 @@
 
 #include <QJsonArray>
 #include <QJsonDocument>
-#include <QJsonObject>
+#include <QRegularExpression>
 
 #include <algorithm>
 #include <cmath>
@@ -60,6 +60,27 @@ namespace
     }
 }
 
+// The toolbar's values ("interface", as sdkjs' asc_on* callbacks report them) and the format
+// panel's ("format")
+void TextFormat::read(const QJsonObject &state)
+{
+    *this = TextFormat();
+    const QJsonObject format = state.value(QStringLiteral("format")).toObject();
+    if (format.isEmpty() || !format.contains(QStringLiteral("FontSize")))
+        return;
+    const QJsonObject toolbar = state.value(QStringLiteral("interface")).toObject();
+    known = true;
+    bold = toolbar.value(QStringLiteral("Bold")).toBool();
+    italic = toolbar.value(QStringLiteral("Italic")).toBool();
+    underline = toolbar.value(QStringLiteral("Underline")).toBool();
+    strikeout = format.value(QStringLiteral("Strikeout")).toBool();
+    baseline = qBound(int(Normal), format.value(QStringLiteral("VertAlign")).toInt(), int(Superscript));
+    font = format.value(QStringLiteral("FontName")).toString();
+    size = format.value(QStringLiteral("FontSize")).toDouble();
+    color = format.value(QStringLiteral("Color")).toString();
+    highlight = format.value(QStringLiteral("Highlight")).toString();
+}
+
 void TextSelection::read(const QByteArray &state, const QByteArray &bounds, const DocumentInfo &info, bool editing)
 {
     *this = TextSelection();
@@ -105,6 +126,8 @@ void TextSelection::read(const QByteArray &state, const QByteArray &bounds, cons
         }
         areas.append(Area{page, QRectF(part(left, top, size), part(right, bottom, size))});
     }
+    if (editing)
+        format.read(engine);
     if (!areas.isEmpty()) {
         start = lineOf(edges.value(QStringLiteral("start")).toObject(), info);
         end = lineOf(edges.value(QStringLiteral("end")).toObject(), info);
@@ -182,6 +205,52 @@ QString TextEdit::typeScript() const
     return script;
 }
 
+// The engine's toolbar commands. A word the keyboard composed is done first
+QString TextEdit::formatScript() const
+{
+    static const QRegularExpression Hex(QStringLiteral("^([0-9A-Fa-f]{6})?$"));
+    const QString on = QLatin1String(this->on ? "true" : "false");
+    QString command;
+    switch (property) {
+    case Bold:
+        command = QStringLiteral("eoEngine.setBold(%1);").arg(on);
+        break;
+    case Italic:
+        command = QStringLiteral("eoEngine.setItalic(%1);").arg(on);
+        break;
+    case Underline:
+        command = QStringLiteral("eoEngine.setUnderline(%1);").arg(on);
+        break;
+    case Strikeout:
+        command = QStringLiteral("eoEngine.setStrikeout(%1);").arg(on);
+        break;
+    case Baseline:
+        command = QStringLiteral("eoEngine.setBaseline(%1);").arg(qBound(0, int(value), 2));
+        break;
+    case Font:
+        if (!text.trimmed().isEmpty())
+            command = QStringLiteral("eoEngine.setFontName(%1);").arg(quoted(text.trimmed()));
+        break;
+    case Size:
+        // As the web editor's field: from 1 to 300, in half points
+        if (value >= 1 && value <= 300)
+            command = QStringLiteral("eoEngine.setFontSize(%1);").arg(std::round(value * 2) / 2);
+        break;
+    case Color:
+        if (Hex.match(text).hasMatch())
+            command = QStringLiteral("eoEngine.setTextColor(\"%1\");").arg(text.toUpper());
+        break;
+    case Highlight:
+        if (Hex.match(text).hasMatch())
+            command = QStringLiteral("eoEngine.setHighlight(\"%1\");").arg(text.toUpper());
+        break;
+    case ClearFormat:
+        command = QStringLiteral("eoEngine.clearFormatting();");
+        break;
+    }
+    return command.isEmpty() ? command : QStringLiteral("eoEngine.finishComposingText(); ") + command;
+}
+
 QByteArray TextEdit::script(const QVector<QSizeF> &pages) const
 {
     if (pages.isEmpty())
@@ -247,6 +316,9 @@ QByteArray TextEdit::script(const QVector<QSizeF> &pages) const
         return QByteArray();
     case Modified:
         script = QStringLiteral("Asc.editor.SetDocumentModified(true);");
+        break;
+    case Format:
+        script = formatScript();
         break;
     }
     // Without a selection the engine's cursor stays where it was; at the start of the page, if there was none

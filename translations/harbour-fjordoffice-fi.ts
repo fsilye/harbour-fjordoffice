@@ -69,6 +69,22 @@
 <context>
     <name>EditBar</name>
     <message>
+        <source>B</source>
+        <translation>L</translation>
+    </message>
+    <message>
+        <source>I</source>
+        <translation>K</translation>
+    </message>
+    <message>
+        <source>U</source>
+        <translation>A</translation>
+    </message>
+    <message>
+        <source>Several fonts</source>
+        <translation>Useita fontteja</translation>
+    </message>
+    <message>
         <source>Undo</source>
         <translation>Kumoa</translation>
     </message>
@@ -448,6 +464,36 @@
     </message>
 </context>
 <context>
+    <name>FontPage</name>
+    <message>
+        <source>In this document</source>
+        <translation>Tässä asiakirjassa</translation>
+    </message>
+    <message>
+        <source>All fonts</source>
+        <translation>Kaikki fontit</translation>
+    </message>
+    <message>
+        <source>Font</source>
+        <translation>Fontti</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Haku</translation>
+    </message>
+    <message>
+        <source>No fonts found</source>
+        <translation>Fontteja ei löytynyt</translation>
+    </message>
+</context>
+<context>
+    <name>FontSizePage</name>
+    <message>
+        <source>Size</source>
+        <translation>Koko</translation>
+    </message>
+</context>
+<context>
     <name>LicensesPage</name>
     <message>
         <source>FjordOffice: GNU AGPL 3.0</source>
@@ -746,6 +792,89 @@
     <message>
         <source>Pull down to open a document</source>
         <translation>Avaa asiakirja vetämällä alas</translation>
+    </message>
+</context>
+<context>
+    <name>TextFormatPage</name>
+    <message>
+        <source>Clear formatting</source>
+        <translation>Poista muotoilu</translation>
+    </message>
+    <message>
+        <source>Text format</source>
+        <translation>Tekstin muotoilu</translation>
+    </message>
+    <message>
+        <source>Font</source>
+        <translation>Fontti</translation>
+    </message>
+    <message>
+        <source>Several fonts</source>
+        <translation>Useita fontteja</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Koko</translation>
+    </message>
+    <message>
+        <source>Several sizes</source>
+        <translation>Useita kokoja</translation>
+    </message>
+    <message>
+        <source>Bold</source>
+        <translation>Lihavointi</translation>
+    </message>
+    <message>
+        <source>Italic</source>
+        <translation>Kursivointi</translation>
+    </message>
+    <message>
+        <source>Underline</source>
+        <translation>Alleviivaus</translation>
+    </message>
+    <message>
+        <source>Strikethrough</source>
+        <translation>Yliviivaus</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Sijainti</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normaali</translation>
+    </message>
+    <message>
+        <source>Superscript</source>
+        <translation>Yläindeksi</translation>
+    </message>
+    <message>
+        <source>Subscript</source>
+        <translation>Alaindeksi</translation>
+    </message>
+    <message>
+        <source>Text colour</source>
+        <translation>Tekstin väri</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automaattinen</translation>
+    </message>
+    <message>
+        <source>Highlight</source>
+        <translation>Korostus</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Ei mitään</translation>
+    </message>
+    <message>
+        <source>Select text first</source>
+        <translation>Valitse ensin tekstiä</translation>
+    </message>
+    <message>
+        <source>No highlight</source>
+        <translation>Ei korostusta</translation>
     </message>
 </context>
 <context>

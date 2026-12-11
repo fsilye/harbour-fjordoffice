@@ -71,6 +71,8 @@ Page {
     property bool restoring
     // A new document: written in at once
     property bool startEditing
+    // The keyboard was up when the text format page came
+    property bool typingAgain
 
     function open(password) {
         documentId = restoring ? openDocument.restore(path, password) : openDocument.open(path, password, encoding, delimiter)
@@ -120,7 +122,16 @@ Page {
     }
     // Leaving saves; if that doesn't work, the work is kept
     Component.onDestruction: openDocument.leave(documentId)
-    onStatusChanged: if (status === PageStatus.Deactivating) savePlace()
+    onStatusChanged: {
+        if (status === PageStatus.Deactivating)
+            savePlace()
+        // Back from the text format
+        if (status === PageStatus.Active && typingAgain) {
+            typingAgain = false
+            if (openDocument.editing)
+                selection.startTyping()
+        }
+    }
     onReadyChanged: {
         if (ready)
             passwordRequest.clear()
@@ -409,6 +420,28 @@ Page {
         canUndo: openDocument.canUndo
         canRedo: openDocument.canRedo
         canPaste: Clipboard.hasText && (openDocument.hasCursor || openDocument.hasSelection)
+        format: openDocument.format
+        onBold: {
+            selection.finishWord()
+            openDocument.setBold(on)
+        }
+        onItalic: {
+            selection.finishWord()
+            openDocument.setItalic(on)
+        }
+        onUnderline: {
+            selection.finishWord()
+            openDocument.setUnderline(on)
+        }
+        onStrikeout: {
+            selection.finishWord()
+            openDocument.setStrikeout(on)
+        }
+        onFormatWanted: {
+            selection.finishWord()
+            page.typingAgain = Qt.inputMethod.visible
+            pageStack.push(Qt.resolvedUrl("TextFormatPage.qml"))
+        }
         onUndo: {
             selection.finishWord()
             selection.reveal()

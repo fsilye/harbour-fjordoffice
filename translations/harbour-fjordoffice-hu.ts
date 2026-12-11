@@ -69,6 +69,22 @@
 <context>
     <name>EditBar</name>
     <message>
+        <source>B</source>
+        <translation>F</translation>
+    </message>
+    <message>
+        <source>I</source>
+        <translation>D</translation>
+    </message>
+    <message>
+        <source>U</source>
+        <translation>A</translation>
+    </message>
+    <message>
+        <source>Several fonts</source>
+        <translation>Több betűtípus</translation>
+    </message>
+    <message>
         <source>Undo</source>
         <translation>Visszavonás</translation>
     </message>
@@ -448,6 +464,36 @@
     </message>
 </context>
 <context>
+    <name>FontPage</name>
+    <message>
+        <source>In this document</source>
+        <translation>Ebben a dokumentumban</translation>
+    </message>
+    <message>
+        <source>All fonts</source>
+        <translation>Minden betűtípus</translation>
+    </message>
+    <message>
+        <source>Font</source>
+        <translation>Betűtípus</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Keresés</translation>
+    </message>
+    <message>
+        <source>No fonts found</source>
+        <translation>Nem található betűtípus</translation>
+    </message>
+</context>
+<context>
+    <name>FontSizePage</name>
+    <message>
+        <source>Size</source>
+        <translation>Méret</translation>
+    </message>
+</context>
+<context>
     <name>LicensesPage</name>
     <message>
         <source>FjordOffice: GNU AGPL 3.0</source>
@@ -746,6 +792,89 @@
     <message>
         <source>Pull down to open a document</source>
         <translation>Húzd le egy dokumentum megnyitásához</translation>
+    </message>
+</context>
+<context>
+    <name>TextFormatPage</name>
+    <message>
+        <source>Clear formatting</source>
+        <translation>Formázás törlése</translation>
+    </message>
+    <message>
+        <source>Text format</source>
+        <translation>Szövegformátum</translation>
+    </message>
+    <message>
+        <source>Font</source>
+        <translation>Betűtípus</translation>
+    </message>
+    <message>
+        <source>Several fonts</source>
+        <translation>Több betűtípus</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Méret</translation>
+    </message>
+    <message>
+        <source>Several sizes</source>
+        <translation>Több méret</translation>
+    </message>
+    <message>
+        <source>Bold</source>
+        <translation>Félkövér</translation>
+    </message>
+    <message>
+        <source>Italic</source>
+        <translation>Dőlt</translation>
+    </message>
+    <message>
+        <source>Underline</source>
+        <translation>Aláhúzott</translation>
+    </message>
+    <message>
+        <source>Strikethrough</source>
+        <translation>Áthúzott</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Pozíció</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normál</translation>
+    </message>
+    <message>
+        <source>Superscript</source>
+        <translation>Felső index</translation>
+    </message>
+    <message>
+        <source>Subscript</source>
+        <translation>Alsó index</translation>
+    </message>
+    <message>
+        <source>Text colour</source>
+        <translation>Szövegszín</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatikus</translation>
+    </message>
+    <message>
+        <source>Highlight</source>
+        <translation>Kiemelés</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Nincs</translation>
+    </message>
+    <message>
+        <source>Select text first</source>
+        <translation>Előbb jelöljön ki szöveget</translation>
+    </message>
+    <message>
+        <source>No highlight</source>
+        <translation>Nincs kiemelés</translation>
     </message>
 </context>
 <context>

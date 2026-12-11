@@ -85,6 +85,8 @@ signals:
     void edited(int id, const TextSelection &selection, bool answer);
     // text for other apps, internal for this one: it keeps more
     void copied(int id, const QString &text, const QString &internal);
+    // When editing starts: those the engine has, and those the document uses
+    void fontsRead(int id, const QStringList &fonts, const QStringList &documentFonts);
     // To path; copy: not the document's file, which stays as it was; recovery: a copy of the
     // unsaved work
     void saved(int id, const QString &path, SaveError error, bool copy, bool recovery);
@@ -99,6 +101,7 @@ private:
     DocumentInfo readInfo(QVector<int> *changedPages, QByteArray *state = nullptr);
     void takeInfo(const DocumentInfo &info, const QVector<int> &changedPages);
     void readSelection(const QByteArray &state);
+    void readFonts();
     void switchTo(int sheet);
     bool canDraw(const TileKey &tile) const;
     bool measureRows(const TileKey &tile);

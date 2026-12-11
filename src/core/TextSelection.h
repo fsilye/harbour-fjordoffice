@@ -8,11 +8,44 @@
 
 #include "DocumentInfo.h"
 
+#include <QJsonObject>
 #include <QMetaType>
 #include <QRectF>
 #include <QString>
 #include <QStringList>
 #include <QVector>
+
+// The format of the text at the cursor, or of the selected text; as the engine reports it while
+// editing. A selected text with more than one font has none, as for the size
+struct TextFormat
+{
+    // As sdkjs has them
+    enum Baseline {
+        Normal = 0,
+        Subscript = 1,
+        Superscript = 2
+    };
+
+    bool known = false; // the engine reported it
+    bool bold = false;
+    bool italic = false;
+    bool underline = false;
+    bool strikeout = false;
+    int baseline = Normal;
+    QString font;
+    double size = 0; // points
+    QString color; // "RRGGBB", or "" for automatic
+    QString highlight; // "RRGGBB", or "" for none
+
+    void read(const QJsonObject &state);
+};
+
+inline bool operator==(const TextFormat &a, const TextFormat &b)
+{
+    return a.known == b.known && a.bold == b.bold && a.italic == b.italic && a.underline == b.underline
+            && a.strikeout == b.strikeout && a.baseline == b.baseline && a.font == b.font && a.size == b.size
+            && a.color == b.color && a.highlight == b.highlight;
+}
 
 // Everything is on a page, as parts of its width and height
 struct TextSelection
@@ -43,6 +76,7 @@ struct TextSelection
     // Without the text being composed
     QString before;
     QString after;
+    TextFormat format; // while editing
 
     bool isEmpty() const { return areas.isEmpty(); }
 
@@ -68,7 +102,8 @@ inline bool operator==(const TextSelection::Area &a, const TextSelection::Area &
 inline bool operator==(const TextSelection &a, const TextSelection &b)
 {
     return a.areas == b.areas && a.start == b.start && a.end == b.end && a.cursor == b.cursor && a.modified == b.modified
-            && a.canUndo == b.canUndo && a.canRedo == b.canRedo && a.before == b.before && a.after == b.after;
+            && a.canUndo == b.canUndo && a.canRedo == b.canRedo && a.before == b.before && a.after == b.after
+            && a.format == b.format;
 }
 
 inline bool operator!=(const TextSelection &a, const TextSelection &b) { return !(a == b); }
@@ -94,7 +129,22 @@ struct TextEdit
         Save, // to text (a file), in the format internal; on: a copy, which changes nothing in the
               // document; recovery: of the unsaved work
         Modified, // counts as changed: what was restored
-        Password // text, from the next saving on; "" for none
+        Password, // text, from the next saving on; "" for none
+        Format // of the selected text, or of what is typed at the cursor: property, to on, value or text
+    };
+
+    // What Format changes
+    enum Property {
+        Bold, // on
+        Italic,
+        Underline,
+        Strikeout,
+        Baseline, // value: TextFormat::Baseline
+        Font, // text
+        Size, // value, points
+        Color, // text: "RRGGBB", or "" for automatic
+        Highlight, // text: "RRGGBB", or "" for none
+        ClearFormat // all of it, as the paragraph's style has it
     };
 
     enum KeyCode {
@@ -128,9 +178,12 @@ struct TextEdit
     bool recovery = false;
     int key = 0; // KeyCode
     bool shift = false;
+    int property = Bold; // Property
+    double value = 0;
 
     // Whether it changes the document
-    bool changes() const { return action == Type || action == Key || action == Cut || action == Paste || action == Undo || action == Redo; }
+    bool changes() const { return action == Type || action == Key || action == Cut || action == Paste || action == Undo || action == Redo
+                                    || action == Format; }
     // Whether a later one of these can take its place before it is done
     bool replaceable() const { return action == SelectWords || action == Select || action == PutCursor; }
     // A word composed, nothing else
@@ -140,6 +193,7 @@ struct TextEdit
 
 private:
     QString typeScript() const;
+    QString formatScript() const;
 };
 
 Q_DECLARE_METATYPE(TextSelection)

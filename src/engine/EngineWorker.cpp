@@ -253,6 +253,8 @@ void EngineWorker::edit(int id, const QVector<TextEdit> &edits)
             continue;
         }
         const QByteArray result = m_engine.execute(edit.script(m_info.pages).constData());
+        if (edit.action == TextEdit::Edit && edit.on)
+            readFonts();
         // Everything else ends the word the keyboard composed, where it is
         m_composed = edit.action == TextEdit::Type ? edit.compose : QString();
         if (edit.action == TextEdit::Copy || edit.action == TextEdit::Cut) {
@@ -310,6 +312,19 @@ SaveError EngineWorker::saveTo(const QString &path, const QString &format, bool 
         m_engine.execute("Asc.editor.SetDocumentModified(true); \"\"");
     }
     return error;
+}
+
+void EngineWorker::readFonts()
+{
+    const auto names = [this](const char *script) {
+        QStringList list;
+        for (const QJsonValue &name : QJsonDocument::fromJson(m_engine.execute(script)).array()) {
+            if (!name.toString().isEmpty())
+                list.append(name.toString());
+        }
+        return list;
+    };
+    emit fontsRead(m_id, names("eoEngine.getFonts()"), names("eoEngine.getDocumentFonts()"));
 }
 
 void EngineWorker::readSelection(const QByteArray &state)

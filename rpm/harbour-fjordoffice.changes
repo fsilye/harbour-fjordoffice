@@ -1,3 +1,10 @@
+* Fri Dec 11 2026 Frank Paul Silye 0.18-1
+- Text format while editing: bold, italic, underline and strikethrough in the
+  bar at the bottom, which shows the format at the cursor with its font and
+  size.
+- The font and size open the text format page: font (with a search), size,
+  superscript and subscript, text colour, highlight, and clear formatting.
+
 * Fri Dec 11 2026 Frank Paul Silye 0.17-1
 - New document in the pulley menu of the start page: an empty text document,
   with a name and a folder.
