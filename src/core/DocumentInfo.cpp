@@ -43,7 +43,17 @@ QStringList DocumentInfo::namePatterns()
     return patterns;
 }
 
-bool DocumentInfo::readState(const QByteArray &json)
+void DocumentInfo::readPages(const QByteArray &json)
+{
+    const QJsonArray numbers = QJsonDocument::fromJson(json).array();
+    pages.clear();
+    pages.reserve(numbers.size() / 2);
+    for (int i = 0; i + 1 < numbers.size(); i += 2)
+        pages.append(QSizeF(numbers.at(i).toDouble(), numbers.at(i + 1).toDouble()));
+    pageCount = pages.size();
+}
+
+bool DocumentInfo::readState(const QByteArray &json, QVector<int> *changedPages)
 {
     const QJsonObject state = QJsonDocument::fromJson(json).object();
     if (!state.contains(QStringLiteral("layoutPending")))
@@ -52,8 +62,13 @@ bool DocumentInfo::readState(const QByteArray &json)
     const QJsonValue sheets = state.value(QStringLiteral("sheet")).toObject().value(QStringLiteral("sheets"));
     if (sheets.isArray()) {
         pageCount = 0;
+        pages.clear();
         for (const QJsonValue &sheet : sheets.toArray())
             pageCount += sheet.toObject().value(QStringLiteral("hidden")).toBool() ? 0 : 1;
+    }
+    if (changedPages) {
+        for (const QString &page : state.value(QStringLiteral("dirtyPages")).toObject().keys())
+            changedPages->append(page.toInt());
     }
     return true;
 }

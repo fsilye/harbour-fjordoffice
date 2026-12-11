@@ -3,6 +3,7 @@
 
 #include "engine/Converter.h"
 #include "engine/DocumentController.h"
+#include "view/DocumentView.h"
 
 #include <QDateTime>
 #include <QFileInfo>
@@ -53,6 +54,7 @@ int main(int argc, char *argv[])
     std::setlocale(LC_NUMERIC, "C");
 
     qmlRegisterUncreatableType<DocumentController>("FjordOffice", 1, 0, "DocumentController", QString());
+    qmlRegisterType<DocumentView>("FjordOffice", 1, 0, "DocumentView");
     DocumentController document(enginePaths());
     QScopedPointer<QQuickView> view(SailfishApp::createView());
     view->rootContext()->setContextProperty(QStringLiteral("appVersion"), app->applicationVersion());

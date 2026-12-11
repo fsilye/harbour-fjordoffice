@@ -18,10 +18,10 @@ namespace
 EngineWorker::EngineWorker(const EnginePaths &paths)
     : m_paths(paths)
     , m_tempDir(paths.cache + QStringLiteral("/document"))
-    , m_layoutTimer(this)
+    , m_workTimer(this)
 {
-    m_layoutTimer.setSingleShot(true);
-    connect(&m_layoutTimer, &QTimer::timeout, this, &EngineWorker::layOut);
+    m_workTimer.setSingleShot(true);
+    connect(&m_workTimer, &QTimer::timeout, this, &EngineWorker::work);
 }
 
 EngineWorker::~EngineWorker()
@@ -57,6 +57,7 @@ void EngineWorker::open(int id, const QString &path)
         emit failed(id, reason, QString());
         return;
     }
+    m_path = path;
     setMarker(path);
     QString error;
     if (!start(&error)) {
@@ -86,23 +87,79 @@ void EngineWorker::open(int id, const QString &path)
         return;
     }
     m_id = id;
-    m_info = readInfo();
+    QVector<int> changedPages; // nobody has seen any yet
+    m_info = readInfo(&changedPages);
     emit opened(id, m_info);
-    if (m_info.layoutPending)
-        m_layoutTimer.start(0);
-    else
+    if (!m_info.layoutPending)
         setMarker(QString());
+    workOn();
 }
 
 void EngineWorker::close()
 {
-    m_layoutTimer.stop();
+    m_workTimer.stop();
     if (m_id == 0)
         return;
     m_id = 0;
+    m_tiles.clear();
+    m_sent.clear();
+    m_sentCount = 0;
+    m_drawnPages.clear();
     m_engine.close();
     removeTemporaryFiles();
     setMarker(QString());
+}
+
+void EngineWorker::draw(int id, const QVector<TileKey> &tiles, int received)
+{
+    if (id != m_id)
+        return;
+    while (m_sent.size() > m_sentCount - received)
+        m_sent.removeFirst();
+    m_tiles.clear();
+    for (const TileKey &tile : tiles)
+        if (!m_sent.contains(tile) && tile.page >= 0 && tile.page < m_info.pages.size())
+            m_tiles.append(tile);
+    workOn();
+}
+
+// One piece at a time and back to the event loop, so that new requests get their turn
+void EngineWorker::workOn()
+{
+    if (!m_tiles.isEmpty() || m_info.layoutPending)
+        m_workTimer.start(0);
+}
+
+void EngineWorker::work()
+{
+    if (!m_tiles.isEmpty()) {
+        drawTile();
+        workOn();
+    } else if (m_info.layoutPending) {
+        layOut();
+    }
+}
+
+void EngineWorker::drawTile()
+{
+    const TileKey tile = m_tiles.takeFirst();
+    // The first time it is drawn is when a damaged page would bring the app down
+    const bool first = !m_drawnPages.contains(tile.page) && !m_info.layoutPending;
+    if (first)
+        setMarker(m_path);
+    QElapsedTimer time;
+    time.start();
+    const QRect area = tile.rect();
+    QImage image(area.size(), QImage::Format_RGB32);
+    if (image.isNull() || !m_engine.draw(tile.page, tile.pageSize.width(), tile.pageSize.height(),
+                                         area.x(), area.y(), area.width(), area.height(), image.bits()))
+        image = QImage();
+    if (first)
+        setMarker(QString());
+    m_drawnPages.insert(tile.page);
+    m_sent.append(tile);
+    ++m_sentCount;
+    emit tileDrawn(m_id, tile, image, int(time.elapsed()));
 }
 
 void EngineWorker::layOut()
@@ -110,26 +167,37 @@ void EngineWorker::layOut()
     QElapsedTimer time;
     time.start();
     m_engine.execute(QByteArray("eoEngine.tick(" + QByteArray::number(SliceMs) + "); \"\"").constData());
-    const DocumentInfo info = readInfo();
+    QVector<int> changedPages;
+    const DocumentInfo info = readInfo(&changedPages);
     if (info != m_info) {
         m_info = info;
         emit changed(m_id, m_info);
     }
-    // Through the event loop, so that a request to close gets its turn
+    // Most are new, and nobody has their tiles
+    QVector<int> redraw;
+    for (int page : changedPages)
+        if (m_drawnPages.contains(page))
+            redraw.append(page);
+    if (!redraw.isEmpty()) {
+        for (int i = 0; i < m_sent.size(); ++i)
+            if (redraw.contains(m_sent.at(i).page))
+                m_sent[i] = TileKey(); // asked for again, it is another one
+        emit pagesChanged(m_id, redraw);
+    }
     if (m_info.layoutPending)
-        m_layoutTimer.start(time.elapsed() < RestMs ? RestMs : 0);
+        m_workTimer.start(time.elapsed() < RestMs ? RestMs : 0);
     else
         setMarker(QString());
 }
 
-DocumentInfo EngineWorker::readInfo()
+DocumentInfo EngineWorker::readInfo(QVector<int> *changedPages)
 {
     DocumentInfo info;
-    info.pageCount = m_engine.pageCount();
-    double width = 0, height = 0;
-    m_engine.pageSize(0, &width, &height);
-    info.pageSize = QSizeF(width, height);
-    info.readState(m_engine.execute("eoEngine.getState()"));
+    // All at once: each call into JavaScript has its cost
+    info.readPages(m_engine.execute("(function () { var sizes = []; for (var i = 0, n = eoEngine.getPageCount(); i < n; ++i)"
+                                    " sizes.push(eoEngine.getPageWidth(i), eoEngine.getPageHeight(i));"
+                                    " return JSON.stringify(sizes); })()"));
+    info.readState(m_engine.execute("eoEngine.getState()"), changedPages);
     return info;
 }
 

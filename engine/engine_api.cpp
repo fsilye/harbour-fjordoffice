@@ -21,6 +21,27 @@ namespace
     std::string g_result;
     std::string g_error;
 
+    // Damaged shapes have curves of many kilometres, or of no size at all (NaN). Core divides a curve
+    // until the pieces are small, which then never ends and fills the memory. So such a curve
+    // becomes a line. In mm; nothing on a page comes near the limit.
+    const wchar_t LimitCurves[] = LR"((function () {
+        var graphics = AscCommon.CNativeGraphics.prototype;
+        ["_c", "_c2"].forEach(function (name) {
+            var curve = graphics[name];
+            graphics[name] = function () {
+                var last = arguments.length - 1;
+                for (var i = 0; i <= last; ++i) {
+                    if (!isFinite(arguments[i]))
+                        return;
+                    if (Math.abs(arguments[i]) > 100000)
+                        return this._l(arguments[last - 1], arguments[last]);
+                }
+                return curve.apply(this, arguments);
+            };
+        });
+        return "";
+    })())";
+
     std::wstring wide(const char *text)
     {
         return std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(text);
@@ -66,7 +87,10 @@ int fo_open(const char *path, const char *tempDir, const char *password, const c
         if (!conversion::survives(path))
             return int(FO_ERROR);
         g_document = new eo::Document;
-        return g_document->Open(wide(path), wide(tempDir), wide(password), eo::TextOptions(), wide(language));
+        const int opened = g_document->Open(wide(path), wide(tempDir), wide(password), eo::TextOptions(), wide(language));
+        if (opened == FO_OK)
+            g_document->Execute(LimitCurves);
+        return opened;
     });
     if (cancelled && cancelled(context))
         result = FO_CANCELLED;
@@ -105,6 +129,13 @@ void fo_page_size(int page, double *width, double *height)
     });
     *width = size.widthMm;
     *height = size.heightMm;
+}
+
+int fo_draw(int page, int pageWidth, int pageHeight, int x, int y, int width, int height, unsigned char *pixels)
+{
+    return guarded(0, [&] {
+        return g_document && g_document->RenderTile(page, pageWidth, pageHeight, x, y, width, height, pixels, false) ? 1 : 0;
+    });
 }
 
 const char *fo_execute(const char *script)

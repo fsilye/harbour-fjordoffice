@@ -4,6 +4,65 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <TS version="2.1" language="nb">
 <context>
+    <name>DocumentDetails</name>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>Sheets</source>
+        <translation>Ark</translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation>Lysbilder</translation>
+    </message>
+    <message>
+        <source>Pages</source>
+        <translation>Sider</translation>
+    </message>
+    <message>
+        <source>%1, counting…</source>
+        <translation>%1, teller …</translation>
+    </message>
+    <message>
+        <source>Slide size</source>
+        <translation>Lysbildestørrelse</translation>
+    </message>
+    <message>
+        <source>Page size</source>
+        <translation>Sidestørrelse</translation>
+    </message>
+    <message>
+        <source>%1 × %2 mm</source>
+        <translation>%1 × %2 mm</translation>
+    </message>
+    <message>
+        <source>Opened in</source>
+        <translation>Åpnet på</translation>
+    </message>
+    <message>
+        <source>All pages after</source>
+        <translation>Alle sider etter</translation>
+    </message>
+    <message>
+        <source>Drawing a page</source>
+        <translation>Tegne en side</translation>
+    </message>
+    <message>
+        <source>%1 ms, at most %2 ms</source>
+        <translation>%1 ms, maks %2 ms</translation>
+    </message>
+    <message>
+        <source>Memory, at most</source>
+        <translation>Minne, maks</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+</context>
+<context>
     <name>AboutPage</name>
     <message>
         <source>About</source>
@@ -14,8 +73,8 @@
         <translation>Versjon %1</translation>
     </message>
     <message>
-        <source>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version opens documents but can't show their pages yet.</source>
-        <translation>Tekstdokumenter, regneark, presentasjoner og PDF-er på Sailfish OS. Denne tidlige versjonen åpner dokumenter, men kan ikke vise sidene ennå.</translation>
+        <source>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version shows documents, but not spreadsheets yet, and can't edit.</source>
+        <translation>Tekstdokumenter, regneark, presentasjoner og PDF-er på Sailfish OS. Denne tidlige versjonen viser dokumenter, men ikke regneark ennå, og kan ikke redigere.</translation>
     </message>
     <message>
         <source>Based on ONLYOFFICE</source>
@@ -59,11 +118,14 @@
     </message>
 </context>
 <context>
-    <name>DocumentPage</name>
+    <name>DetailsPage</name>
     <message>
-        <source>%1 s</source>
-        <translation>%1 s</translation>
+        <source>Details</source>
+        <translation>Detaljer</translation>
     </message>
+</context>
+<context>
+    <name>DocumentPage</name>
     <message>
         <source>The document engine doesn't start</source>
         <translation>Dokumentmotoren starter ikke</translation>
@@ -145,44 +207,16 @@
         <translation>Det er skadet, eller er ikke den typen fil navnet sier.</translation>
     </message>
     <message>
-        <source>Sheets</source>
-        <translation>Ark</translation>
+        <source>Details</source>
+        <translation>Detaljer</translation>
     </message>
     <message>
-        <source>Slides</source>
-        <translation>Lysbilder</translation>
+        <source>The spreadsheet is open. This version can't show spreadsheets yet.</source>
+        <translation>Regnearket er åpent. Denne versjonen kan ikke vise regneark ennå.</translation>
     </message>
     <message>
-        <source>Pages</source>
-        <translation>Sider</translation>
-    </message>
-    <message>
-        <source>%1, counting…</source>
-        <translation>%1, teller …</translation>
-    </message>
-    <message>
-        <source>Slide size</source>
-        <translation>Lysbildestørrelse</translation>
-    </message>
-    <message>
-        <source>Page size</source>
-        <translation>Sidestørrelse</translation>
-    </message>
-    <message>
-        <source>%1 × %2 mm</source>
-        <translation>%1 × %2 mm</translation>
-    </message>
-    <message>
-        <source>Opened in</source>
-        <translation>Åpnet på</translation>
-    </message>
-    <message>
-        <source>All pages after</source>
-        <translation>Alle sider etter</translation>
-    </message>
-    <message>
-        <source>The document is open. This version can't show its pages yet.</source>
-        <translation>Dokumentet er åpent. Denne versjonen kan ikke vise sidene ennå.</translation>
+        <source>%1 / %2</source>
+        <translation>%1 / %2</translation>
     </message>
     <message>
         <source>Starting</source>

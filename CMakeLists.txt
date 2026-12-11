@@ -28,10 +28,12 @@ add_executable(harbour-fjordoffice
     src/core/CompoundFile.cpp
     src/core/DocumentInfo.cpp
     src/core/OpenError.cpp
+    src/core/PageLayout.cpp
     src/engine/Converter.cpp
     src/engine/DocumentController.cpp
     src/engine/EngineLibrary.cpp
     src/engine/EngineWorker.cpp
+    src/view/DocumentView.cpp
 )
 target_include_directories(harbour-fjordoffice PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src

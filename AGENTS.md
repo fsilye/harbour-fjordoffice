@@ -16,6 +16,7 @@
 | Path | Contents |
 |---|---|
 | `src/` | The app's C++; `src/engine/` is what touches the engine |
+| `src/view/` | `DocumentView`, the item that shows the pages; `src/core/PageLayout` is where they are |
 | `qml/` | `pages/`, `components/`, `cover/` |
 | `engine/` | `libfjordengine.so`: the engine behind a C interface (`engine_api.h`), its runtime folder, and the converter's process (`conversion.h`). Built on Linux, not in the Sailfish SDK |
 | `engine-test/` | Opens, draws, edits and saves the samples with the engine, and measures it; in the pipeline |
@@ -33,6 +34,8 @@
 - The engine looks into old Office containers (`.doc`, encrypted files) inside the app before that, and bad ones crash it or fill the memory there too. `CompoundFile` refuses damaged ones, and the other process tries the rest first (`--check`).
 - Cancelling kills the converter. What comes after it, loading the document in JavaScript, can't be interrupted; its result is dropped. If that still runs when the app is closed, the process ends with `_exit()`.
 - `opening` in the app's data folder names the document until it is laid out; if it is there at the start, the app crashed.
+- Drawing: `DocumentView` asks for the tiles near the screen, the most urgent first, and each new list replaces the one before. The worker draws one at a time and looks for a new list in between. Drawing a small part of a page takes the engine nearly as long as all of it, so tiles are large (`TileKey::Edge`) and previews in low resolution gain nothing.
+- Drawing can't be interrupted either. `LimitCurves` in `engine_api.cpp` stops the one case known to run forever.
 - The engine runs from a folder of links under `~/.local/share` (`engine/runtime_folder.h`), renewed when the build changes.
 
 ## Building

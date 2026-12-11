@@ -122,4 +122,4 @@ These limits are proposals. For comparison, upstream measured 26 ms for Enter on
 
 ## After stage 6
 
-Stage 7 draws the first page on screen.
+Stage 7 draws the pages on screen. It is version 0.7; see [ROADMAP.md](ROADMAP.md).

@@ -4,6 +4,65 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <TS version="2.1" language="en">
 <context>
+    <name>DocumentDetails</name>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>Sheets</source>
+        <translation>Sheets</translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation>Slides</translation>
+    </message>
+    <message>
+        <source>Pages</source>
+        <translation>Pages</translation>
+    </message>
+    <message>
+        <source>%1, counting…</source>
+        <translation>%1, counting…</translation>
+    </message>
+    <message>
+        <source>Slide size</source>
+        <translation>Slide size</translation>
+    </message>
+    <message>
+        <source>Page size</source>
+        <translation>Page size</translation>
+    </message>
+    <message>
+        <source>%1 × %2 mm</source>
+        <translation>%1 × %2 mm</translation>
+    </message>
+    <message>
+        <source>Opened in</source>
+        <translation>Opened in</translation>
+    </message>
+    <message>
+        <source>All pages after</source>
+        <translation>All pages after</translation>
+    </message>
+    <message>
+        <source>Drawing a page</source>
+        <translation>Drawing a page</translation>
+    </message>
+    <message>
+        <source>%1 ms, at most %2 ms</source>
+        <translation>%1 ms, at most %2 ms</translation>
+    </message>
+    <message>
+        <source>Memory, at most</source>
+        <translation>Memory, at most</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+</context>
+<context>
     <name>AboutPage</name>
     <message>
         <source>About</source>
@@ -14,8 +73,8 @@
         <translation>Version %1</translation>
     </message>
     <message>
-        <source>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version opens documents but can't show their pages yet.</source>
-        <translation>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version opens documents but can't show their pages yet.</translation>
+        <source>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version shows documents, but not spreadsheets yet, and can't edit.</source>
+        <translation>Text documents, spreadsheets, presentations and PDFs on Sailfish OS. This early version shows documents, but not spreadsheets yet, and can't edit.</translation>
     </message>
     <message>
         <source>Based on ONLYOFFICE</source>
@@ -59,11 +118,14 @@
     </message>
 </context>
 <context>
-    <name>DocumentPage</name>
+    <name>DetailsPage</name>
     <message>
-        <source>%1 s</source>
-        <translation>%1 s</translation>
+        <source>Details</source>
+        <translation>Details</translation>
     </message>
+</context>
+<context>
+    <name>DocumentPage</name>
     <message>
         <source>The document engine doesn't start</source>
         <translation>The document engine doesn't start</translation>
@@ -145,44 +207,16 @@
         <translation>It is damaged, or isn't the kind of file its name says.</translation>
     </message>
     <message>
-        <source>Sheets</source>
-        <translation>Sheets</translation>
+        <source>Details</source>
+        <translation>Details</translation>
     </message>
     <message>
-        <source>Slides</source>
-        <translation>Slides</translation>
+        <source>The spreadsheet is open. This version can't show spreadsheets yet.</source>
+        <translation>The spreadsheet is open. This version can't show spreadsheets yet.</translation>
     </message>
     <message>
-        <source>Pages</source>
-        <translation>Pages</translation>
-    </message>
-    <message>
-        <source>%1, counting…</source>
-        <translation>%1, counting…</translation>
-    </message>
-    <message>
-        <source>Slide size</source>
-        <translation>Slide size</translation>
-    </message>
-    <message>
-        <source>Page size</source>
-        <translation>Page size</translation>
-    </message>
-    <message>
-        <source>%1 × %2 mm</source>
-        <translation>%1 × %2 mm</translation>
-    </message>
-    <message>
-        <source>Opened in</source>
-        <translation>Opened in</translation>
-    </message>
-    <message>
-        <source>All pages after</source>
-        <translation>All pages after</translation>
-    </message>
-    <message>
-        <source>The document is open. This version can't show its pages yet.</source>
-        <translation>The document is open. This version can't show its pages yet.</translation>
+        <source>%1 / %2</source>
+        <translation>%1 / %2</translation>
     </message>
     <message>
         <source>Starting</source>

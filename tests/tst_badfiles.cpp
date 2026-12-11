@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Frank Paul Silye
 // SPDX-License-Identifier: AGPL-3.0-only
 
-// Opens damaged and odd files one after the other, as a user of the app would: each is opened,
-// refused, or can be cancelled, and the engine goes on. A crash ends the test.
+// Opens damaged and odd files one after the other, as a user of the app would: each is opened and
+// its first pages drawn, refused, or can be cancelled, and the engine goes on. A crash ends the test.
 // The files are made from the samples, or come from the directory in $BAD_FILES.
 
 #include "engine/DocumentController.h"
@@ -64,6 +64,19 @@ private slots:
                 return document.state() == DocumentController::Failed
                         || (document.state() == DocumentController::Ready && !document.layoutPending());
             }, OpenTimeout);
+            // Its first pages, as the app draws them
+            if (ended && document.state() == DocumentController::Ready) {
+                PageLayout layout;
+                layout.set(document.pages().mid(0, 3), 1080, 0);
+                const QVector<TileKey> tiles = layout.tiles(0, layout.height()).mid(0, 6);
+                int drawn = 0;
+                const auto count = connect(&document, &DocumentController::tileDrawn, this, [&drawn] { ++drawn; });
+                document.draw(tiles);
+                const bool all = QTest::qWaitFor([&] { return drawn == tiles.size(); }, OpenTimeout);
+                disconnect(count);
+                if (!all)
+                    ++results["still drawing"];
+            }
             QByteArray result = "cancelled";
             if (document.state() == DocumentController::Ready)
                 result = ended ? "opened" : "still counting";

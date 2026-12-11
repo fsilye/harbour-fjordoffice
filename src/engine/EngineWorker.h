@@ -8,8 +8,11 @@
 #include "EngineLibrary.h"
 #include "core/DocumentInfo.h"
 #include "core/OpenError.h"
+#include "core/PageLayout.h"
 
+#include <QImage>
 #include <QObject>
+#include <QSet>
 #include <QTimer>
 
 #include <atomic>
@@ -44,20 +47,30 @@ public slots:
     // id names the request in the signals
     void open(int id, const QString &path);
     void close();
+    // The tiles to draw now, the most urgent first, instead of those asked for before. received:
+    // how many tileDrawn() of this document had arrived when this was asked
+    void draw(int id, const QVector<TileKey> &tiles, int received);
 
 signals:
     void opening(int id);   // the engine has started
     void opened(int id, const DocumentInfo &info);
     void changed(int id, const DocumentInfo &info);
+    // Those pages look different now; tiles drawn before this are old
+    void pagesChanged(int id, const QVector<int> &pages);
+    // A null image: the engine can't draw it
+    void tileDrawn(int id, const TileKey &tile, const QImage &image, int ms);
     // details are for the log. Not sent for a request that isn't wanted any more
     void failed(int id, OpenError error, const QString &details);
 
 private slots:
-    void layOut();
+    void work();
 
 private:
     bool start(QString *error);
-    DocumentInfo readInfo();
+    DocumentInfo readInfo(QVector<int> *changedPages);
+    void drawTile();
+    void layOut();
+    void workOn();
     void setMarker(const QString &path);
 
     const EnginePaths m_paths;
@@ -65,7 +78,12 @@ private:
     bool m_started = false;
     int m_id = 0;
     std::atomic<int> m_wanted{0};
-    QString m_tempDir;
+    const QString m_tempDir;
+    QString m_path;
     DocumentInfo m_info;
-    QTimer m_layoutTimer;
+    QVector<TileKey> m_tiles; // to draw
+    QVector<TileKey> m_sent; // drawn, but the one who asks may not know yet
+    int m_sentCount = 0;
+    QSet<int> m_drawnPages;
+    QTimer m_workTimer;
 };

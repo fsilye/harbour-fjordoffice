@@ -1,3 +1,13 @@
+* Fri Dec 11 2026 Frank Paul Silye 0.7-1
+- Text documents, presentations and PDFs are shown: all pages below each other,
+  as wide as the screen. Scrolling never waits; a page that isn't drawn yet is
+  white for a moment.
+- The page number shows while scrolling, and the place is kept when the phone
+  is turned.
+- Damaged shapes with endless curves no longer fill the memory.
+- "Details" in the pulley menu has the number of pages and the times, now also
+  for drawing, and the memory used.
+
 * Fri Dec 11 2026 Frank Paul Silye 0.6-1
 - Open your own files: "Open document" in the pulley menu.
 - Files that can't be opened say why: damaged, unsupported, password needed,

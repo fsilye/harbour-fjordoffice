@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Frank Paul Silye
 // SPDX-License-Identifier: AGPL-3.0-only
 
-// An open document. The pages themselves come in version 0.7; until then its details.
+// An open document: its pages below each other. Spreadsheets come in version 0.10; until then their details.
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import FjordOffice 1.0
@@ -15,12 +15,9 @@ Page {
 
     readonly property bool ready: openDocument.state === DocumentController.Ready
     readonly property bool failed: openDocument.state === DocumentController.Failed
+    readonly property bool spreadsheet: openDocument.kind === DocumentController.Spreadsheet
     readonly property bool busy: openDocument.state === DocumentController.Starting
                                  || openDocument.state === DocumentController.Opening
-
-    function seconds(ms) {
-        return qsTr("%1 s").arg(Number(ms / 1000).toLocaleString(Qt.locale(), "f", 1))
-    }
 
     function errorText(error) {
         switch (error) {
@@ -58,55 +55,55 @@ Page {
     Component.onDestruction: openDocument.close(documentId)
 
     SilicaFlickable {
+        id: flickable
+
         anchors.fill: parent
-        contentHeight: column.height + Theme.paddingLarge
+        contentHeight: content.height
+
+        PullDownMenu {
+            visible: page.ready && !page.spreadsheet
+
+            MenuItem {
+                text: qsTr("Details")
+                onClicked: pageStack.push(Qt.resolvedUrl("DetailsPage.qml"))
+            }
+        }
 
         Column {
-            id: column
+            id: content
 
             width: parent.width
-            spacing: Theme.paddingMedium
 
             PageHeader {
                 title: openDocument.fileName
             }
 
-            Column {
+            DocumentDetails {
                 width: parent.width
-                visible: page.ready
-
-                DetailItem {
-                    label: openDocument.kind === DocumentController.Spreadsheet ? qsTr("Sheets")
-                         : openDocument.kind === DocumentController.Presentation ? qsTr("Slides")
-                         : qsTr("Pages")
-                    value: openDocument.layoutPending ? qsTr("%1, counting…").arg(openDocument.pageCount)
-                                                      : openDocument.pageCount
-                }
-
-                DetailItem {
-                    label: openDocument.kind === DocumentController.Presentation ? qsTr("Slide size") : qsTr("Page size")
-                    visible: openDocument.kind !== DocumentController.Spreadsheet
-                    value: qsTr("%1 × %2 mm").arg(Math.round(openDocument.pageSize.width))
-                                             .arg(Math.round(openDocument.pageSize.height))
-                }
-
-                DetailItem {
-                    label: qsTr("Opened in")
-                    value: page.seconds(openDocument.openingTime)
-                }
-
-                DetailItem {
-                    label: qsTr("All pages after")
-                    visible: openDocument.layoutTime > openDocument.openingTime
-                    value: page.seconds(openDocument.layoutTime)
-                }
+                visible: page.ready && page.spreadsheet
             }
 
             ParagraphLabel {
-                visible: page.ready
+                visible: page.ready && page.spreadsheet
                 color: Theme.secondaryHighlightColor
                 font.pixelSize: Theme.fontSizeSmall
-                text: qsTr("The document is open. This version can't show its pages yet.")
+                text: qsTr("The spreadsheet is open. This version can't show spreadsheets yet.")
+            }
+
+            DocumentView {
+                id: view
+
+                width: parent.width
+                visible: !page.spreadsheet
+                document: page.spreadsheet ? null : openDocument
+                spacing: Theme.paddingMedium
+                visibleTop: flickable.contentY - y
+                visibleHeight: flickable.height
+                onMoved: {
+                    // The header stays where it is
+                    if (flickable.contentY > y)
+                        flickable.contentY = Math.round(y + top)
+                }
             }
         }
 
@@ -117,6 +114,42 @@ Page {
         }
 
         VerticalScrollDecorator {}
+    }
+
+    // Where in the document this is, while it is scrolled
+    Rectangle {
+        anchors {
+            horizontalCenter: parent.horizontalCenter
+            bottom: parent.bottom
+            bottomMargin: Theme.paddingLarge
+        }
+        width: pageNumber.width + 2 * Theme.paddingLarge
+        height: pageNumber.height + Theme.paddingMedium
+        radius: height / 2
+        color: Theme.rgba(Theme.highlightDimmerColor, 0.8)
+        opacity: page.ready && openDocument.pageCount > 1 && view.currentPage >= 0
+                 && (flickable.moving || numberStays.running) ? 1.0 : 0.0
+
+        Behavior on opacity { FadeAnimator {} }
+
+        Label {
+            id: pageNumber
+
+            anchors.centerIn: parent
+            color: Theme.highlightColor
+            text: qsTr("%1 / %2").arg(view.currentPage + 1).arg(openDocument.pageCount)
+        }
+
+        Timer {
+            id: numberStays
+
+            interval: 1000
+        }
+
+        Connections {
+            target: flickable
+            onMovingChanged: if (!flickable.moving) numberStays.restart()
+        }
     }
 
     BusyLabel {

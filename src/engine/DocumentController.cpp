@@ -21,6 +21,9 @@ DocumentController::DocumentController(const EnginePaths &paths, QObject *parent
 {
     qRegisterMetaType<DocumentInfo>();
     qRegisterMetaType<OpenError>();
+    qRegisterMetaType<TileKey>();
+    qRegisterMetaType<QVector<TileKey>>();
+    qRegisterMetaType<QVector<int>>();
     QFile marker(m_marker);
     if (marker.open(QIODevice::ReadOnly)) {
         m_crashedFile = QString::fromUtf8(marker.readAll());
@@ -31,6 +34,8 @@ DocumentController::DocumentController(const EnginePaths &paths, QObject *parent
     connect(m_worker, &EngineWorker::opening, this, &DocumentController::onOpening);
     connect(m_worker, &EngineWorker::opened, this, &DocumentController::onOpened);
     connect(m_worker, &EngineWorker::changed, this, &DocumentController::onChanged);
+    connect(m_worker, &EngineWorker::pagesChanged, this, &DocumentController::onPagesChanged);
+    connect(m_worker, &EngineWorker::tileDrawn, this, &DocumentController::onTileDrawn);
     connect(m_worker, &EngineWorker::failed, this, &DocumentController::onFailed);
     m_thread.setObjectName(QStringLiteral("engine"));
     m_thread.setStackSize(StackSize);
@@ -89,6 +94,27 @@ void DocumentController::reset(State state)
     m_info = DocumentInfo();
     m_openingTime = 0;
     m_layoutTime = 0;
+    m_tilesReceived = 0;
+    m_drawingTime = 0;
+    m_longestDrawingTime = 0;
+}
+
+void DocumentController::draw(const QVector<TileKey> &tiles)
+{
+    if (m_state == Ready)
+        QMetaObject::invokeMethod(m_worker, "draw", Qt::QueuedConnection, Q_ARG(int, m_id),
+                                  Q_ARG(QVector<TileKey>, tiles), Q_ARG(int, m_tilesReceived));
+}
+
+int DocumentController::peakMemory()
+{
+    QFile status(QStringLiteral("/proc/self/status"));
+    if (status.open(QIODevice::ReadOnly)) {
+        for (const QByteArray &line : status.readAll().split('\n'))
+            if (line.startsWith("VmHWM:"))
+                return line.mid(6).trimmed().split(' ').first().toInt() / 1024;
+    }
+    return 0;
 }
 
 void DocumentController::onOpening(int id)
@@ -118,9 +144,33 @@ void DocumentController::onChanged(int id, const DocumentInfo &info)
 void DocumentController::setInfo(const DocumentInfo &info)
 {
     m_info = info;
+    // The name may say something else
+    if (info.pages.isEmpty() && info.pageCount > 0)
+        m_kind = Spreadsheet;
+    else if (m_kind == Spreadsheet)
+        m_kind = Text;
     if (!info.layoutPending && m_layoutTime == 0)
         m_layoutTime = int(m_time.elapsed());
     emit changed();
+}
+
+void DocumentController::onPagesChanged(int id, const QVector<int> &pages)
+{
+    if (id == m_id)
+        emit pagesChanged(pages);
+}
+
+void DocumentController::onTileDrawn(int id, const TileKey &tile, const QImage &image, int ms)
+{
+    if (id != m_id)
+        return;
+    ++m_tilesReceived;
+    m_drawingTime += ms;
+    m_longestDrawingTime = qMax(m_longestDrawingTime, ms);
+    if (image.isNull())
+        qWarning() << "Can't draw page" << tile.page + 1;
+    emit tileDrawn(tile, image);
+    emit tilesDrawn();
 }
 
 void DocumentController::onFailed(int id, OpenError error, const QString &details)

@@ -10,6 +10,7 @@
 #include <QSizeF>
 #include <QString>
 #include <QStringList>
+#include <QVector>
 
 struct DocumentInfo
 {
@@ -22,21 +23,23 @@ struct DocumentInfo
     };
 
     int pageCount = 0;         // sheets that aren't hidden, for a spreadsheet
-    QSizeF pageSize;           // the first page's, in mm; empty for a spreadsheet
+    QVector<QSizeF> pages;     // the size of each page or slide, in mm; none for a spreadsheet
     bool layoutPending = false; // pages are still being laid out, and pageCount grows
 
     static Kind kindOf(const QString &fileName);
     // "*.docx" and so on, of every kind
     static QStringList namePatterns();
 
+    // From a JSON list of widths and heights
+    void readPages(const QByteArray &json);
     // Takes what it needs of the engine's state (eoEngine.getState(), JSON). Returns false, and
-    // changes nothing, if that isn't a state.
-    bool readState(const QByteArray &json);
+    // changes nothing, if that isn't a state. changedPages, if given: adds those to draw again.
+    bool readState(const QByteArray &json, QVector<int> *changedPages = nullptr);
 };
 
 inline bool operator==(const DocumentInfo &a, const DocumentInfo &b)
 {
-    return a.pageCount == b.pageCount && a.pageSize == b.pageSize && a.layoutPending == b.layoutPending;
+    return a.pageCount == b.pageCount && a.pages == b.pages && a.layoutPending == b.layoutPending;
 }
 
 inline bool operator!=(const DocumentInfo &a, const DocumentInfo &b)

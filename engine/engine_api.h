@@ -41,6 +41,10 @@ extern "C"
     // In millimetres; 0 x 0 for a page that isn't there
     void fo_page_size(int page, double *width, double *height);
 
+    // Draws a part (x, y, width, height) of a page that is pageWidth x pageHeight pixels as a whole.
+    // pixels: 4 bytes each, blue first, no padding between rows. Returns 1, or 0 if it can't
+    int fo_draw(int page, int pageWidth, int pageHeight, int x, int y, int width, int height, unsigned char *pixels);
+
     // Runs JavaScript in the document; returns its result if that is a string, until the next call
     const char *fo_execute(const char *script);
 

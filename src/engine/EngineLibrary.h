@@ -20,6 +20,7 @@ public:
     decltype(&fo_close) close = nullptr;
     decltype(&fo_page_count) pageCount = nullptr;
     decltype(&fo_page_size) pageSize = nullptr;
+    decltype(&fo_draw) draw = nullptr;
     decltype(&fo_execute) execute = nullptr;
     decltype(&fo_last_error) lastError = nullptr;
     decltype(&fo_convert) convert = nullptr;

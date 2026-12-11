@@ -43,6 +43,9 @@ Included, at the commits listed in versions.env (the files named here are in
                    Euro-Office's: Material Symbols "description", Copyright
                    Google LLC, Apache-2.0 (icon.txt); redrawn by
                    tools/render-icon.py
+  Apache POI       https://poi.apache.org
+                   Apache-2.0 (tests/files/missing-moveto.ppt; for the tests
+                   only, not in the app)
 
 The complete source code is this repository together with the repositories
 above at those commits; tools/fetch-upstream.sh downloads them, and

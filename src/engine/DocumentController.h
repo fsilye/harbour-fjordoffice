@@ -24,6 +24,8 @@ class DocumentController : public QObject
     Q_PROPERTY(bool layoutPending READ layoutPending NOTIFY changed)
     Q_PROPERTY(int openingTime READ openingTime NOTIFY changed)
     Q_PROPERTY(int layoutTime READ layoutTime NOTIFY changed)
+    Q_PROPERTY(int drawingTime READ drawingTime NOTIFY tilesDrawn)
+    Q_PROPERTY(int longestDrawingTime READ longestDrawingTime NOTIFY tilesDrawn)
     Q_PROPERTY(QString crashedFile READ crashedFile NOTIFY changed)
     Q_PROPERTY(QStringList namePatterns READ namePatterns CONSTANT)
 
@@ -69,11 +71,17 @@ public:
     Kind kind() const { return m_kind; }
     QString fileName() const { return m_fileName; }
     int pageCount() const { return m_info.pageCount; }
-    QSizeF pageSize() const { return m_info.pageSize; }
+    QSizeF pageSize() const { return m_info.pages.value(0); }
+    const QVector<QSizeF> &pages() const { return m_info.pages; }
     bool layoutPending() const { return m_info.layoutPending; }
     // In ms: until the first pages were there, and until all were; 0 before that
     int openingTime() const { return m_openingTime; }
     int layoutTime() const { return m_layoutTime; }
+    // Of a tile, in ms: the mean, and the longest
+    int drawingTime() const { return m_tilesReceived ? m_drawingTime / m_tilesReceived : 0; }
+    int longestDrawingTime() const { return m_longestDrawingTime; }
+    // The most memory the app has used, in MB. The converter's isn't in it
+    Q_INVOKABLE static int peakMemory();
     // The file that was being opened when the app ended the last time, until another is opened
     QString crashedFile() const { return m_crashedFile; }
     // What a file picker should show
@@ -85,17 +93,27 @@ public:
     // cancelled: its conversion stops at once, what comes after that runs on and is dropped
     Q_INVOKABLE void close(int id);
 
+    // The tiles to draw next, the most urgent first. Replaces what was asked for before and isn't
+    // drawn yet; each comes with tileDrawn()
+    void draw(const QVector<TileKey> &tiles);
+
     // Stops the engine's thread. Returns false if it is still busy after timeoutMs: the
     // engine can't be interrupted after the conversion. The process must then end with _exit().
     bool stop(int timeoutMs);
 
 signals:
     void changed();
+    void tilesDrawn();
+    // For DocumentView
+    void pagesChanged(const QVector<int> &pages);
+    void tileDrawn(const TileKey &tile, const QImage &image);
 
 private slots:
     void onOpening(int id);
     void onOpened(int id, const DocumentInfo &info);
     void onChanged(int id, const DocumentInfo &info);
+    void onPagesChanged(int id, const QVector<int> &pages);
+    void onTileDrawn(int id, const TileKey &tile, const QImage &image, int ms);
     void onFailed(int id, OpenError error, const QString &details);
 
 private:
@@ -115,6 +133,9 @@ private:
     QString m_crashedFile;
     DocumentInfo m_info;
     QElapsedTimer m_time;
+    int m_tilesReceived = 0;
+    int m_drawingTime = 0; // of all
+    int m_longestDrawingTime = 0;
     int m_openingTime = 0;
     int m_layoutTime = 0;
 };

@@ -41,6 +41,25 @@ private slots:
         QCOMPARE(info.pageCount, 2);
     }
 
+    void pageSizes()
+    {
+        DocumentInfo info;
+        info.readPages("[210.5, 297, 297, 210]");
+        QCOMPARE(info.pageCount, 2);
+        QCOMPARE(info.pages, (QVector<QSizeF>{{210.5, 297}, {297, 210}}));
+        info.readPages("nonsense");
+        QCOMPARE(info.pageCount, 0);
+    }
+
+    void changedPages()
+    {
+        DocumentInfo info;
+        QVector<int> pages;
+        QVERIFY(info.readState("{\"layoutPending\": true, \"dirtyPages\": {\"3\": true, \"12\": true}}", &pages));
+        std::sort(pages.begin(), pages.end());
+        QCOMPARE(pages, (QVector<int>{3, 12}));
+    }
+
     void notAState()
     {
         DocumentInfo info;
