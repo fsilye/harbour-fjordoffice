@@ -166,6 +166,7 @@ jobs:
       - name: Check the RPM with the Harbour validator
         continue-on-error: true
         run: |
+          sudo apt-get update
           sudo apt-get install -y --no-install-recommends rpm cpio file binutils-aarch64-linux-gnu
           git clone -q https://github.com/sailfishos/sdk-harbour-rpmvalidator build/validator
           git -C build/validator checkout -q f4f085718c419cae10a1102f9e6b9894fcc25f29
