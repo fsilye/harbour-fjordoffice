@@ -67,7 +67,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends g++ cmake ninja-build libboost-dev patchelf qtbase5-dev \
-            qtdeclarative5-dev qml-module-qtquick2 dbus
+            qtdeclarative5-dev qml-module-qtquick2 dbus libatomic1
 
       - name: Fetch the sources and core's package
         run: |
