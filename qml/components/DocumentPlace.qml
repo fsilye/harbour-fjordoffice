@@ -20,6 +20,7 @@
     Functions:
         place() - where it is; go(real at); back()
         stay() - the document is opened once more: go to where it is now, then
+        keep() - the pages are getting another width: the same place stays at the top
 
     Uses nothing of Silica, so that the tests can load it.
 */
@@ -72,9 +73,14 @@ Item {
     }
 
     function stay() {
+        keep()
+        _history = []
+    }
+
+    // The view gets another width: to the same place when it has it
+    function keep() {
         start = place()
         _waiting = start > 0
-        _history = []
     }
 
     function _show(at, inset) {

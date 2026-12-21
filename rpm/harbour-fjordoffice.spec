@@ -4,7 +4,7 @@
 Name:       harbour-fjordoffice
 
 Summary:    Office documents on Sailfish OS
-Version:    0.19.1
+Version:    0.20
 Release:    1
 License:    AGPL-3.0-only
 URL:        https://github.com/fsilye/harbour-fjordoffice

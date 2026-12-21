@@ -21,6 +21,7 @@ Page {
         "libatomic.txt": "libatomic",
         "v8-parts.txt": qsTr("Libraries in V8"),
         "icon.txt": qsTr("App icon: Material Symbols by Google"),
+        "ribbon-icons.txt": qsTr("Ribbon icons by Ascensio System SIA"),
         "font-caladea.txt": "Caladea",
         "font-crosextra.txt": "Carlito",
         "font-liberation.txt": "Liberation",

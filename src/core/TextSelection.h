@@ -49,6 +49,8 @@ struct TextFormat
     bool italic = false;
     bool underline = false;
     bool strikeout = false;
+    bool caps = false;
+    bool smallCaps = false;
     int baseline = Normal;
     QString font;
     double size = 0; // points
@@ -64,6 +66,7 @@ struct TextFormat
     double spaceAfter = 0;
     double firstLine = 0; // mm; less than 0: hanging
     bool rtl = false;
+    QString shading; // "RRGGBB", or "" for none
 
     void read(const QJsonObject &state);
 };
@@ -71,10 +74,11 @@ struct TextFormat
 inline bool operator==(const TextFormat &a, const TextFormat &b)
 {
     return a.known == b.known && a.bold == b.bold && a.italic == b.italic && a.underline == b.underline
-            && a.strikeout == b.strikeout && a.baseline == b.baseline && a.font == b.font && a.size == b.size
+            && a.strikeout == b.strikeout && a.caps == b.caps && a.smallCaps == b.smallCaps && a.baseline == b.baseline && a.font == b.font && a.size == b.size
             && a.color == b.color && a.highlight == b.highlight && a.style == b.style && a.align == b.align
             && a.list == b.list && a.lineRule == b.lineRule && a.line == b.line && a.spaceBefore == b.spaceBefore
-            && a.spaceAfter == b.spaceAfter && a.firstLine == b.firstLine && a.rtl == b.rtl;
+            && a.spaceAfter == b.spaceAfter && a.firstLine == b.firstLine && a.rtl == b.rtl
+            && a.shading == b.shading;
 }
 
 // Everything is on a page, as parts of its width and height
@@ -107,6 +111,7 @@ struct TextSelection
     QString before;
     QString after;
     TextFormat format; // while editing
+    bool formatCopied = false; // to use on other text (TextEdit::PasteFormat)
 
     bool isEmpty() const { return areas.isEmpty(); }
 
@@ -133,7 +138,7 @@ inline bool operator==(const TextSelection &a, const TextSelection &b)
 {
     return a.areas == b.areas && a.start == b.start && a.end == b.end && a.cursor == b.cursor && a.modified == b.modified
             && a.canUndo == b.canUndo && a.canRedo == b.canRedo && a.before == b.before && a.after == b.after
-            && a.format == b.format;
+            && a.format == b.format && a.formatCopied == b.formatCopied;
 }
 
 inline bool operator!=(const TextSelection &a, const TextSelection &b) { return !(a == b); }
@@ -173,9 +178,14 @@ struct TextEdit
         Baseline, // value: TextFormat::Baseline
         Font, // text
         Size, // value, points
-        Color, // text: "RRGGBB", or "" for automatic
+        Color, // text: "RRGGBB", "theme:N" (the Nth of the document's own colours), or "" for automatic
         Highlight, // text: "RRGGBB", or "" for none
+        Caps, // on
+        SmallCaps,
+        TextCase, // value: as sdkjs has them: 0 sentences, 1 lower case, 2 upper case, 3 each word, 4 the other way round
         ClearFormat, // all of it, as the paragraph's style has it
+        CopyFormat, // to use on other text
+        PasteFormat,
         // The paragraphs'
         Style, // text: its name
         Align, // value: TextFormat::Align
@@ -186,6 +196,7 @@ struct TextEdit
         SpaceAfter,
         FirstLine, // value: mm; less than 0: hanging
         Rtl, // on: right to left
+        Shading, // text: as Color, or "" for none
         RestartNumbering, // from 1
         ContinueNumbering // from the list before
     };
@@ -230,7 +241,7 @@ struct TextEdit
 
     // Whether it changes the document
     bool changes() const { return action == Type || action == Key || action == Cut || action == Paste || action == Undo || action == Redo
-                                    || action == Format; }
+                                    || (action == Format && property != CopyFormat); }
     // Whether a later one of these can take its place before it is done
     bool replaceable() const { return action == SelectWords || action == Select || action == PutCursor; }
     // A word composed, nothing else

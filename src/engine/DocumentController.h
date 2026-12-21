@@ -7,6 +7,7 @@
 #pragma once
 
 #include "EngineWorker.h"
+#include "core/Commands.h"
 #include "core/Recovery.h"
 
 #include <QElapsedTimer>
@@ -51,6 +52,8 @@ class DocumentController : public QObject
     Q_PROPERTY(QVariantMap format READ format NOTIFY selectionChanged)
     Q_PROPERTY(QStringList fonts READ fonts NOTIFY fontsChanged)
     Q_PROPERTY(QStringList documentFonts READ documentFonts NOTIFY fontsChanged)
+    Q_PROPERTY(QVariantMap commandState READ commandState NOTIFY selectionChanged)
+    Q_PROPERTY(QStringList themeColors READ themeColors NOTIFY fontsChanged)
     Q_PROPERTY(QStringList styles READ styles NOTIFY fontsChanged)
     Q_PROPERTY(QStringList listKinds READ listKinds CONSTANT)
 
@@ -119,6 +122,15 @@ public:
         Numbers = TextFormat::Numbers
     };
     Q_ENUM(List)
+
+    enum CommandType {
+        Action = Command::Action,
+        Toggle = Command::Toggle,
+        Choice = Command::Choice,
+        Stepper = Command::Stepper,
+        Color = Command::Color
+    };
+    Q_ENUM(CommandType)
 
     explicit DocumentController(const EnginePaths &paths, QObject *parent = nullptr);
     ~DocumentController() override;
@@ -241,39 +253,24 @@ public:
     Q_INVOKABLE QString newDocument(const QString &folder, const QString &name) const;
 
     // The format of the text at the cursor, or of the selected text, while editing: known (bool:
-    // there is one), bold, italic, underline, strikeout (bool), baseline (Baseline), font
+    // there is one), bold, italic, underline, strikeout, caps, smallCaps (bool), baseline (Baseline), font
     // (string), size (points), color ("RRGGBB", "" for automatic) and highlight ("RRGGBB", ""
     // for none). A selected text with more than one font has "" for it, and 0 for more than one size.
     // Of the paragraph: style (its name), align (Align), list (List), lineSpacing (a multiple of the
     // line's height; 0 for another kind of spacing), spaceBefore and spaceAfter (points), firstLine
-    // (mm; less than 0: hanging) and rtl (bool)
+    // (mm; less than 0: hanging), rtl (bool) and shading ("RRGGBB", "" for none)
     QVariantMap format() const;
-    // Changes it, while editing; for the selected text, or for what is typed at the cursor next
-    Q_INVOKABLE void setBold(bool on);
-    Q_INVOKABLE void setItalic(bool on);
-    Q_INVOKABLE void setUnderline(bool on);
-    Q_INVOKABLE void setStrikeout(bool on);
-    Q_INVOKABLE void setBaseline(int baseline);
-    Q_INVOKABLE void setFont(const QString &name);
-    Q_INVOKABLE void setFontSize(qreal points);
-    Q_INVOKABLE void setTextColor(const QString &color);
-    Q_INVOKABLE void setHighlight(const QString &color);
-    // Back to the paragraph style's format
-    Q_INVOKABLE void clearFormat();
-    // For the paragraphs at the cursor or of the selected text
-    Q_INVOKABLE void setStyle(const QString &name);
-    Q_INVOKABLE void setAlign(int align);
-    // One of listKinds
-    Q_INVOKABLE void setList(const QString &kind);
-    // In a list: a level down, or up
-    Q_INVOKABLE void indent(bool more);
-    Q_INVOKABLE void setLineSpacing(qreal multiple);
-    Q_INVOKABLE void setSpaceBefore(qreal points);
-    Q_INVOKABLE void setSpaceAfter(qreal points);
-    Q_INVOKABLE void setFirstLine(qreal mm);
-    Q_INVOKABLE void setRtl(bool on);
-    Q_INVOKABLE void restartNumbering();
-    Q_INVOKABLE void continueNumbering();
+    // The commands of a tab ("home"), in their order: name, group, type (CommandType), text, icon
+    // (a file in qml/icons, or "") and columns (of the ribbon's eight). Texts in the app's language
+    Q_INVOKABLE QVariantList commands(const QString &tab) const;
+    // For each command, by its name: on (bool), value (what format has) and enabled
+    QVariantMap commandState() const;
+    // Does one, while editing. value: a bool for a toggle; a string or a number for a choice, as
+    // format has it; "RRGGBB", "theme:N" or "" for a colour. Returns false if that isn't possible
+    Q_INVOKABLE bool run(const QString &command, const QVariant &value = QVariant());
+    // The document's own colours, "RRGGBB": ten in each row, the first ones as they are and then
+    // lighter and darker. "theme:N" is the Nth
+    QStringList themeColors() const { return m_themeColors; }
     // The document's paragraph styles, when editing starts
     QStringList styles() const { return m_styles; }
     // TextEdit::listKinds()
@@ -318,7 +315,8 @@ private slots:
     void onFailed(int id, OpenError error, const QString &details);
     void onEdited(int id, const TextSelection &selection, bool answer);
     void onCopied(int id, const QString &text, const QString &internal);
-    void onFontsRead(int id, const QStringList &fonts, const QStringList &documentFonts, const QStringList &styles);
+    void onFontsRead(int id, const QStringList &fonts, const QStringList &documentFonts, const QStringList &styles,
+                     const QStringList &themeColors);
     void onSaved(int id, const QString &path, SaveError error, bool copy, bool recovery);
     void onCopyTimer();
     void sendRequests();
@@ -330,9 +328,9 @@ private:
     void sendSoon();
     int openFile(const QString &file, const QString &path, const QString &password, const TextOptions &text);
     void ask(const TextEdit &edit);
-    void changeFormat(int property, bool on, qreal number = 0, const QString &text = QString());
     void sendEdit();
     void markRestored();
+    bool isPossible(const Command &command) const;
 
     struct Request
     {
@@ -368,6 +366,7 @@ private:
     QStringList m_fonts;
     QStringList m_documentFonts;
     QStringList m_styles;
+    QStringList m_themeColors;
     QVector<TextEdit> m_edits; // to send
     bool m_editSent = false; // and not answered yet
     QString m_copiedText;

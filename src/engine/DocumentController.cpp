@@ -3,11 +3,13 @@
 
 #include "DocumentController.h"
 
+#include <QCoreApplication>
 #include <QDebug>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QJSValue>
 
 #include <algorithm>
 #include <climits>
@@ -350,6 +352,8 @@ QVariantMap DocumentController::format() const
         {QStringLiteral("italic"), known && format.italic},
         {QStringLiteral("underline"), known && format.underline},
         {QStringLiteral("strikeout"), known && format.strikeout},
+        {QStringLiteral("caps"), known && format.caps},
+        {QStringLiteral("smallCaps"), known && format.smallCaps},
         {QStringLiteral("baseline"), known ? format.baseline : int(Normal)},
         {QStringLiteral("font"), known ? format.font : QString()},
         {QStringLiteral("size"), known ? format.size : 0.0},
@@ -362,50 +366,82 @@ QVariantMap DocumentController::format() const
         {QStringLiteral("spaceBefore"), known ? points(format.spaceBefore) : 0.0},
         {QStringLiteral("spaceAfter"), known ? points(format.spaceAfter) : 0.0},
         {QStringLiteral("firstLine"), known ? std::round(format.firstLine * 10) / 10 : 0.0},
-        {QStringLiteral("rtl"), known && format.rtl}
+        {QStringLiteral("rtl"), known && format.rtl},
+        {QStringLiteral("shading"), known ? format.shading : QString()}
     };
 }
 
-void DocumentController::changeFormat(int property, bool on, qreal number, const QString &text)
+QVariantList DocumentController::commands(const QString &tab) const
 {
-    TextEdit edit;
-    edit.action = TextEdit::Format;
-    edit.property = property;
-    edit.on = on;
-    edit.value = number;
-    edit.text = text;
-    type(edit);
+    QVariantList list;
+    for (const Command &command : Command::all()) {
+        if (tab != QLatin1String(command.tab))
+            continue;
+        list.append(QVariantMap{
+            {QStringLiteral("name"), QString::fromLatin1(command.name)},
+            {QStringLiteral("group"), QCoreApplication::translate("Commands", command.group)},
+            {QStringLiteral("type"), int(command.type)},
+            {QStringLiteral("text"), QCoreApplication::translate("Commands", command.text)},
+            {QStringLiteral("icon"), QString::fromLatin1(command.icon)},
+            {QStringLiteral("columns"), command.columns}
+        });
+    }
+    return list;
 }
 
-void DocumentController::setBold(bool on) { changeFormat(TextEdit::Bold, on); }
-void DocumentController::setItalic(bool on) { changeFormat(TextEdit::Italic, on); }
-void DocumentController::setUnderline(bool on) { changeFormat(TextEdit::Underline, on); }
-void DocumentController::setStrikeout(bool on) { changeFormat(TextEdit::Strikeout, on); }
-void DocumentController::setBaseline(int baseline) { changeFormat(TextEdit::Baseline, false, baseline); }
-void DocumentController::setFont(const QString &name) { changeFormat(TextEdit::Font, false, 0, name); }
-void DocumentController::setFontSize(qreal points) { changeFormat(TextEdit::Size, false, points); }
-void DocumentController::setTextColor(const QString &color) { changeFormat(TextEdit::Color, false, 0, color); }
-void DocumentController::setHighlight(const QString &color) { changeFormat(TextEdit::Highlight, false, 0, color); }
-void DocumentController::clearFormat() { changeFormat(TextEdit::ClearFormat, false); }
-void DocumentController::setStyle(const QString &name) { changeFormat(TextEdit::Style, false, 0, name); }
-void DocumentController::setAlign(int align) { changeFormat(TextEdit::Align, false, align); }
-void DocumentController::setList(const QString &kind) { changeFormat(TextEdit::List, false, 0, kind); }
-void DocumentController::indent(bool more) { changeFormat(TextEdit::Indent, more); }
-void DocumentController::setLineSpacing(qreal multiple) { changeFormat(TextEdit::LineSpacing, false, multiple); }
-void DocumentController::setSpaceBefore(qreal points) { changeFormat(TextEdit::SpaceBefore, false, points * MmPerPoint); }
-void DocumentController::setSpaceAfter(qreal points) { changeFormat(TextEdit::SpaceAfter, false, points * MmPerPoint); }
-void DocumentController::setFirstLine(qreal mm) { changeFormat(TextEdit::FirstLine, false, mm); }
-void DocumentController::setRtl(bool on) { changeFormat(TextEdit::Rtl, on); }
-void DocumentController::restartNumbering() { changeFormat(TextEdit::RestartNumbering, false); }
-void DocumentController::continueNumbering() { changeFormat(TextEdit::ContinueNumbering, false); }
-
-void DocumentController::onFontsRead(int id, const QStringList &fonts, const QStringList &documentFonts, const QStringList &styles)
+QVariantMap DocumentController::commandState() const
 {
-    if (id != m_id || (fonts == m_fonts && documentFonts == m_documentFonts && styles == m_styles))
+    const QVariantMap format = this->format();
+    const bool known = format.value(QStringLiteral("known")).toBool();
+    QVariantMap states;
+    for (const Command &command : Command::all()) {
+        const QVariant value = format.value(QLatin1String(command.state));
+        states.insert(QString::fromLatin1(command.name), QVariantMap{
+            {QStringLiteral("on"), known && command.type == Command::Toggle
+                                   && (command.plain() ? value.toBool() : value.toInt() == command.stateValue)},
+            {QStringLiteral("value"), value},
+            {QStringLiteral("enabled"), known && isPossible(command)}
+        });
+    }
+    return states;
+}
+
+bool DocumentController::isPossible(const Command &command) const
+{
+    switch (command.needs) {
+    case Command::Nothing: return true;
+    case Command::Selection: return hasSelection();
+    case Command::NumberedList: return m_selection.format.list == TextFormat::Numbers;
+    case Command::CopiedFormat: return m_selection.formatCopied;
+    }
+    return false;
+}
+
+// Not checked against isPossible(): the edits before this one may not be answered yet
+bool DocumentController::run(const QString &name, const QVariant &value)
+{
+    const Command *command = Command::find(name);
+    TextEdit edit;
+    // From QML a JavaScript value may come wrapped
+    const QVariant plain = value.userType() == qMetaTypeId<QJSValue>() ? value.value<QJSValue>().toVariant() : value;
+    if (!m_editing || !command || !command->edit(plain, &edit)) {
+        qWarning() << "Can't run" << name << value;
+        return false;
+    }
+    type(edit);
+    return true;
+}
+
+void DocumentController::onFontsRead(int id, const QStringList &fonts, const QStringList &documentFonts, const QStringList &styles,
+                                      const QStringList &themeColors)
+{
+    if (id != m_id || (fonts == m_fonts && documentFonts == m_documentFonts && styles == m_styles
+                       && themeColors == m_themeColors))
         return;
     m_fonts = fonts;
     m_documentFonts = documentFonts;
     m_styles = styles;
+    m_themeColors = themeColors;
     emit fontsChanged();
 }
 

@@ -67,53 +67,6 @@
     </message>
 </context>
 <context>
-    <name>EditBar</name>
-    <message>
-        <source>B</source>
-        <translation>F</translation>
-    </message>
-    <message>
-        <source>I</source>
-        <translation>K</translation>
-    </message>
-    <message>
-        <source>U</source>
-        <translation>U</translation>
-    </message>
-    <message>
-        <source>Several fonts</source>
-        <translation>Flera teckensnitt</translation>
-    </message>
-    <message>
-        <source>Several styles</source>
-        <translation>Flera format</translation>
-    </message>
-    <message>
-        <source>Undo</source>
-        <translation>Ångra</translation>
-    </message>
-    <message>
-        <source>Redo</source>
-        <translation>Gör om</translation>
-    </message>
-    <message>
-        <source>Cut</source>
-        <translation>Klipp ut</translation>
-    </message>
-    <message>
-        <source>Copy</source>
-        <translation>Kopiera</translation>
-    </message>
-    <message>
-        <source>Paste</source>
-        <translation>Klistra in</translation>
-    </message>
-    <message>
-        <source>Select all</source>
-        <translation>Markera allt</translation>
-    </message>
-</context>
-<context>
     <name>PageNumber</name>
     <message>
         <source>%1 / %2</source>
@@ -152,6 +105,44 @@
     <message>
         <source>No slides</source>
         <translation>Inga bilder</translation>
+    </message>
+</context>
+<context>
+    <name>Ribbon</name>
+    <message>
+        <source>Cut</source>
+        <translation>Klipp ut</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Kopiera</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>Markera allt</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Klistra in</translation>
+    </message>
+</context>
+<context>
+    <name>RibbonValues</name>
+    <message>
+        <source>In this document</source>
+        <translation>I detta dokument</translation>
+    </message>
+    <message>
+        <source>No fonts found</source>
+        <translation>Inga teckensnitt hittades</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatisk</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Ingen</translation>
     </message>
 </context>
 <context>
@@ -238,6 +229,50 @@
     <message>
         <source>Table of Figures</source>
         <translation>Figurförteckning</translation>
+    </message>
+    <message>
+        <source>Like a sentence.</source>
+        <translation>Som en mening.</translation>
+    </message>
+    <message>
+        <source>all small letters</source>
+        <translation>bara gemener</translation>
+    </message>
+    <message>
+        <source>ALL CAPITALS</source>
+        <translation>BARA VERSALER</translation>
+    </message>
+    <message>
+        <source>Each Word</source>
+        <translation>Varje Ord</translation>
+    </message>
+    <message>
+        <source>sMALL aND lARGE tHE oTHER wAY rOUND</source>
+        <translation>gEMENER oCH vERSALER tVÄRTOM</translation>
+    </message>
+    <message>
+        <source>No indent</source>
+        <translation>Inget indrag</translation>
+    </message>
+    <message>
+        <source>Indented</source>
+        <translation>Indragen</translation>
+    </message>
+    <message>
+        <source>Hanging</source>
+        <translation>Hängande</translation>
+    </message>
+    <message>
+        <source>Several fonts</source>
+        <translation>Flera teckensnitt</translation>
+    </message>
+    <message>
+        <source>Several styles</source>
+        <translation>Flera format</translation>
+    </message>
+    <message>
+        <source>%1 pt</source>
+        <translation>%1 pt</translation>
     </message>
 </context>
 <context>
@@ -543,36 +578,6 @@
     </message>
 </context>
 <context>
-    <name>FontPage</name>
-    <message>
-        <source>In this document</source>
-        <translation>I detta dokument</translation>
-    </message>
-    <message>
-        <source>All fonts</source>
-        <translation>Alla teckensnitt</translation>
-    </message>
-    <message>
-        <source>Font</source>
-        <translation>Teckensnitt</translation>
-    </message>
-    <message>
-        <source>Search</source>
-        <translation>Sök</translation>
-    </message>
-    <message>
-        <source>No fonts found</source>
-        <translation>Inga teckensnitt hittades</translation>
-    </message>
-</context>
-<context>
-    <name>FontSizePage</name>
-    <message>
-        <source>Size</source>
-        <translation>Storlek</translation>
-    </message>
-</context>
-<context>
     <name>LicensesPage</name>
     <message>
         <source>FjordOffice: GNU AGPL 3.0</source>
@@ -611,6 +616,10 @@
         <translation>Appikon: Material Symbols från Google</translation>
     </message>
     <message>
+        <source>Ribbon icons by Ascensio System SIA</source>
+        <translation>Menyfliksikoner från Ascensio System SIA</translation>
+    </message>
+    <message>
         <source>Licenses</source>
         <translation>Licenser</translation>
     </message>
@@ -632,13 +641,6 @@
     <message>
         <source>Open this link?</source>
         <translation>Öppna den här länken?</translation>
-    </message>
-</context>
-<context>
-    <name>ListPage</name>
-    <message>
-        <source>List</source>
-        <translation>Lista</translation>
     </message>
 </context>
 <context>
@@ -666,117 +668,6 @@
     <message>
         <source>An empty text document (docx).</source>
         <translation>Ett tomt textdokument (docx).</translation>
-    </message>
-</context>
-<context>
-    <name>ParagraphPage</name>
-    <message>
-        <source>Bullets</source>
-        <translation>Punktlista</translation>
-    </message>
-    <message>
-        <source>Numbers</source>
-        <translation>Numrerad lista</translation>
-    </message>
-    <message>
-        <source>No list</source>
-        <translation>Ingen lista</translation>
-    </message>
-    <message>
-        <source>Paragraph</source>
-        <translation>Stycke</translation>
-    </message>
-    <message>
-        <source>Style</source>
-        <translation>Format</translation>
-    </message>
-    <message>
-        <source>Several styles</source>
-        <translation>Flera format</translation>
-    </message>
-    <message>
-        <source>Alignment</source>
-        <translation>Justering</translation>
-    </message>
-    <message>
-        <source>Left</source>
-        <translation>Vänster</translation>
-    </message>
-    <message>
-        <source>Centre</source>
-        <translation>Centrerad</translation>
-    </message>
-    <message>
-        <source>Right</source>
-        <translation>Höger</translation>
-    </message>
-    <message>
-        <source>Justified</source>
-        <translation>Marginaljusterad</translation>
-    </message>
-    <message>
-        <source>List</source>
-        <translation>Lista</translation>
-    </message>
-    <message>
-        <source>Restart numbering</source>
-        <translation>Börja om numreringen</translation>
-    </message>
-    <message>
-        <source>Continue numbering</source>
-        <translation>Fortsätt numrering</translation>
-    </message>
-    <message>
-        <source>More indent</source>
-        <translation>Öka indrag</translation>
-    </message>
-    <message>
-        <source>Less indent</source>
-        <translation>Minska indrag</translation>
-    </message>
-    <message>
-        <source>Spacing</source>
-        <translation>Avstånd</translation>
-    </message>
-    <message>
-        <source>Line spacing</source>
-        <translation>Radavstånd</translation>
-    </message>
-    <message>
-        <source>Space before</source>
-        <translation>Avstånd före</translation>
-    </message>
-    <message>
-        <source>%1 pt</source>
-        <translation>%1 pt</translation>
-    </message>
-    <message>
-        <source>Space after</source>
-        <translation>Avstånd efter</translation>
-    </message>
-    <message>
-        <source>First line</source>
-        <translation>Första raden</translation>
-    </message>
-    <message>
-        <source>No indent</source>
-        <translation>Inget indrag</translation>
-    </message>
-    <message>
-        <source>Indented</source>
-        <translation>Indragen</translation>
-    </message>
-    <message>
-        <source>Hanging</source>
-        <translation>Hängande</translation>
-    </message>
-    <message>
-        <source>Right to left</source>
-        <translation>Höger till vänster</translation>
-    </message>
-    <message>
-        <source>For languages such as Arabic and Hebrew</source>
-        <translation>För språk som arabiska och hebreiska</translation>
     </message>
 </context>
 <context>
@@ -992,96 +883,6 @@
     </message>
 </context>
 <context>
-    <name>StylePage</name>
-    <message>
-        <source>Style</source>
-        <translation>Format</translation>
-    </message>
-</context>
-<context>
-    <name>TextFormatPage</name>
-    <message>
-        <source>Clear formatting</source>
-        <translation>Rensa formatering</translation>
-    </message>
-    <message>
-        <source>Text format</source>
-        <translation>Textformat</translation>
-    </message>
-    <message>
-        <source>Font</source>
-        <translation>Teckensnitt</translation>
-    </message>
-    <message>
-        <source>Several fonts</source>
-        <translation>Flera teckensnitt</translation>
-    </message>
-    <message>
-        <source>Size</source>
-        <translation>Storlek</translation>
-    </message>
-    <message>
-        <source>Several sizes</source>
-        <translation>Flera storlekar</translation>
-    </message>
-    <message>
-        <source>Bold</source>
-        <translation>Fet</translation>
-    </message>
-    <message>
-        <source>Italic</source>
-        <translation>Kursiv</translation>
-    </message>
-    <message>
-        <source>Underline</source>
-        <translation>Understruken</translation>
-    </message>
-    <message>
-        <source>Strikethrough</source>
-        <translation>Genomstruken</translation>
-    </message>
-    <message>
-        <source>Position</source>
-        <translation>Position</translation>
-    </message>
-    <message>
-        <source>Normal</source>
-        <translation>Normal</translation>
-    </message>
-    <message>
-        <source>Superscript</source>
-        <translation>Upphöjd</translation>
-    </message>
-    <message>
-        <source>Subscript</source>
-        <translation>Nedsänkt</translation>
-    </message>
-    <message>
-        <source>Text colour</source>
-        <translation>Textfärg</translation>
-    </message>
-    <message>
-        <source>Automatic</source>
-        <translation>Automatisk</translation>
-    </message>
-    <message>
-        <source>Highlight</source>
-        <translation>Färgmarkering</translation>
-    </message>
-    <message>
-        <source>None</source>
-        <translation>Ingen</translation>
-    </message>
-    <message>
-        <source>Select text first</source>
-        <translation>Markera text först</translation>
-    </message>
-    <message>
-        <source>No highlight</source>
-        <translation>Ingen färgmarkering</translation>
-    </message>
-</context>
-<context>
     <name>TextOptionsDialog</name>
     <message>
         <source>Western European (%1)</source>
@@ -1182,6 +983,157 @@
     <message>
         <source>Delimiter</source>
         <translation>Avgränsare</translation>
+    </message>
+</context>
+<context>
+    <name>Commands</name>
+    <message>
+        <source>Font</source>
+        <translation>Teckensnitt</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Storlek</translation>
+    </message>
+    <message>
+        <source>Bold</source>
+        <translation>Fet</translation>
+    </message>
+    <message>
+        <source>Italic</source>
+        <translation>Kursiv</translation>
+    </message>
+    <message>
+        <source>Underline</source>
+        <translation>Understruken</translation>
+    </message>
+    <message>
+        <source>Strikethrough</source>
+        <translation>Genomstruken</translation>
+    </message>
+    <message>
+        <source>Subscript</source>
+        <translation>Nedsänkt</translation>
+    </message>
+    <message>
+        <source>Superscript</source>
+        <translation>Upphöjd</translation>
+    </message>
+    <message>
+        <source>Text colour</source>
+        <translation>Textfärg</translation>
+    </message>
+    <message>
+        <source>Highlight</source>
+        <translation>Färgmarkering</translation>
+    </message>
+    <message>
+        <source>All capitals</source>
+        <translation>Versaler</translation>
+    </message>
+    <message>
+        <source>Small capitals</source>
+        <translation>Kapitäler</translation>
+    </message>
+    <message>
+        <source>Change case</source>
+        <translation>Gemener och versaler</translation>
+    </message>
+    <message>
+        <source>Clear formatting</source>
+        <translation>Rensa formatering</translation>
+    </message>
+    <message>
+        <source>Copy format</source>
+        <translation>Kopiera format</translation>
+    </message>
+    <message>
+        <source>Use format</source>
+        <translation>Använd format</translation>
+    </message>
+    <message>
+        <source>Paragraph</source>
+        <translation>Stycke</translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <translation>Format</translation>
+    </message>
+    <message>
+        <source>Bullets</source>
+        <translation>Punktlista</translation>
+    </message>
+    <message>
+        <source>Numbers</source>
+        <translation>Numrerad lista</translation>
+    </message>
+    <message>
+        <source>List</source>
+        <translation>Lista</translation>
+    </message>
+    <message>
+        <source>Less indent</source>
+        <translation>Minska indrag</translation>
+    </message>
+    <message>
+        <source>More indent</source>
+        <translation>Öka indrag</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation>Vänster</translation>
+    </message>
+    <message>
+        <source>Centre</source>
+        <translation>Centrerad</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>Höger</translation>
+    </message>
+    <message>
+        <source>Justified</source>
+        <translation>Marginaljusterad</translation>
+    </message>
+    <message>
+        <source>Line spacing</source>
+        <translation>Radavstånd</translation>
+    </message>
+    <message>
+        <source>Background</source>
+        <translation>Bakgrund</translation>
+    </message>
+    <message>
+        <source>Right to left</source>
+        <translation>Höger till vänster</translation>
+    </message>
+    <message>
+        <source>Spacing</source>
+        <translation>Avstånd</translation>
+    </message>
+    <message>
+        <source>Space before</source>
+        <translation>Avstånd före</translation>
+    </message>
+    <message>
+        <source>Space after</source>
+        <translation>Avstånd efter</translation>
+    </message>
+    <message>
+        <source>First line</source>
+        <translation>Första raden</translation>
+    </message>
+    <message>
+        <source>Numbering</source>
+        <translation>Numrering</translation>
+    </message>
+    <message>
+        <source>Restart</source>
+        <translation>Börja om</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Fortsätt</translation>
     </message>
 </context>
 </TS>

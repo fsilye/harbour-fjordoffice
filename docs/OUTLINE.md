@@ -79,7 +79,7 @@ Taken from FjordTalk, Hockey Live and the `sailfishos-app` skill (copied to `.cl
 - `AGENTS.md` with the rules, and `CLAUDE.md` pointing to it.
 - English and Norwegian Bokmål from the start.
 - New features raise the minor version, fixes the patch version; each has a changelog entry.
-- Sailjail: `Internet;Documents;Downloads;Pictures;RemovableMedia`, and `Camera` from stage 21.
+- Sailjail: `Internet;Documents;Downloads;Pictures;RemovableMedia`, and `Camera` from stage 22.
 - `Requires:` without version numbers. FjordTalk's spec has one with a version, which Harbour rejects.
 - Own libraries in `/usr/share/harbour-fjordoffice/lib`, with rpath set and excluded from Provides and Requires.
 

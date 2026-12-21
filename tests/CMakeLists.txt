@@ -17,6 +17,7 @@ enable_testing()
 
 set(APP "${CMAKE_CURRENT_SOURCE_DIR}/..")
 add_library(app STATIC
+    ${APP}/src/core/Commands.cpp
     ${APP}/src/core/CompoundFile.cpp
     ${APP}/src/core/DocumentInfo.cpp
     ${APP}/src/core/OpenError.cpp
@@ -47,7 +48,7 @@ add_executable(converter converter.cpp)
 target_link_libraries(converter app)
 target_compile_definitions(converter PRIVATE PAYLOAD_DIR="${PAYLOAD_DIR}")
 
-foreach(test documentinfo pagelayout pagelinks textselection sheetlayout recentfiles fileopener document documentview sheetview slides badfiles)
+foreach(test commands documentinfo pagelayout pagelinks textselection sheetlayout recentfiles fileopener document documentview sheetview slides badfiles)
     add_executable(tst_${test} tst_${test}.cpp)
     target_link_libraries(tst_${test} app Qt5::Test)
     target_compile_definitions(tst_${test} PRIVATE

@@ -1,6 +1,6 @@
 # FjordOffice: dette gjenstår
 
-Status 21. desember 2026: trinn 19 av 50 er laget. Versjon 0.19.1 oppdaterer Euro-Offices kode.
+Status 21. desember 2026: trinn 20 av 51 er laget. Versjon 0.20 har Ribbon med fanen Hjem.
 Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig først når det virker på telefonen.
 
 ## Må prøves på telefonen
@@ -10,76 +10,79 @@ Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig f�
 - [ ] **Lagring (0.16):** et Word-dokument kan lagres og åpnes igjen, også på en PC.
 - [ ] **Gjenoppretting (0.16):** stoppes appen, tilbyr den det ulagrede arbeidet.
 - [ ] **Filmeny (0.17):** kopi, PDF, deling, passord og nytt dokument.
-- [ ] **Tekstformat (0.18):** knappene viser formatet ved markøren.
-- [ ] **Avsnitt og lister (0.19):** stiler, punktlister og lister med flere nivåer.
+- [ ] **Ribbon (0.20), bytte med tastaturet:** Ribbon kommer raskt i tastaturets plass og tilbake, uten at siden hopper.
+- [ ] **Ribbon, halvskrevet ord:** ordet blir skrevet ferdig, ikke borte eller doblet, når en knapp trykkes.
+- [ ] **Ribbon, fart:** knappene svarer med en gang, også i et langt dokument.
+- [ ] **Ribbon, liggende:** den står ved siden av dokumentet, og stedet i dokumentet beholdes.
+- [ ] **Tekstformat, avsnitt og lister (0.18–0.20):** knappene viser det som gjelder ved markøren, og alt kan angres.
 - [ ] **Åpne fra andre apper (0.9):** fra filbehandleren, med appen lukket og åpen, og vedlegg fra e-post.
 - [ ] **Tegnetid og minnebruk (0.7):** tallene under «Detaljer» i et langt dokument.
 
 ## Tekstdokumenter
 
-- [ ] 20 Tabeller: sette inn, rader, kolonner, slå sammen, dele, stiler
-- [ ] 21 Bilder fra galleriet og kameraet: flytte og endre størrelse
-- [ ] 22 Sideoppsett: størrelse, marger, skift, topptekst, bunntekst, sidetall
-- [ ] 23 Søk og erstatt, navigasjon, ordtelling, mobilvisning
-- [ ] 24 Fotnoter, sluttnoter, innholdsfortegnelse, lenker
+- [ ] 21 Tabeller: sette inn, rader, kolonner, slå sammen, dele, stiler. Fanene Sett inn og Tabell, og «Finn en funksjon»
+- [ ] 22 Bilder fra galleriet og kameraet: flytte og endre størrelse
+- [ ] 23 Sideoppsett: størrelse, marger, skift, topptekst, bunntekst, sidetall
+- [ ] 24 Søk og erstatt, navigasjon, ordtelling, mobilvisning
+- [ ] 25 Fotnoter, sluttnoter, innholdsfortegnelse, lenker
 
-Etter trinn 24: sammenlign med Euro-Office på nytt.
+Etter trinn 25: sammenlign med Euro-Office på nytt.
 
 ## Nextcloud
 
 Kan flyttes fram hvis det haster mer.
 
-- [ ] 25 Logge inn, bla i mapper, søke og sortere
-- [ ] 26 Åpne, redigere og lagre tilbake, og oppdage konflikter
-- [ ] 27 Opprette, laste opp, gi nytt navn, flytte, kopiere, slette
-- [ ] 28 Flere kontoer, og applås med PIN
+- [ ] 26 Logge inn, bla i mapper, søke og sortere
+- [ ] 27 Åpne, redigere og lagre tilbake, og oppdage konflikter
+- [ ] 28 Opprette, laste opp, gi nytt navn, flytte, kopiere, slette
+- [ ] 29 Flere kontoer, og applås med PIN
 
 ## Regneark
 
-- [ ] 29 Redigere celler: verdier, formler, områder
-- [ ] 30 Celleformat: tallformater, fyll, kantlinjer, justering
-- [ ] 31 Rader og kolonner: sette inn, slette, skjule, slå sammen, fryse
-- [ ] 32 Ark: legge til, flytte, skjule, sideoppsett, lagre som ods og csv
+- [ ] 30 Redigere celler: verdier, formler, områder
+- [ ] 31 Celleformat: tallformater, fyll, kantlinjer, justering
+- [ ] 32 Rader og kolonner: sette inn, slette, skjule, slå sammen, fryse
+- [ ] 33 Ark: legge til, flytte, skjule, sideoppsett, lagre som ods og csv
 
 ## Former og diagrammer
 
-- [ ] 33 Former og tekstbokser
-- [ ] 34 Fyll, omriss, skygge, farger
-- [ ] 35 Diagrammer: sette inn, type, data
-- [ ] 36 Diagramdetaljer og SmartArt
+- [ ] 34 Former og tekstbokser
+- [ ] 35 Fyll, omriss, skygge, farger
+- [ ] 36 Diagrammer: sette inn, type, data
+- [ ] 37 Diagramdetaljer og SmartArt
 
-Etter trinn 36: sammenlign med Euro-Office på nytt.
+Etter trinn 37: sammenlign med Euro-Office på nytt.
 
 ## Presentasjoner
 
-- [ ] 37 Lysbilder: legge til, duplisere, flytte, skjule, slette, tekst
-- [ ] 38 Tema, bakgrunn, fargeoppsett, notater
-- [ ] 39 Overganger og tid
-- [ ] 40 Lysbildefremvisning og presentasjonsvisning
+- [ ] 38 Lysbilder: legge til, duplisere, flytte, skjule, slette, tekst
+- [ ] 39 Tema, bakgrunn, fargeoppsett, notater
+- [ ] 40 Overganger og tid
+- [ ] 41 Lysbildefremvisning og presentasjonsvisning
 
 ## PDF
 
-- [ ] 41 Merknader: utheve, understreke, tegne, tekstbokser
-- [ ] 42 Skjemaer og signatur
-- [ ] 43 Redigere tekst og bilder, legge til, slette og snu sider
+- [ ] 42 Merknader: utheve, understreke, tegne, tekstbokser
+- [ ] 43 Skjemaer og signatur
+- [ ] 44 Redigere tekst og bilder, legge til, slette og snu sider
 
 ## Kommentarer og språk
 
-- [ ] 44 Kommentarer: legge til, svare, løse, slette
-- [ ] 45 Spore endringer: godta og avvise
-- [ ] 46 Stavekontroll, også på norsk (Android-appen har dette nå)
+- [ ] 45 Kommentarer: legge til, svare, løse, slette
+- [ ] 46 Spore endringer: godta og avvise
+- [ ] 47 Stavekontroll, også på norsk (Android-appen har dette nå)
 
 ## Samskriving
 
-- [ ] 47 Bli med i en økt og se andres endringer
-- [ ] 48 Redigere sammen: låser, markører, ny tilkobling
+- [ ] 48 Bli med i en økt og se andres endringer
+- [ ] 49 Redigere sammen: låser, markører, ny tilkobling
 
 Krever en Nextcloud med Euro-Office og en dokumenttjener å teste mot.
 
 ## Ferdigstilling
 
-- [ ] 49 Finpuss: skrifter, tilgjengelighet, fysisk tastatur, liggende visning, batteri
-- [ ] 50 Versjon 1.0: sammenlign med Android, Harbour-sjekk, kildepakke
+- [ ] 50 Finpuss: skrifter, tilgjengelighet, fysisk tastatur, liggende visning, batteri
+- [ ] 51 Versjon 1.0: sammenlign med Android, Harbour-sjekk, kildepakke
 
 ## Utenom trinnene
 
@@ -94,5 +97,5 @@ Krever en Nextcloud med Euro-Office og en dokumenttjener å teste mot.
 | Etter trinn | Spørsmål |
 |---|---|
 | 15 | Er skrivingen god nok? Venter på test på telefonen |
-| 28 | Gå videre til regneark, eller bli en ren tekstapp først? |
-| 46 | Er samskriving realistisk med tjenerne folk bruker? |
+| 29 | Gå videre til regneark, eller bli en ren tekstapp først? |
+| 47 | Er samskriving realistisk med tjenerne folk bruker? |

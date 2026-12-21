@@ -2,53 +2,50 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /*!
-    TextFormats - what the text format pages offer: font sizes and colours.
+    TextFormats - the values of the ribbon's commands: font sizes, colours, lists, styles, and their texts.
 
     Properties:
-        sizes (list) - font sizes, in points
         colors (list) - text colours, "RRGGBB": those of the word processors' standard palette
         highlights (list) - highlight colours, "RRGGBB": those Word documents can have
 
-        lineSpacings (list) - multiples of the line's height
-        spaces (list) - space before and after paragraphs, in points
-        firstLineIndent (real) - mm, as Word's
-        lists (list) - {kind, text}: the lists to choose, kind as DocumentController.listKinds
 
     Functions:
-        sizeText(real points) - as the locale writes it; "" for none
+        options(string command, list styles) - what to choose from, for a command of
+        DocumentController.commands(): {value, text}. styles: the document's
+        valueText(string command, value) - the value a command has, to show
+        step(real points, int direction) - the next space before or after a paragraph
+        firstLine(real mm) - the one of the first line's options that is nearest: none, indented or hanging
         styleName(string name) - a paragraph style's name in the app's language, for those of Word
         styleOrder(list names) - the styles as Word lists them: the most used first
-        withValue(list values, real value) - those values and that one, in order; not 0, which
-        stands for none
 */
 pragma Singleton
 import QtQuick 2.6
 
 QtObject {
-    readonly property var sizes: [8, 9, 10, 10.5, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72]
+    readonly property var _sizes: [8, 9, 10, 10.5, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72]
     readonly property var colors: ["000000", "7F7F7F", "C00000", "FF0000", "FFC000", "FFFF00",
                                    "92D050", "00B050", "00B0F0", "0070C0", "002060", "7030A0"]
     readonly property var highlights: ["FFFF00", "00FF00", "00FFFF", "FF00FF", "0000FF", "FF0000",
                                        "000080", "008080", "008000", "800080", "800000", "808000",
                                        "808080", "C0C0C0", "000000"]
-    readonly property var lineSpacings: [1, 1.15, 1.5, 2, 2.5, 3]
-    readonly property var spaces: [0, 6, 12, 18, 24]
-    readonly property real firstLineIndent: 12.5
-    readonly property var lists: [
-        { kind: "none", text: qsTr("No list") },
-        { kind: "dot", text: "\u2022  \u2022  \u2022" },
-        { kind: "circle", text: "\u25e6  \u25e6  \u25e6" },
-        { kind: "square", text: "\u25aa  \u25aa  \u25aa" },
-        { kind: "dash", text: "\u2013  \u2013  \u2013" },
-        { kind: "1.", text: "1.  2.  3." },
-        { kind: "1)", text: "1)  2)  3)" },
-        { kind: "I.", text: "I.  II.  III." },
-        { kind: "A.", text: "A.  B.  C." },
-        { kind: "a)", text: "a)  b)  c)" },
-        { kind: "a.", text: "a.  b.  c." },
-        { kind: "i.", text: "i.  ii.  iii." },
-        { kind: "1.1.", text: "1.  1.1.  1.1.1." },
-        { kind: "headings", text: qsTr("Numbered headings") }
+    readonly property var _lineSpacings: [1, 1.15, 1.5, 2, 2.5, 3]
+    readonly property var _spaces: [0, 6, 12, 18, 24, 30, 36, 48, 60, 72]
+    readonly property real _firstLineIndent: 12.5 // mm, as Word's
+    readonly property var _lists: [
+        { value: "none", text: qsTr("No list") },
+        { value: "dot", text: "\u2022  \u2022  \u2022" },
+        { value: "circle", text: "\u25e6  \u25e6  \u25e6" },
+        { value: "square", text: "\u25aa  \u25aa  \u25aa" },
+        { value: "dash", text: "\u2013  \u2013  \u2013" },
+        { value: "1.", text: "1.  2.  3." },
+        { value: "1)", text: "1)  2)  3)" },
+        { value: "I.", text: "I.  II.  III." },
+        { value: "A.", text: "A.  B.  C." },
+        { value: "a)", text: "a)  b)  c)" },
+        { value: "a.", text: "a.  b.  c." },
+        { value: "i.", text: "i.  ii.  iii." },
+        { value: "1.1.", text: "1.  1.1.  1.1.1." },
+        { value: "headings", text: qsTr("Numbered headings") }
     ]
 
     function styleName(name) {
@@ -81,13 +78,56 @@ QtObject {
         return ordered.concat(names.filter(function (name) { return first.indexOf(name) < 0 }))
     }
 
-    function withValue(values, value) {
-        if (!(value > 0) || values.indexOf(value) >= 0)
-            return values
-        return values.concat([value]).sort(function (a, b) { return a - b })
+    function options(command, styles) {
+        switch (command) {
+        case "size": return _sizes.map(function (size) { return { value: size, text: _number(size, 1) } })
+        case "lineSpacing": return _lineSpacings.map(function (line) { return { value: line, text: _number(line, 2) } })
+        case "style": return styleOrder(styles).map(function (name) { return { value: name, text: styleName(name) } })
+        case "list": return _lists
+        // The values as sdkjs has them; each shows what it does
+        case "textCase": return [
+            { value: 0, text: qsTr("Like a sentence.") },
+            { value: 1, text: qsTr("all small letters") },
+            { value: 2, text: qsTr("ALL CAPITALS") },
+            { value: 3, text: qsTr("Each Word") },
+            { value: 4, text: qsTr("sMALL aND lARGE tHE oTHER wAY rOUND") }
+        ]
+        case "firstLine": return [
+            { value: 0, text: qsTr("No indent") },
+            { value: _firstLineIndent, text: qsTr("Indented") },
+            { value: -_firstLineIndent, text: qsTr("Hanging") }
+        ]
+        }
+        return []
     }
 
-    function sizeText(points) {
-        return points > 0 ? Number(points).toLocaleString(Qt.locale(), "f", points % 1 ? 1 : 0) : ""
+    function valueText(command, value) {
+        switch (command) {
+        case "font": return value || qsTr("Several fonts")
+        case "size": return value > 0 ? _number(value, 1) : ""
+        case "style": return value ? styleName(value) : qsTr("Several styles")
+        //: Points, the size of type
+        case "spaceBefore": case "spaceAfter": return qsTr("%1 pt").arg(_number(value || 0, 1))
+        case "firstLine": return value > 0 ? qsTr("Indented") : value < 0 ? qsTr("Hanging") : qsTr("No indent")
+        }
+        return ""
+    }
+
+    function step(points, direction) {
+        var values = _spaces.filter(function (value) { return direction > 0 ? value > points : value < points })
+        return values.length ? values[direction > 0 ? 0 : values.length - 1] : points
+    }
+
+    function firstLine(mm) {
+        return mm > 0 ? _firstLineIndent : mm < 0 ? -_firstLineIndent : 0
+    }
+
+    // As the locale writes it, with no zeros at the end
+    function _number(value, digits) {
+        var factor = Math.pow(10, digits)
+        var rounded = Math.round(value * factor) / factor
+        while (digits > 0 && Math.round(rounded * Math.pow(10, digits - 1)) / Math.pow(10, digits - 1) === rounded)
+            --digits
+        return Number(rounded).toLocaleString(Qt.locale(), "f", digits)
     }
 }

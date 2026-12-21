@@ -324,7 +324,8 @@ void EngineWorker::readFonts()
         }
         return list;
     };
-    emit fontsRead(m_id, names("eoEngine.getFonts()"), names("eoEngine.getDocumentFonts()"), names("eoEngine.getStyles()"));
+    emit fontsRead(m_id, names("eoEngine.getFonts()"), names("eoEngine.getDocumentFonts()"), names("eoEngine.getStyles()"),
+                   names("JSON.stringify(JSON.parse(eoEngine.getThemeColors()).theme)"));
 }
 
 void EngineWorker::readSelection(const QByteArray &state)

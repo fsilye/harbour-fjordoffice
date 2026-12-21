@@ -74,6 +74,8 @@ void TextFormat::read(const QJsonObject &state)
     italic = toolbar.value(QStringLiteral("Italic")).toBool();
     underline = toolbar.value(QStringLiteral("Underline")).toBool();
     strikeout = format.value(QStringLiteral("Strikeout")).toBool();
+    caps = format.value(QStringLiteral("Caps")).toBool();
+    smallCaps = format.value(QStringLiteral("SmallCaps")).toBool();
     baseline = qBound(int(Normal), format.value(QStringLiteral("VertAlign")).toInt(), int(Superscript));
     font = format.value(QStringLiteral("FontName")).toString();
     size = format.value(QStringLiteral("FontSize")).toDouble();
@@ -89,6 +91,7 @@ void TextFormat::read(const QJsonObject &state)
     spaceAfter = format.value(QStringLiteral("SpacingAfter")).toDouble();
     firstLine = format.value(QStringLiteral("FirstLine")).toDouble();
     rtl = format.value(QStringLiteral("Rtl")).toBool();
+    shading = format.value(QStringLiteral("Shading")).toString();
 }
 
 namespace
@@ -182,8 +185,10 @@ void TextSelection::read(const QByteArray &state, const QByteArray &bounds, cons
         }
         areas.append(Area{page, QRectF(part(left, top, size), part(right, bottom, size))});
     }
-    if (editing)
+    if (editing) {
         format.read(engine);
+        formatCopied = edges.value(QStringLiteral("formatCopied")).toBool();
+    }
     if (!areas.isEmpty()) {
         start = lineOf(edges.value(QStringLiteral("start")).toObject(), info);
         end = lineOf(edges.value(QStringLiteral("end")).toObject(), info);
@@ -208,7 +213,8 @@ const char *TextSelection::boundsScript()
 {
     return "(function () { try {"
            " var logic = Asc.editor.WordControl.m_oLogicDocument;"
-           " var result = { canUndo: Asc.editor.asc_getCanUndo(), canRedo: Asc.editor.asc_getCanRedo() };"
+           " var result = { canUndo: Asc.editor.asc_getCanUndo(), canRedo: Asc.editor.asc_getCanRedo(),"
+           " formatCopied: !!Asc.editor.getFormatPainterData() };"
            " var bounds = logic.GetSelectionBounds();"
            " var matrix = Asc.editor.WordControl.m_oDrawingDocument.SelectionMatrix;"
            " function point(x, y) { return matrix ? [matrix.TransformPointX(x, y), matrix.TransformPointY(x, y)] : [x, y]; }"
@@ -265,6 +271,8 @@ QString TextEdit::typeScript() const
 QString TextEdit::formatScript() const
 {
     static const QRegularExpression Hex(QStringLiteral("^([0-9A-Fa-f]{6})?$"));
+    static const QRegularExpression HexOrTheme(QStringLiteral("^([0-9A-Fa-f]{6}|theme:[0-9]{1,2})?$"));
+    const QString color = text.startsWith(QLatin1String("theme:")) ? text : text.toUpper();
     const QString on = QLatin1String(this->on ? "true" : "false");
     QString command;
     switch (property) {
@@ -293,15 +301,33 @@ QString TextEdit::formatScript() const
             command = QStringLiteral("eoEngine.setFontSize(%1);").arg(std::round(value * 2) / 2);
         break;
     case Color:
-        if (Hex.match(text).hasMatch())
-            command = QStringLiteral("eoEngine.setTextColor(\"%1\");").arg(text.toUpper());
+        if (HexOrTheme.match(text).hasMatch())
+            command = QStringLiteral("eoEngine.setTextColor(\"%1\");").arg(color);
         break;
     case Highlight:
         if (Hex.match(text).hasMatch())
-            command = QStringLiteral("eoEngine.setHighlight(\"%1\");").arg(text.toUpper());
+            command = QStringLiteral("eoEngine.setHighlight(\"%1\");").arg(color);
+        break;
+    case Caps:
+        command = QStringLiteral("eoEngine.setCaps(%1);").arg(on);
+        break;
+    case SmallCaps:
+        command = QStringLiteral("eoEngine.setSmallCaps(%1);").arg(on);
+        break;
+    case TextCase: // of the word at the cursor, without a selection
+        if (value >= 0 && value <= 4)
+            command = QStringLiteral("Asc.editor.asc_ChangeTextCase(%1);").arg(int(value));
         break;
     case ClearFormat:
         command = QStringLiteral("eoEngine.clearFormatting();");
+        break;
+    case CopyFormat:
+        command = QStringLiteral("logic.Document_Format_Copy();");
+        break;
+    case PasteFormat: // as sdkjs' own shortcut
+        command = QStringLiteral("if (!logic.IsSelectionLocked(AscCommon.changestype_Paragraph_Content)) {"
+                                 " logic.StartAction(AscDFH.historydescription_Document_FormatPasteHotKey);"
+                                 " logic.Document_Format_Paste(); logic.FinalizeAction(); }");
         break;
     case Style:
         if (!text.trimmed().isEmpty())
@@ -338,6 +364,10 @@ QString TextEdit::formatScript() const
         break;
     case Rtl:
         command = QStringLiteral("eoEngine.setRtl(%1);").arg(on);
+        break;
+    case Shading:
+        if (HexOrTheme.match(text).hasMatch())
+            command = QStringLiteral("eoEngine.setParagraphShading(\"%1\");").arg(color);
         break;
     case RestartNumbering:
         command = QStringLiteral("eoEngine.restartNumbering();");

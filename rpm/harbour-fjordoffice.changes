@@ -1,3 +1,13 @@
+* Mon Dec 21 2026 Frank Paul Silye 0.20-1
+- Ribbon: everything for text and paragraphs in the keyboard's place, so the
+  document stays in sight and shows each change at once. It replaces the pages
+  for text format, paragraphs, styles, lists, fonts and colours.
+- One row above the keyboard instead of three: what is used most, and undo and
+  redo. It has cut, copy and paste first when text is selected.
+- In landscape the ribbon is beside the document.
+- New: copy and use a format, all capitals, small capitals, change case, the
+  background of a paragraph, and the document's own colours.
+
 * Mon Dec 21 2026 Frank Paul Silye 0.19.1-1
 - Euro-Office's code as of 21 December: fixes for crashes and memory leaks,
   PDF and OpenDocument files, tables in text documents, spreadsheets, and

@@ -67,53 +67,6 @@
     </message>
 </context>
 <context>
-    <name>EditBar</name>
-    <message>
-        <source>B</source>
-        <translation>F</translation>
-    </message>
-    <message>
-        <source>I</source>
-        <translation>K</translation>
-    </message>
-    <message>
-        <source>U</source>
-        <translation>U</translation>
-    </message>
-    <message>
-        <source>Several fonts</source>
-        <translation>Mehrere Schriftarten</translation>
-    </message>
-    <message>
-        <source>Several styles</source>
-        <translation>Mehrere Formatvorlagen</translation>
-    </message>
-    <message>
-        <source>Undo</source>
-        <translation>Rückgängig</translation>
-    </message>
-    <message>
-        <source>Redo</source>
-        <translation>Wiederholen</translation>
-    </message>
-    <message>
-        <source>Cut</source>
-        <translation>Ausschneiden</translation>
-    </message>
-    <message>
-        <source>Copy</source>
-        <translation>Kopieren</translation>
-    </message>
-    <message>
-        <source>Paste</source>
-        <translation>Einfügen</translation>
-    </message>
-    <message>
-        <source>Select all</source>
-        <translation>Alles markieren</translation>
-    </message>
-</context>
-<context>
     <name>PageNumber</name>
     <message>
         <source>%1 / %2</source>
@@ -152,6 +105,44 @@
     <message>
         <source>No slides</source>
         <translation>Keine Folien</translation>
+    </message>
+</context>
+<context>
+    <name>Ribbon</name>
+    <message>
+        <source>Cut</source>
+        <translation>Ausschneiden</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Kopieren</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>Alles markieren</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Einfügen</translation>
+    </message>
+</context>
+<context>
+    <name>RibbonValues</name>
+    <message>
+        <source>In this document</source>
+        <translation>In diesem Dokument</translation>
+    </message>
+    <message>
+        <source>No fonts found</source>
+        <translation>Keine Schriftarten gefunden</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatisch</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Keine</translation>
     </message>
 </context>
 <context>
@@ -238,6 +229,50 @@
     <message>
         <source>Table of Figures</source>
         <translation>Abbildungsverzeichnis</translation>
+    </message>
+    <message>
+        <source>Like a sentence.</source>
+        <translation>Wie ein Satz.</translation>
+    </message>
+    <message>
+        <source>all small letters</source>
+        <translation>nur kleinbuchstaben</translation>
+    </message>
+    <message>
+        <source>ALL CAPITALS</source>
+        <translation>NUR GROSSBUCHSTABEN</translation>
+    </message>
+    <message>
+        <source>Each Word</source>
+        <translation>Jedes Wort</translation>
+    </message>
+    <message>
+        <source>sMALL aND lARGE tHE oTHER wAY rOUND</source>
+        <translation>kLEIN uND gROSS uMGEKEHRT</translation>
+    </message>
+    <message>
+        <source>No indent</source>
+        <translation>Kein Einzug</translation>
+    </message>
+    <message>
+        <source>Indented</source>
+        <translation>Eingezogen</translation>
+    </message>
+    <message>
+        <source>Hanging</source>
+        <translation>Hängend</translation>
+    </message>
+    <message>
+        <source>Several fonts</source>
+        <translation>Mehrere Schriftarten</translation>
+    </message>
+    <message>
+        <source>Several styles</source>
+        <translation>Mehrere Formatvorlagen</translation>
+    </message>
+    <message>
+        <source>%1 pt</source>
+        <translation>%1 pt</translation>
     </message>
 </context>
 <context>
@@ -543,36 +578,6 @@
     </message>
 </context>
 <context>
-    <name>FontPage</name>
-    <message>
-        <source>In this document</source>
-        <translation>In diesem Dokument</translation>
-    </message>
-    <message>
-        <source>All fonts</source>
-        <translation>Alle Schriftarten</translation>
-    </message>
-    <message>
-        <source>Font</source>
-        <translation>Schriftart</translation>
-    </message>
-    <message>
-        <source>Search</source>
-        <translation>Suchen</translation>
-    </message>
-    <message>
-        <source>No fonts found</source>
-        <translation>Keine Schriftarten gefunden</translation>
-    </message>
-</context>
-<context>
-    <name>FontSizePage</name>
-    <message>
-        <source>Size</source>
-        <translation>Größe</translation>
-    </message>
-</context>
-<context>
     <name>LicensesPage</name>
     <message>
         <source>FjordOffice: GNU AGPL 3.0</source>
@@ -611,6 +616,10 @@
         <translation>App-Symbol: Material Symbols von Google</translation>
     </message>
     <message>
+        <source>Ribbon icons by Ascensio System SIA</source>
+        <translation>Menüband-Symbole von Ascensio System SIA</translation>
+    </message>
+    <message>
         <source>Licenses</source>
         <translation>Lizenzen</translation>
     </message>
@@ -632,13 +641,6 @@
     <message>
         <source>Open this link?</source>
         <translation>Diesen Link öffnen?</translation>
-    </message>
-</context>
-<context>
-    <name>ListPage</name>
-    <message>
-        <source>List</source>
-        <translation>Liste</translation>
     </message>
 </context>
 <context>
@@ -666,117 +668,6 @@
     <message>
         <source>An empty text document (docx).</source>
         <translation>Ein leeres Textdokument (docx).</translation>
-    </message>
-</context>
-<context>
-    <name>ParagraphPage</name>
-    <message>
-        <source>Bullets</source>
-        <translation>Aufzählung</translation>
-    </message>
-    <message>
-        <source>Numbers</source>
-        <translation>Nummerierung</translation>
-    </message>
-    <message>
-        <source>No list</source>
-        <translation>Keine Liste</translation>
-    </message>
-    <message>
-        <source>Paragraph</source>
-        <translation>Absatz</translation>
-    </message>
-    <message>
-        <source>Style</source>
-        <translation>Formatvorlage</translation>
-    </message>
-    <message>
-        <source>Several styles</source>
-        <translation>Mehrere Formatvorlagen</translation>
-    </message>
-    <message>
-        <source>Alignment</source>
-        <translation>Ausrichtung</translation>
-    </message>
-    <message>
-        <source>Left</source>
-        <translation>Links</translation>
-    </message>
-    <message>
-        <source>Centre</source>
-        <translation>Zentriert</translation>
-    </message>
-    <message>
-        <source>Right</source>
-        <translation>Rechts</translation>
-    </message>
-    <message>
-        <source>Justified</source>
-        <translation>Blocksatz</translation>
-    </message>
-    <message>
-        <source>List</source>
-        <translation>Liste</translation>
-    </message>
-    <message>
-        <source>Restart numbering</source>
-        <translation>Neu nummerieren</translation>
-    </message>
-    <message>
-        <source>Continue numbering</source>
-        <translation>Nummerierung fortsetzen</translation>
-    </message>
-    <message>
-        <source>More indent</source>
-        <translation>Einzug vergrößern</translation>
-    </message>
-    <message>
-        <source>Less indent</source>
-        <translation>Einzug verkleinern</translation>
-    </message>
-    <message>
-        <source>Spacing</source>
-        <translation>Abstand</translation>
-    </message>
-    <message>
-        <source>Line spacing</source>
-        <translation>Zeilenabstand</translation>
-    </message>
-    <message>
-        <source>Space before</source>
-        <translation>Abstand vor</translation>
-    </message>
-    <message>
-        <source>%1 pt</source>
-        <translation>%1 pt</translation>
-    </message>
-    <message>
-        <source>Space after</source>
-        <translation>Abstand nach</translation>
-    </message>
-    <message>
-        <source>First line</source>
-        <translation>Erste Zeile</translation>
-    </message>
-    <message>
-        <source>No indent</source>
-        <translation>Kein Einzug</translation>
-    </message>
-    <message>
-        <source>Indented</source>
-        <translation>Eingezogen</translation>
-    </message>
-    <message>
-        <source>Hanging</source>
-        <translation>Hängend</translation>
-    </message>
-    <message>
-        <source>Right to left</source>
-        <translation>Rechts nach links</translation>
-    </message>
-    <message>
-        <source>For languages such as Arabic and Hebrew</source>
-        <translation>Für Sprachen wie Arabisch und Hebräisch</translation>
     </message>
 </context>
 <context>
@@ -992,96 +883,6 @@
     </message>
 </context>
 <context>
-    <name>StylePage</name>
-    <message>
-        <source>Style</source>
-        <translation>Formatvorlage</translation>
-    </message>
-</context>
-<context>
-    <name>TextFormatPage</name>
-    <message>
-        <source>Clear formatting</source>
-        <translation>Formatierung löschen</translation>
-    </message>
-    <message>
-        <source>Text format</source>
-        <translation>Textformat</translation>
-    </message>
-    <message>
-        <source>Font</source>
-        <translation>Schriftart</translation>
-    </message>
-    <message>
-        <source>Several fonts</source>
-        <translation>Mehrere Schriftarten</translation>
-    </message>
-    <message>
-        <source>Size</source>
-        <translation>Größe</translation>
-    </message>
-    <message>
-        <source>Several sizes</source>
-        <translation>Mehrere Größen</translation>
-    </message>
-    <message>
-        <source>Bold</source>
-        <translation>Fett</translation>
-    </message>
-    <message>
-        <source>Italic</source>
-        <translation>Kursiv</translation>
-    </message>
-    <message>
-        <source>Underline</source>
-        <translation>Unterstrichen</translation>
-    </message>
-    <message>
-        <source>Strikethrough</source>
-        <translation>Durchgestrichen</translation>
-    </message>
-    <message>
-        <source>Position</source>
-        <translation>Position</translation>
-    </message>
-    <message>
-        <source>Normal</source>
-        <translation>Normal</translation>
-    </message>
-    <message>
-        <source>Superscript</source>
-        <translation>Hochgestellt</translation>
-    </message>
-    <message>
-        <source>Subscript</source>
-        <translation>Tiefgestellt</translation>
-    </message>
-    <message>
-        <source>Text colour</source>
-        <translation>Textfarbe</translation>
-    </message>
-    <message>
-        <source>Automatic</source>
-        <translation>Automatisch</translation>
-    </message>
-    <message>
-        <source>Highlight</source>
-        <translation>Hervorhebung</translation>
-    </message>
-    <message>
-        <source>None</source>
-        <translation>Keine</translation>
-    </message>
-    <message>
-        <source>Select text first</source>
-        <translation>Zuerst Text markieren</translation>
-    </message>
-    <message>
-        <source>No highlight</source>
-        <translation>Keine Hervorhebung</translation>
-    </message>
-</context>
-<context>
     <name>TextOptionsDialog</name>
     <message>
         <source>Western European (%1)</source>
@@ -1182,6 +983,157 @@
     <message>
         <source>Delimiter</source>
         <translation>Trennzeichen</translation>
+    </message>
+</context>
+<context>
+    <name>Commands</name>
+    <message>
+        <source>Font</source>
+        <translation>Schriftart</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Größe</translation>
+    </message>
+    <message>
+        <source>Bold</source>
+        <translation>Fett</translation>
+    </message>
+    <message>
+        <source>Italic</source>
+        <translation>Kursiv</translation>
+    </message>
+    <message>
+        <source>Underline</source>
+        <translation>Unterstrichen</translation>
+    </message>
+    <message>
+        <source>Strikethrough</source>
+        <translation>Durchgestrichen</translation>
+    </message>
+    <message>
+        <source>Subscript</source>
+        <translation>Tiefgestellt</translation>
+    </message>
+    <message>
+        <source>Superscript</source>
+        <translation>Hochgestellt</translation>
+    </message>
+    <message>
+        <source>Text colour</source>
+        <translation>Textfarbe</translation>
+    </message>
+    <message>
+        <source>Highlight</source>
+        <translation>Hervorhebung</translation>
+    </message>
+    <message>
+        <source>All capitals</source>
+        <translation>Großbuchstaben</translation>
+    </message>
+    <message>
+        <source>Small capitals</source>
+        <translation>Kapitälchen</translation>
+    </message>
+    <message>
+        <source>Change case</source>
+        <translation>Groß- und Kleinschreibung</translation>
+    </message>
+    <message>
+        <source>Clear formatting</source>
+        <translation>Formatierung löschen</translation>
+    </message>
+    <message>
+        <source>Copy format</source>
+        <translation>Format kopieren</translation>
+    </message>
+    <message>
+        <source>Use format</source>
+        <translation>Format anwenden</translation>
+    </message>
+    <message>
+        <source>Paragraph</source>
+        <translation>Absatz</translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <translation>Formatvorlage</translation>
+    </message>
+    <message>
+        <source>Bullets</source>
+        <translation>Aufzählung</translation>
+    </message>
+    <message>
+        <source>Numbers</source>
+        <translation>Nummerierung</translation>
+    </message>
+    <message>
+        <source>List</source>
+        <translation>Liste</translation>
+    </message>
+    <message>
+        <source>Less indent</source>
+        <translation>Einzug verkleinern</translation>
+    </message>
+    <message>
+        <source>More indent</source>
+        <translation>Einzug vergrößern</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation>Links</translation>
+    </message>
+    <message>
+        <source>Centre</source>
+        <translation>Zentriert</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>Rechts</translation>
+    </message>
+    <message>
+        <source>Justified</source>
+        <translation>Blocksatz</translation>
+    </message>
+    <message>
+        <source>Line spacing</source>
+        <translation>Zeilenabstand</translation>
+    </message>
+    <message>
+        <source>Background</source>
+        <translation>Hintergrund</translation>
+    </message>
+    <message>
+        <source>Right to left</source>
+        <translation>Rechts nach links</translation>
+    </message>
+    <message>
+        <source>Spacing</source>
+        <translation>Abstand</translation>
+    </message>
+    <message>
+        <source>Space before</source>
+        <translation>Abstand vor</translation>
+    </message>
+    <message>
+        <source>Space after</source>
+        <translation>Abstand nach</translation>
+    </message>
+    <message>
+        <source>First line</source>
+        <translation>Erste Zeile</translation>
+    </message>
+    <message>
+        <source>Numbering</source>
+        <translation>Nummerierung</translation>
+    </message>
+    <message>
+        <source>Restart</source>
+        <translation>Neu beginnen</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Fortsetzen</translation>
     </message>
 </context>
 </TS>

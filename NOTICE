@@ -52,6 +52,19 @@ Included, at the commits listed in versions.env (the files named here are in
                    Euro-Office's: Material Symbols "description", Copyright
                    Google LLC, Apache-2.0 (icon.txt); redrawn by
                    tools/render-icon.py
+  ribbon icons     https://github.com/Euro-Office/editors-android
+                   At commit 07a7502; made white and turned into pictures
+                   by tools/ribbon-icons.py (December 2026).
+                   Material Design icons, Copyright Google LLC, Apache-2.0
+                   (icon.txt): bold, italic, underline, align-left,
+                   align-center, align-right, ribbon, undo, redo, back,
+                   shading, highlight.
+                   Copyright (C) Ascensio System SIA, CC BY-SA 4.0
+                   (ribbon-icons.txt), and so are the changed ones here:
+                   strikeout, subscript, superscript, clear-format, bullets,
+                   numbers, list, indent-less, indent-more, line-spacing,
+                   rtl.
+                   The others are this project's, AGPL-3.0
   Apache POI       https://poi.apache.org
                    Apache-2.0 (tests/files/missing-moveto.ppt; for the tests
                    only, not in the app)

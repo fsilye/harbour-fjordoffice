@@ -67,53 +67,6 @@
     </message>
 </context>
 <context>
-    <name>EditBar</name>
-    <message>
-        <source>B</source>
-        <translation>F</translation>
-    </message>
-    <message>
-        <source>I</source>
-        <translation>D</translation>
-    </message>
-    <message>
-        <source>U</source>
-        <translation>A</translation>
-    </message>
-    <message>
-        <source>Several fonts</source>
-        <translation>Több betűtípus</translation>
-    </message>
-    <message>
-        <source>Several styles</source>
-        <translation>Több stílus</translation>
-    </message>
-    <message>
-        <source>Undo</source>
-        <translation>Visszavonás</translation>
-    </message>
-    <message>
-        <source>Redo</source>
-        <translation>Újra</translation>
-    </message>
-    <message>
-        <source>Cut</source>
-        <translation>Kivágás</translation>
-    </message>
-    <message>
-        <source>Copy</source>
-        <translation>Másolás</translation>
-    </message>
-    <message>
-        <source>Paste</source>
-        <translation>Beillesztés</translation>
-    </message>
-    <message>
-        <source>Select all</source>
-        <translation>Az összes kijelölése</translation>
-    </message>
-</context>
-<context>
     <name>PageNumber</name>
     <message>
         <source>%1 / %2</source>
@@ -152,6 +105,44 @@
     <message>
         <source>No slides</source>
         <translation>Nincsenek diák</translation>
+    </message>
+</context>
+<context>
+    <name>Ribbon</name>
+    <message>
+        <source>Cut</source>
+        <translation>Kivágás</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Másolás</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>Az összes kijelölése</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Beillesztés</translation>
+    </message>
+</context>
+<context>
+    <name>RibbonValues</name>
+    <message>
+        <source>In this document</source>
+        <translation>Ebben a dokumentumban</translation>
+    </message>
+    <message>
+        <source>No fonts found</source>
+        <translation>Nem található betűtípus</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatikus</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Nincs</translation>
     </message>
 </context>
 <context>
@@ -238,6 +229,50 @@
     <message>
         <source>Table of Figures</source>
         <translation>Ábrajegyzék</translation>
+    </message>
+    <message>
+        <source>Like a sentence.</source>
+        <translation>Mint egy mondat.</translation>
+    </message>
+    <message>
+        <source>all small letters</source>
+        <translation>csupa kisbetű</translation>
+    </message>
+    <message>
+        <source>ALL CAPITALS</source>
+        <translation>CSUPA NAGYBETŰ</translation>
+    </message>
+    <message>
+        <source>Each Word</source>
+        <translation>Minden Szó</translation>
+    </message>
+    <message>
+        <source>sMALL aND lARGE tHE oTHER wAY rOUND</source>
+        <translation>kIS- éS nAGYBETŰK fORDÍTVA</translation>
+    </message>
+    <message>
+        <source>No indent</source>
+        <translation>Nincs behúzás</translation>
+    </message>
+    <message>
+        <source>Indented</source>
+        <translation>Behúzott</translation>
+    </message>
+    <message>
+        <source>Hanging</source>
+        <translation>Függő</translation>
+    </message>
+    <message>
+        <source>Several fonts</source>
+        <translation>Több betűtípus</translation>
+    </message>
+    <message>
+        <source>Several styles</source>
+        <translation>Több stílus</translation>
+    </message>
+    <message>
+        <source>%1 pt</source>
+        <translation>%1 pt</translation>
     </message>
 </context>
 <context>
@@ -543,36 +578,6 @@
     </message>
 </context>
 <context>
-    <name>FontPage</name>
-    <message>
-        <source>In this document</source>
-        <translation>Ebben a dokumentumban</translation>
-    </message>
-    <message>
-        <source>All fonts</source>
-        <translation>Minden betűtípus</translation>
-    </message>
-    <message>
-        <source>Font</source>
-        <translation>Betűtípus</translation>
-    </message>
-    <message>
-        <source>Search</source>
-        <translation>Keresés</translation>
-    </message>
-    <message>
-        <source>No fonts found</source>
-        <translation>Nem található betűtípus</translation>
-    </message>
-</context>
-<context>
-    <name>FontSizePage</name>
-    <message>
-        <source>Size</source>
-        <translation>Méret</translation>
-    </message>
-</context>
-<context>
     <name>LicensesPage</name>
     <message>
         <source>FjordOffice: GNU AGPL 3.0</source>
@@ -611,6 +616,10 @@
         <translation>Alkalmazásikon: Google Material Symbols</translation>
     </message>
     <message>
+        <source>Ribbon icons by Ascensio System SIA</source>
+        <translation>A menüszalag ikonjai: Ascensio System SIA</translation>
+    </message>
+    <message>
         <source>Licenses</source>
         <translation>Licencek</translation>
     </message>
@@ -632,13 +641,6 @@
     <message>
         <source>Open this link?</source>
         <translation>Megnyitod ezt a hivatkozást?</translation>
-    </message>
-</context>
-<context>
-    <name>ListPage</name>
-    <message>
-        <source>List</source>
-        <translation>Lista</translation>
     </message>
 </context>
 <context>
@@ -666,117 +668,6 @@
     <message>
         <source>An empty text document (docx).</source>
         <translation>Egy üres szöveges dokumentum (docx).</translation>
-    </message>
-</context>
-<context>
-    <name>ParagraphPage</name>
-    <message>
-        <source>Bullets</source>
-        <translation>Felsorolás</translation>
-    </message>
-    <message>
-        <source>Numbers</source>
-        <translation>Számozás</translation>
-    </message>
-    <message>
-        <source>No list</source>
-        <translation>Nincs lista</translation>
-    </message>
-    <message>
-        <source>Paragraph</source>
-        <translation>Bekezdés</translation>
-    </message>
-    <message>
-        <source>Style</source>
-        <translation>Stílus</translation>
-    </message>
-    <message>
-        <source>Several styles</source>
-        <translation>Több stílus</translation>
-    </message>
-    <message>
-        <source>Alignment</source>
-        <translation>Igazítás</translation>
-    </message>
-    <message>
-        <source>Left</source>
-        <translation>Balra</translation>
-    </message>
-    <message>
-        <source>Centre</source>
-        <translation>Középre</translation>
-    </message>
-    <message>
-        <source>Right</source>
-        <translation>Jobbra</translation>
-    </message>
-    <message>
-        <source>Justified</source>
-        <translation>Sorkizárt</translation>
-    </message>
-    <message>
-        <source>List</source>
-        <translation>Lista</translation>
-    </message>
-    <message>
-        <source>Restart numbering</source>
-        <translation>Számozás újrakezdése</translation>
-    </message>
-    <message>
-        <source>Continue numbering</source>
-        <translation>Számozás folytatása</translation>
-    </message>
-    <message>
-        <source>More indent</source>
-        <translation>Behúzás növelése</translation>
-    </message>
-    <message>
-        <source>Less indent</source>
-        <translation>Behúzás csökkentése</translation>
-    </message>
-    <message>
-        <source>Spacing</source>
-        <translation>Térköz</translation>
-    </message>
-    <message>
-        <source>Line spacing</source>
-        <translation>Sorköz</translation>
-    </message>
-    <message>
-        <source>Space before</source>
-        <translation>Térköz előtte</translation>
-    </message>
-    <message>
-        <source>%1 pt</source>
-        <translation>%1 pt</translation>
-    </message>
-    <message>
-        <source>Space after</source>
-        <translation>Térköz utána</translation>
-    </message>
-    <message>
-        <source>First line</source>
-        <translation>Első sor</translation>
-    </message>
-    <message>
-        <source>No indent</source>
-        <translation>Nincs behúzás</translation>
-    </message>
-    <message>
-        <source>Indented</source>
-        <translation>Behúzott</translation>
-    </message>
-    <message>
-        <source>Hanging</source>
-        <translation>Függő</translation>
-    </message>
-    <message>
-        <source>Right to left</source>
-        <translation>Jobbról balra</translation>
-    </message>
-    <message>
-        <source>For languages such as Arabic and Hebrew</source>
-        <translation>Olyan nyelvekhez, mint az arab és a héber</translation>
     </message>
 </context>
 <context>
@@ -992,96 +883,6 @@
     </message>
 </context>
 <context>
-    <name>StylePage</name>
-    <message>
-        <source>Style</source>
-        <translation>Stílus</translation>
-    </message>
-</context>
-<context>
-    <name>TextFormatPage</name>
-    <message>
-        <source>Clear formatting</source>
-        <translation>Formázás törlése</translation>
-    </message>
-    <message>
-        <source>Text format</source>
-        <translation>Szövegformátum</translation>
-    </message>
-    <message>
-        <source>Font</source>
-        <translation>Betűtípus</translation>
-    </message>
-    <message>
-        <source>Several fonts</source>
-        <translation>Több betűtípus</translation>
-    </message>
-    <message>
-        <source>Size</source>
-        <translation>Méret</translation>
-    </message>
-    <message>
-        <source>Several sizes</source>
-        <translation>Több méret</translation>
-    </message>
-    <message>
-        <source>Bold</source>
-        <translation>Félkövér</translation>
-    </message>
-    <message>
-        <source>Italic</source>
-        <translation>Dőlt</translation>
-    </message>
-    <message>
-        <source>Underline</source>
-        <translation>Aláhúzott</translation>
-    </message>
-    <message>
-        <source>Strikethrough</source>
-        <translation>Áthúzott</translation>
-    </message>
-    <message>
-        <source>Position</source>
-        <translation>Pozíció</translation>
-    </message>
-    <message>
-        <source>Normal</source>
-        <translation>Normál</translation>
-    </message>
-    <message>
-        <source>Superscript</source>
-        <translation>Felső index</translation>
-    </message>
-    <message>
-        <source>Subscript</source>
-        <translation>Alsó index</translation>
-    </message>
-    <message>
-        <source>Text colour</source>
-        <translation>Szövegszín</translation>
-    </message>
-    <message>
-        <source>Automatic</source>
-        <translation>Automatikus</translation>
-    </message>
-    <message>
-        <source>Highlight</source>
-        <translation>Kiemelés</translation>
-    </message>
-    <message>
-        <source>None</source>
-        <translation>Nincs</translation>
-    </message>
-    <message>
-        <source>Select text first</source>
-        <translation>Előbb jelöljön ki szöveget</translation>
-    </message>
-    <message>
-        <source>No highlight</source>
-        <translation>Nincs kiemelés</translation>
-    </message>
-</context>
-<context>
     <name>TextOptionsDialog</name>
     <message>
         <source>Western European (%1)</source>
@@ -1182,6 +983,157 @@
     <message>
         <source>Delimiter</source>
         <translation>Elválasztó</translation>
+    </message>
+</context>
+<context>
+    <name>Commands</name>
+    <message>
+        <source>Font</source>
+        <translation>Betűtípus</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Méret</translation>
+    </message>
+    <message>
+        <source>Bold</source>
+        <translation>Félkövér</translation>
+    </message>
+    <message>
+        <source>Italic</source>
+        <translation>Dőlt</translation>
+    </message>
+    <message>
+        <source>Underline</source>
+        <translation>Aláhúzott</translation>
+    </message>
+    <message>
+        <source>Strikethrough</source>
+        <translation>Áthúzott</translation>
+    </message>
+    <message>
+        <source>Subscript</source>
+        <translation>Alsó index</translation>
+    </message>
+    <message>
+        <source>Superscript</source>
+        <translation>Felső index</translation>
+    </message>
+    <message>
+        <source>Text colour</source>
+        <translation>Szövegszín</translation>
+    </message>
+    <message>
+        <source>Highlight</source>
+        <translation>Kiemelés</translation>
+    </message>
+    <message>
+        <source>All capitals</source>
+        <translation>Nagybetűk</translation>
+    </message>
+    <message>
+        <source>Small capitals</source>
+        <translation>Kiskapitális</translation>
+    </message>
+    <message>
+        <source>Change case</source>
+        <translation>Kis- és nagybetűk</translation>
+    </message>
+    <message>
+        <source>Clear formatting</source>
+        <translation>Formázás törlése</translation>
+    </message>
+    <message>
+        <source>Copy format</source>
+        <translation>Formátum másolása</translation>
+    </message>
+    <message>
+        <source>Use format</source>
+        <translation>Formátum alkalmazása</translation>
+    </message>
+    <message>
+        <source>Paragraph</source>
+        <translation>Bekezdés</translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <translation>Stílus</translation>
+    </message>
+    <message>
+        <source>Bullets</source>
+        <translation>Felsorolás</translation>
+    </message>
+    <message>
+        <source>Numbers</source>
+        <translation>Számozás</translation>
+    </message>
+    <message>
+        <source>List</source>
+        <translation>Lista</translation>
+    </message>
+    <message>
+        <source>Less indent</source>
+        <translation>Behúzás csökkentése</translation>
+    </message>
+    <message>
+        <source>More indent</source>
+        <translation>Behúzás növelése</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation>Balra</translation>
+    </message>
+    <message>
+        <source>Centre</source>
+        <translation>Középre</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>Jobbra</translation>
+    </message>
+    <message>
+        <source>Justified</source>
+        <translation>Sorkizárt</translation>
+    </message>
+    <message>
+        <source>Line spacing</source>
+        <translation>Sorköz</translation>
+    </message>
+    <message>
+        <source>Background</source>
+        <translation>Háttér</translation>
+    </message>
+    <message>
+        <source>Right to left</source>
+        <translation>Jobbról balra</translation>
+    </message>
+    <message>
+        <source>Spacing</source>
+        <translation>Térköz</translation>
+    </message>
+    <message>
+        <source>Space before</source>
+        <translation>Térköz előtte</translation>
+    </message>
+    <message>
+        <source>Space after</source>
+        <translation>Térköz utána</translation>
+    </message>
+    <message>
+        <source>First line</source>
+        <translation>Első sor</translation>
+    </message>
+    <message>
+        <source>Numbering</source>
+        <translation>Számozás</translation>
+    </message>
+    <message>
+        <source>Restart</source>
+        <translation>Újrakezdés</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Folytatás</translation>
     </message>
 </context>
 </TS>

@@ -13,6 +13,8 @@
         handleSize (real) - the handle's diameter; touchSize (real) - where it can be grabbed
         dragging (bool) - a handle or a held finger moves the selection
         typing (bool) - the keyboard writes in the document
+        keepsPlace (bool) - what is typed or selected stays in sight when the view gets smaller; as while
+            typing
 
     Functions:
         reveal() - scrolls to the cursor once it has moved: after pasting
@@ -36,6 +38,7 @@ Item {
     property color cursorColor: "black"
     property real handleSize: 32
     property real touchSize: 80
+    property bool keepsPlace
 
     readonly property bool dragging: _holding || _handle >= 0
     readonly property bool typing: input.activeFocus
@@ -109,8 +112,17 @@ Item {
     }
 
     function _showCursor() {
-        if (!_revealing || !marks.hasCursor)
+        if (!_revealing)
             return
+        // A selection only when its start got covered
+        if (!marks.hasCursor) {
+            if (!keepsPlace || !marks.hasStart)
+                return
+            var line = mapToItem(flickable.contentItem, marks.startBottom.x, marks.startBottom.y).y
+            if (line > flickable.contentY + flickable.height)
+                flickable.contentY = Math.min(line + touchSize - flickable.height, flickable.contentHeight - flickable.height)
+            return
+        }
         var top = mapToItem(flickable.contentItem, marks.cursorTop.x, marks.cursorTop.y)
         var bottom = mapToItem(flickable.contentItem, marks.cursorBottom.x, marks.cursorBottom.y)
         var margin = 2 * touchSize
@@ -138,7 +150,7 @@ Item {
     Connections {
         target: root.flickable
         onHeightChanged: {
-            if (!root.typing)
+            if (!root.typing && !root.keepsPlace)
                 return
             root.reveal()
             root._showCursor()

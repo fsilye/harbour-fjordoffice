@@ -4,18 +4,18 @@
 singleton FontScale 1.0 FontScale.qml
 singleton TextFormats 1.0 TextFormats.qml
 ActionItem 1.0 ActionItem.qml
-ColorItem 1.0 ColorItem.qml
 DocumentDetails 1.0 DocumentDetails.qml
 DocumentIcon 1.0 DocumentIcon.qml
 DocumentItem 1.0 DocumentItem.qml
 DocumentPlace 1.0 DocumentPlace.qml
 DocumentZoom 1.0 DocumentZoom.qml
-EditBar 1.0 EditBar.qml
-IndentIcon 1.0 IndentIcon.qml
 PageNumber 1.0 PageNumber.qml
 ParagraphLabel 1.0 ParagraphLabel.qml
 PasswordRequest 1.0 PasswordRequest.qml
 Presentation 1.0 Presentation.qml
+Ribbon 1.0 Ribbon.qml
+RibbonItem 1.0 RibbonItem.qml
+RibbonValues 1.0 RibbonValues.qml
 SheetPlace 1.0 SheetPlace.qml
 Slides 1.0 Slides.qml
 SlideStrip 1.0 SlideStrip.qml

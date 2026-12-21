@@ -71,8 +71,6 @@ Page {
     property bool restoring
     // A new document: written in at once
     property bool startEditing
-    // The keyboard was up when the text or paragraph format page came
-    property bool typingAgain
 
     function open(password) {
         documentId = restoring ? openDocument.restore(path, password) : openDocument.open(path, password, encoding, delimiter)
@@ -114,6 +112,7 @@ Page {
     backNavigation: sheets.item ? !sheets.item.zooming && sheets.item.atLeftEdge
                     : slides.item ? slides.item.canGoBack
                                   : !zoom.zooming && (!zoom.zoomed || atLeftEdge) && !selection.dragging
+                                       && !ribbon.open // a swipe there isn't one back
 
     Component.onCompleted: {
         asking = listed && !isNaN(openDocument.recoveryTime(path).getTime())
@@ -125,12 +124,6 @@ Page {
     onStatusChanged: {
         if (status === PageStatus.Deactivating)
             savePlace()
-        // Back from the text or paragraph format
-        if (status === PageStatus.Active && typingAgain) {
-            typingAgain = false
-            if (openDocument.editing)
-                selection.startTyping()
-        }
     }
     onReadyChanged: {
         if (ready)
@@ -198,8 +191,11 @@ Page {
 
         anchors {
             fill: parent
-            bottomMargin: editBar.shownHeight
+            bottomMargin: ribbon.bottomSpace
+            rightMargin: ribbon.sideSpace
         }
+        // The ribbon isn't quite opaque: white text on white paper
+        clip: ribbon.bottomSpace > 0 || ribbon.sideSpace > 0
         visible: !sheets.active && !slides.active
         contentWidth: page.pages ? Math.max(width, view.width) : width
         contentHeight: content.height
@@ -262,7 +258,10 @@ Page {
                 if (openDocument.editing) {
                     selection.finishWord()
                     openDocument.putCursor(place)
-                    selection.startTyping()
+                    if (ribbon.open)
+                        ribbon.close(true)
+                    else
+                        selection.startTyping()
                     return
                 }
                 if (openDocument.hasSelection) {
@@ -345,6 +344,7 @@ Page {
             cursorColor: "black" // on paper
             handleSize: Theme.iconSizeSmall / 2
             touchSize: Theme.itemSizeSmall
+            keepsPlace: ribbon.open
         }
 
         // The link that was tapped, for a moment
@@ -411,88 +411,23 @@ Page {
         }
     }
 
-    EditBar {
-        id: editBar
+    Ribbon {
+        id: ribbon
 
+        document: openDocument
+        selection: selection
         shown: page.pages && (openDocument.editing || openDocument.hasSelection)
-        editing: openDocument.editing
-        hasSelection: openDocument.hasSelection
-        canUndo: openDocument.canUndo
-        canRedo: openDocument.canRedo
-        canPaste: Clipboard.hasText && (openDocument.hasCursor || openDocument.hasSelection)
-        format: openDocument.format
-        onBold: {
-            selection.finishWord()
-            openDocument.setBold(on)
-        }
-        onItalic: {
-            selection.finishWord()
-            openDocument.setItalic(on)
-        }
-        onUnderline: {
-            selection.finishWord()
-            openDocument.setUnderline(on)
-        }
-        onStrikeout: {
-            selection.finishWord()
-            openDocument.setStrikeout(on)
-        }
-        onFormatWanted: {
-            selection.finishWord()
-            page.typingAgain = Qt.inputMethod.visible
-            pageStack.push(Qt.resolvedUrl("TextFormatPage.qml"))
-        }
-        onParagraphWanted: {
-            selection.finishWord()
-            page.typingAgain = Qt.inputMethod.visible
-            pageStack.push(Qt.resolvedUrl("ParagraphPage.qml"))
-        }
-        onBullets: {
-            selection.finishWord()
-            openDocument.setList(on ? "dot" : "none")
-        }
-        onNumbers: {
-            selection.finishWord()
-            openDocument.setList(on ? "1." : "none")
-        }
-        onIndent: {
-            selection.finishWord()
-            openDocument.indent(more)
-        }
-        onUndo: {
-            selection.finishWord()
-            selection.reveal()
-            openDocument.undo()
-        }
-        onRedo: {
-            selection.finishWord()
-            selection.reveal()
-            openDocument.redo()
-        }
-        onCut: {
-            selection.finishWord()
-            openDocument.cut()
-        }
-        onCopy: {
-            selection.finishWord()
-            openDocument.copy()
-        }
-        onPaste: {
-            selection.finishWord()
-            selection.reveal()
-            openDocument.paste(Clipboard.text)
-        }
-        onSelectAll: {
-            selection.finishWord()
-            openDocument.selectAll()
-        }
+        fullHeight: page.isLandscape ? Screen.width : Screen.height
+        landscape: page.isLandscape
+        onAboutToTurn: place.keep()
     }
 
     PageNumber {
         anchors {
             horizontalCenter: parent.horizontalCenter
+            horizontalCenterOffset: -ribbon.sideSpace / 2
             bottom: parent.bottom
-            bottomMargin: Theme.paddingLarge + editBar.shownHeight
+            bottomMargin: Theme.paddingLarge + ribbon.bottomSpace
         }
         number: (slides.item ? slides.item.slide : view.currentPage) + 1
         count: openDocument.pageCount

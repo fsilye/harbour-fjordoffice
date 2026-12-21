@@ -954,16 +954,16 @@ private slots:
         QVERIFY(!m_document->modified());
 
         // For what comes next at the cursor
-        m_document->setBold(true);
+        run("bold", true);
         type(QStringLiteral("Fet"));
         QTRY_VERIFY(format("bold").toBool());
         QVERIFY(m_document->modified());
-        m_document->setBold(false);
-        m_document->setItalic(true);
+        run("bold", false);
+        run("italic", true);
         type(QStringLiteral(" kursiv"));
         QTRY_VERIFY(format("italic").toBool());
         QVERIFY(!format("bold").toBool());
-        m_document->setItalic(false);
+        run("italic", false);
         m_document->pressKey(TextEdit::Enter);
         type(QStringLiteral("Andre linje"));
         QTRY_VERIFY(!format("italic").toBool());
@@ -989,13 +989,13 @@ private slots:
             }
         }
         QVERIFY(!other.isEmpty());
-        m_document->setFont(other);
-        m_document->setFontSize(18);
-        m_document->setUnderline(true);
-        m_document->setStrikeout(true);
-        m_document->setTextColor(QStringLiteral("c00000"));
-        m_document->setHighlight(QStringLiteral("FFFF00"));
-        m_document->setBaseline(DocumentController::Superscript);
+        run("font", other);
+        run("size", 18);
+        run("underline", true);
+        run("strikeout", true);
+        run("textColor", QStringLiteral("c00000"));
+        run("highlight", QStringLiteral("FFFF00"));
+        run("superscript", true);
         QTRY_COMPARE(format("baseline").toInt(), int(DocumentController::Superscript));
         QCOMPARE(format("font").toString(), other);
         QCOMPARE(format("size").toReal(), 18.0);
@@ -1004,10 +1004,10 @@ private slots:
         QCOMPARE(format("color").toString(), QStringLiteral("C00000"));
         QCOMPARE(format("highlight").toString(), QStringLiteral("FFFF00"));
         // Nonsense changes nothing
-        m_document->setFontSize(0);
-        m_document->setTextColor(QStringLiteral("red\"); x("));
-        m_document->setFont(QStringLiteral("  "));
-        m_document->setBaseline(DocumentController::Normal);
+        run("size", 0);
+        run("textColor", QStringLiteral("red\"); x("));
+        run("font", QStringLiteral("  "));
+        run("superscript", false);
         QTRY_COMPARE(format("baseline").toInt(), int(DocumentController::Normal));
         QCOMPARE(format("size").toReal(), 18.0);
         QCOMPARE(format("color").toString(), QStringLiteral("C00000"));
@@ -1045,7 +1045,7 @@ private slots:
 
         // Cleared: as the style has it
         m_document->selectAll();
-        m_document->clearFormat();
+        run("clearFormat");
         // Not underline: a selection with and without it has none either
         QTRY_COMPARE(format("font").toString(), font);
         QVERIFY(!format("underline").toBool());
@@ -1056,12 +1056,202 @@ private slots:
         // Not after editing
         m_document->setEditing(false);
         QTRY_VERIFY(!format("known").toBool());
-        m_document->setBold(true);
+        run("bold", true);
         QTest::qWait(500);
         m_document->setEditing(true);
         QTRY_VERIFY(format("known").toBool());
         m_document->pressKey(TextEdit::Home);
         QTRY_VERIFY(!format("bold").toBool());
+        m_document->close(id);
+    }
+
+    // Each of the ribbon's commands in a paragraph of its own: the ribbon shows it, it can be undone
+    // and done again, and it is kept in the file
+    void everyCommand()
+    {
+        QSignalSpy saved(m_document.data(), &DocumentController::saved);
+        QSignalSpy copied(m_document.data(), &DocumentController::copied);
+        const auto openReady = [this](const QString &path) {
+            const int id = m_document->open(path);
+            if (!QTest::qWaitFor([&] { return m_document->state() == DocumentController::Ready
+                                              || m_document->state() == DocumentController::Failed; }, OpenTimeout)
+                    || m_document->state() != DocumentController::Ready)
+                return 0;
+            m_document->setEditing(true);
+            return QTest::qWaitFor([&] { return m_document->hasCursor(); }, 5000) ? id : 0;
+        };
+        const auto state = [this](const QString &command, const char *what) {
+            return m_document->commandState().value(command).toMap().value(QLatin1String(what));
+        };
+        // Selects a paragraph of one line
+        const auto selectLine = [this](int number) {
+            // Not all and Left: that goes to the end after a line from right to left
+            m_document->putCursor(QPointF(0.2, 0.01));
+            for (int i = 0; i < number; ++i)
+                m_document->pressKey(TextEdit::Down);
+            m_document->pressKey(TextEdit::Home);
+            m_document->pressKey(TextEdit::End, true);
+            return QTest::qWaitFor([&] { return m_document->hasSelection(); }, 5000);
+        };
+        const auto selectedText = [this, &copied] {
+            const int before = copied.size();
+            m_document->copy();
+            return QTest::qWaitFor([&] { return copied.size() > before; }, 5000) ? copied.last().first().toString().trimmed() : QString();
+        };
+
+        const QMap<QString, QVariant> values = {
+            {QStringLiteral("font"), QStringLiteral("Liberation Mono")},
+            {QStringLiteral("size"), 9.0},
+            {QStringLiteral("textColor"), QStringLiteral("C00000")},
+            {QStringLiteral("highlight"), QStringLiteral("00FF00")},
+            {QStringLiteral("textCase"), 2.0},
+            {QStringLiteral("style"), QStringLiteral("Heading 2")},
+            {QStringLiteral("list"), QStringLiteral("a.")},
+            {QStringLiteral("lineSpacing"), 1.5},
+            {QStringLiteral("shading"), QStringLiteral("FFFF00")},
+            {QStringLiteral("spaceBefore"), 18.0},
+            {QStringLiteral("spaceAfter"), 24.0},
+            {QStringLiteral("firstLine"), 12.5}
+        };
+        // Not alone: paragraphs() has the numbering's, copiedFormat() the format's; without a
+        // format there is nothing to clear, and left is where the text is
+        const QStringList elsewhere = {QStringLiteral("restartNumbering"), QStringLiteral("continueNumbering"), QStringLiteral("copyFormat"),
+                                       QStringLiteral("pasteFormat"), QStringLiteral("clearFormat"), QStringLiteral("alignLeft"),
+                                       QStringLiteral("indentLess"), QStringLiteral("indentMore")};
+        QVector<const Command *> commands;
+        for (const Command &command : Command::all()) {
+            if (elsewhere.contains(QLatin1String(command.name)))
+                continue;
+            const bool needsValue = command.type == Command::Choice || command.type == Command::Stepper || command.type == Command::Color;
+            QCOMPARE(values.contains(QLatin1String(command.name)), needsValue);
+            commands.append(&command);
+        }
+        const QString path = m_document->newDocument(m_home.filePath(QStringLiteral("files")), QStringLiteral("Alt"));
+        int id = openReady(path);
+        QVERIFY(id);
+        TextEdit edit;
+        edit.action = TextEdit::Type;
+        for (int i = 0; i < commands.size(); ++i)
+            edit.text += (i ? QStringLiteral("\n") : QString()) + QStringLiteral("Ord ") + QLatin1String(commands.at(i)->name);
+        m_document->type(edit);
+
+        const auto shows = [&](const Command *command) {
+            const QString name = QLatin1String(command->name);
+            if (command->type == Command::Toggle)
+                return state(name, "on").toBool();
+            if (command->property == TextEdit::List)
+                return m_document->format().value(QStringLiteral("list")).toInt() == TextFormat::Numbers;
+            return state(name, "value") == values.value(name);
+        };
+        for (int i = 0; i < commands.size(); ++i) {
+            const Command *command = commands.at(i);
+            const QString name = QLatin1String(command->name);
+            QVERIFY2(selectLine(i), command->name);
+            QTRY_VERIFY2(state(name, "enabled").toBool(), command->name);
+            const QString text = QStringLiteral("Ord ") + name;
+            QTRY_COMPARE(selectedText(), text);
+            if (command->property == TextEdit::TextCase) {
+                QVERIFY(m_document->run(name, values.value(name)));
+                QTRY_COMPARE(selectedText(), text.toUpper());
+                m_document->undo();
+                QTRY_COMPARE(selectedText(), text);
+                m_document->redo();
+                QTRY_COMPARE(selectedText(), text.toUpper());
+                continue;
+            }
+            QVERIFY2(!shows(command), command->name);
+            QVERIFY2(m_document->run(name, command->type == Command::Toggle ? QVariant(true) : values.value(name)), command->name);
+            QTRY_VERIFY2(shows(command), command->name);
+            m_document->undo();
+            QTRY_VERIFY2(!shows(command), command->name);
+            m_document->redo();
+            QTRY_VERIFY2(shows(command), command->name);
+            if (command->type == Command::Toggle) {
+                QVERIFY(m_document->run(name, false));
+                QTRY_VERIFY2(!shows(command), command->name);
+                QVERIFY(m_document->run(name, true));
+                QTRY_VERIFY2(shows(command), command->name);
+            }
+        }
+        m_document->save();
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(), 1, OpenTimeout);
+        QCOMPARE(saved.last().at(0).toInt(), int(DocumentController::Saved));
+        m_document->close(id);
+        id = openReady(path);
+        QVERIFY(id);
+        for (int i = 0; i < commands.size(); ++i) {
+            QVERIFY2(selectLine(i), commands.at(i)->name);
+            if (commands.at(i)->property == TextEdit::TextCase)
+                QTRY_COMPARE(selectedText(), QStringLiteral("ORD TEXTCASE"));
+            else
+                QTRY_VERIFY2(shows(commands.at(i)), commands.at(i)->name);
+        }
+
+        // The document's own colours: the ribbon shows the one it is
+        QTRY_VERIFY(!m_document->themeColors().isEmpty());
+        qInfo() << m_document->themeColors().size() << "colours:" << m_document->themeColors().mid(0, 20);
+        QCOMPARE(m_document->themeColors().size() % 10, 0);
+        QVERIFY(selectLine(0));
+        for (const int number : {4, 15, 28}) {
+            QVERIFY(m_document->run(QStringLiteral("textColor"), QStringLiteral("theme:%1").arg(number)));
+            QTRY_COMPARE(state(QStringLiteral("textColor"), "value").toString(), m_document->themeColors().at(number));
+        }
+        m_document->close(id);
+    }
+
+    void copiedFormat()
+    {
+        const QString path = m_document->newDocument(m_home.filePath(QStringLiteral("files")), QStringLiteral("Kopiert"));
+        const int id = m_document->open(path);
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        const auto enabled = [this](const char *command) {
+            return m_document->commandState().value(QLatin1String(command)).toMap().value(QStringLiteral("enabled")).toBool();
+        };
+        const auto format = [this](const char *name) { return m_document->format().value(QLatin1String(name)); };
+        QVERIFY(!m_document->run(QStringLiteral("bold"), true)); // not editing
+        m_document->setEditing(true);
+        QTRY_VERIFY(m_document->hasCursor());
+        QTRY_VERIFY(enabled("copyFormat"));
+        QVERIFY(!enabled("pasteFormat"));
+        QVERIFY(!enabled("highlight")); // without a selection
+        QVERIFY(!enabled("restartNumbering"));
+        QVERIFY(!m_document->run(QStringLiteral("nothing")));
+        QVERIFY(!m_document->run(QStringLiteral("bold"), 1));
+
+        TextEdit edit;
+        edit.action = TextEdit::Type;
+        run("italic", true);
+        run("size", 20);
+        edit.text = QStringLiteral("Fra");
+        m_document->type(edit);
+        run("copyFormat");
+        QTRY_VERIFY(enabled("pasteFormat"));
+        QCOMPARE(format("size").toReal(), 20.0);
+        run("italic", false);
+        run("size", 10);
+        edit.text = QStringLiteral(" til");
+        m_document->type(edit);
+        QTRY_VERIFY(!format("italic").toBool());
+        for (int i = 0; i < 3; ++i)
+            m_document->pressKey(TextEdit::Left, true);
+        QTRY_VERIFY(enabled("highlight"));
+        QCOMPARE(format("size").toReal(), 10.0);
+        run("pasteFormat");
+        QTRY_VERIFY(format("italic").toBool());
+        QCOMPARE(format("size").toReal(), 20.0);
+        m_document->undo();
+        QTRY_VERIFY(!format("italic").toBool());
+        QCOMPARE(format("size").toReal(), 10.0);
+        // Clearing it
+        run("bold", true);
+        QTRY_VERIFY(format("bold").toBool());
+        run("clearFormat");
+        QTRY_VERIFY(!format("bold").toBool());
+        // More indent and less: in a list, its level; else where the paragraph starts
+        run("indentMore");
+        run("indentLess");
+        run("numbers", true);
+        QTRY_VERIFY(enabled("restartNumbering"));
         m_document->close(id);
     }
 
@@ -1116,20 +1306,20 @@ private slots:
 
         // A heading, and the paragraph after it as the style has it
         type(QStringLiteral("Innhold"));
-        m_document->setStyle(QStringLiteral("Heading 1"));
+        run("style", QStringLiteral("Heading 1"));
         QTRY_COMPARE(format("style").toString(), QStringLiteral("Heading 1"));
         m_document->pressKey(TextEdit::Enter);
         QTRY_COMPARE(format("style").toString(), QStringLiteral("Normal"));
 
         // A list of two levels: the second one by indenting
-        m_document->setList(QStringLiteral("1.1."));
+        run("list", QStringLiteral("1.1."));
         QTRY_COMPARE(format("list").toInt(), int(DocumentController::Numbers));
         type(QStringLiteral("Første"));
         m_document->pressKey(TextEdit::Enter);
-        m_document->indent(true);
+        run("indentMore");
         type(QStringLiteral("Under"));
         m_document->pressKey(TextEdit::Enter);
-        m_document->indent(false);
+        run("indentLess");
         type(QStringLiteral("Andre"));
         QTRY_VERIFY(text().contains(QStringLiteral("1.1.")));
         QString all = text();
@@ -1137,11 +1327,11 @@ private slots:
         QVERIFY(all.contains(QStringLiteral("2.")));
         // Out of the list, and bullets
         m_document->pressKey(TextEdit::Enter);
-        m_document->setList(QStringLiteral("none"));
+        run("list", QStringLiteral("none"));
         QTRY_COMPARE(format("list").toInt(), int(DocumentController::NoList));
         // Only that paragraph
         QCOMPARE(text(), all + QStringLiteral("\r\n"));
-        m_document->setList(QStringLiteral("dot"));
+        run("list", QStringLiteral("dot"));
         QTRY_COMPARE(format("list").toInt(), int(DocumentController::Bullets));
         type(QStringLiteral("Punkt"));
         m_document->pressKey(TextEdit::Enter);
@@ -1150,25 +1340,24 @@ private slots:
 
         // The paragraph's layout
         type(QStringLiteral("Slutt"));
-        m_document->setAlign(DocumentController::AlignCenter);
-        m_document->setLineSpacing(1.5);
-        m_document->setSpaceBefore(12);
-        m_document->setSpaceAfter(6);
-        m_document->setFirstLine(12.5);
-        m_document->setRtl(true);
+        run("alignCenter", true);
+        run("lineSpacing", 1.5);
+        run("spaceBefore", 12);
+        run("spaceAfter", 6);
+        run("firstLine", 12.5);
+        run("rtl", true);
         QTRY_VERIFY(format("rtl").toBool());
         QCOMPARE(format("align").toInt(), int(DocumentController::AlignCenter));
         QCOMPARE(format("lineSpacing").toReal(), 1.5);
         QCOMPARE(format("spaceBefore").toReal(), 12.0);
         QCOMPARE(format("spaceAfter").toReal(), 6.0);
         QCOMPARE(format("firstLine").toReal(), 12.5);
-        m_document->setRtl(false);
+        run("rtl", false);
         // Nonsense changes nothing
-        m_document->setList(QStringLiteral("x"));
-        m_document->setAlign(9);
-        m_document->setLineSpacing(0);
-        m_document->setStyle(QStringLiteral(" "));
-        m_document->setSpaceBefore(-3);
+        run("list", QStringLiteral("x"));
+        run("lineSpacing", 0);
+        run("style", QStringLiteral(" "));
+        run("spaceBefore", -3);
         QTRY_VERIFY(!format("rtl").toBool());
         QCOMPARE(format("align").toInt(), int(DocumentController::AlignCenter));
         QCOMPARE(format("lineSpacing").toReal(), 1.5);
@@ -1198,10 +1387,10 @@ private slots:
 
         // Numbering from 1 again, and on
         line(3);
-        m_document->restartNumbering();
+        run("restartNumbering");
         QTRY_VERIFY(text().contains(QStringLiteral("1. Andre")) || text().contains(QStringLiteral("1.\tAndre")));
         line(3); // text() put the cursor at the end
-        m_document->continueNumbering();
+        run("continueNumbering");
         QTRY_VERIFY(text().contains(QStringLiteral("2. Andre")) || text().contains(QStringLiteral("2.\tAndre")));
         m_document->close(id);
     }
@@ -1232,6 +1421,12 @@ private slots:
     }
 
 private:
+    // As the ribbon does
+    void run(const char *command, const QVariant &value = QVariant())
+    {
+        m_document->run(QLatin1String(command), value);
+    }
+
     QTemporaryDir m_home;
     EnginePaths m_paths;
     QString m_temporary;
