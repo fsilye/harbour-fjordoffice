@@ -38,6 +38,7 @@ sioxx         sioxx          https://github.com/jfayot/sioxx.git                
 zlib-ng       zlib-ng        https://github.com/zlib-ng/zlib-ng.git             2.3.3
 zlib-ng       minizip-ng     https://github.com/zlib-ng/minizip-ng.git          4.2.2
 v8            v8             https://chromium.googlesource.com/v8/v8.git        14.6.202.34
+utf8cpp       utf8cpp        https://github.com/nemtrif/utfcpp.git              3d1ff6dbf54e471c846dff55dda6c8ee10c0ee5c
 
 # What V8 is built from beside its own code. Its DEPS file lists more: tools, tests, and what is
 # turned off in core's build

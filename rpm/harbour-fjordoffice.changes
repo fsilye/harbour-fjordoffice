@@ -1,3 +1,8 @@
+* Mon Dec 21 2026 Frank Paul Silye 0.19.1-1
+- Euro-Office's code as of 21 December: fixes for crashes and memory leaks,
+  PDF and OpenDocument files, tables in text documents, spreadsheets, and
+  the choice of a font in place of one that is missing.
+
 * Fri Dec 11 2026 Frank Paul Silye 0.19-1
 - Paragraphs while editing: the bar at the bottom shows the paragraph's style,
   turns bullets and numbers on and off, and changes the indent, which in a
