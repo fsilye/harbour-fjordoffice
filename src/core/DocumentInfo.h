@@ -39,6 +39,7 @@ struct DocumentInfo
     int pageCount = 0;         // sheets that aren't hidden, for a spreadsheet
     QVector<QSizeF> pages;     // the size of each page or slide, in mm; none for a spreadsheet
     bool finished = false;     // a PDF, XPS or DjVu file: its pages are as they are
+    bool pdfEditor = false;    // a PDF in sdkjs' PDF editor, which can be annotated and changed
     bool layoutPending = false; // pages are still being laid out, and pageCount grows
     // Only for a spreadsheet: those that aren't hidden, and the one the engine shows, a place in that
     // list (-1: a hidden one)
@@ -89,7 +90,7 @@ inline bool operator==(const DocumentInfo &a, const DocumentInfo &b)
     return a.pageCount == b.pageCount && a.pages == b.pages && a.layoutPending == b.layoutPending
             && a.sheets == b.sheets && a.sheet == b.sheet && a.columns == b.columns && a.rows == b.rows
             && a.frozenColumns == b.frozenColumns && a.frozenRows == b.frozenRows
-            && a.finished == b.finished && a.contents == b.contents && a.text == b.text;
+            && a.finished == b.finished && a.pdfEditor == b.pdfEditor && a.contents == b.contents && a.text == b.text;
 }
 
 inline bool operator!=(const DocumentInfo &a, const DocumentInfo &b)

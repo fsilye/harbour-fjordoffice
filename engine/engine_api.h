@@ -39,6 +39,10 @@ extern "C"
                 int encoding, int delimiter, bool (*cancelled)(void *context), void *context);
     void fo_close();
 
+    // Whether PDFs opened from now on can be edited: in sdkjs' PDF editor (editors-engine's pdf.js),
+    // which needs the name to end in ".pdf". Otherwise, as at the start, they are finished pages
+    void fo_set_pdf_editing(int on);
+
     // Whether the file has finished pages: PDF, XPS or DjVu. There is no JavaScript then, and nothing
     // is laid out; only these have fo_contents() and fo_links()
     int fo_finished_pages();
@@ -62,7 +66,7 @@ extern "C"
     // Writes the document with its edits to path, in the format of extension ("docx", "odt", "rtf",
     // "txt", ...), converted in the converter's process; tempDir is for that. An encrypted document
     // keeps its password. Returns FO_OK, x2t's code, FO_CRASHED, FO_OUT_OF_MEMORY, or FO_ERROR for
-    // a format the engine can't write ("doc") and for PDF, XPS and DjVu files.
+    // a format the engine can't write ("doc") and for PDF, XPS and DjVu files opened as finished pages.
     int fo_save(const char *path, const char *extension, const char *tempDir);
 
     // The password the document is saved with from now on; "" for none. It counts as changed then

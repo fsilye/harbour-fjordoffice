@@ -65,6 +65,18 @@ namespace
 void TextFormat::read(const QJsonObject &state)
 {
     *this = TextFormat();
+    // A PDF's tools and what is selected
+    const QJsonValue pdfState = state.value(QStringLiteral("pdf"));
+    if (pdfState.isObject()) {
+        const QJsonObject tools = pdfState.toObject();
+        known = pdf = true;
+        // sdkjs' eraser is its ink drawer too
+        eraser = tools.value(QStringLiteral("inkEraser")).toBool();
+        pen = tools.value(QStringLiteral("ink")).toBool() && !eraser;
+        annotation = tools.value(QStringLiteral("annotation")).isObject();
+        // A shape's text, or a cursor: in a free text annotation
+        textBox = tools.value(QStringLiteral("textBox")).toBool() || state.value(QStringLiteral("cursor")).isObject();
+    }
     const QJsonObject format = state.value(QStringLiteral("format")).toObject();
     if (format.isEmpty() || !format.contains(QStringLiteral("FontSize")))
         return;
@@ -241,6 +253,12 @@ void TextSelection::read(const QByteArray &state, const QByteArray &bounds, cons
     if (!areas.isEmpty()) {
         start = lineOf(edges.value(QStringLiteral("start")).toObject(), info);
         end = lineOf(edges.value(QStringLiteral("end")).toObject(), info);
+        // The PDF editor has none: the first area's left edge, the last one's right edge
+        if ((!start.isValid() || !end.isValid()) && engine.value(QStringLiteral("pdf")).isObject()) {
+            const Area &first = areas.first(), &last = areas.last();
+            start = Line{first.page, first.rect.topLeft(), first.rect.bottomLeft()};
+            end = Line{last.page, last.rect.topRight(), last.rect.bottomRight()};
+        }
     } else if (editing) {
         cursor = lineOf(engine.value(QStringLiteral("cursor")).toObject(), info);
         if (cursor.isValid()) {
@@ -560,6 +578,26 @@ QString TextEdit::formatScript() const
                                      " eoEngine.setNoteSettings(%1, notes);").arg(endnote, text);
         }
         break;
+    case MarkHighlight:
+    case MarkUnderline:
+    case MarkStrikeout:
+        if (isColor(text))
+            command = QStringLiteral("eoEngine.markup(\"%1\", \"%2\");")
+                    .arg(QLatin1String(property == MarkHighlight ? "highlight" : property == MarkUnderline ? "underline" : "strikeout"), text);
+        break;
+    case Pen:
+        if (!this->on)
+            command = QStringLiteral("eoEngine.stopInk();");
+        else if (isColor(text) && value > 0)
+            command = QStringLiteral("eoEngine.stopInk(); eoEngine.startInk(\"%1\", %2, 1);").arg(text, number(qMin(value, 20.0)));
+        break;
+    case Eraser:
+        // One tool at a time
+        command = this->on ? QStringLiteral("eoEngine.stopInk(); eoEngine.startInkEraser();") : QStringLiteral("eoEngine.stopInk();");
+        break;
+    case DeleteAnnotation:
+        command = QStringLiteral("var pdf = Asc.editor.getPDFDoc(); if (pdf && pdf.mouseDownAnnot) eoEngine.deleteSelection();");
+        break;
     case Contents:
         if (text == QLatin1String("insert"))
             command = QStringLiteral("eoEngine.addTableOfContents();");
@@ -655,6 +693,12 @@ QString TextEdit::marginSetName(const QMarginsF &margins)
     return QString();
 }
 
+bool TextEdit::isColor(const QString &text)
+{
+    static const QRegularExpression Color(QStringLiteral("^[0-9A-Fa-f]{6}$"));
+    return Color.match(text).hasMatch();
+}
+
 bool TextEdit::isLink(const QString &text)
 {
     static const QRegularExpression Address(QStringLiteral("^(https?://|mailto:)\\S+$"), QRegularExpression::CaseInsensitiveOption);
@@ -689,6 +733,9 @@ QByteArray TextEdit::script(const QVector<QSizeF> &pages) const
                                 " Asc.editor.asc_setRestriction(Asc.c_oAscRestrictionType.%1); clear();"
                                 " if (changed) Asc.editor.SetDocumentModified(true);")
                 .arg(on ? QStringLiteral("None") : QStringLiteral("View"));
+        // A PDF's pen and eraser stop with editing
+        if (!on)
+            script += QStringLiteral(" if (Asc.editor.isPdfEditor && Asc.editor.isPdfEditor()) eoEngine.stopInk();");
         break;
     case Clear:
         script = QStringLiteral("clear();");
@@ -743,10 +790,23 @@ QByteArray TextEdit::script(const QVector<QSizeF> &pages) const
             else if (from.x() >= 20 && from.y() >= 20 && value > 0)
                 script = QStringLiteral("eoEngine.setMobileView(true, %1, %2, %3%4);")
                         .arg(number(from.x()), number(from.y()), number(value), keep);
+        } else if (property == TextBox) {
+            script = QStringLiteral("eoEngine.addFreeText(%1);").arg(place(from));
         } else {
             script = formatScript();
         }
         break;
+    case Ink: {
+        // As a mouse: pressed, moved, let go. Not more than a finger gives in a long stroke
+        if (points.isEmpty())
+            break;
+        const int count = qMin(points.size(), 2000);
+        script = QStringLiteral("eoEngine.mouse(0, %1, 1, false, false);").arg(place(points.first()));
+        for (int i = 1; i < count; ++i)
+            script += QStringLiteral("eoEngine.mouse(1, %1, 1, false, false);").arg(place(points.at(i)));
+        script += QStringLiteral("eoEngine.mouse(2, %1, 1, false, false);").arg(place(points.at(count - 1)));
+        break;
+    }
     case InsertImage:
         // Without a path: the worker gives the name in the engine's folder
         if (!text.isEmpty() && !text.contains(QLatin1Char('/')) && imageSize.isValid())

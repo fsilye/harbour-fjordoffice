@@ -28,6 +28,7 @@ MATERIAL = {
     "align-center": "align_center", "align-right": "align_right", "ribbon": "format", "undo": "undo",
     "redo": "redo", "back": "back", "shading": "palette", "highlight": "pen", "table": "table",
     "picture": "image", "camera": "camera", "link": "link", "close": "close", "headings": "outline",
+    "pen": "pen", "text-box": "text_box",
 }
 ASCENSIO = {
     "strikeout": "strikeout", "subscript": "subscript", "superscript": "superscript", "clear-format": "clear_format",
@@ -93,6 +94,18 @@ def own():
         "word-count": letters((12, 10, 9, "abc", ""), (12, 21, 9.5, "123", bold)),
         "paste-format": '<path fill="white" d="M3 5h12v5H3z"/><path fill="none" stroke="white" stroke-width="2"'
                         ' d="M3 14h9M3 18h7M13 17l3 3 6-7"/>',
+        # PDFs: a pen's tip over the colour the ribbon paints below it
+        "pen-color": '<path fill="white" d="M14.5 2.5l4 4L9 16H5v-4z"/>',
+        # Letters on a highlighted line, as a PDF's highlight (the pen is the pen there)
+        "mark-highlight": '<path fill="white" opacity=".45" d="M2 8h20v11H2z"/>' + letters((12, 17, 11, "abc", bold)),
+        # Lines from thin to thick
+        "pen-width": '<path fill="white" d="M3 4h18v1H3zM3 9h18v2H3zM3 15h18v3H3z"/>',
+        # An eraser, tilted, on a line
+        "eraser": '<path fill="none" stroke="white" stroke-width="2" d="M8.5 19.5L3.5 14.5 13 5l7 7-7.5 7.5zM3 21h18"/>'
+                  '<path fill="white" d="M3.5 14.5L8 10l6.5 6.5-3 3h-3z"/>',
+        # A mark on a line of text, struck out
+        "delete-annotation": '<path fill="white" opacity=".5" d="M3 6h12v6H3z"/><path fill="white" d="M3 14h9v2H3z"/>'
+                             '<path fill="none" stroke="white" stroke-width="2" d="M15 15l6 6M21 15l-6 6"/>',
     }
 
 

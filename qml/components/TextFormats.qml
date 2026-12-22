@@ -156,6 +156,8 @@ QtObject {
             { value: "lowerRoman", text: "i, ii, iii" },
             { value: "upperRoman", text: "I, II, III" }
         ]
+        //: The width of the pen that draws on a PDF, in millimetres
+        case "penWidth": return [0.5, 1, 2, 4].map(function (mm) { return { value: mm, text: qsTr("%1 mm").arg(_number(mm, 1)) } })
         case "symbol": return _symbols.map(function (symbol) { return { value: symbol, text: symbol } })
         case "firstLine": return [
             { value: 0, text: qsTr("No indent") },
@@ -190,6 +192,7 @@ QtObject {
                     return wraps[i].text
             }
             return ""
+        case "penWidth": return value > 0 ? qsTr("%1 mm").arg(_number(value, 1)) : ""
         case "firstLine": return value > 0 ? qsTr("Indented") : value < 0 ? qsTr("Hanging") : qsTr("No indent")
         }
         return ""

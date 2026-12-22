@@ -93,6 +93,12 @@ struct TextFormat
     bool differentFirst = false;
     bool differentOddEven = false;
     bool inNote = false; // a footnote or an endnote
+    // A PDF in the PDF editor: always known then
+    bool pdf = false;
+    bool pen = false; // fingers draw ink
+    bool eraser = false; // fingers erase ink
+    bool annotation = false; // one is selected
+    bool textBox = false; // the cursor is in a text box (free text annotation): the keyboard writes there
 
     void read(const QJsonObject &state);
 };
@@ -110,7 +116,8 @@ inline bool operator==(const TextFormat &a, const TextFormat &b)
             && a.pageWidth == b.pageWidth && a.pageHeight == b.pageHeight && a.landscape == b.landscape
             && a.margins == b.margins && a.pageColumns == b.pageColumns && a.watermark == b.watermark
             && a.inHeaderFooter == b.inHeaderFooter && a.differentFirst == b.differentFirst && a.differentOddEven == b.differentOddEven
-            && a.inNote == b.inNote;
+            && a.inNote == b.inNote && a.pdf == b.pdf && a.pen == b.pen && a.eraser == b.eraser
+            && a.annotation == b.annotation && a.textBox == b.textBox;
 }
 
 // Everything is on a page, as parts of its width and height
@@ -228,7 +235,8 @@ struct TextEdit
         Format, // of the selected text, or of what is typed at the cursor, or of the paragraphs:
                 // property, to on, value or text
         InsertImage, // text: a picture file, which the worker copies into the engine's folder
-        DragDrawing // the selected picture: pressed at from, let go at to. On a corner it resizes
+        DragDrawing, // the selected picture: pressed at from, let go at to. On a corner it resizes
+        Ink // PDFs, with the pen or the eraser on: a finger along points
     };
 
     // What Format changes
@@ -298,7 +306,19 @@ struct TextEdit
         FootnoteFormat,
         EndnoteFormat,
         // The table of contents: text insert (at the cursor, from the headings) or update
-        Contents
+        Contents,
+        // PDFs. The selected text marked up in colour text ("RRGGBB")
+        MarkHighlight,
+        MarkUnderline,
+        MarkStrikeout,
+        // Ink: on, in colour text, value mm wide; off. PenColor and PenWidth are only the
+        // controller's, for the next time the pen is on
+        Pen,
+        PenColor,
+        PenWidth,
+        Eraser, // on: fingers erase ink; off
+        TextBox, // a new one centred on from, with the cursor in it
+        DeleteAnnotation // the one selected
     };
 
     enum KeyCode {
@@ -336,6 +356,7 @@ struct TextEdit
     double value = 0;
     QSize imageSize; // InsertImage: in pixels
     QString replacement; // Replace
+    QVector<QPointF> points; // Ink
 
     enum FindOptions { MatchCase = 1, WholeWords = 2 };
 
@@ -347,6 +368,8 @@ struct TextEdit
     static QStringList tableActions();
     // A web or mail address that Link takes: http, https or mailto
     static bool isLink(const QString &text);
+    // "RRGGBB"
+    static bool isColor(const QString &text);
     // The page sizes PageSize knows, as {name, width, height} in mm, portrait; and the margins
     // Margins knows, as {name, left, top, right, bottom} (Word's)
     struct PaperSize { const char *name; double width, height; };
@@ -361,9 +384,10 @@ struct TextEdit
 
     // Whether it changes the document
     bool changes() const { return action == Type || action == Key || action == Cut || action == Paste || action == Undo || action == Redo
-                                    || action == InsertImage || action == DragDrawing
+                                    || action == InsertImage || action == DragDrawing || action == Ink
                                     || (action == Format && property != CopyFormat && property != HeaderFooter && property != Find
-                                        && property != EndFind && property != MobileView); }
+                                        && property != EndFind && property != MobileView && property != Pen
+                                        && property != PenColor && property != PenWidth && property != Eraser); }
     // Whether a later one of these can take its place before it is done
     bool replaceable() const
     {

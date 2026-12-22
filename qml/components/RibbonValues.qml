@@ -26,6 +26,7 @@ Item {
     property QtObject document
     readonly property bool searching: search.activeFocus
     readonly property bool colors: command.type === DocumentController.Color
+    readonly property bool _pdf: command.tab === "annotate"
     readonly property bool fonts: command.name === "font"
     // Columns and rows, as a grid: from where the finger went down to where it is
     readonly property bool tableSize: command.name === "insertTable"
@@ -316,7 +317,8 @@ Item {
         id: palette
 
         // What the document's own colours are for: they change with its theme
-        readonly property bool themed: values.command.name !== "highlight" && values.document.themeColors.length > 0
+        readonly property bool themed: values.command.name !== "highlight" && !values._pdf && values.document.themeColors.length > 0
+        readonly property bool highlights: values.command.name === "highlight" || values.command.name === "markHighlight"
 
         anchors.fill: grid
         clip: true
@@ -328,9 +330,11 @@ Item {
 
             width: parent.width
 
+            // A PDF's marks and ink always have a colour
             BackgroundItem {
                 width: parent.width
-                height: Theme.itemSizeExtraSmall
+                height: visible ? Theme.itemSizeExtraSmall : 0
+                visible: !values._pdf
                 highlighted: down || !values.value
                 onClicked: values.chosen("")
 
@@ -348,8 +352,8 @@ Item {
                 model: values.colors ? [
                     // Each with its shades below it
                     { colors: palette.themed ? values.document.themeColors : [], theme: true, columns: 10 },
-                    { colors: values.command.name === "highlight" ? TextFormats.highlights : TextFormats.colors, theme: false,
-                      columns: values.command.name === "highlight" ? 5 : 6 }
+                    { colors: palette.highlights ? TextFormats.highlights : TextFormats.colors, theme: false,
+                      columns: palette.highlights ? 5 : 6 }
                 ] : []
 
                 Grid {

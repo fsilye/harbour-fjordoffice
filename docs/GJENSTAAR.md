@@ -1,6 +1,6 @@
 # FjordOffice: dette gjenstår
 
-Status 22. desember 2026: trinn 25 av 51 er laget. Versjon 0.25 har fanen Referanser med fotnoter, sluttnoter og innholdsfortegnelse, og lenker i tekstdokumenter kan følges. 0.24 har søk og erstatt og fanen Visning; nye dokumenter er A4 (0.23.1).
+Status 22. desember 2026: trinn 26 av 51 er laget. PDF-redigering er flyttet fram til trinn 26–28. Versjon 0.26 kan sette merknader i PDF-er: utheving, penn, viskelær og tekstbokser. 0.25 har fanen Referanser med fotnoter, sluttnoter og innholdsfortegnelse, og lenker i tekstdokumenter kan følges. 0.24 har søk og erstatt og fanen Visning; nye dokumenter er A4 (0.23.1).
 Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig først når det virker på telefonen.
 
 ## Må prøves på telefonen
@@ -28,6 +28,9 @@ Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig f�
 - [ ] **Fotnoter og sluttnoter (0.25):** settes inn og skrives i med en gang, «Tilbake til teksten», nummereringen kan endres; lagret og åpnet i Word eller LibreOffice.
 - [ ] **Innholdsfortegnelse (0.25):** settes inn, oppdateres etter en ny overskrift, og et trykk på en linje går til overskriften.
 - [ ] **Lenker (0.25):** et trykk på en nettlenke ved lesing spør om den skal åpnes; «Åpne lenke» ved redigering.
+- [ ] **Rediger PDF (0.26):** «Rediger» i nedtrekksmenyen åpner PDF-en på nytt på samme side, uten å vente lenge; også en lang PDF og en med passord.
+- [ ] **Merknader (0.26):** merk tekst og uthev, understrek og stryk over i en farge; penn og viskelær med fingeren; tekstboks med tastaturet; slett og angre. Lagret og åpnet i en annen PDF-leser.
+- [ ] **PDF-arbeid tas vare på (0.26):** stoppes appen, tilbys det ulagrede arbeidet i PDF-en igjen.
 - [ ] **Overskrifter og ordtelling (0.24):** innholdslisten viser overskriftene og går til dem; tallene stemmer med Word eller LibreOffice.
 - [ ] **Tekstformat, avsnitt og lister (0.18–0.20):** knappene viser det som gjelder ved markøren, og alt kan angres.
 - [ ] **Åpne fra andre apper (0.9):** fra filbehandleren, med appen lukket og åpen, og vedlegg fra e-post.
@@ -43,43 +46,45 @@ Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig f�
 
 Etter trinn 25: sammenlign med Euro-Office på nytt.
 
+## PDF
+
+PDF-er åpnes i visningen som før; «Rediger» åpner dem på nytt i PDF-redigereren til sdkjs. Plan: [PDF-EDITING.md](PDF-EDITING.md).
+
+- [x] 26 Merknader: utheve, understreke, gjennomstreke, penn, viskelær, tekstbokser, slette; lagre og gjenopprette
+- [ ] 27 Skjemaer og signatur
+- [ ] 28 Redigere tekst og bilder på sidene, legge til, slette og snu sider
+
 ## Nextcloud
 
 Kan flyttes fram hvis det haster mer.
 
-- [ ] 26 Logge inn, bla i mapper, søke og sortere
-- [ ] 27 Åpne, redigere og lagre tilbake, og oppdage konflikter
-- [ ] 28 Opprette, laste opp, gi nytt navn, flytte, kopiere, slette
-- [ ] 29 Flere kontoer, og applås med PIN
+- [ ] 29 Logge inn, bla i mapper, søke og sortere
+- [ ] 30 Åpne, redigere og lagre tilbake, og oppdage konflikter
+- [ ] 31 Opprette, laste opp, gi nytt navn, flytte, kopiere, slette
+- [ ] 32 Flere kontoer, og applås med PIN
 
 ## Regneark
 
-- [ ] 30 Redigere celler: verdier, formler, områder
-- [ ] 31 Celleformat: tallformater, fyll, kantlinjer, justering
-- [ ] 32 Rader og kolonner: sette inn, slette, skjule, slå sammen, fryse
-- [ ] 33 Ark: legge til, flytte, skjule, sideoppsett, lagre som ods og csv
+- [ ] 33 Redigere celler: verdier, formler, områder
+- [ ] 34 Celleformat: tallformater, fyll, kantlinjer, justering
+- [ ] 35 Rader og kolonner: sette inn, slette, skjule, slå sammen, fryse
+- [ ] 36 Ark: legge til, flytte, skjule, sideoppsett, lagre som ods og csv
 
 ## Former og diagrammer
 
-- [ ] 34 Former og tekstbokser
-- [ ] 35 Fyll, omriss, skygge, farger
-- [ ] 36 Diagrammer: sette inn, type, data
-- [ ] 37 Diagramdetaljer og SmartArt
+- [ ] 37 Former og tekstbokser
+- [ ] 38 Fyll, omriss, skygge, farger
+- [ ] 39 Diagrammer: sette inn, type, data
+- [ ] 40 Diagramdetaljer og SmartArt
 
-Etter trinn 37: sammenlign med Euro-Office på nytt.
+Etter trinn 40: sammenlign med Euro-Office på nytt.
 
 ## Presentasjoner
 
-- [ ] 38 Lysbilder: legge til, duplisere, flytte, skjule, slette, tekst
-- [ ] 39 Tema, bakgrunn, fargeoppsett, notater
-- [ ] 40 Overganger og tid
-- [ ] 41 Lysbildefremvisning og presentasjonsvisning
-
-## PDF
-
-- [ ] 42 Merknader: utheve, understreke, tegne, tekstbokser
-- [ ] 43 Skjemaer og signatur
-- [ ] 44 Redigere tekst og bilder, legge til, slette og snu sider
+- [ ] 41 Lysbilder: legge til, duplisere, flytte, skjule, slette, tekst
+- [ ] 42 Tema, bakgrunn, fargeoppsett, notater
+- [ ] 43 Overganger og tid
+- [ ] 44 Lysbildefremvisning og presentasjonsvisning
 
 ## Kommentarer og språk
 
@@ -112,5 +117,5 @@ Krever en Nextcloud med Euro-Office og en dokumenttjener å teste mot.
 | Etter trinn | Spørsmål |
 |---|---|
 | 15 | Er skrivingen god nok? Venter på test på telefonen |
-| 29 | Gå videre til regneark, eller bli en ren tekstapp først? |
+| 32 | Gå videre til regneark, eller bli en ren tekstapp først? |
 | 47 | Er samskriving realistisk med tjenerne folk bruker? |

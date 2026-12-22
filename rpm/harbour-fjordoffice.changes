@@ -1,3 +1,12 @@
+* Tue Dec 22 2026 Frank Paul Silye 0.26-1
+- PDFs can be annotated: Edit in the pull-down menu opens the PDF again in
+  the PDF editor, on the same page.
+- The Annotate tab: highlight, underline and strike out the selected text,
+  in a colour; draw with the pen (colour and width) and erase ink; text
+  boxes; delete what is selected; undo and redo.
+- Saved into the PDF, where other PDF readers show the annotations. Unsaved
+  work is kept as a PDF and offered again, and a copy can be saved as PDF.
+
 * Tue Dec 22 2026 Frank Paul Silye 0.25-1
 - The References tab: footnotes and endnotes, written in at once, and back
   to the text; how they are numbered (1, 2, 3, a, b, c, i, ii, iii ...).

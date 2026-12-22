@@ -21,6 +21,7 @@ public:
     decltype(&fo_page_count) pageCount = nullptr;
     decltype(&fo_page_size) pageSize = nullptr;
     decltype(&fo_draw) draw = nullptr;
+    decltype(&fo_set_pdf_editing) setPdfEditing = nullptr;
     decltype(&fo_finished_pages) finishedPages = nullptr;
     decltype(&fo_contents) contents = nullptr;
     decltype(&fo_links) links = nullptr;

@@ -34,8 +34,8 @@ public:
     QVector<Copy> all() const;
     void forget(const QString &path) const;
 
-    // The format of the copies
-    static QString format() { return QStringLiteral("docx"); }
+    // The format of that document's copy: PDF for a PDF (the PDF editor's), docx for the others
+    static QString formatFor(const QString &path);
 
 private:
     QString baseFor(const QString &path) const;

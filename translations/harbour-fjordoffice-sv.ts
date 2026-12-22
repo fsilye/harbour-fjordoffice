@@ -177,6 +177,10 @@
         <translation>Sidhuvud</translation>
     </message>
     <message>
+        <source>Annotate</source>
+        <translation>Anteckna</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Klipp ut</translation>
     </message>
@@ -432,6 +436,10 @@
     <message>
         <source>Bottom, right</source>
         <translation>Nederst, höger</translation>
+    </message>
+    <message>
+        <source>%1 mm</source>
+        <translation>%1 mm</translation>
     </message>
     <message>
         <source>No indent</source>
@@ -1638,6 +1646,46 @@
     <message>
         <source>Delete table</source>
         <translation>Ta bort tabell</translation>
+    </message>
+    <message>
+        <source>Mark the text</source>
+        <translation>Märk upp texten</translation>
+    </message>
+    <message>
+        <source>Strike out</source>
+        <translation>Stryk över</translation>
+    </message>
+    <message>
+        <source>Draw</source>
+        <translation>Rita</translation>
+    </message>
+    <message>
+        <source>Pen</source>
+        <translation>Penna</translation>
+    </message>
+    <message>
+        <source>Pen colour</source>
+        <translation>Pennfärg</translation>
+    </message>
+    <message>
+        <source>Pen width</source>
+        <translation>Pennbredd</translation>
+    </message>
+    <message>
+        <source>Eraser</source>
+        <translation>Suddgummi</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Lägg till</translation>
+    </message>
+    <message>
+        <source>Text box</source>
+        <translation>Textruta</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Ta bort</translation>
     </message>
 </context>
 </TS>

@@ -23,10 +23,15 @@ QString Recovery::baseFor(const QString &path) const
     return m_folder + QLatin1Char('/') + QString::fromLatin1(hash.toHex());
 }
 
+QString Recovery::formatFor(const QString &path)
+{
+    return QFileInfo(path).suffix() == QLatin1String("pdf") ? QStringLiteral("pdf") : QStringLiteral("docx");
+}
+
 QString Recovery::copyFor(const QString &path) const
 {
     QDir().mkpath(m_folder);
-    return baseFor(path) + QLatin1Char('.') + format();
+    return baseFor(path) + QLatin1Char('.') + formatFor(path);
 }
 
 bool Recovery::remember(const QString &path) const
@@ -39,7 +44,7 @@ Recovery::Copy Recovery::find(const QString &path) const
 {
     const QString base = baseFor(path);
     QFile named(base + QStringLiteral(".path"));
-    const QFileInfo copy(base + QLatin1Char('.') + format());
+    const QFileInfo copy(base + QLatin1Char('.') + formatFor(path));
     Copy result;
     if (!copy.exists() || copy.size() == 0 || !named.open(QIODevice::ReadOnly))
         return result;
@@ -68,6 +73,6 @@ QVector<Recovery::Copy> Recovery::all() const
 void Recovery::forget(const QString &path) const
 {
     const QString base = baseFor(path);
-    QFile::remove(base + QLatin1Char('.') + format());
+    QFile::remove(base + QLatin1Char('.') + formatFor(path));
     QFile::remove(base + QStringLiteral(".path"));
 }

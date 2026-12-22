@@ -177,6 +177,10 @@
         <translation>Élőfej</translation>
     </message>
     <message>
+        <source>Annotate</source>
+        <translation>Jegyzetelés</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Kivágás</translation>
     </message>
@@ -432,6 +436,10 @@
     <message>
         <source>Bottom, right</source>
         <translation>Lent, jobbra</translation>
+    </message>
+    <message>
+        <source>%1 mm</source>
+        <translation>%1 mm</translation>
     </message>
     <message>
         <source>No indent</source>
@@ -1638,6 +1646,46 @@
     <message>
         <source>Delete table</source>
         <translation>Táblázat törlése</translation>
+    </message>
+    <message>
+        <source>Mark the text</source>
+        <translation>Szöveg megjelölése</translation>
+    </message>
+    <message>
+        <source>Strike out</source>
+        <translation>Áthúzás</translation>
+    </message>
+    <message>
+        <source>Draw</source>
+        <translation>Rajzolás</translation>
+    </message>
+    <message>
+        <source>Pen</source>
+        <translation>Toll</translation>
+    </message>
+    <message>
+        <source>Pen colour</source>
+        <translation>Toll színe</translation>
+    </message>
+    <message>
+        <source>Pen width</source>
+        <translation>Toll vastagsága</translation>
+    </message>
+    <message>
+        <source>Eraser</source>
+        <translation>Radír</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Hozzáadás</translation>
+    </message>
+    <message>
+        <source>Text box</source>
+        <translation>Szövegdoboz</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Törlés</translation>
     </message>
 </context>
 </TS>

@@ -82,7 +82,7 @@ bool EngineWorker::start(QString *error)
     return m_started;
 }
 
-void EngineWorker::open(int id, const QString &path, const QString &password, const TextOptions &text)
+void EngineWorker::open(int id, const QString &path, const QString &password, const TextOptions &text, bool editPdf)
 {
     close();
     if (id != m_wanted)
@@ -109,6 +109,7 @@ void EngineWorker::open(int id, const QString &path, const QString &password, co
         const Request *request = static_cast<const Request *>(context);
         return request->wanted != request->id;
     };
+    m_engine.setPdfEditing(editPdf ? 1 : 0);
     const int result = m_engine.open(QFile::encodeName(path).constData(), QFile::encodeName(m_tempDir).constData(),
                                      password.toUtf8().constData(), language.toLatin1().constData(),
                                      text.encoding, text.delimiter, cancelled, &request);
@@ -422,6 +423,9 @@ SaveError EngineWorker::saveTo(const QString &path, const QString &format, bool 
                          .toUtf8().constData());
     } else if (result == FO_OK && !done) {
         m_engine.execute("Asc.editor.SetDocumentModified(true); \"\"");
+    } else if (done && m_info.pdfEditor) {
+        // pdf.js' afterSave() leaves it changed
+        m_engine.execute("Asc.editor.SetDocumentModified(false); \"\"");
     }
     return error;
 }

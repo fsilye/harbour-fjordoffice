@@ -77,6 +77,34 @@ Page {
         documentId = restoring ? openDocument.restore(path, password) : openDocument.open(path, password, encoding, delimiter)
     }
 
+    // The PDF again, in the PDF editor, at the same place
+    function editPdf() {
+        place.stay()
+        startEditing = true
+        var id = openDocument.editPdf()
+        if (id)
+            documentId = id
+    }
+
+    // A PDF's text box: in the middle of what is on the screen
+    function addTextBox() {
+        // The Flickable leaves out the ribbon and the find bar already
+        var middle = view.mapFromItem(flickable, flickable.width / 2, flickable.height / 2)
+        openDocument.addTextBox(view.placeAt(Math.max(0, Math.min(middle.x, view.width - 1)),
+                                             Math.max(0, Math.min(middle.y, view.height - 1))))
+    }
+
+    // In a PDF the keyboard writes only in a text box
+    readonly property bool writingInPdf: openDocument.pdfEditor && openDocument.editing && !!openDocument.format.textBox
+    onWritingInPdfChanged: {
+        if (!writingInPdf)
+            selection.stopTyping()
+        else if (ribbon.open)
+            ribbon.close(true)
+        else
+            selection.startTyping()
+    }
+
     function answer(restore) {
         asking = false
         restoring = restore
@@ -251,9 +279,14 @@ Page {
                 }
             }
             MenuItem {
-                visible: openDocument.canEdit
+                visible: openDocument.canEdit || openDocument.canEditPdf
                 text: openDocument.editing ? qsTr("Stop editing") : qsTr("Edit")
-                onClicked: openDocument.editing = !openDocument.editing
+                onClicked: {
+                    if (openDocument.canEditPdf)
+                        page.editPdf()
+                    else
+                        openDocument.editing = !openDocument.editing
+                }
             }
             MenuItem {
                 visible: openDocument.canEdit && openDocument.modified
@@ -265,12 +298,12 @@ Page {
                 }
             }
             MenuItem {
-                visible: openDocument.canEdit
+                visible: openDocument.canEdit && !openDocument.pdfEditor
                 text: qsTr("Find")
                 onClicked: page.openFind()
             }
             MenuItem {
-                visible: openDocument.canEdit
+                visible: openDocument.canEdit && !openDocument.pdfEditor
                 //: Switches from the mobile view back to the document's own pages
                 text: openDocument.mobileView ? qsTr("Page view") : qsTr("Mobile view")
                 onClicked: page.setMobileView(!openDocument.mobileView)
@@ -305,6 +338,9 @@ Page {
                 if (openDocument.editing) {
                     selection.finishWord()
                     openDocument.putCursor(place)
+                    // A PDF: an annotation, or a text box, which then has the keyboard
+                    if (openDocument.pdfEditor)
+                        return
                     if (ribbon.open)
                         ribbon.close(true)
                     else
@@ -392,6 +428,19 @@ Page {
             handleSize: Theme.iconSizeSmall / 2
             touchSize: Theme.itemSizeSmall
             keepsPlace: ribbon.open
+        }
+
+        InkLayer {
+            x: view.x
+            y: content.y + view.y
+            width: view.width
+            height: view.height
+            document: openDocument
+            view: view
+            active: page.pages && openDocument.editing && (!!openDocument.format.pen || !!openDocument.format.eraser)
+            erasing: !!openDocument.format.eraser
+            color: "#" + (openDocument.format.penColor || "000000")
+            widthMm: openDocument.format.penWidth || 1
         }
 
         // The link that was tapped, for a moment
@@ -494,6 +543,9 @@ Page {
                 break
             case "link":
                 pageStack.push(Qt.resolvedUrl("LinkAddressDialog.qml"), { address: openDocument.format.link || "" })
+                break
+            case "textBox":
+                page.addTextBox()
                 break
             }
         }

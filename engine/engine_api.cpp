@@ -33,6 +33,8 @@ namespace
     eo::DrawingDocument *g_pages = nullptr;
     enum class PagesKind { None, Pdf, Xps, DjVu };
     PagesKind g_pagesKind = PagesKind::None;
+    // PDFs go to sdkjs' PDF editor instead (fo_set_pdf_editing)
+    bool g_editPdfs = false;
     std::string g_result;
     std::string g_error;
 
@@ -288,7 +290,10 @@ int fo_open(const char *path, const char *tempDir, const char *password, const c
     int result = guarded(int(FO_ERROR), [&]() -> int {
         fs::create_directories(tempDir);
         g_pagesKind = pagesKindOf(path);
-        if (g_pagesKind != PagesKind::None)
+        // editors-engine opens a PDF in sdkjs' PDF editor by its name (Document::OpenPdf)
+        if (g_pagesKind == PagesKind::Pdf && g_editPdfs && fs::path(path).extension() == ".pdf")
+            g_pagesKind = PagesKind::None;
+        else if (g_pagesKind != PagesKind::None)
             return openPages(path, tempDir, password);
         if (!conversion::survives(path))
             return int(FO_ERROR);
@@ -332,6 +337,11 @@ void fo_close()
     g_pages = nullptr;
     g_pagesKind = PagesKind::None;
     guarded(0, [&] { delete pages; return 0; });
+}
+
+void fo_set_pdf_editing(int on)
+{
+    g_editPdfs = on != 0;
 }
 
 int fo_finished_pages()

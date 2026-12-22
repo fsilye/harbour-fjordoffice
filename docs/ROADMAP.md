@@ -60,57 +60,59 @@ Details: [STAGES-1-6.md](STAGES-1-6.md).
 
 **Usable from here:** a word processor. Compare with upstream and update the pinned commit.
 
-## D. Nextcloud
+## D. PDF
+
+See [PDF-EDITING.md](PDF-EDITING.md) for how. PDFs open in the viewer as before; Edit opens them again in sdkjs' PDF editor.
+
+| # | Stage | Done when | Size |
+|---|---|---|---|
+| 26 | Annotate: edit mode for PDFs; highlight, underline, strike out, pen, eraser, text boxes; delete; save and recovery | Another PDF reader shows the annotations | M |
+| 27 | Forms and signature: text fields, check boxes, radio buttons, lists, required fields, drawn signature | A form can be filled in, signed and shared | M |
+| 28 | Edit: page text, pictures, shapes; add, delete and turn pages | The changed PDF opens correctly elsewhere | M |
+
+## E. Nextcloud
 
 Can be moved up to follow stage 17 if you want it sooner.
 
 | # | Stage | Done when | Size |
 |---|---|---|---|
-| 26 | Log in and browse folders, with search and sorting | The user's files are listed after a browser login | M |
-| 27 | Open, edit and save back; detect conflicts | A file changed elsewhere is never overwritten silently | M |
-| 28 | File management: create, upload, rename, move, copy, delete | Each change shows on the server | M |
-| 29 | Several accounts, and app lock with a PIN | Two servers can be used side by side | S |
+| 29 | Log in and browse folders, with search and sorting | The user's files are listed after a browser login | M |
+| 30 | Open, edit and save back; detect conflicts | A file changed elsewhere is never overwritten silently | M |
+| 31 | File management: create, upload, rename, move, copy, delete | Each change shows on the server | M |
+| 32 | Several accounts, and app lock with a PIN | Two servers can be used side by side | S |
 
-## E. Spreadsheets
+## F. Spreadsheets
 
 | # | Stage | Done when | Size |
 |---|---|---|---|
-| 30 | Cell editing: values, formulas, function list, ranges | A budget with SUM and IF can be made and recalculates | L |
-| 31 | Cell format: number formats, cell styles, fill, borders, alignment, wrap | Dates, currency and percent show correctly | M |
-| 32 | Rows and columns: insert, delete, hide, size, merge, freeze, fill | Headings stay in place while scrolling | M |
-| 33 | Sheets: add, rename, move, hide; page setup; save as ods and csv | A workbook with several sheets survives saving | S |
+| 33 | Cell editing: values, formulas, function list, ranges | A budget with SUM and IF can be made and recalculates | L |
+| 34 | Cell format: number formats, cell styles, fill, borders, alignment, wrap | Dates, currency and percent show correctly | M |
+| 35 | Rows and columns: insert, delete, hide, size, merge, freeze, fill | Headings stay in place while scrolling | M |
+| 36 | Sheets: add, rename, move, hide; page setup; save as ods and csv | A workbook with several sheets survives saving | S |
 
 **Usable from here:** a spreadsheet editor.
 
-## F. Shapes and charts (all editors)
+## G. Shapes and charts (all editors)
 
 | # | Stage | Done when | Size |
 |---|---|---|---|
-| 34 | Shapes and text boxes: insert, move, resize, rotate, group, arrange | A simple diagram can be drawn | L |
-| 35 | Fill, outline, shadow, opacity, colour picker, theme colours | Gradient, pattern, texture and picture fills work | M |
-| 36 | Charts: insert, type, data, data range | A chart follows its cells | M |
-| 37 | Chart details and SmartArt: titles, axes, legend, styles | Every chart setting in the Android app is there | L |
+| 37 | Shapes and text boxes: insert, move, resize, rotate, group, arrange | A simple diagram can be drawn | L |
+| 38 | Fill, outline, shadow, opacity, colour picker, theme colours | Gradient, pattern, texture and picture fills work | M |
+| 39 | Charts: insert, type, data, data range | A chart follows its cells | M |
+| 40 | Chart details and SmartArt: titles, axes, legend, styles | Every chart setting in the Android app is there | L |
 
 Compare with upstream and update the pinned commit.
 
-## G. Presentations
+## H. Presentations
 
 | # | Stage | Done when | Size |
 |---|---|---|---|
-| 38 | Slides: add, duplicate, move, hide, delete, layouts, text | A short presentation can be made from nothing | M |
-| 39 | Design: themes, backgrounds, colour schemes, slide size, speaker notes | Changing the theme updates all slides | M |
-| 40 | Transitions and timing: effects, duration, advance | Settings are kept and shown in desktop Euro-Office | S |
-| 41 | Slideshow and presenter view | A presentation plays with its transitions and notes | L |
+| 41 | Slides: add, duplicate, move, hide, delete, layouts, text | A short presentation can be made from nothing | M |
+| 42 | Design: themes, backgrounds, colour schemes, slide size, speaker notes | Changing the theme updates all slides | M |
+| 43 | Transitions and timing: effects, duration, advance | Settings are kept and shown in desktop Euro-Office | S |
+| 44 | Slideshow and presenter view | A presentation plays with its transitions and notes | L |
 
 **Usable from here:** all three editors.
-
-## H. PDF
-
-| # | Stage | Done when | Size |
-|---|---|---|---|
-| 42 | Annotate: highlight, underline, strike out, draw, erase, text boxes | Another PDF reader shows the annotations | M |
-| 43 | Forms and signature: fields, required fields, drawn signature | A form can be filled in, signed and shared | M |
-| 44 | Edit: page text, pictures, shapes; add, delete and turn pages | The changed PDF opens correctly elsewhere | M |
 
 ## I. Review and language
 
@@ -140,11 +142,11 @@ Compare with upstream and update the pinned commit.
 |---|---|
 | 2 | Does the engine run well enough to go on? |
 | 15 | Is typing good enough? This is the hardest part of the interface |
-| 29 | Is it worth going on to spreadsheets, or should this become a text app first? |
+| 32 | Is it worth going on to spreadsheets, or should this become a text app first? |
 | 47 | Is co-editing realistic with the servers people use? |
 
 ## Still open
 
 - **Printing:** the Android app prints. I have not found a printing service for Sailfish apps, so the plan is to export a PDF and share it.
-- **Moving target:** Euro-Office adds features all the time. New ones go on a list and are decided at stages 25, 37 and 51.
+- **Moving target:** Euro-Office adds features all the time. New ones go on a list and are decided at stages 25, 40 and 51.
 - **Co-editing** needs a Nextcloud with the Euro-Office connector and a Document Server to test against.

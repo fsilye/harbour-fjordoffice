@@ -21,7 +21,8 @@ struct Command
         Choice, // one of several values, a text or a number, which the ribbon lists
         Stepper, // a number, up and down
         Color, // "RRGGBB", "theme:N" (the Nth of the document's own colours), or "" for none
-        Page // opens a page of its own: a picture, a photo, a link's address. Only Link runs, with its text
+        Page // opens a page of its own: a picture, a photo, a link's address; or needs the view (a PDF's
+             // text box). Only Link runs, with its text
     };
     // What there has to be, beside a cursor or a selection
     enum Needs {
@@ -36,7 +37,8 @@ struct Command
         InLink,
         InHeaderFooter,
         InBody, // not in a header or footer, nor in a note
-        InNote
+        InNote,
+        AnnotationSelected // in a PDF
     };
 
     const char *name;

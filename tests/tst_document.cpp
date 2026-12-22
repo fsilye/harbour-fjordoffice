@@ -1887,6 +1887,149 @@ private slots:
         m_document->close(id);
     }
 
+    // A PDF opened again in the PDF editor: marks, ink and a text box, saved into the file
+    void pdfAnnotations()
+    {
+        QSignalSpy saved(m_document.data(), &DocumentController::saved);
+        QSignalSpy copies(m_document.data(), &DocumentController::copySaved);
+        const auto state = [this](const char *command, const char *what) {
+            return m_document->commandState().value(QLatin1String(command)).toMap().value(QLatin1String(what));
+        };
+        const auto format = [this](const char *name) { return m_document->format().value(QLatin1String(name)).toBool(); };
+        const auto fileHas = [](const QString &file, const char *what) {
+            QFile pdf(file);
+            return pdf.open(QIODevice::ReadOnly) && pdf.readAll().contains(what);
+        };
+        const QString folder = m_home.filePath(QStringLiteral("pdf"));
+        QVERIFY(QDir().mkpath(folder));
+        const QString path = folder + QStringLiteral("/merknader.pdf");
+        QVERIFY(QFile::copy(payload("samples/contents.pdf"), path));
+        QVERIFY(QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner));
+        const qint64 before = QFileInfo(path).size();
+
+        // Viewed first, as always
+        int id = m_document->open(path);
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        QVERIFY(m_document->info().finished && !m_document->pdfEditor());
+        QVERIFY(m_document->canEditPdf() && !m_document->canEdit());
+        const int pages = m_document->pageCount();
+        QCOMPARE(pages, 8);
+        id = m_document->editPdf();
+        QVERIFY(id);
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        QVERIFY(m_document->pdfEditor() && !m_document->info().finished);
+        QCOMPARE(m_document->kind(), DocumentController::Pdf);
+        QCOMPARE(m_document->pageCount(), pages);
+        QVERIFY(m_document->canEdit() && !m_document->canEditPdf());
+        QCOMPARE(m_document->editPdf(), 0);
+        m_document->setEditing(true);
+        QTRY_VERIFY(format("pdf"));
+        QVERIFY(!m_document->modified());
+
+        // "water bridge" on the second page, in mm
+        const QSizeF size = m_document->pages().at(1);
+        const auto at = [size](double x, double y) { return QPointF(x / size.width(), 1 + y / size.height()); };
+        QVERIFY(!state("markHighlight", "enabled").toBool());
+        m_document->select(at(26, 43.4), at(46, 43.4));
+        QTRY_VERIFY(m_document->hasSelection());
+        // Handles from the selected areas
+        QVERIFY(m_document->selection().start.isValid() && m_document->selection().end.isValid());
+        QCOMPARE(m_document->selection().start.page, 1);
+        QVERIFY(m_document->selection().start.top.x() < m_document->selection().end.top.x());
+        QVERIFY(state("markHighlight", "enabled").toBool());
+        QVERIFY(!state("deleteAnnotation", "enabled").toBool());
+        QVERIFY(m_document->run(QStringLiteral("markHighlight"), QStringLiteral("FFEB3B")));
+        QTRY_VERIFY(m_document->modified() && m_document->canUndo());
+        QVERIFY(!m_document->run(QStringLiteral("markUnderline"), QStringLiteral("red")));
+        QVERIFY(!m_document->run(QStringLiteral("markUnderline"), QString()));
+        m_document->clearSelection();
+        QTRY_VERIFY(!m_document->hasSelection());
+        m_document->select(at(26, 49.8), at(46, 49.8));
+        QTRY_VERIFY(m_document->hasSelection());
+        QVERIFY(m_document->run(QStringLiteral("markStrikeout"), QStringLiteral("E53935")));
+        m_document->clearSelection();
+        QTRY_VERIFY(!m_document->hasSelection());
+
+        // The pen, in its colour; then the eraser instead
+        QVERIFY(m_document->run(QStringLiteral("penColor"), QStringLiteral("1e88e5")));
+        QCOMPARE(m_document->format().value(QStringLiteral("penColor")).toString(), QStringLiteral("1E88E5"));
+        QVERIFY(!m_document->run(QStringLiteral("penWidth"), 0));
+        QVERIFY(m_document->run(QStringLiteral("penWidth"), 2));
+        QCOMPARE(m_document->format().value(QStringLiteral("penWidth")).toDouble(), 2.0);
+        QVERIFY(m_document->run(QStringLiteral("pen"), true));
+        QTRY_VERIFY(format("pen"));
+        QVERIFY(state("pen", "on").toBool());
+        QVariantList stroke;
+        for (int i = 0; i <= 10; ++i)
+            stroke.append(at(50 + 5 * i, 150 + 2 * i));
+        m_document->drawInk(stroke);
+        QVERIFY(m_document->run(QStringLiteral("eraser"), true));
+        QTRY_VERIFY(format("eraser") && !format("pen"));
+        QVERIFY(m_document->run(QStringLiteral("eraser"), false));
+        QTRY_VERIFY(!format("eraser") && !format("pen"));
+        // Without the pen a finger doesn't draw
+        m_document->drawInk(stroke);
+
+        // A text box, written in; a tap elsewhere ends it
+        m_document->addTextBox(at(100, 250));
+        QTRY_VERIFY(format("textBox"));
+        TextEdit edit;
+        edit.action = TextEdit::Type;
+        edit.text = QStringLiteral("Fjordnotat");
+        m_document->type(edit);
+        m_document->putCursor(at(180, 288));
+        QTRY_VERIFY(!format("textBox"));
+
+        // The ink, tapped: selected, deleted, back again
+        m_document->putCursor(at(75, 160));
+        QTRY_VERIFY(format("annotation"));
+        QVERIFY(state("deleteAnnotation", "enabled").toBool());
+        QVERIFY(m_document->run(QStringLiteral("deleteAnnotation")));
+        QTRY_VERIFY(!format("annotation"));
+        m_document->saveCopy(folder, QStringLiteral("uten blekk"), QStringLiteral("pdf"));
+        QTRY_COMPARE_WITH_TIMEOUT(copies.size(), 1, OpenTimeout);
+        QCOMPARE(copies.last().at(0).toInt(), int(DocumentController::Saved));
+        const QString copy = folder + QStringLiteral("/uten blekk.pdf");
+        QVERIFY(fileHas(copy, "/Highlight") && !fileHas(copy, "/Ink"));
+        m_document->undo();
+
+        // Into the file: another PDF reader sees them as annotations
+        m_document->save();
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(), 1, OpenTimeout);
+        QCOMPARE(saved.last().at(0).toInt(), int(DocumentController::Saved));
+        QCOMPARE(saved.last().at(1).toString(), QStringLiteral("merknader.pdf"));
+        QTRY_VERIFY(!m_document->modified());
+        for (const char *kind : {"/Highlight", "/StrikeOut", "/Ink", "/FreeText"})
+            QVERIFY2(fileHas(path, kind), kind);
+        QVERIFY(QFileInfo(path).size() > before);
+        QCOMPARE(QDir(folder).entryList(QDir::Files | QDir::Hidden).size(), 2);
+
+        // The work kept as a PDF, offered again in the PDF editor
+        QVERIFY(m_document->run(QStringLiteral("pen"), true));
+        QTRY_VERIFY(format("pen"));
+        m_document->drawInk(stroke);
+        QTRY_VERIFY(m_document->modified());
+        QSignalSpy kept(m_document.data(), &DocumentController::recoveryChanged);
+        m_document->keepWork();
+        QTRY_COMPARE_WITH_TIMEOUT(kept.size(), 1, OpenTimeout);
+        QVERIFY(m_document->recoveryTime(path).isValid());
+        m_document->close(id);
+        id = m_document->restore(path);
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        QVERIFY(m_document->pdfEditor());
+        QCOMPARE(m_document->filePath(), path);
+        QTRY_VERIFY(m_document->modified());
+        m_document->close(id);
+        m_document->discardRecovery(path);
+
+        // Viewed again: the same pages
+        id = m_document->open(path);
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        QVERIFY(m_document->info().finished);
+        QCOMPARE(m_document->pageCount(), pages);
+        m_document->close(id);
+    }
+
     void copiedFormat()
     {
         const QString path = m_document->newDocument(m_home.filePath(QStringLiteral("files")), QStringLiteral("Kopiert"));

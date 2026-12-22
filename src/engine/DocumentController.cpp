@@ -134,6 +134,24 @@ int DocumentController::open(const QString &path, const QString &password, int e
         text = TextOptions();
     const int id = openFile(path, path, password, text);
     m_hasPassword = !password.isEmpty();
+    m_password = password;
+    return id;
+}
+
+bool DocumentController::canEditPdf() const
+{
+    // The engine knows a PDF to edit by its name
+    return m_state == Ready && m_kind == Pdf && m_info.finished && QFileInfo(m_path).suffix() == QLatin1String("pdf");
+}
+
+int DocumentController::editPdf()
+{
+    if (!canEditPdf())
+        return 0;
+    const QString path = m_path, password = m_password;
+    const int id = openFile(path, path, password, TextOptions(), true);
+    m_hasPassword = !password.isEmpty();
+    m_password = password;
     return id;
 }
 
@@ -142,14 +160,17 @@ int DocumentController::restore(const QString &path, const QString &password)
     const Recovery::Copy copy = m_recovery.find(path);
     if (!copy.isValid())
         return open(path, password);
-    const int id = openFile(copy.copy, path, password, TextOptions());
+    // A PDF's work is a PDF, for the PDF editor
+    const int id = openFile(copy.copy, path, password, TextOptions(), DocumentInfo::kindOf(path) == DocumentInfo::Pdf);
     m_restoring = true;
     m_hasPassword = !password.isEmpty();
+    m_password = password;
     return id;
 }
 
 // file is what the engine opens, path the document's file
-int DocumentController::openFile(const QString &file, const QString &path, const QString &password, const TextOptions &text)
+int DocumentController::openFile(const QString &file, const QString &path, const QString &password, const TextOptions &text,
+                                 bool editPdf)
 {
     reset(m_engineStarted ? Opening : Starting);
     m_path = path;
@@ -160,7 +181,7 @@ int DocumentController::openFile(const QString &file, const QString &path, const
     m_kind = Kind(DocumentInfo::kindOf(m_fileName));
     m_time.start();
     QMetaObject::invokeMethod(m_worker, "open", Qt::QueuedConnection, Q_ARG(int, m_id), Q_ARG(QString, file),
-                              Q_ARG(QString, password), Q_ARG(TextOptions, text));
+                              Q_ARG(QString, password), Q_ARG(TextOptions, text), Q_ARG(bool, editPdf));
     emit changed();
     return m_id;
 }
@@ -200,6 +221,7 @@ void DocumentController::reset(State state)
     m_error = NoError;
     m_kind = Unknown;
     m_fileName.clear();
+    m_password.clear();
     m_info = DocumentInfo();
     for (Request &request : m_requests)
         request.tiles.clear();
@@ -307,6 +329,29 @@ void DocumentController::dragDrawing(const QPointF &from, const QPointF &to)
     edit.to = to;
     if (m_editing && !m_selection.drawings.isEmpty())
         ask(edit);
+}
+
+void DocumentController::drawInk(const QVariantList &places)
+{
+    TextEdit edit;
+    edit.action = TextEdit::Ink;
+    for (const QVariant &place : places) {
+        const QVariant plain = place.userType() == qMetaTypeId<QJSValue>() ? place.value<QJSValue>().toVariant() : place;
+        if (plain.canConvert<QPointF>())
+            edit.points.append(plain.toPointF());
+    }
+    if (m_editing && pdfEditor() && (m_selection.format.pen || m_selection.format.eraser) && !edit.points.isEmpty())
+        ask(edit);
+}
+
+void DocumentController::addTextBox(const QPointF &place)
+{
+    TextEdit edit;
+    edit.action = TextEdit::Format;
+    edit.property = TextEdit::TextBox;
+    edit.from = place;
+    if (m_editing && pdfEditor())
+        type(edit);
 }
 
 void DocumentController::selectAll()
@@ -436,7 +481,14 @@ QVariantMap DocumentController::format() const
         {QStringLiteral("inNote"), known && format.inNote},
         {QStringLiteral("inHeaderFooter"), known && format.inHeaderFooter},
         {QStringLiteral("differentFirst"), known && format.differentFirst},
-        {QStringLiteral("differentOddEven"), known && format.differentOddEven}
+        {QStringLiteral("differentOddEven"), known && format.differentOddEven},
+        {QStringLiteral("pdf"), known && format.pdf},
+        {QStringLiteral("pen"), known && format.pen},
+        {QStringLiteral("eraser"), known && format.eraser},
+        {QStringLiteral("annotation"), known && format.annotation},
+        {QStringLiteral("textBox"), known && format.textBox},
+        {QStringLiteral("penColor"), m_penColor},
+        {QStringLiteral("penWidth"), m_penWidth}
     };
 }
 
@@ -494,6 +546,7 @@ bool DocumentController::isPossible(const Command &command) const
     case Command::InHeaderFooter: return m_selection.format.inHeaderFooter;
     case Command::InBody: return !m_selection.format.inHeaderFooter && !m_selection.format.inNote;
     case Command::InNote: return m_selection.format.inNote;
+    case Command::AnnotationSelected: return m_selection.format.annotation;
     }
     return false;
 }
@@ -512,6 +565,22 @@ bool DocumentController::run(const QString &name, const QVariant &value)
     // A header or footer of the page the cursor is on
     if (edit.property == TextEdit::HeaderFooter && edit.action == TextEdit::Format)
         edit.value = qMax(0, m_selection.cursor.isValid() ? m_selection.cursor.page : m_selection.start.page);
+    // The pen's colour and width are for the next time it is on, and now if it is
+    if (edit.property == TextEdit::PenColor || edit.property == TextEdit::PenWidth) {
+        if (edit.property == TextEdit::PenColor)
+            m_penColor = edit.text.toUpper();
+        else
+            m_penWidth = edit.value;
+        emit selectionChanged();
+        if (!m_selection.format.pen)
+            return true;
+        edit.property = TextEdit::Pen;
+        edit.on = true;
+    }
+    if (edit.property == TextEdit::Pen && edit.on) {
+        edit.text = m_penColor;
+        edit.value = m_penWidth;
+    }
     type(edit);
     return true;
 }
@@ -585,7 +654,7 @@ void DocumentController::save()
     edit.action = TextEdit::Save;
     edit.internal = QFileInfo(m_path).suffix().toLower();
     edit.text = m_path;
-    if (!canWrite(edit.internal)) {
+    if (!canWrite(edit.internal) && !(pdfEditor() && edit.internal == QLatin1String("pdf"))) {
         edit.internal = QStringLiteral("docx");
         edit.text = freeName(m_path, edit.internal);
     }
@@ -605,7 +674,7 @@ void DocumentController::keepWork()
     TextEdit edit;
     edit.action = TextEdit::Save;
     edit.text = m_recovery.copyFor(m_path);
-    edit.internal = Recovery::format();
+    edit.internal = Recovery::formatFor(m_path);
     edit.on = true;
     edit.recovery = true;
     ask(edit);
@@ -865,13 +934,13 @@ QVariantList DocumentController::contents() const
 
 void DocumentController::openLinkAtCursor()
 {
-    if (canEdit())
+    if (canEdit() && m_kind == Text)
         QMetaObject::invokeMethod(m_worker, "followLink", Qt::QueuedConnection, Q_ARG(int, m_id), Q_ARG(QPointF, QPointF(-1, -1)));
 }
 
 void DocumentController::findLink(int page, qreal x, qreal y, qreal reach)
 {
-    if (canEdit() && page >= 0 && page < m_info.pages.size()) {
+    if (canEdit() && m_kind == Text && page >= 0 && page < m_info.pages.size()) {
         QMetaObject::invokeMethod(m_worker, "followLink", Qt::QueuedConnection, Q_ARG(int, m_id),
                                   Q_ARG(QPointF, QPointF(qBound(0.0, x, 1.0), page + qBound(0.0, y, 0.999))));
         return;
@@ -883,7 +952,7 @@ void DocumentController::findLink(int page, qreal x, qreal y, qreal reach)
 
 void DocumentController::askHeadings()
 {
-    if (!canEdit())
+    if (!canEdit() || m_kind != Text)
         return;
     m_headingsWanted = true;
     sendQuestions();
@@ -891,7 +960,7 @@ void DocumentController::askHeadings()
 
 void DocumentController::countWords()
 {
-    if (!canEdit())
+    if (!canEdit() || m_kind != Text)
         return;
     m_wordsWanted = true;
     sendQuestions();
@@ -968,7 +1037,7 @@ QVariantMap DocumentController::search() const
 
 void DocumentController::setMobileView(bool on, qreal widthMm, qreal heightMm, qreal scale, qreal keep)
 {
-    if (!canEdit() || (!on && !m_mobileView) || (on && (widthMm < 20 || heightMm < 20 || scale <= 0)))
+    if (!canEdit() || m_kind != Text || (!on && !m_mobileView) || (on && (widthMm < 20 || heightMm < 20 || scale <= 0)))
         return;
     TextEdit edit;
     edit.action = TextEdit::Format;
@@ -1077,7 +1146,7 @@ void DocumentController::setInfo(const DocumentInfo &info)
     // The name may say something else
     if (info.isSpreadsheet())
         m_kind = Spreadsheet;
-    else if (info.finished)
+    else if (info.finished || info.pdfEditor)
         m_kind = Pdf;
     else if (m_kind == Spreadsheet || m_kind == Pdf)
         m_kind = Text;

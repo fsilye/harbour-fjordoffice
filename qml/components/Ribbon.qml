@@ -7,7 +7,8 @@
     document stays where it is and shows each change at once. Its tabs: Home, Insert, Layout, References,
     View; Table first while the cursor is in a table, Picture while a picture is selected, and Header and
     footer while the cursor is in one; References comes when the cursor goes into a note; a search finds a command in any of them. In landscape the ribbon
-    is beside the document. Viewing, the row has only copy and select all.
+    is beside the document. Viewing, the row has only copy and select all. A PDF in the PDF editor has only
+    the tab Annotate, and its row the marks, the pen, the eraser and text boxes.
 
     Properties:
         document (DocumentController)
@@ -25,7 +26,7 @@
     Signals:
         aboutToTurn() - the document is getting another width
         pageWanted(string command) - a command of DocumentController.Page: insertPicture, insertPhoto, link,
-            find, headings, wordCount, openLink
+            find, headings, wordCount, openLink, textBox
         mobileViewWanted(bool on) - the page needs the screen's size for it
 */
 import QtQuick 2.6
@@ -54,9 +55,13 @@ Item {
     readonly property bool _picture: !!document.format.picture
     readonly property bool _inHeader: !!document.format.inHeaderFooter
     readonly property bool _inNote: !!document.format.inNote
-    readonly property var _tabs: (_inHeader ? ["header"] : []).concat(_picture ? ["picture"] : []).concat(_inTable ? ["table"] : [])
-                                 .concat(["home", "insert", "layout", "references", "view"])
+    readonly property bool _pdf: document.pdfEditor
+    readonly property var _tabs: _pdf ? ["annotate"]
+                                      : (_inHeader ? ["header"] : []).concat(_picture ? ["picture"] : []).concat(_inTable ? ["table"] : [])
+                                        .concat(["home", "insert", "layout", "references", "view"])
     property bool _finding // a command, by its name
+    // The colours of a PDF's marks, the last ones chosen
+    property var _markColors: ({ markHighlight: "FFFF00", markUnderline: "0000FF", markStrikeout: "FF0000" })
     readonly property bool _searching: (values.item !== null && values.item.searching) || finder.activeFocus
     readonly property bool _beside: landscape && open
     // Of the page, by the keyboard; animated as it comes and goes
@@ -84,6 +89,8 @@ Item {
         _finding = false
         if (tab)
             _tab = tab
+        else if (_tabs.indexOf(_tab) < 0)
+            _tab = _tabs[_tabs.length - 1]
         open = true
         selection.stopTyping()
     }
@@ -101,6 +108,8 @@ Item {
         case "view": return qsTr("View")
         //: The ribbon's tab while writing in a header or footer
         case "header": return qsTr("Header")
+        //: The ribbon's tab of a PDF: highlight, pen, text boxes
+        case "annotate": return qsTr("Annotate")
         }
         return tab
     }
@@ -119,7 +128,9 @@ Item {
         if (!wanted)
             return []
         return _all.filter(function (command) {
-            return command.text.toLowerCase().indexOf(wanted) >= 0 || command.group.toLowerCase().indexOf(wanted) >= 0
+            // A PDF's commands, or a document's
+            return (command.tab === "annotate") === _pdf
+                    && (command.text.toLowerCase().indexOf(wanted) >= 0 || command.group.toLowerCase().indexOf(wanted) >= 0)
         }).map(_line)
     }
 
@@ -147,6 +158,11 @@ Item {
         if (command.name === "mobileView") {
             mobileViewWanted(value)
             return
+        }
+        if (_markColors[command.name] && value) {
+            var colors = _markColors
+            colors[command.name] = value
+            _markColors = colors
         }
         document.run(command.name, value)
         // The new table is there to be changed
@@ -205,7 +221,7 @@ Item {
     }
     onFormatShownChanged: if (!formatShown) close(false)
     // The table's tab goes with the table
-    on_TabsChanged: if (_tabs.indexOf(_tab) < 0) _tab = "home"
+    on_TabsChanged: if (_tabs.indexOf(_tab) < 0) _tab = _pdf ? "annotate" : "home"
     // A picture just put in, from Insert, is there to be changed
     on_PictureChanged: if (_picture && open && _tab === "insert" && !_values) _tab = "picture"
     // And a header or footer, to close it again
@@ -284,7 +300,8 @@ Item {
                 id: content
 
                 Repeater {
-                    model: ["headerTab", "pictureTab", "tableTab", "cut", "copy", "paste", "bold", "italic", "underline", "bullets", "numbers", "style", "pasteLast", "selectAll"]
+                    model: ribbon._pdf ? ["copy", "markHighlight", "markUnderline", "markStrikeout", "pen", "eraser", "textBox", "deleteAnnotation"]
+                                       : ["headerTab", "pictureTab", "tableTab", "cut", "copy", "paste", "bold", "italic", "underline", "bullets", "numbers", "style", "pasteLast", "selectAll"]
 
                     Loader {
                         id: button
@@ -359,6 +376,16 @@ Item {
                                 current: ribbon.commandStates[command.name]
                                 columnWidth: row.height
                                 onRun: ribbon.run(command, value)
+                                // A PDF's marks in the colour of the last time; the ribbon has the others
+                                onWanted: {
+                                    if (ribbon._markColors[command.name]) {
+                                        ribbon.run(command, ribbon._markColors[command.name])
+                                        return
+                                    }
+                                    if (!ribbon.open)
+                                        ribbon.show()
+                                    ribbon._values = command
+                                }
                             }
                         }
 

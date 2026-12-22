@@ -29,6 +29,8 @@ const QVector<Command> &Command::all()
     static const char Header[] = "header";
     static const char View[] = "view";
     static const char References[] = "references";
+    // PDFs: their only tab so far
+    static const char Annotate[] = "annotate";
     static const QVector<Command> commands = {
         {"font", Home, TEXT("Font"), Choice, TEXT("Font"), "", 6, Edit::Font, "font"},
         {"size", Home, TEXT("Font"), Choice, TEXT("Size"), "", 2, Edit::Size, "size"},
@@ -161,7 +163,21 @@ const QVector<Command> &Command::all()
         {"selectTable", Table, TEXT("Table"), Action, TEXT("Select table"), "select-table", 4, Edit::TableAction, "",
          -1000, 0, 0, "select", "", InTable},
         {"deleteTable", Table, TEXT("Table"), Action, TEXT("Delete table"), "delete-table", 4, Edit::TableAction, "",
-         -1000, 0, 0, "deleteTable", "", InTable}
+         -1000, 0, 0, "deleteTable", "", InTable},
+
+        {"markHighlight", Annotate, TEXT("Mark the text"), Color, TEXT("Highlight"), "mark-highlight", 1, Edit::MarkHighlight, "",
+         -1000, 0, 0, "", "", Selection},
+        {"markUnderline", Annotate, TEXT("Mark the text"), Color, TEXT("Underline"), "underline", 1, Edit::MarkUnderline, "",
+         -1000, 0, 0, "", "", Selection},
+        {"markStrikeout", Annotate, TEXT("Mark the text"), Color, TEXT("Strike out"), "strikeout", 1, Edit::MarkStrikeout, "",
+         -1000, 0, 0, "", "", Selection},
+        {"pen", Annotate, TEXT("Draw"), Toggle, TEXT("Pen"), "pen", 1, Edit::Pen, "pen"},
+        {"penColor", Annotate, TEXT("Draw"), Color, TEXT("Pen colour"), "pen-color", 1, Edit::PenColor, "penColor"},
+        {"penWidth", Annotate, TEXT("Draw"), Choice, TEXT("Pen width"), "pen-width", 1, Edit::PenWidth, "penWidth"},
+        {"eraser", Annotate, TEXT("Draw"), Toggle, TEXT("Eraser"), "eraser", 1, Edit::Eraser, "eraser"},
+        {"textBox", Annotate, TEXT("Add"), Page, TEXT("Text box"), "text-box", 4, Edit::TextBox, ""},
+        {"deleteAnnotation", Annotate, TEXT("Add"), Action, TEXT("Delete"), "delete-annotation", 4, Edit::DeleteAnnotation, "",
+         -1000, 0, 0, "", "", AnnotationSelected}
     };
     return commands;
 }
@@ -197,6 +213,10 @@ bool Command::edit(const QVariant &value, TextEdit *edit) const
         return true;
     case Color:
         edit->text = value.toString();
+        // PDFs' marks and ink have a colour, always
+        if (property == TextEdit::MarkHighlight || property == TextEdit::MarkUnderline || property == TextEdit::MarkStrikeout
+                || property == TextEdit::PenColor)
+            return isText && TextEdit::isColor(edit->text);
         return isText;
     case Page:
         edit->text = value.toString();
@@ -237,6 +257,8 @@ bool Command::edit(const QVariant &value, TextEdit *edit) const
         // The format has points, the engine mm
         if (property == TextEdit::SpaceBefore || property == TextEdit::SpaceAfter)
             edit->value *= MmPerPoint;
+        if (property == TextEdit::PenWidth)
+            return ok && edit->value > 0 && edit->value <= 20;
         return ok;
     }
     }

@@ -12,7 +12,8 @@ Dialog {
 
     property string folder: openDocument.filePath.substring(0, openDocument.filePath.lastIndexOf("/"))
 
-    readonly property var formats: [
+    // A PDF in the PDF editor stays one
+    readonly property var formats: openDocument.pdfEditor ? [{ suffix: "pdf", name: "PDF" }] : [
         { suffix: "docx", name: qsTr("Word document (docx)") },
         { suffix: "odt", name: qsTr("OpenDocument text (odt)") },
         { suffix: "rtf", name: qsTr("Rich text (rtf)") },

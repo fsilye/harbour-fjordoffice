@@ -59,7 +59,7 @@ Included, at the commits listed in versions.env (the files named here are in
                    (icon.txt): bold, italic, underline, align-left,
                    align-center, align-right, ribbon, undo, redo, back,
                    shading, highlight, table, picture, camera, link, close,
-                   headings.
+                   headings, pen, text-box.
                    Copyright (C) Ascensio System SIA, CC BY-SA 4.0
                    (ribbon-icons.txt), and so are the changed ones here:
                    strikeout, subscript, superscript, clear-format, bullets,

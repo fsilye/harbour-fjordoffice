@@ -177,6 +177,10 @@
         <translation>Ylätunniste</translation>
     </message>
     <message>
+        <source>Annotate</source>
+        <translation>Merkinnät</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Leikkaa</translation>
     </message>
@@ -432,6 +436,10 @@
     <message>
         <source>Bottom, right</source>
         <translation>Alhaalla, oikealla</translation>
+    </message>
+    <message>
+        <source>%1 mm</source>
+        <translation>%1 mm</translation>
     </message>
     <message>
         <source>No indent</source>
@@ -1638,6 +1646,46 @@
     <message>
         <source>Delete table</source>
         <translation>Poista taulukko</translation>
+    </message>
+    <message>
+        <source>Mark the text</source>
+        <translation>Merkitse teksti</translation>
+    </message>
+    <message>
+        <source>Strike out</source>
+        <translation>Yliviivaa</translation>
+    </message>
+    <message>
+        <source>Draw</source>
+        <translation>Piirrä</translation>
+    </message>
+    <message>
+        <source>Pen</source>
+        <translation>Kynä</translation>
+    </message>
+    <message>
+        <source>Pen colour</source>
+        <translation>Kynän väri</translation>
+    </message>
+    <message>
+        <source>Pen width</source>
+        <translation>Kynän leveys</translation>
+    </message>
+    <message>
+        <source>Eraser</source>
+        <translation>Pyyhekumi</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Lisää</translation>
+    </message>
+    <message>
+        <source>Text box</source>
+        <translation>Tekstiruutu</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Poista</translation>
     </message>
 </context>
 </TS>

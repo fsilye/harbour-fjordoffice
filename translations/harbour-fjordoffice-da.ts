@@ -177,6 +177,10 @@
         <translation>Sidehoved</translation>
     </message>
     <message>
+        <source>Annotate</source>
+        <translation>Anmærkninger</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Klip</translation>
     </message>
@@ -432,6 +436,10 @@
     <message>
         <source>Bottom, right</source>
         <translation>Nederst, højre</translation>
+    </message>
+    <message>
+        <source>%1 mm</source>
+        <translation>%1 mm</translation>
     </message>
     <message>
         <source>No indent</source>
@@ -1638,6 +1646,46 @@
     <message>
         <source>Delete table</source>
         <translation>Slet tabel</translation>
+    </message>
+    <message>
+        <source>Mark the text</source>
+        <translation>Markér teksten</translation>
+    </message>
+    <message>
+        <source>Strike out</source>
+        <translation>Gennemstreg</translation>
+    </message>
+    <message>
+        <source>Draw</source>
+        <translation>Tegn</translation>
+    </message>
+    <message>
+        <source>Pen</source>
+        <translation>Pen</translation>
+    </message>
+    <message>
+        <source>Pen colour</source>
+        <translation>Penfarve</translation>
+    </message>
+    <message>
+        <source>Pen width</source>
+        <translation>Penbredde</translation>
+    </message>
+    <message>
+        <source>Eraser</source>
+        <translation>Viskelæder</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Tilføj</translation>
+    </message>
+    <message>
+        <source>Text box</source>
+        <translation>Tekstfelt</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Slet</translation>
     </message>
 </context>
 </TS>

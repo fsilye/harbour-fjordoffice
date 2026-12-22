@@ -211,6 +211,53 @@ private slots:
         QVERIFY(edit.script(pages).contains("eoEngine.setMobileView(false, 0, 0, 1);"));
     }
 
+    // A PDF's marks, ink and text boxes
+    void annotate()
+    {
+        QVERIFY(script(QStringLiteral("markHighlight"), QStringLiteral("FFEB3B")).contains("eoEngine.markup(\"highlight\", \"FFEB3B\");"));
+        QVERIFY(script(QStringLiteral("markUnderline"), QStringLiteral("0000ff")).contains("eoEngine.markup(\"underline\", \"0000ff\");"));
+        QVERIFY(script(QStringLiteral("markStrikeout"), QStringLiteral("FF0000")).contains("eoEngine.markup(\"strikeout\", \"FF0000\");"));
+        for (const QVariant &wrong : {QVariant(QString()), QVariant(QStringLiteral("theme:1")), QVariant(QStringLiteral("FF0000\"); x(")),
+                                      QVariant(3)})
+            QVERIFY2(script(QStringLiteral("markHighlight"), wrong).isEmpty(), qPrintable(wrong.toString()));
+        QVERIFY(script(QStringLiteral("penColor"), QString()).isEmpty());
+        QVERIFY(script(QStringLiteral("penWidth"), 0).isEmpty());
+        QVERIFY(script(QStringLiteral("penWidth"), 25).isEmpty());
+        QVERIFY(script(QStringLiteral("eraser"), true).contains("eoEngine.stopInk(); eoEngine.startInkEraser();"));
+        QVERIFY(script(QStringLiteral("eraser"), false).contains("eoEngine.stopInk();"));
+        QVERIFY(script(QStringLiteral("deleteAnnotation")).contains("eoEngine.deleteSelection();"));
+
+        const QVector<QSizeF> pages = {QSizeF(200, 300), QSizeF(200, 300)};
+        TextEdit edit;
+        edit.action = TextEdit::Format;
+        edit.property = TextEdit::Pen;
+        edit.on = true;
+        edit.text = QStringLiteral("1E88E5");
+        edit.value = 2;
+        QVERIFY(edit.script(pages).contains("eoEngine.stopInk(); eoEngine.startInk(\"1E88E5\", 2.000, 1);"));
+        QVERIFY(!edit.changes());
+        edit.text = QStringLiteral("blue");
+        QVERIFY(!edit.script(pages).contains("startInk"));
+        edit.on = false;
+        QVERIFY(edit.script(pages).contains("eoEngine.stopInk();"));
+        edit.property = TextEdit::TextBox;
+        edit.from = QPointF(0.5, 1.5);
+        QVERIFY(edit.script(pages).contains("eoEngine.addFreeText(1, 100.000, 150.000);"));
+        QVERIFY(edit.changes());
+        edit.action = TextEdit::Ink;
+        edit.points = {QPointF(0.1, 0.1), QPointF(0.2, 0.1), QPointF(0.3, 0.2)};
+        const QByteArray ink = edit.script(pages);
+        QVERIFY(ink.contains("eoEngine.mouse(0, 0, 20.000, 30.000, 1, false, false);eoEngine.mouse(1, 0, 40.000, 30.000, 1, false, false);"
+                             "eoEngine.mouse(1, 0, 60.000, 60.000, 1, false, false);eoEngine.mouse(2, 0, 60.000, 60.000, 1, false, false);"));
+        QVERIFY(edit.changes());
+        edit.points.clear();
+        QVERIFY(!edit.script(pages).contains("eoEngine.mouse"));
+        // Stopping editing stops the pen
+        edit.action = TextEdit::Edit;
+        edit.on = false;
+        QVERIFY(edit.script(pages).contains("eoEngine.stopInk();"));
+    }
+
     // Of the wrong kind, or nothing the engine takes: nothing is asked
     void wrongValues()
     {

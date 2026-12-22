@@ -79,7 +79,7 @@ Page {
             }
 
             ActionItem {
-                visible: openDocument.canEdit
+                visible: openDocument.canEdit && !openDocument.pdfEditor
                 text: qsTr("Export as PDF")
                 onClicked: {
                     openDocument.exportPdf()

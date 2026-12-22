@@ -177,6 +177,10 @@
         <translation>Header</translation>
     </message>
     <message>
+        <source>Annotate</source>
+        <translation>Annotate</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Cut</translation>
     </message>
@@ -432,6 +436,10 @@
     <message>
         <source>Bottom, right</source>
         <translation>Bottom, right</translation>
+    </message>
+    <message>
+        <source>%1 mm</source>
+        <translation>%1 mm</translation>
     </message>
     <message>
         <source>No indent</source>
@@ -1638,6 +1646,46 @@
     <message>
         <source>Delete table</source>
         <translation>Delete table</translation>
+    </message>
+    <message>
+        <source>Mark the text</source>
+        <translation>Mark the text</translation>
+    </message>
+    <message>
+        <source>Strike out</source>
+        <translation>Strike out</translation>
+    </message>
+    <message>
+        <source>Draw</source>
+        <translation>Draw</translation>
+    </message>
+    <message>
+        <source>Pen</source>
+        <translation>Pen</translation>
+    </message>
+    <message>
+        <source>Pen colour</source>
+        <translation>Pen colour</translation>
+    </message>
+    <message>
+        <source>Pen width</source>
+        <translation>Pen width</translation>
+    </message>
+    <message>
+        <source>Eraser</source>
+        <translation>Eraser</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Add</translation>
+    </message>
+    <message>
+        <source>Text box</source>
+        <translation>Text box</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Delete</translation>
     </message>
 </context>
 </TS>

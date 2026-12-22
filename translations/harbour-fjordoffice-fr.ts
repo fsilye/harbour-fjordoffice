@@ -177,6 +177,10 @@
         <translation>En-tête</translation>
     </message>
     <message>
+        <source>Annotate</source>
+        <translation>Annoter</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Couper</translation>
     </message>
@@ -432,6 +436,10 @@
     <message>
         <source>Bottom, right</source>
         <translation>En bas, à droite</translation>
+    </message>
+    <message>
+        <source>%1 mm</source>
+        <translation>%1 mm</translation>
     </message>
     <message>
         <source>No indent</source>
@@ -1638,6 +1646,46 @@
     <message>
         <source>Delete table</source>
         <translation>Supprimer le tableau</translation>
+    </message>
+    <message>
+        <source>Mark the text</source>
+        <translation>Marquer le texte</translation>
+    </message>
+    <message>
+        <source>Strike out</source>
+        <translation>Barrer</translation>
+    </message>
+    <message>
+        <source>Draw</source>
+        <translation>Dessiner</translation>
+    </message>
+    <message>
+        <source>Pen</source>
+        <translation>Stylo</translation>
+    </message>
+    <message>
+        <source>Pen colour</source>
+        <translation>Couleur du stylo</translation>
+    </message>
+    <message>
+        <source>Pen width</source>
+        <translation>Épaisseur du stylo</translation>
+    </message>
+    <message>
+        <source>Eraser</source>
+        <translation>Gomme</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Ajouter</translation>
+    </message>
+    <message>
+        <source>Text box</source>
+        <translation>Zone de texte</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Supprimer</translation>
     </message>
 </context>
 </TS>

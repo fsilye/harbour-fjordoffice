@@ -38,6 +38,8 @@ class DocumentController : public QObject
     Q_PROPERTY(QString crashedFile READ crashedFile NOTIFY changed)
     Q_PROPERTY(QStringList namePatterns READ namePatterns CONSTANT)
     Q_PROPERTY(bool canEdit READ canEdit NOTIFY changed)
+    Q_PROPERTY(bool canEditPdf READ canEditPdf NOTIFY changed)
+    Q_PROPERTY(bool pdfEditor READ pdfEditor NOTIFY changed)
     Q_PROPERTY(bool editing READ editing WRITE setEditing NOTIFY editingChanged)
     Q_PROPERTY(bool hasSelection READ hasSelection NOTIFY selectionChanged)
     Q_PROPERTY(bool hasCursor READ hasCursor NOTIFY selectionChanged)
@@ -176,8 +178,9 @@ public:
     // What a file picker should show
     QStringList namePatterns() const { return DocumentInfo::namePatterns(); }
 
-    // Opens a file instead of the one that is open. Returns a number for close(). password isn't
-    // kept; encoding and delimiter are for text files, -1 to guess
+    // Opens a file instead of the one that is open. Returns a number for close(). password is kept
+    // only in memory, while the file is open, for editPdf(); encoding and delimiter are for text
+    // files, -1 to guess
     Q_INVOKABLE int open(const QString &path, const QString &password = QString(), int encoding = -1, int delimiter = -1);
     // Closes that document, nothing if another is open by now. One that is being opened is
     // cancelled: its conversion stops at once, what comes after that runs on and is dropped
@@ -185,6 +188,9 @@ public:
     // Closes it, saving the changes first. A copy of them is kept until they are saved: if saving
     // doesn't work, they are offered the next time
     Q_INVOKABLE void leave(int id);
+    // The PDF that is open, again in sdkjs' PDF editor, where it can be annotated: with canEditPdf.
+    // Returns a number for close(), 0 if it can't
+    Q_INVOKABLE int editPdf();
 
     // The tiles to draw next for one view, the most urgent first. Replaces what that view asked for
     // before and isn't drawn yet; each comes with tileDrawn(). Views with a lower priority number
@@ -217,8 +223,12 @@ public:
     // wordsCounted() follows
     Q_INVOKABLE void countWords();
 
-    // Text: a text document's, not of a presentation, spreadsheet or PDF yet
-    bool canEdit() const { return m_state == Ready && m_kind == Text; }
+    // A text document's, or a PDF's in the PDF editor; not of a presentation or spreadsheet yet
+    bool canEdit() const { return m_state == Ready && (m_kind == Text || pdfEditor()); }
+    // A PDF that is only viewed, which editPdf() opens in the PDF editor
+    bool canEditPdf() const;
+    // A PDF in the PDF editor: the ribbon has its own tabs, and pen() draws
+    bool pdfEditor() const { return m_kind == Pdf && m_info.pdfEditor; }
     // Taps put the cursor, and the text can be cut and pasted. Not: it can only be selected and copied
     bool editing() const { return m_editing; }
     void setEditing(bool editing);
@@ -256,6 +266,10 @@ public:
     // The selected picture: pressed at from and let go at to, as DocumentView.placeAt(). From its
     // frame it moves, from its corner it gets larger or smaller
     Q_INVOKABLE void dragDrawing(const QPointF &from, const QPointF &to);
+    // PDFs, with the pen or the eraser on: a finger along those places, as DocumentView.placeAt()
+    Q_INVOKABLE void drawInk(const QVariantList &places);
+    // PDFs: a text box centred there, with the cursor in it
+    Q_INVOKABLE void addTextBox(const QPointF &place);
 
     // Into the file, after what was asked before; saved() follows. A file the engine can't write
     // (.doc) gets a .docx beside it instead, which is the document's file from then on
@@ -377,7 +391,7 @@ private:
     void setInfo(const DocumentInfo &info);
     void askForSheet();
     void sendSoon();
-    int openFile(const QString &file, const QString &path, const QString &password, const TextOptions &text);
+    int openFile(const QString &file, const QString &path, const QString &password, const TextOptions &text, bool editPdf = false);
     void ask(const TextEdit &edit);
     void sendEdit();
     void markRestored();
@@ -431,6 +445,10 @@ private:
     QString m_path;
     const QString m_template;
     bool m_hasPassword = false;
+    QString m_password; // of the open file, for editPdf()
+    // The pen of PDFs, for the next time it is on
+    QString m_penColor = QStringLiteral("2962FF");
+    double m_penWidth = 1; // mm
     Recovery m_recovery;
     bool m_restoring = false; // until the engine counts it as changed
     bool m_restoreMarked = false; // asked for that

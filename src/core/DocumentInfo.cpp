@@ -72,6 +72,7 @@ bool DocumentInfo::readState(const QByteArray &json, QVector<int> *changedPages)
     if (!state.contains(QStringLiteral("layoutPending")))
         return false;
     layoutPending = state.value(QStringLiteral("layoutPending")).toBool();
+    pdfEditor = state.value(QStringLiteral("pdf")).isObject();
     const QJsonObject view = state.value(QStringLiteral("sheet")).toObject();
     if (view.value(QStringLiteral("sheets")).isArray()) {
         const QJsonArray all = view.value(QStringLiteral("sheets")).toArray();
