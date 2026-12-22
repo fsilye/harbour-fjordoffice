@@ -38,6 +38,7 @@ ASCENSIO = {
     "merge-cells": "merge_cells", "search": "search", "wrap": "wrap_text",
     "page-break": "page_break", "section-break": "section_break", "portrait": "page_portrait",
     "landscape": "page_landscape", "page-number": "page_number", "mobile-view": "mobile_view",
+    "footnote": "footnote", "contents": "table_contents",
 }
 
 LETTER = '<text x="{x}" y="{y}" font-family="Liberation Sans" font-size="{size}" text-anchor="middle" fill="white"{more}>{text}</text>'
@@ -80,6 +81,14 @@ def own():
                   '<path fill="white" d="M7 4h10v4H7z"/><path fill="white" opacity=".5" d="M8 11h8v1.5H8zM8 14h8v1.5H8zM8 17h6v1.5H8z"/>',
         "footer": '<path fill="none" stroke="white" stroke-width="2" d="M5 2h14v20H5z"/>'
                   '<path fill="white" d="M7 16h10v4H7z"/><path fill="white" opacity=".5" d="M8 5h8v1.5H8zM8 8h8v1.5H8zM8 11h6v1.5H8z"/>',
+        # As Ascensio's footnote (Ab¹), with the endnotes' usual roman i
+        "endnote": letters((9.5, 18, 14, "Ab", ""), (20.5, 11, 10, "i", "")),
+        # The contents' lines, and the arrows of updating
+        "update-contents": '<path fill="white" d="M3 4h10v2H3zM3 8h10v2H3zM3 12h6v2H3z"/>'
+                           '<path fill="none" stroke="white" stroke-width="2" d="M20.5 15.5a4.5 4.5 0 1 1-1.3-3.2"/>'
+                           '<path fill="white" d="M21.5 10v4.5H17z"/>',
+        # A link, and an arrow out of it
+        "open-link": '<path fill="none" stroke="white" stroke-width="2" d="M11 4H5v15h15v-6M14 3h7v7M21 3l-9 9"/>',
         # Words above, and how many
         "word-count": letters((12, 10, 9, "abc", ""), (12, 21, 9.5, "123", bold)),
         "paste-format": '<path fill="white" d="M3 5h12v5H3z"/><path fill="none" stroke="white" stroke-width="2"'

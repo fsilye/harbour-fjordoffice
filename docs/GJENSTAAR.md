@@ -1,6 +1,6 @@
 # FjordOffice: dette gjenstår
 
-Status 22. desember 2026: trinn 24 av 51 er laget. Versjon 0.24 har søk og erstatt, fanen Visning med mobilvisning, overskrifter og ordtelling. Nye dokumenter er A4 (0.23.1).
+Status 22. desember 2026: trinn 25 av 51 er laget. Versjon 0.25 har fanen Referanser med fotnoter, sluttnoter og innholdsfortegnelse, og lenker i tekstdokumenter kan følges. 0.24 har søk og erstatt og fanen Visning; nye dokumenter er A4 (0.23.1).
 Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig først når det virker på telefonen.
 
 ## Må prøves på telefonen
@@ -25,6 +25,9 @@ Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig f�
 - [ ] **A4 (0.23.1):** et nytt dokument er A4, også når det åpnes i Word eller LibreOffice.
 - [ ] **Søk og erstatt (0.24):** søkelinjen øverst, med tastaturet oppe; treffet vises og rulles fram, opp og ned går gjennom treffene, og erstatt og «Alle» kan angres. Søk virker også når dokumentet bare leses.
 - [ ] **Mobilvisning (0.24):** teksten passer skjermen og er lett å lese, stedet beholdes, skriving virker, og dokumentet har sine vanlige sider etter lagring. Også når telefonen snus.
+- [ ] **Fotnoter og sluttnoter (0.25):** settes inn og skrives i med en gang, «Tilbake til teksten», nummereringen kan endres; lagret og åpnet i Word eller LibreOffice.
+- [ ] **Innholdsfortegnelse (0.25):** settes inn, oppdateres etter en ny overskrift, og et trykk på en linje går til overskriften.
+- [ ] **Lenker (0.25):** et trykk på en nettlenke ved lesing spør om den skal åpnes; «Åpne lenke» ved redigering.
 - [ ] **Overskrifter og ordtelling (0.24):** innholdslisten viser overskriftene og går til dem; tallene stemmer med Word eller LibreOffice.
 - [ ] **Tekstformat, avsnitt og lister (0.18–0.20):** knappene viser det som gjelder ved markøren, og alt kan angres.
 - [ ] **Åpne fra andre apper (0.9):** fra filbehandleren, med appen lukket og åpen, og vedlegg fra e-post.
@@ -36,7 +39,7 @@ Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig f�
 - [x] 22 Bilder fra galleriet og kameraet: flytte og endre størrelse, bryting. Lenker og symboler
 - [x] 23 Sideoppsett: størrelse, retning, marger, spalter, skift, topptekst, bunntekst, sidetall, vannmerke
 - [x] 24 Søk og erstatt, navigasjon, ordtelling, mobilvisning
-- [ ] 25 Fotnoter, sluttnoter, innholdsfortegnelse, lenker
+- [x] 25 Fotnoter, sluttnoter, innholdsfortegnelse, lenker
 
 Etter trinn 25: sammenlign med Euro-Office på nytt.
 

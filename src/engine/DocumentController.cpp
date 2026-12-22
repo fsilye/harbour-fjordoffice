@@ -433,6 +433,7 @@ QVariantMap DocumentController::format() const
         {QStringLiteral("pageColumns"), known ? format.pageColumns : 0},
         {QStringLiteral("watermark"), known ? format.watermark : QString()},
         {QStringLiteral("mobileView"), m_mobileView},
+        {QStringLiteral("inNote"), known && format.inNote},
         {QStringLiteral("inHeaderFooter"), known && format.inHeaderFooter},
         {QStringLiteral("differentFirst"), known && format.differentFirst},
         {QStringLiteral("differentOddEven"), known && format.differentOddEven}
@@ -491,7 +492,8 @@ bool DocumentController::isPossible(const Command &command) const
     case Command::PictureSelected: return m_selection.format.picture;
     case Command::InLink: return !m_selection.format.link.isEmpty();
     case Command::InHeaderFooter: return m_selection.format.inHeaderFooter;
-    case Command::InBody: return !m_selection.format.inHeaderFooter;
+    case Command::InBody: return !m_selection.format.inHeaderFooter && !m_selection.format.inNote;
+    case Command::InNote: return m_selection.format.inNote;
     }
     return false;
 }
@@ -861,8 +863,19 @@ QVariantList DocumentController::contents() const
     return entries;
 }
 
+void DocumentController::openLinkAtCursor()
+{
+    if (canEdit())
+        QMetaObject::invokeMethod(m_worker, "followLink", Qt::QueuedConnection, Q_ARG(int, m_id), Q_ARG(QPointF, QPointF(-1, -1)));
+}
+
 void DocumentController::findLink(int page, qreal x, qreal y, qreal reach)
 {
+    if (canEdit() && page >= 0 && page < m_info.pages.size()) {
+        QMetaObject::invokeMethod(m_worker, "followLink", Qt::QueuedConnection, Q_ARG(int, m_id),
+                                  Q_ARG(QPointF, QPointF(qBound(0.0, x, 1.0), page + qBound(0.0, y, 0.999))));
+        return;
+    }
     if (m_state == Ready)
         QMetaObject::invokeMethod(m_worker, "findLink", Qt::QueuedConnection, Q_ARG(int, m_id), Q_ARG(int, page),
                                   Q_ARG(QPointF, QPointF(x, y)), Q_ARG(double, reach));

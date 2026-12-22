@@ -67,7 +67,7 @@ Included, at the commits listed in versions.env (the files named here are in
                    rtl, row-above, row-below, column-left, column-right,
                    delete-row, delete-column, merge-cells, search, wrap,
                    page-break, section-break, portrait, landscape,
-                   page-number, mobile-view.
+                   page-number, mobile-view, footnote, contents.
                    The others are this project's, AGPL-3.0
   Apache POI       https://poi.apache.org
                    Apache-2.0 (tests/files/missing-moveto.ppt; for the tests

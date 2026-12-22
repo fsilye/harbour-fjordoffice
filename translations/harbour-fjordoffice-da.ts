@@ -165,6 +165,10 @@
         <translation>Layout</translation>
     </message>
     <message>
+        <source>References</source>
+        <translation>Referencer</translation>
+    </message>
+    <message>
         <source>View</source>
         <translation>Visning</translation>
     </message>
@@ -1436,6 +1440,10 @@
         <translation>Link</translation>
     </message>
     <message>
+        <source>Open link</source>
+        <translation>Åbn link</translation>
+    </message>
+    <message>
         <source>Remove link</source>
         <translation>Fjern link</translation>
     </message>
@@ -1498,6 +1506,38 @@
     <message>
         <source>Watermark</source>
         <translation>Vandmærke</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>Noter</translation>
+    </message>
+    <message>
+        <source>Footnote</source>
+        <translation>Fodnote</translation>
+    </message>
+    <message>
+        <source>Endnote</source>
+        <translation>Slutnote</translation>
+    </message>
+    <message>
+        <source>Back to the text</source>
+        <translation>Tilbage til teksten</translation>
+    </message>
+    <message>
+        <source>Footnote numbers</source>
+        <translation>Nummerering af fodnoter</translation>
+    </message>
+    <message>
+        <source>Endnote numbers</source>
+        <translation>Nummerering af slutnoter</translation>
+    </message>
+    <message>
+        <source>Table of contents</source>
+        <translation>Indholdsfortegnelse</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Opdater</translation>
     </message>
     <message>
         <source>View</source>

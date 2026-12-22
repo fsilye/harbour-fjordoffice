@@ -156,6 +156,14 @@ private slots:
         // A page of their own; the app inserts what they give
         QVERIFY(script(QStringLiteral("insertPicture"), QStringLiteral("/home/a.jpg")).isEmpty());
         QVERIFY(script(QStringLiteral("insertPhoto")).isEmpty());
+        QVERIFY(script(QStringLiteral("footnote")).contains("eoEngine.addFootnote();"));
+        QVERIFY(script(QStringLiteral("endnote")).contains("eoEngine.addEndnote();"));
+        QVERIFY(script(QStringLiteral("backToText")).contains("eoEngine.endNoteEditing();"));
+        QVERIFY(script(QStringLiteral("footnoteFormat"), QStringLiteral("lowerRoman")).contains("eoEngine.getNoteSettings(false)); notes.format = \"lowerRoman\";"));
+        QVERIFY(script(QStringLiteral("endnoteFormat"), QStringLiteral("upperLetter")).contains("eoEngine.setNoteSettings(true, notes);"));
+        QVERIFY(script(QStringLiteral("insertContents")).contains("eoEngine.addTableOfContents();"));
+        QVERIFY(script(QStringLiteral("updateContents")).contains("eoEngine.updateTableOfContents();"));
+        QVERIFY(script(QStringLiteral("openLink")).isEmpty());
         QVERIFY(script(QStringLiteral("find")).isEmpty());
         QVERIFY(script(QStringLiteral("headings")).isEmpty());
         QVERIFY(script(QStringLiteral("wordCount")).isEmpty());
@@ -242,6 +250,8 @@ private slots:
         QVERIFY(script(QStringLiteral("symbol"), QStringLiteral("")).isEmpty());
         QVERIFY(script(QStringLiteral("symbol"), QStringLiteral("\n")).isEmpty());
         QVERIFY(script(QStringLiteral("symbol"), 3).isEmpty());
+        QVERIFY(script(QStringLiteral("footnoteFormat"), QStringLiteral("roman\"); x(")).isEmpty());
+        QVERIFY(script(QStringLiteral("endnoteFormat"), 2).isEmpty());
         // Only the sizes, margins, places and breaks it knows
         for (const auto &wrong : QList<QPair<QString, QVariant>>{
                  {QStringLiteral("pageSize"), QStringLiteral("A9")}, {QStringLiteral("pageSize"), 4},

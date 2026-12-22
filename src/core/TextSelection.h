@@ -92,6 +92,7 @@ struct TextFormat
     bool inHeaderFooter = false;
     bool differentFirst = false;
     bool differentOddEven = false;
+    bool inNote = false; // a footnote or an endnote
 
     void read(const QJsonObject &state);
 };
@@ -108,7 +109,8 @@ inline bool operator==(const TextFormat &a, const TextFormat &b)
             && a.picture == b.picture && a.wrap == b.wrap && a.link == b.link
             && a.pageWidth == b.pageWidth && a.pageHeight == b.pageHeight && a.landscape == b.landscape
             && a.margins == b.margins && a.pageColumns == b.pageColumns && a.watermark == b.watermark
-            && a.inHeaderFooter == b.inHeaderFooter && a.differentFirst == b.differentFirst && a.differentOddEven == b.differentOddEven;
+            && a.inHeaderFooter == b.inHeaderFooter && a.differentFirst == b.differentFirst && a.differentOddEven == b.differentOddEven
+            && a.inNote == b.inNote;
 }
 
 // Everything is on a page, as parts of its width and height
@@ -287,7 +289,16 @@ struct TextEdit
         EndFind,
         // The view: the text laid out on pages from as wide and high in mm (to: a part of
         // DocumentView's place, to keep in view), letters by value; off: the document's pages
-        MobileView
+        MobileView,
+        // Notes: text footnote or endnote (a new one at the cursor, written in at once), or back (from
+        // the note to its place in the text)
+        Note,
+        // How the footnotes or the endnotes are numbered: text decimal, lowerLetter, upperLetter,
+        // lowerRoman or upperRoman
+        FootnoteFormat,
+        EndnoteFormat,
+        // The table of contents: text insert (at the cursor, from the headings) or update
+        Contents
     };
 
     enum KeyCode {
@@ -342,6 +353,8 @@ struct TextEdit
     struct MarginSet { const char *name; double left, top, right, bottom; };
     static const QVector<PaperSize> &pageSizes();
     static const QVector<MarginSet> &marginSets();
+    // The engine's names of how notes are numbered
+    static const QStringList &noteFormats();
     // Which of them it is; "" for another
     static QString pageSizeName(double width, double height);
     static QString marginSetName(const QMarginsF &margins);

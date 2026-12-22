@@ -165,6 +165,10 @@
         <translation>Mise en page</translation>
     </message>
     <message>
+        <source>References</source>
+        <translation>Références</translation>
+    </message>
+    <message>
         <source>View</source>
         <translation>Affichage</translation>
     </message>
@@ -1436,6 +1440,10 @@
         <translation>Lien</translation>
     </message>
     <message>
+        <source>Open link</source>
+        <translation>Ouvrir le lien</translation>
+    </message>
+    <message>
         <source>Remove link</source>
         <translation>Supprimer le lien</translation>
     </message>
@@ -1498,6 +1506,38 @@
     <message>
         <source>Watermark</source>
         <translation>Filigrane</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>Notes</translation>
+    </message>
+    <message>
+        <source>Footnote</source>
+        <translation>Note de bas de page</translation>
+    </message>
+    <message>
+        <source>Endnote</source>
+        <translation>Note de fin</translation>
+    </message>
+    <message>
+        <source>Back to the text</source>
+        <translation>Retour au texte</translation>
+    </message>
+    <message>
+        <source>Footnote numbers</source>
+        <translation>Numérotation des notes de bas de page</translation>
+    </message>
+    <message>
+        <source>Endnote numbers</source>
+        <translation>Numérotation des notes de fin</translation>
+    </message>
+    <message>
+        <source>Table of contents</source>
+        <translation>Table des matières</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Mettre à jour</translation>
     </message>
     <message>
         <source>View</source>

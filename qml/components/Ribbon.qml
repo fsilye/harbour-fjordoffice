@@ -4,9 +4,9 @@
 /*!
     Ribbon - everything to do with the text, at the bottom of the page. A row above the keyboard has
     what is used most; its first button opens the ribbon, which takes the keyboard's place, so the
-    document stays where it is and shows each change at once. Its tabs: Home, Insert, Layout, View; Table
-    first while the cursor is in a table, Picture while a picture is selected, and Header and footer
-    while the cursor is in one; a search finds a command in any of them. In landscape the ribbon
+    document stays where it is and shows each change at once. Its tabs: Home, Insert, Layout, References,
+    View; Table first while the cursor is in a table, Picture while a picture is selected, and Header and
+    footer while the cursor is in one; References comes when the cursor goes into a note; a search finds a command in any of them. In landscape the ribbon
     is beside the document. Viewing, the row has only copy and select all.
 
     Properties:
@@ -25,7 +25,7 @@
     Signals:
         aboutToTurn() - the document is getting another width
         pageWanted(string command) - a command of DocumentController.Page: insertPicture, insertPhoto, link,
-            find, headings, wordCount
+            find, headings, wordCount, openLink
         mobileViewWanted(bool on) - the page needs the screen's size for it
 */
 import QtQuick 2.6
@@ -53,8 +53,9 @@ Item {
     readonly property bool _inTable: !!document.format.inTable
     readonly property bool _picture: !!document.format.picture
     readonly property bool _inHeader: !!document.format.inHeaderFooter
+    readonly property bool _inNote: !!document.format.inNote
     readonly property var _tabs: (_inHeader ? ["header"] : []).concat(_picture ? ["picture"] : []).concat(_inTable ? ["table"] : [])
-                                 .concat(["home", "insert", "layout", "view"])
+                                 .concat(["home", "insert", "layout", "references", "view"])
     property bool _finding // a command, by its name
     readonly property bool _searching: (values.item !== null && values.item.searching) || finder.activeFocus
     readonly property bool _beside: landscape && open
@@ -94,6 +95,8 @@ Item {
         case "table": return qsTr("Table")
         case "picture": return qsTr("Picture")
         case "layout": return qsTr("Layout")
+        //: The ribbon's tab with footnotes, endnotes and the table of contents
+        case "references": return qsTr("References")
         //: The ribbon's tab with the mobile view, the headings and the word count
         case "view": return qsTr("View")
         //: The ribbon's tab while writing in a header or footer
@@ -207,6 +210,8 @@ Item {
     on_PictureChanged: if (_picture && open && _tab === "insert" && !_values) _tab = "picture"
     // And a header or footer, to close it again
     on_InHeaderChanged: if (_inHeader && open && _tab === "insert" && !_values) _tab = "header"
+    // And a note, to go back to the text from it
+    on_InNoteChanged: if (_inNote && open && !_values) _tab = "references"
 
     // No keyboard came: a real one, perhaps
     Timer {

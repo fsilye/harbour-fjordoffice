@@ -165,6 +165,10 @@
         <translation>Oppsett</translation>
     </message>
     <message>
+        <source>References</source>
+        <translation>Referanser</translation>
+    </message>
+    <message>
         <source>View</source>
         <translation>Visning</translation>
     </message>
@@ -1436,6 +1440,10 @@
         <translation>Lenke</translation>
     </message>
     <message>
+        <source>Open link</source>
+        <translation>Åpne lenke</translation>
+    </message>
+    <message>
         <source>Remove link</source>
         <translation>Fjern lenke</translation>
     </message>
@@ -1498,6 +1506,38 @@
     <message>
         <source>Watermark</source>
         <translation>Vannmerke</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>Noter</translation>
+    </message>
+    <message>
+        <source>Footnote</source>
+        <translation>Fotnote</translation>
+    </message>
+    <message>
+        <source>Endnote</source>
+        <translation>Sluttnote</translation>
+    </message>
+    <message>
+        <source>Back to the text</source>
+        <translation>Tilbake til teksten</translation>
+    </message>
+    <message>
+        <source>Footnote numbers</source>
+        <translation>Nummerering av fotnoter</translation>
+    </message>
+    <message>
+        <source>Endnote numbers</source>
+        <translation>Nummerering av sluttnoter</translation>
+    </message>
+    <message>
+        <source>Table of contents</source>
+        <translation>Innholdsfortegnelse</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Oppdater</translation>
     </message>
     <message>
         <source>View</source>

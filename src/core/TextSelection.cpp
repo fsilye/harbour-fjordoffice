@@ -236,6 +236,7 @@ void TextSelection::read(const QByteArray &state, const QByteArray &bounds, cons
         format.inHeaderFooter = structure.value(QStringLiteral("inHeaderFooter")).toBool();
         format.differentFirst = structure.value(QStringLiteral("differentFirst")).toBool();
         format.differentOddEven = structure.value(QStringLiteral("differentOddEven")).toBool();
+        format.inNote = structure.value(QStringLiteral("inNote")).toBool();
     }
     if (!areas.isEmpty()) {
         start = lineOf(edges.value(QStringLiteral("start")).toObject(), info);
@@ -543,9 +544,36 @@ QString TextEdit::formatScript() const
                     .arg(place.captured(2) == QLatin1String("right") ? 0 : place.captured(2) == QLatin1String("left") ? 1 : 2);
         break;
     }
+    case Note:
+        if (text == QLatin1String("footnote"))
+            command = QStringLiteral("eoEngine.addFootnote();");
+        else if (text == QLatin1String("endnote"))
+            command = QStringLiteral("eoEngine.addEndnote();");
+        else if (text == QLatin1String("back"))
+            command = QStringLiteral("eoEngine.endNoteEditing();");
+        break;
+    case FootnoteFormat:
+    case EndnoteFormat:
+        if (noteFormats().contains(text)) {
+            const QLatin1String endnote(property == EndnoteFormat ? "true" : "false");
+            command = QStringLiteral("var notes = JSON.parse(eoEngine.getNoteSettings(%1)); notes.format = \"%2\";"
+                                     " eoEngine.setNoteSettings(%1, notes);").arg(endnote, text);
+        }
+        break;
+    case Contents:
+        if (text == QLatin1String("insert"))
+            command = QStringLiteral("eoEngine.addTableOfContents();");
+        else if (text == QLatin1String("update"))
+            command = QStringLiteral("eoEngine.updateTableOfContents();");
+        break;
     case Find:
+        // sdkjs stops at the last match (the first, going back): from the other end again then
         if (!text.isEmpty())
-            command = QStringLiteral("eoEngine.find(%1, %2, %3, %4);").arg(quoted(text))
+            command = QStringLiteral("var matches = logic.SearchEngine;"
+                                     " if (matches && matches.Count > 0 && matches.GetElementIndexById(matches.CurId) === (%4 ? matches.Count - 1 : 0)) {"
+                                     " logic.RemoveSelection(); if (%4) logic.MoveCursorToStartOfDocument(); else logic.MoveCursorToEndPos(false);"
+                                     " logic.Document_UpdateSelectionState(); }"
+                                     " eoEngine.find(%1, %2, %3, %4);").arg(quoted(text))
                     .arg(QLatin1String(int(value) & MatchCase ? "true" : "false"), QLatin1String(int(value) & WholeWords ? "true" : "false"),
                          QLatin1String(this->on ? "true" : "false"));
         break;
@@ -589,6 +617,13 @@ const QVector<TextEdit::PaperSize> &TextEdit::pageSizes()
         {"Letter", 215.9, 279.4}, {"Legal", 215.9, 355.6}
     };
     return sizes;
+}
+
+const QStringList &TextEdit::noteFormats()
+{
+    static const QStringList formats = {QStringLiteral("decimal"), QStringLiteral("lowerLetter"), QStringLiteral("upperLetter"),
+                                        QStringLiteral("lowerRoman"), QStringLiteral("upperRoman")};
+    return formats;
 }
 
 const QVector<TextEdit::MarginSet> &TextEdit::marginSets()

@@ -165,6 +165,10 @@
         <translation>Layout</translation>
     </message>
     <message>
+        <source>References</source>
+        <translation>Referenser</translation>
+    </message>
+    <message>
         <source>View</source>
         <translation>Visning</translation>
     </message>
@@ -1436,6 +1440,10 @@
         <translation>Länk</translation>
     </message>
     <message>
+        <source>Open link</source>
+        <translation>Öppna länk</translation>
+    </message>
+    <message>
         <source>Remove link</source>
         <translation>Ta bort länk</translation>
     </message>
@@ -1498,6 +1506,38 @@
     <message>
         <source>Watermark</source>
         <translation>Vattenstämpel</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>Fotnoter och slutkommentarer</translation>
+    </message>
+    <message>
+        <source>Footnote</source>
+        <translation>Fotnot</translation>
+    </message>
+    <message>
+        <source>Endnote</source>
+        <translation>Slutkommentar</translation>
+    </message>
+    <message>
+        <source>Back to the text</source>
+        <translation>Tillbaka till texten</translation>
+    </message>
+    <message>
+        <source>Footnote numbers</source>
+        <translation>Numrering av fotnoter</translation>
+    </message>
+    <message>
+        <source>Endnote numbers</source>
+        <translation>Numrering av slutkommentarer</translation>
+    </message>
+    <message>
+        <source>Table of contents</source>
+        <translation>Innehållsförteckning</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Uppdatera</translation>
     </message>
     <message>
         <source>View</source>

@@ -476,6 +476,9 @@ Page {
             case "headings":
                 page.openContents()
                 break
+            case "openLink":
+                openDocument.openLinkAtCursor()
+                break
             case "wordCount":
                 pageStack.push(Qt.resolvedUrl("WordCountPage.qml"))
                 break

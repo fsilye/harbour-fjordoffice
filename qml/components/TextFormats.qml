@@ -148,6 +148,14 @@ QtObject {
             { value: "footer-center", text: qsTr("Bottom, centre") },
             { value: "footer-right", text: qsTr("Bottom, right") }
         ]
+        case "footnoteFormat":
+        case "endnoteFormat": return [
+            { value: "decimal", text: "1, 2, 3" },
+            { value: "lowerLetter", text: "a, b, c" },
+            { value: "upperLetter", text: "A, B, C" },
+            { value: "lowerRoman", text: "i, ii, iii" },
+            { value: "upperRoman", text: "I, II, III" }
+        ]
         case "symbol": return _symbols.map(function (symbol) { return { value: symbol, text: symbol } })
         case "firstLine": return [
             { value: 0, text: qsTr("No indent") },

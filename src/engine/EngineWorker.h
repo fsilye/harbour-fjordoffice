@@ -66,6 +66,10 @@ public slots:
     void draw(int id, const QVector<TileKey> &tiles, int received);
     // linkFound() follows, if there is one. point and reach: as PageLinks::at()
     void findLink(int id, int page, const QPointF &point, double reach);
+    // Text documents: the link at that place (DocumentView.placeAt()), or at the cursor if y is
+    // below 0. linkFound() follows if there is one: its address, or for a place in the document
+    // where it leads (the cursor goes there)
+    void followLink(int id, const QPointF &place);
     // Text documents only, one after the other; edited() follows once, and copied() before it for
     // each that copied something, saved() for each TextEdit::Save
     void edit(int id, const QVector<TextEdit> &edits);

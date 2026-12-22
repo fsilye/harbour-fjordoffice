@@ -28,6 +28,7 @@ const QVector<Command> &Command::all()
     // Only while the cursor is in a header or footer
     static const char Header[] = "header";
     static const char View[] = "view";
+    static const char References[] = "references";
     static const QVector<Command> commands = {
         {"font", Home, TEXT("Font"), Choice, TEXT("Font"), "", 6, Edit::Font, "font"},
         {"size", Home, TEXT("Font"), Choice, TEXT("Size"), "", 2, Edit::Size, "size"},
@@ -84,6 +85,8 @@ const QVector<Command> &Command::all()
         {"insertPicture", Insert, TEXT("Pictures"), Page, TEXT("Picture"), "picture", 2, Edit::Wrap, ""},
         {"insertPhoto", Insert, TEXT("Pictures"), Page, TEXT("Camera"), "camera", 2, Edit::Wrap, ""},
         {"link", Insert, TEXT("Links"), Page, TEXT("Link"), "link", 2, Edit::Link, "link"},
+        {"openLink", Insert, TEXT("Links"), Page, TEXT("Open link"), "open-link", 1, Edit::Link, "",
+         -1000, 0, 0, "", "", InLink},
         {"removeLink", Insert, TEXT("Links"), Action, TEXT("Remove link"), "link-off", 1, Edit::Link, "",
          -1000, 0, 0, "", "", InLink},
         {"symbol", Insert, TEXT("Symbols"), Choice, TEXT("Symbol"), "symbol", 1, Edit::Symbol, ""},
@@ -103,6 +106,19 @@ const QVector<Command> &Command::all()
         {"margins", Layout, TEXT("Page"), Choice, TEXT("Margins"), "", 8, Edit::Margins, "margins"},
         {"columns", Layout, TEXT("Text"), Choice, TEXT("Columns"), "", 8, Edit::Columns, "pageColumns"},
         {"watermark", Layout, TEXT("Text"), Choice, TEXT("Watermark"), "", 8, Edit::Watermark, "watermark"},
+
+        {"footnote", References, TEXT("Notes"), Action, TEXT("Footnote"), "footnote", 4, Edit::Note, "",
+         -1000, 0, 0, "footnote", "", InBody},
+        {"endnote", References, TEXT("Notes"), Action, TEXT("Endnote"), "endnote", 4, Edit::Note, "",
+         -1000, 0, 0, "endnote", "", InBody},
+        {"backToText", References, TEXT("Notes"), Action, TEXT("Back to the text"), "back", 8, Edit::Note, "",
+         -1000, 0, 0, "back", "", InNote},
+        {"footnoteFormat", References, TEXT("Notes"), Choice, TEXT("Footnote numbers"), "", 8, Edit::FootnoteFormat, ""},
+        {"endnoteFormat", References, TEXT("Notes"), Choice, TEXT("Endnote numbers"), "", 8, Edit::EndnoteFormat, ""},
+        {"insertContents", References, TEXT("Table of contents"), Action, TEXT("Table of contents"), "contents", 4, Edit::Contents, "",
+         -1000, 0, 0, "insert", "", InBody},
+        {"updateContents", References, TEXT("Table of contents"), Action, TEXT("Update"), "update-contents", 4, Edit::Contents, "",
+         -1000, 0, 0, "update"},
 
         {"mobileView", View, TEXT("View"), Toggle, TEXT("Mobile view"), "mobile-view", 8, Edit::MobileView, "mobileView"},
         {"headings", View, TEXT("View"), Page, TEXT("Headings"), "headings", 4, Edit::Find, ""},
@@ -191,7 +207,8 @@ bool Command::edit(const QVariant &value, TextEdit *edit) const
         const bool wantsText = property == TextEdit::Font || property == TextEdit::Style || property == TextEdit::List
                                || property == TextEdit::InsertTable || property == TextEdit::TableStyle
                                || property == TextEdit::Symbol || property == TextEdit::PageSize || property == TextEdit::Margins
-                               || property == TextEdit::Watermark || property == TextEdit::PageNumber;
+                               || property == TextEdit::Watermark || property == TextEdit::PageNumber
+                               || property == TextEdit::FootnoteFormat || property == TextEdit::EndnoteFormat;
         if (property == TextEdit::Symbol) {
             // One character, or two that are one (outside the BMP)
             edit->action = TextEdit::Type;
@@ -206,6 +223,10 @@ bool Command::edit(const QVariant &value, TextEdit *edit) const
                                                          [edit](const TextEdit::PaperSize &one) { return edit->text == QLatin1String(one.name); })
                                    : std::any_of(TextEdit::marginSets().begin(), TextEdit::marginSets().end(),
                                                  [edit](const TextEdit::MarginSet &one) { return edit->text == QLatin1String(one.name); }));
+        }
+        if (property == TextEdit::FootnoteFormat || property == TextEdit::EndnoteFormat) {
+            edit->text = value.toString();
+            return isText && TextEdit::noteFormats().contains(edit->text);
         }
         if (wantsText) {
             edit->text = value.toString();

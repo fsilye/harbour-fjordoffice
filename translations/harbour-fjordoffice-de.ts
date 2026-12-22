@@ -165,6 +165,10 @@
         <translation>Layout</translation>
     </message>
     <message>
+        <source>References</source>
+        <translation>Verweise</translation>
+    </message>
+    <message>
         <source>View</source>
         <translation>Ansicht</translation>
     </message>
@@ -1436,6 +1440,10 @@
         <translation>Link</translation>
     </message>
     <message>
+        <source>Open link</source>
+        <translation>Link öffnen</translation>
+    </message>
+    <message>
         <source>Remove link</source>
         <translation>Link entfernen</translation>
     </message>
@@ -1498,6 +1506,38 @@
     <message>
         <source>Watermark</source>
         <translation>Wasserzeichen</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>Fußnoten</translation>
+    </message>
+    <message>
+        <source>Footnote</source>
+        <translation>Fußnote</translation>
+    </message>
+    <message>
+        <source>Endnote</source>
+        <translation>Endnote</translation>
+    </message>
+    <message>
+        <source>Back to the text</source>
+        <translation>Zurück zum Text</translation>
+    </message>
+    <message>
+        <source>Footnote numbers</source>
+        <translation>Nummerierung der Fußnoten</translation>
+    </message>
+    <message>
+        <source>Endnote numbers</source>
+        <translation>Nummerierung der Endnoten</translation>
+    </message>
+    <message>
+        <source>Table of contents</source>
+        <translation>Inhaltsverzeichnis</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Aktualisieren</translation>
     </message>
     <message>
         <source>View</source>

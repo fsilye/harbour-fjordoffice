@@ -1630,6 +1630,17 @@ private slots:
         QTRY_COMPARE(search("current"), (first + 1) % 4);
         m_document->find(QStringLiteral("fjord"), false, false, false);
         QTRY_COMPARE(search("current"), first);
+        // Past the last one: the first again, and back
+        for (int i = 0; i < 4 && search("current") != 3; ++i) {
+            const int was = search("current");
+            m_document->find(QStringLiteral("fjord"), false, false);
+            QTRY_VERIFY(search("current") != was);
+        }
+        QCOMPARE(search("current"), 3);
+        m_document->find(QStringLiteral("fjord"), false, false);
+        QTRY_COMPARE(search("current"), 0);
+        m_document->find(QStringLiteral("fjord"), false, false, false);
+        QTRY_COMPARE(search("current"), 3);
         m_document->find(QStringLiteral("Fjord"), true, false);
         QTRY_COMPARE(search("count"), 3);
         m_document->find(QStringLiteral("fjord"), false, true);
@@ -1730,6 +1741,150 @@ private slots:
         QTRY_VERIFY(m_document->pageSize().width() < 40);
         m_document->close(id);
         QVERIFY(!m_document->mobileView());
+    }
+
+    void references()
+    {
+        QSignalSpy saved(m_document.data(), &DocumentController::saved);
+        QSignalSpy found(m_document.data(), &DocumentController::linkFound);
+        const QString path = m_document->newDocument(m_home.filePath(QStringLiteral("files")), QStringLiteral("Referanser"));
+        int id = m_document->open(path);
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        m_document->setEditing(true);
+        QTRY_VERIFY(m_document->hasCursor());
+        QTRY_VERIFY(!m_document->styles().isEmpty());
+        const auto state = [this](const char *command, const char *what) {
+            return m_document->commandState().value(QLatin1String(command)).toMap().value(QLatin1String(what));
+        };
+        const auto format = [this](const char *name) { return m_document->format().value(QLatin1String(name)); };
+        const auto type = [this](const QString &text) {
+            TextEdit edit;
+            edit.action = TextEdit::Type;
+            edit.text = text;
+            m_document->type(edit);
+        };
+        // A new search, its answer
+        const auto search = [this](const QString &text) {
+            const auto count = [this] { return m_document->search().value(QStringLiteral("count")).toInt(); };
+            m_document->endFind();
+            if (!QTest::qWaitFor([&] { return count() == -1; }, 5000))
+                return -2;
+            m_document->find(text, true, false);
+            return QTest::qWaitFor([&] { return count() >= 0; }, 5000) ? count() : -1;
+        };
+        type(QStringLiteral("Innledning"));
+        run("style", QStringLiteral("Heading 1"));
+        QTRY_COMPARE(format("style").toString(), QStringLiteral("Heading 1"));
+        type(QStringLiteral("\nTekst med en fotnote"));
+        QTRY_VERIFY(m_document->selection().before.endsWith(QStringLiteral("fotnote")));
+        QVERIFY(state("footnote", "enabled").toBool());
+        QVERIFY(!state("backToText", "enabled").toBool());
+
+        // A footnote: written in at once, then back to the text
+        QVERIFY(m_document->run(QStringLiteral("footnote")));
+        QTRY_VERIFY(format("inNote").toBool());
+        QVERIFY(state("backToText", "enabled").toBool());
+        QVERIFY(!state("footnote", "enabled").toBool());
+        QVERIFY(!state("pageBreak", "enabled").toBool());
+        type(QStringLiteral("Kilde: Snorre."));
+        QTRY_VERIFY(m_document->selection().before.endsWith(QStringLiteral("Snorre.")));
+        QVERIFY(m_document->run(QStringLiteral("backToText")));
+        QTRY_VERIFY(!format("inNote").toBool());
+        QTRY_VERIFY2(m_document->selection().before.contains(QStringLiteral("fotnote")), qPrintable(m_document->selection().before));
+        type(QStringLiteral(" og en sluttnote"));
+        QTRY_VERIFY(m_document->selection().before.endsWith(QStringLiteral("sluttnote")));
+        QVERIFY(m_document->run(QStringLiteral("endnote")));
+        QTRY_VERIFY(format("inNote").toBool());
+        type(QStringLiteral("Se også sagaene."));
+        QTRY_VERIFY(m_document->selection().before.endsWith(QStringLiteral("sagaene.")));
+        QVERIFY(m_document->run(QStringLiteral("backToText")));
+        QTRY_VERIFY(!format("inNote").toBool());
+        QVERIFY(m_document->run(QStringLiteral("footnoteFormat"), QStringLiteral("lowerRoman")));
+        QVERIFY(m_document->run(QStringLiteral("endnoteFormat"), QStringLiteral("upperLetter")));
+        QVERIFY(!m_document->run(QStringLiteral("footnoteFormat"), QStringLiteral("x\"); y(")));
+        m_document->pressKey(TextEdit::End);
+        type(QStringLiteral("."));
+        QVERIFY(m_document->run(QStringLiteral("pageBreak")));
+        type(QStringLiteral("Fjorder"));
+        run("style", QStringLiteral("Heading 1"));
+        QTRY_COMPARE(format("style").toString(), QStringLiteral("Heading 1"));
+        type(QStringLiteral("\nOm fjorder."));
+        QTRY_VERIFY(m_document->selection().before.endsWith(QStringLiteral("fjorder.")));
+        QTRY_COMPARE(m_document->pageCount(), 2);
+        QCOMPARE(search(QStringLiteral("Snorre")), 1);
+        QCOMPARE(search(QStringLiteral("sagaene")), 1);
+        m_document->endFind();
+
+        // The table of contents, at the start: before the first heading
+        m_document->putCursor(QPointF(0.2, 0.1));
+        m_document->pressKey(TextEdit::Home);
+        QTRY_VERIFY(m_document->hasCursor() && !m_document->hasSelection());
+        QTRY_COMPARE(m_document->selection().cursor.page, 0);
+        QVERIFY(state("insertContents", "enabled").toBool());
+        QVERIFY(m_document->run(QStringLiteral("insertContents")));
+        QTRY_COMPARE(search(QStringLiteral("Fjorder")), 2);
+        // Its entry leads to the heading on the second page: found from the top
+        m_document->endFind();
+        m_document->putCursor(QPointF(0.5, 0.02));
+        QTRY_COMPARE(m_document->selection().cursor.page, 0);
+        QCOMPARE(search(QStringLiteral("Fjorder")), 2);
+        QTRY_VERIFY(m_document->hasSelection());
+        QTRY_COMPARE(m_document->selection().start.page, 0);
+        const TextSelection::Line entry = m_document->selection().start;
+        qInfo() << "entry" << entry.page << entry.top << entry.bottom;
+        QCOMPARE(entry.page, 0);
+        m_document->endFind();
+        m_document->setEditing(false);
+        m_document->findLink(entry.page, entry.top.x() + 0.01, (entry.top.y() + entry.bottom.y()) / 2, 0.01);
+        QTRY_COMPARE(found.size(), 1);
+        qInfo() << "followed" << found.last();
+        QVERIFY(found.last().at(2).toString().isEmpty());
+        QVERIFY(found.last().at(3).toDouble() >= 1);
+        // Beside the text, above the footnote: no link
+        m_document->findLink(0, 0.5, 0.6, 0.01);
+        QTest::qWait(500);
+        QCOMPARE(found.size(), 1);
+
+        // A new heading, in the contents once they are updated
+        m_document->setEditing(true);
+        QTRY_VERIFY(m_document->hasCursor());
+        m_document->selectAll();
+        m_document->pressKey(TextEdit::Right);
+        type(QStringLiteral("\nSagaer"));
+        run("style", QStringLiteral("Heading 1"));
+        QTRY_COMPARE(format("style").toString(), QStringLiteral("Heading 1"));
+        QCOMPARE(search(QStringLiteral("Sagaer")), 1);
+        m_document->endFind();
+        QVERIFY(m_document->run(QStringLiteral("updateContents")));
+        QTRY_COMPARE(search(QStringLiteral("Sagaer")), 2);
+        m_document->endFind();
+
+        // A web link, opened while editing; at the end, not on the match
+        m_document->selectAll();
+        m_document->pressKey(TextEdit::Right);
+        QTRY_VERIFY(!m_document->hasSelection());
+        type(QStringLiteral("\nSe "));
+        QTRY_VERIFY(m_document->selection().before.endsWith(QStringLiteral("Se ")));
+        QVERIFY(m_document->run(QStringLiteral("link"), QStringLiteral("https://example.org/")));
+        QTRY_VERIFY(m_document->selection().before.endsWith(QStringLiteral("example.org/")));
+        m_document->pressKey(TextEdit::Left);
+        QTRY_VERIFY(state("openLink", "enabled").toBool());
+        m_document->openLinkAtCursor();
+        QTRY_COMPARE(found.size(), 2);
+        QCOMPARE(found.last().at(2).toString(), QStringLiteral("https://example.org/"));
+
+        m_document->save();
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(), 1, OpenTimeout);
+        m_document->close(id);
+        id = m_document->open(path);
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        QCOMPARE(m_document->pageCount(), 2);
+        QCOMPARE(search(QStringLiteral("Snorre")), 1);
+        QCOMPARE(search(QStringLiteral("sagaene")), 1);
+        QCOMPARE(search(QStringLiteral("Fjorder")), 2);
+        QCOMPARE(search(QStringLiteral("Sagaer")), 2);
+        m_document->endFind();
+        m_document->close(id);
     }
 
     void copiedFormat()

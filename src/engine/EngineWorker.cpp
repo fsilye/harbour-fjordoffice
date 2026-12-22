@@ -239,6 +239,63 @@ void EngineWorker::findLink(int id, int page, const QPointF &point, double reach
         emit linkFound(m_id, page, link);
 }
 
+void EngineWorker::followLink(int id, const QPointF &place)
+{
+    if (id != m_id || m_info.finished || m_info.isSpreadsheet() || m_info.pages.isEmpty())
+        return;
+    if (place.y() >= 0) {
+        TextEdit tap;
+        tap.action = TextEdit::PutCursor;
+        tap.from = place;
+        m_engine.execute(tap.script(m_info.pages).constData());
+    }
+    // As eoEngine's linkAtCursor(), then where the cursor is after following it. sdkjs gives a
+    // table of contents' entry without its bookmark (a hidden one, for a heading): it is the link's
+    const QJsonObject link = QJsonDocument::fromJson(m_engine.execute(
+            "(function () { var api = Asc.editor, logic = api.WordControl.m_oLogicDocument, found = null;"
+            " try { (api.getSelectedElements() || []).forEach(function (element) {"
+            " if (found || element.get_ObjectType() !== Asc.c_oAscTypeSelectElement.Hyperlink) return;"
+            " var value = element.get_ObjectValue(), inner = value.get_InternalHyperlink && value.get_InternalHyperlink();"
+            " found = { url: value.get_Value() || '', anchor: (value.get_Bookmark && value.get_Bookmark())"
+            " || (inner && inner.GetAnchor && inner.GetAnchor())"
+            " || (value.is_TopOfDocument && value.is_TopOfDocument() ? '_top' : '') }; });"
+            " if (!found || (!found.url && !found.anchor)) return 'null';"
+            " if (found.url) return JSON.stringify(found);"
+            " if (found.anchor === '_top') logic.MoveCursorToStartOfDocument(); else logic.GoToBookmark(found.anchor, false);"
+            " logic.Document_UpdateSelectionState();"
+            " var paragraph = logic.GetCurrentParagraph(), at = paragraph"
+            " ? paragraph.Get_XYByContentPos(paragraph.Get_ParaContentPos(false, false)) : null;"
+            " if (at) { found.page = at.PageNum; found.y = at.Y; }"
+            " return JSON.stringify(found);"
+            " } catch (e) { eoEngine.reportError(e); return 'null'; } })()")).object();
+    if (link.isEmpty())
+        return;
+    PageLink found;
+    const int tapped = qBound(0, int(std::floor(qMax(0.0, place.y()))), m_info.pages.size() - 1);
+    found.area = QRectF(qMax(0.0, place.x()), qMax(0.0, place.y()) - tapped, 0, 0);
+    const QString url = link.value(QStringLiteral("url")).toString();
+    const QString anchor = link.value(QStringLiteral("anchor")).toString();
+    if (!url.isEmpty()) {
+        found.address = anchor.isEmpty() ? url : url + QLatin1Char('#') + anchor;
+        // Only the web and mail, as the links the app makes
+        if (!TextEdit::isLink(found.address))
+            return;
+    } else {
+        const int page = link.value(QStringLiteral("page")).toInt(-1);
+        if (page < 0 || page >= m_info.pages.size() || m_info.pages.at(page).height() <= 0)
+            return;
+        found.place = page + qBound(0.0, link.value(QStringLiteral("y")).toDouble() / m_info.pages.at(page).height(), 0.999);
+    }
+    emit linkFound(m_id, tapped, found);
+    // The cursor moved
+    QVector<int> changedPages;
+    QByteArray state;
+    const DocumentInfo info = readInfo(&changedPages, &state);
+    takeInfo(info, changedPages);
+    readSelection(state);
+    emit edited(m_id, m_selection, false);
+}
+
 void EngineWorker::countWords(int id)
 {
     if (id != m_id || m_info.finished || m_info.isSpreadsheet() || m_info.pages.isEmpty())

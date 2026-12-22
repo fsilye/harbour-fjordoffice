@@ -165,6 +165,10 @@
         <translation>Elrendezés</translation>
     </message>
     <message>
+        <source>References</source>
+        <translation>Hivatkozások</translation>
+    </message>
+    <message>
         <source>View</source>
         <translation>Nézet</translation>
     </message>
@@ -1436,6 +1440,10 @@
         <translation>Hivatkozás</translation>
     </message>
     <message>
+        <source>Open link</source>
+        <translation>Hivatkozás megnyitása</translation>
+    </message>
+    <message>
         <source>Remove link</source>
         <translation>Hivatkozás eltávolítása</translation>
     </message>
@@ -1498,6 +1506,38 @@
     <message>
         <source>Watermark</source>
         <translation>Vízjel</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>Jegyzetek</translation>
+    </message>
+    <message>
+        <source>Footnote</source>
+        <translation>Lábjegyzet</translation>
+    </message>
+    <message>
+        <source>Endnote</source>
+        <translation>Végjegyzet</translation>
+    </message>
+    <message>
+        <source>Back to the text</source>
+        <translation>Vissza a szöveghez</translation>
+    </message>
+    <message>
+        <source>Footnote numbers</source>
+        <translation>Lábjegyzetek számozása</translation>
+    </message>
+    <message>
+        <source>Endnote numbers</source>
+        <translation>Végjegyzetek számozása</translation>
+    </message>
+    <message>
+        <source>Table of contents</source>
+        <translation>Tartalomjegyzék</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Frissítés</translation>
     </message>
     <message>
         <source>View</source>

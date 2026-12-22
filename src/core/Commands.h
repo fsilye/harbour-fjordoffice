@@ -35,7 +35,8 @@ struct Command
         PictureSelected,
         InLink,
         InHeaderFooter,
-        InBody // not in a header or footer
+        InBody, // not in a header or footer, nor in a note
+        InNote
     };
 
     const char *name;

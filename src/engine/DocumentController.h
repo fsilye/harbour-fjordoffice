@@ -193,7 +193,11 @@ public:
 
     // Looks for a link there; linkFound() follows if there is one. x and y: parts of the page's
     // width and height; reach: how far beside a link still counts, a part of the width
+    // In a text document: the link at that place, the cursor going there, and to where a link to a
+    // place in the document leads (a table of contents' entry)
     Q_INVOKABLE void findLink(int page, qreal x, qreal y, qreal reach);
+    // The link at the cursor, while editing; linkFound() follows
+    Q_INVOKABLE void openLinkAtCursor();
 
     // Finding text, while viewing too: the next match (or the one before) is selected, and search
     // tells which of how many it is. matchCase, wholeWords: as the words are written, whole words only

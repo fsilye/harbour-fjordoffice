@@ -165,6 +165,10 @@
         <translation>Asettelu</translation>
     </message>
     <message>
+        <source>References</source>
+        <translation>Viittaukset</translation>
+    </message>
+    <message>
         <source>View</source>
         <translation>Näkymä</translation>
     </message>
@@ -1436,6 +1440,10 @@
         <translation>Linkki</translation>
     </message>
     <message>
+        <source>Open link</source>
+        <translation>Avaa linkki</translation>
+    </message>
+    <message>
         <source>Remove link</source>
         <translation>Poista linkki</translation>
     </message>
@@ -1498,6 +1506,38 @@
     <message>
         <source>Watermark</source>
         <translation>Vesileima</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>Viitteet</translation>
+    </message>
+    <message>
+        <source>Footnote</source>
+        <translation>Alaviite</translation>
+    </message>
+    <message>
+        <source>Endnote</source>
+        <translation>Loppuviite</translation>
+    </message>
+    <message>
+        <source>Back to the text</source>
+        <translation>Takaisin tekstiin</translation>
+    </message>
+    <message>
+        <source>Footnote numbers</source>
+        <translation>Alaviitteiden numerointi</translation>
+    </message>
+    <message>
+        <source>Endnote numbers</source>
+        <translation>Loppuviitteiden numerointi</translation>
+    </message>
+    <message>
+        <source>Table of contents</source>
+        <translation>Sisällysluettelo</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Päivitä</translation>
     </message>
     <message>
         <source>View</source>
