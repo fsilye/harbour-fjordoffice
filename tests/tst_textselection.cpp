@@ -104,9 +104,10 @@ private slots:
 
         edit.action = TextEdit::Edit;
         edit.on = true;
-        QVERIFY(edit.script(twoPages().pages).contains("c_oAscRestrictionType.None"));
+        // A PDF's form fields are filled
+        QVERIFY(edit.script(twoPages().pages).contains("asc_setRestriction(pdf ? types.OnlyForms : types.None)"));
         edit.on = false;
-        QVERIFY(edit.script(twoPages().pages).contains("c_oAscRestrictionType.View"));
+        QVERIFY(edit.script(twoPages().pages).contains("asc_setRestriction(types.View)"));
         QVERIFY(edit.script(QVector<QSizeF>()).isEmpty());
 
         // Typing: what was composed goes, the replaced text, then the new

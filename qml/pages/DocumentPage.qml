@@ -86,16 +86,64 @@ Page {
             documentId = id
     }
 
-    // A PDF's text box: in the middle of what is on the screen
-    function addTextBox() {
+    // The middle of what is on the screen, as a place in the document
+    function middlePlace() {
         // The Flickable leaves out the ribbon and the find bar already
         var middle = view.mapFromItem(flickable, flickable.width / 2, flickable.height / 2)
-        openDocument.addTextBox(view.placeAt(Math.max(0, Math.min(middle.x, view.width - 1)),
-                                             Math.max(0, Math.min(middle.y, view.height - 1))))
+        return view.placeAt(Math.max(0, Math.min(middle.x, view.width - 1)), Math.max(0, Math.min(middle.y, view.height - 1)))
     }
 
-    // In a PDF the keyboard writes only in a text box
+    // A PDF's text box, or a signature: in the middle of the screen
+    function addTextBox() {
+        openDocument.addTextBox(middlePlace())
+    }
+
+    function addSignature() {
+        var dialog = pageStack.push(Qt.resolvedUrl("SignatureDialog.qml"))
+        dialog.signed.connect(function (path, drawn, widthMm) {
+            openDocument.addSignature(path, drawn, middlePlace(), widthMm)
+        })
+    }
+
+    // The next of a PDF's form fields that must be filled in: again and again the one after
+    property real _lastField: -1
+    function nextField() {
+        var here = place.place()
+        var from = page._lastField >= 0 && Math.abs(here - page._lastField) < 0.1 ? page._lastField : here - 0.01
+        var next = openDocument.nextRequiredField(from)
+        if (next < 0)
+            return
+        page._lastField = next
+        place.go(next)
+    }
+
+    // A tap in a PDF's combo box lists its options, once the engine says it is one
+    property bool _choiceAsked: false
+    Timer {
+        id: choiceTime
+        interval: 2000
+        onTriggered: page._choiceAsked = false
+    }
+    // The same combo box tapped again: the engine's state doesn't change
+    Timer {
+        id: sameChoice
+        interval: 700
+        onTriggered: {
+            if (page._choiceAsked && openDocument.format.fieldType === "comboBox")
+                page.chooseOption()
+        }
+    }
+    function chooseOption() {
+        page._choiceAsked = false
+        var format = openDocument.format
+        var choice = pageStack.push(Qt.resolvedUrl("FieldChoicePage.qml"),
+                                    { options: format.fieldOptions || [], chosen: format.fieldChosen || [] })
+        choice.picked.connect(function (index) { openDocument.chooseFieldOption(index) })
+    }
+
+    // In a PDF the keyboard writes only in a text box or a text field
     readonly property bool writingInPdf: openDocument.pdfEditor && openDocument.editing && !!openDocument.format.textBox
+                                         && !openDocument.format.fieldType
     onWritingInPdfChanged: {
         if (!writingInPdf)
             selection.stopTyping()
@@ -233,8 +281,15 @@ Page {
             Clipboard.text = text
             Notices.show(qsTr("Copied"), Notice.Short)
         }
+        onSelectionChanged: {
+            if (page._choiceAsked && openDocument.format.fieldType === "comboBox")
+                page.chooseOption()
+        }
         // A .docx beside a file the engine can't write
         onSaved: {
+            // Saved all the same: a form may be filled in bit by bit
+            if (result === DocumentController.Saved && openDocument.pdfEditor && openDocument.emptyRequiredFields > 0)
+                Notices.show(qsTr("Required fields still empty: %1").arg(openDocument.emptyRequiredFields), Notice.Long)
             if (result !== DocumentController.Saved || !otherFile || openDocument.filePath === page.path)
                 return
             page.path = openDocument.filePath
@@ -338,9 +393,14 @@ Page {
                 if (openDocument.editing) {
                     selection.finishWord()
                     openDocument.putCursor(place)
-                    // A PDF: an annotation, or a text box, which then has the keyboard
-                    if (openDocument.pdfEditor)
+                    // A PDF: an annotation, a form field, or a text box, which then has the keyboard
+                    if (openDocument.pdfEditor) {
+                        page._choiceAsked = true
+                        choiceTime.restart()
+                        if (openDocument.format.fieldType === "comboBox")
+                            sameChoice.restart()
                         return
+                    }
                     if (ribbon.open)
                         ribbon.close(true)
                     else
@@ -428,6 +488,18 @@ Page {
             handleSize: Theme.iconSizeSmall / 2
             touchSize: Theme.itemSizeSmall
             keepsPlace: ribbon.open
+        }
+
+        // A PDF's form fields that must be filled in and are empty
+        FieldFrames {
+            x: view.x
+            y: content.y + view.y
+            width: view.width
+            height: view.height
+            visible: page.pages && openDocument.pdfEditor
+            view: view
+            color: "#e53935"
+            lineWidth: Math.max(2, Math.round(Theme.paddingSmall / 3))
         }
 
         InkLayer {
@@ -546,6 +618,12 @@ Page {
                 break
             case "textBox":
                 page.addTextBox()
+                break
+            case "signature":
+                page.addSignature()
+                break
+            case "nextField":
+                page.nextField()
                 break
             }
         }

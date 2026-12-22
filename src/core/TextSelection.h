@@ -99,6 +99,10 @@ struct TextFormat
     bool eraser = false; // fingers erase ink
     bool annotation = false; // one is selected
     bool textBox = false; // the cursor is in a text box (free text annotation): the keyboard writes there
+    // A combo box or list box of a form, tapped: its options, and those chosen
+    QString fieldType; // "comboBox", "listBox" or empty for none
+    QStringList fieldOptions;
+    QVector<int> fieldChosen;
 
     void read(const QJsonObject &state);
 };
@@ -117,7 +121,8 @@ inline bool operator==(const TextFormat &a, const TextFormat &b)
             && a.margins == b.margins && a.pageColumns == b.pageColumns && a.watermark == b.watermark
             && a.inHeaderFooter == b.inHeaderFooter && a.differentFirst == b.differentFirst && a.differentOddEven == b.differentOddEven
             && a.inNote == b.inNote && a.pdf == b.pdf && a.pen == b.pen && a.eraser == b.eraser
-            && a.annotation == b.annotation && a.textBox == b.textBox;
+            && a.annotation == b.annotation && a.textBox == b.textBox && a.fieldType == b.fieldType
+            && a.fieldOptions == b.fieldOptions && a.fieldChosen == b.fieldChosen;
 }
 
 // Everything is on a page, as parts of its width and height
@@ -234,7 +239,8 @@ struct TextEdit
         Password, // text, from the next saving on; "" for none
         Format, // of the selected text, or of what is typed at the cursor, or of the paragraphs:
                 // property, to on, value or text
-        InsertImage, // text: a picture file, which the worker copies into the engine's folder
+        InsertImage, // text: a picture file, which the worker copies into the engine's folder. In
+                     // a PDF: value wide, in mm, and centred on from (a drawn signature)
         DragDrawing, // the selected picture: pressed at from, let go at to. On a corner it resizes
         Ink // PDFs, with the pen or the eraser on: a finger along points
     };
@@ -318,7 +324,8 @@ struct TextEdit
         PenWidth,
         Eraser, // on: fingers erase ink; off
         TextBox, // a new one centred on from, with the cursor in it
-        DeleteAnnotation // the one selected
+        DeleteAnnotation, // the one selected
+        FieldOption // value: the option to choose, from 0, in the combo box or list box tapped
     };
 
     enum KeyCode {

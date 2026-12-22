@@ -5,11 +5,13 @@
 #include "view/PreviewImages.h"
 
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDebug>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QImage>
 #include <QJSValue>
 #include <QStandardPaths>
 #include <QUrl>
@@ -354,6 +356,72 @@ void DocumentController::addTextBox(const QPointF &place)
         type(edit);
 }
 
+void DocumentController::chooseFieldOption(int index)
+{
+    TextEdit edit;
+    edit.action = TextEdit::Format;
+    edit.property = TextEdit::FieldOption;
+    edit.value = index;
+    if (m_editing && pdfEditor() && index >= 0 && index < m_selection.format.fieldOptions.size())
+        ask(edit);
+}
+
+QString DocumentController::signatureFile() const
+{
+    const QString folder = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+    QDir().mkpath(folder);
+    return folder + QStringLiteral("/signature-%1.png").arg(QDateTime::currentMSecsSinceEpoch(), 0, 36);
+}
+
+bool DocumentController::addSignature(const QString &path, const QRectF &drawn, const QPointF &place, qreal width)
+{
+    // Only what was drawn on, and a little space around it. Not used, the file goes
+    QImage image(path);
+    const QRect crop = drawn.toAlignedRect().adjusted(-4, -4, 4, 4).intersected(image.rect());
+    if (!m_editing || !pdfEditor() || width <= 0 || drawn.isEmpty() || image.isNull() || crop.isEmpty()
+            || !image.copy(crop).save(path, "PNG")) {
+        QFile::remove(path);
+        return false;
+    }
+    TextEdit edit;
+    edit.action = TextEdit::InsertImage;
+    edit.text = path;
+    edit.on = true; // the app's own file: the document's now
+    edit.from = place;
+    edit.value = width;
+    ask(edit);
+    return true;
+}
+
+double DocumentController::nextRequiredField(double place) const
+{
+    const QVector<DocumentInfo::Field> fields = pdfEditor() ? m_info.emptyRequired() : QVector<DocumentInfo::Field>();
+    if (fields.isEmpty())
+        return -1;
+    // Just above it, so that it isn't at the screen's edge; after the last, the first again
+    for (const DocumentInfo::Field &field : fields) {
+        const double top = field.page + field.area.y();
+        if (top > place + 0.001)
+            return top;
+    }
+    return fields.first().page + fields.first().area.y();
+}
+
+int DocumentController::emptyRequiredFields() const
+{
+    return pdfEditor() ? m_info.emptyRequired().size() : 0;
+}
+
+QVariantList DocumentController::requiredFields() const
+{
+    QVariantList list;
+    if (pdfEditor())
+        for (const DocumentInfo::Field &field : m_info.emptyRequired())
+            list.append(QVariantMap{{QStringLiteral("page"), field.page}, {QStringLiteral("area"), field.area},
+                                    {QStringLiteral("name"), field.name}});
+    return list;
+}
+
 void DocumentController::selectAll()
 {
     TextEdit edit;
@@ -439,6 +507,9 @@ QVariantMap DocumentController::format() const
 {
     const TextFormat &format = m_selection.format;
     const bool known = m_editing && format.known;
+    QVariantList chosen;
+    for (int index : format.fieldChosen)
+        chosen.append(index);
     return QVariantMap{
         {QStringLiteral("known"), known},
         {QStringLiteral("bold"), known && format.bold},
@@ -487,6 +558,9 @@ QVariantMap DocumentController::format() const
         {QStringLiteral("eraser"), known && format.eraser},
         {QStringLiteral("annotation"), known && format.annotation},
         {QStringLiteral("textBox"), known && format.textBox},
+        {QStringLiteral("fieldType"), known ? format.fieldType : QString()},
+        {QStringLiteral("fieldOptions"), known ? format.fieldOptions : QStringList()},
+        {QStringLiteral("fieldChosen"), chosen},
         {QStringLiteral("penColor"), m_penColor},
         {QStringLiteral("penWidth"), m_penWidth}
     };
@@ -547,6 +621,7 @@ bool DocumentController::isPossible(const Command &command) const
     case Command::InBody: return !m_selection.format.inHeaderFooter && !m_selection.format.inNote;
     case Command::InNote: return m_selection.format.inNote;
     case Command::AnnotationSelected: return m_selection.format.annotation;
+    case Command::EmptyRequiredField: return pdfEditor() && !m_info.emptyRequired().isEmpty();
     }
     return false;
 }

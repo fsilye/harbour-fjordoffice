@@ -76,6 +76,16 @@ void TextFormat::read(const QJsonObject &state)
         annotation = tools.value(QStringLiteral("annotation")).isObject();
         // A shape's text, or a cursor: in a free text annotation
         textBox = tools.value(QStringLiteral("textBox")).toBool() || state.value(QStringLiteral("cursor")).isObject();
+        const QJsonObject field = tools.value(QStringLiteral("field")).toObject();
+        const QString type = field.value(QStringLiteral("type")).toString();
+        if (type == QLatin1String("comboBox") || type == QLatin1String("listBox")) {
+            fieldType = type;
+            for (const QJsonValue &option : field.value(QStringLiteral("options")).toArray())
+                fieldOptions.append(option.toString());
+            for (const QJsonValue &chosen : field.value(QStringLiteral("selected")).toArray())
+                if (chosen.isDouble() && chosen.toInt() >= 0 && chosen.toInt() < fieldOptions.size())
+                    fieldChosen.append(chosen.toInt());
+        }
     }
     const QJsonObject format = state.value(QStringLiteral("format")).toObject();
     if (format.isEmpty() || !format.contains(QStringLiteral("FontSize")))
@@ -598,6 +608,10 @@ QString TextEdit::formatScript() const
     case DeleteAnnotation:
         command = QStringLiteral("var pdf = Asc.editor.getPDFDoc(); if (pdf && pdf.mouseDownAnnot) eoEngine.deleteSelection();");
         break;
+    case FieldOption:
+        if (value >= 0 && value < 10000)
+            command = QStringLiteral("eoEngine.selectFieldOption(%1);").arg(int(value));
+        break;
     case Contents:
         if (text == QLatin1String("insert"))
             command = QStringLiteral("eoEngine.addTableOfContents();");
@@ -729,10 +743,13 @@ QByteArray TextEdit::script(const QVector<QSizeF> &pages) const
     case Edit:
         // Viewing: a press can't change anything, a content control's box for one
         // The engine counts the document as unchanged after that
-        script = QStringLiteral("var changed = Asc.editor.isDocumentModified();"
-                                " Asc.editor.asc_setRestriction(Asc.c_oAscRestrictionType.%1); clear();"
+        // A PDF's form fields are filled with OnlyForms, as pdf.js opens it: with None its fields
+        // are designed instead
+        script = QStringLiteral("var changed = Asc.editor.isDocumentModified(), types = Asc.c_oAscRestrictionType;"
+                                " var pdf = Asc.editor.isPdfEditor && Asc.editor.isPdfEditor();"
+                                " Asc.editor.asc_setRestriction(%1); clear();"
                                 " if (changed) Asc.editor.SetDocumentModified(true);")
-                .arg(on ? QStringLiteral("None") : QStringLiteral("View"));
+                .arg(on ? QStringLiteral("pdf ? types.OnlyForms : types.None") : QStringLiteral("types.View"));
         // A PDF's pen and eraser stop with editing
         if (!on)
             script += QStringLiteral(" if (Asc.editor.isPdfEditor && Asc.editor.isPdfEditor()) eoEngine.stopInk();");
@@ -809,8 +826,23 @@ QByteArray TextEdit::script(const QVector<QSizeF> &pages) const
     }
     case InsertImage:
         // Without a path: the worker gives the name in the engine's folder
-        if (!text.isEmpty() && !text.contains(QLatin1Char('/')) && imageSize.isValid())
+        if (text.isEmpty() || text.contains(QLatin1Char('/')) || !imageSize.isValid()) {
+            break;
+        } else if (value > 0 && !pages.isEmpty()) {
+            // In a PDF: where it was asked for, not larger than the page
+            const int page = qBound(0, int(std::floor(from.y())), pages.size() - 1);
+            const QSizeF size = pages.at(page);
+            double width = qMin(value, size.width());
+            double height = width * imageSize.height() / imageSize.width();
+            if (height > size.height())
+                width *= size.height() / height, height = size.height();
+            const double x = qBound(0.0, qBound(0.0, from.x(), 1.0) * size.width() - width / 2, size.width() - width);
+            const double y = qBound(0.0, qBound(0.0, from.y() - page, 1.0) * size.height() - height / 2, size.height() - height);
+            script = QStringLiteral("eoEngine.placeImage(%1, %2, %3, %4, %5, %6, %7, %8);").arg(quoted(text)).arg(imageSize.width())
+                    .arg(imageSize.height()).arg(page).arg(number(x), number(y), number(width), number(height));
+        } else {
             script = QStringLiteral("eoEngine.insertImage(%1, %2, %3);").arg(quoted(text)).arg(imageSize.width()).arg(imageSize.height());
+        }
         break;
     case DragDrawing:
         // On the picture that is selected: not a new cursor first

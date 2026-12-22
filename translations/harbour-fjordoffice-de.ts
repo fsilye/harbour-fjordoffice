@@ -684,6 +684,10 @@
         <translation>Kopiert</translation>
     </message>
     <message>
+        <source>Required fields still empty: %1</source>
+        <translation>Leere Pflichtfelder: %1</translation>
+    </message>
+    <message>
         <source>File</source>
         <translation>Datei</translation>
     </message>
@@ -762,6 +766,13 @@
     <message>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
+    </message>
+</context>
+<context>
+    <name>FieldChoicePage</name>
+    <message>
+        <source>Choose</source>
+        <translation>Auswählen</translation>
     </message>
 </context>
 <context>
@@ -1070,6 +1081,25 @@
     <message>
         <source>Format</source>
         <translation>Format</translation>
+    </message>
+</context>
+<context>
+    <name>SignatureDialog</name>
+    <message>
+        <source>Add</source>
+        <translation>Hinzufügen</translation>
+    </message>
+    <message>
+        <source>Signature</source>
+        <translation>Unterschrift</translation>
+    </message>
+    <message>
+        <source>Sign with your finger. The signature goes on the page as a picture, which you can move and make larger or smaller.</source>
+        <translation>Unterschreiben Sie mit dem Finger. Die Unterschrift kommt als Bild auf die Seite; Sie können sie verschieben und vergrößern oder verkleinern.</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Leeren</translation>
     </message>
 </context>
 <context>
@@ -1686,6 +1716,18 @@
     <message>
         <source>Delete</source>
         <translation>Löschen</translation>
+    </message>
+    <message>
+        <source>Forms</source>
+        <translation>Formulare</translation>
+    </message>
+    <message>
+        <source>Signature</source>
+        <translation>Unterschrift</translation>
+    </message>
+    <message>
+        <source>Next required field</source>
+        <translation>Nächstes Pflichtfeld</translation>
     </message>
 </context>
 </TS>

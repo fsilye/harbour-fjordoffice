@@ -10,11 +10,13 @@
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
+#include <QImage>
 #include <QScopedPointer>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <cmath>
 #include <limits>
 
 namespace
@@ -127,12 +129,15 @@ private slots:
         QTest::addColumn<QString>("file");
         QTest::addColumn<int>("turned");
         QTest::addColumn<bool>("exact"); // it tells where on the page
-        QTest::newRow("pdf") << QStringLiteral("contents.pdf") << 0 << true;
-        QTest::newRow("xps") << QStringLiteral("contents.xps") << 0 << false;
-        QTest::newRow("djvu") << QStringLiteral("contents.djvu") << 0 << false;
-        QTest::newRow("pdf, 90") << QStringLiteral("contents.pdf") << 90 << false;
-        QTest::newRow("pdf, 180") << QStringLiteral("contents.pdf") << 180 << false;
-        QTest::newRow("pdf, 270") << QStringLiteral("contents.pdf") << 270 << false;
+        QTest::addColumn<bool>("editor"); // then in the PDF editor
+        QTest::newRow("pdf") << QStringLiteral("contents.pdf") << 0 << true << false;
+        QTest::newRow("xps") << QStringLiteral("contents.xps") << 0 << false << false;
+        QTest::newRow("djvu") << QStringLiteral("contents.djvu") << 0 << false << false;
+        QTest::newRow("pdf, 90") << QStringLiteral("contents.pdf") << 90 << false << false;
+        QTest::newRow("pdf, 180") << QStringLiteral("contents.pdf") << 180 << false << false;
+        QTest::newRow("pdf, 270") << QStringLiteral("contents.pdf") << 270 << false << false;
+        QTest::newRow("pdf, editor") << QStringLiteral("contents.pdf") << 0 << true << true;
+        QTest::newRow("pdf, 90, editor") << QStringLiteral("contents.pdf") << 90 << false << true;
     }
 
     // The contents list and the links of the same book (engine-test/make-contents.py)
@@ -141,6 +146,7 @@ private slots:
         QFETCH(QString, file);
         QFETCH(int, turned);
         QFETCH(bool, exact);
+        QFETCH(bool, editor);
         QString path = payload("samples/") + file;
         if (turned) {
             QFile book(path);
@@ -151,8 +157,14 @@ private slots:
             QFile other(path);
             QVERIFY(other.open(QIODevice::WriteOnly) && other.write(bytes) == bytes.size());
         }
-        const int id = m_document->open(path);
+        int id = m_document->open(path);
         QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        if (editor) {
+            id = m_document->editPdf();
+            QVERIFY(id);
+            QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+            QVERIFY(m_document->pdfEditor());
+        }
         QCOMPARE(m_document->kind(), DocumentController::Pdf);
         QVERIFY(!m_document->layoutPending());
         QCOMPARE(m_document->pageCount(), 8);
@@ -2027,6 +2039,139 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
         QVERIFY(m_document->info().finished);
         QCOMPARE(m_document->pageCount(), pages);
+        m_document->close(id);
+    }
+
+    // A form filled in, in the PDF editor (engine-test/make-form.py): text fields, a check box,
+    // radio buttons, a combo box and a list box; a required field that is empty, and a signature
+    void pdfForms()
+    {
+        QSignalSpy saved(m_document.data(), &DocumentController::saved);
+        const auto format = [this](const char *name) { return m_document->format().value(QLatin1String(name)); };
+        const auto enabled = [this](const char *command) {
+            return m_document->commandState().value(QLatin1String(command)).toMap().value(QStringLiteral("enabled")).toBool();
+        };
+        const QString folder = m_home.filePath(QStringLiteral("forms"));
+        QVERIFY(QDir().mkpath(folder));
+        const QString path = folder + QStringLiteral("/skjema.pdf");
+        QVERIFY(QFile::copy(payload("samples/form.pdf"), path));
+        QVERIFY(QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner));
+        int id = m_document->open(path);
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        QCOMPARE(m_document->emptyRequiredFields(), 0); // only seen in the editor
+        id = m_document->editPdf();
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        QVERIFY(m_document->pdfEditor());
+        m_document->setEditing(true);
+        QTRY_VERIFY(format("pdf").toBool());
+
+        // The fields, each place of them; the email must be filled in
+        const QVector<DocumentInfo::Field> fields = m_document->info().fields;
+        QStringList names;
+        for (const DocumentInfo::Field &field : fields)
+            names.append(field.name + QLatin1Char(':') + field.type);
+        QCOMPARE(names, QStringLiteral("name:text email:text agree:checkBox size:radioButton size:radioButton"
+                                                 " colour:comboBox fruit:listBox").split(QLatin1Char(' ')));
+        for (const DocumentInfo::Field &field : fields)
+            QVERIFY(field.empty && field.page == 0 && field.required == (field.name == QLatin1String("email")));
+        // [180 168 460 192] in points from the top of a page of 595 by 842
+        QVERIFY(qAbs(fields.at(1).area.x() - 180 / 595.0) < 0.002 && qAbs(fields.at(1).area.y() - 168 / 842.0) < 0.002);
+        QVERIFY(qAbs(fields.at(1).area.width() - 280 / 595.0) < 0.002 && qAbs(fields.at(1).area.height() - 24 / 842.0) < 0.002);
+        QCOMPARE(m_document->emptyRequiredFields(), 1);
+        QCOMPARE(m_document->requiredFields().size(), 1);
+        QCOMPARE(m_document->requiredFields().at(0).toMap().value(QStringLiteral("name")).toString(), QStringLiteral("email"));
+        QVERIFY(enabled("nextField"));
+        QVERIFY(qAbs(m_document->nextRequiredField(0) - 168 / 842.0) < 0.002);
+        QVERIFY(qAbs(m_document->nextRequiredField(0.5) - 168 / 842.0) < 0.002); // the first again
+        QVERIFY(enabled("signature"));
+
+        const QSizeF size = m_document->pages().at(0);
+        const auto at = [size](double x, double y) { return QPointF(x / size.width(), y / size.height()); };
+        const auto write = [this](const char *text) {
+            TextEdit edit;
+            edit.action = TextEdit::Type;
+            edit.text = QString::fromUtf8(text);
+            m_document->type(edit);
+        };
+        m_document->putCursor(at(100, 46));
+        QTRY_VERIFY(format("textBox").toBool());
+        write("Kari Nordmann");
+        m_document->putCursor(at(100, 63.5));
+        QTRY_VERIFY(format("textBox").toBool());
+        write("kari@example.com");
+        const auto filled = [this](const char *name) {
+            for (const DocumentInfo::Field &field : m_document->info().fields)
+                if (field.name == QLatin1String(name))
+                    return !field.empty;
+            return false;
+        };
+        QTRY_VERIFY(filled("name"));
+        m_document->putCursor(at(56, 82)); // agree
+        QTRY_VERIFY(filled("agree"));
+        m_document->putCursor(at(95, 99.5)); // Large
+        QTRY_VERIFY(filled("size"));
+        QTRY_COMPARE(m_document->emptyRequiredFields(), 0);
+        QVERIFY(!enabled("nextField"));
+        QCOMPARE(m_document->nextRequiredField(0), -1.0);
+        QTRY_VERIFY(m_document->modified());
+
+        // A combo box: its options, one chosen
+        QVERIFY(format("fieldType").toString().isEmpty());
+        m_document->putCursor(at(90, 117));
+        QTRY_COMPARE(format("fieldType").toString(), QStringLiteral("comboBox"));
+        QCOMPARE(format("fieldOptions").toStringList(), QStringLiteral("Red Green Blue").split(QLatin1Char(' ')));
+        m_document->chooseFieldOption(7); // not there
+        m_document->chooseFieldOption(2);
+        QTRY_COMPARE(format("fieldChosen").toList(), QVariantList({2}));
+        // A list box
+        m_document->putCursor(at(90, 140));
+        QTRY_COMPARE(format("fieldType").toString(), QStringLiteral("listBox"));
+        QCOMPARE(format("fieldOptions").toStringList(), QStringLiteral("Apple Pear Plum").split(QLatin1Char(' ')));
+        m_document->chooseFieldOption(1);
+        QTRY_COMPARE(format("fieldChosen").toList(), QVariantList({1}));
+        m_document->putCursor(at(150, 280));
+        QTRY_VERIFY(format("fieldType").toString().isEmpty());
+
+        // A signature, drawn: only the part with the line, on the page, selected then
+        const QString signature = m_document->signatureFile();
+        QImage drawn(300, 120, QImage::Format_ARGB32);
+        drawn.fill(Qt::transparent);
+        for (int x = 40; x < 260; ++x)
+            for (int width = -2; width <= 2; ++width)
+                drawn.setPixel(x, 60 + int(20 * std::sin(x / 15.0)) + width, qRgba(0, 0, 128, 255));
+        QVERIFY(drawn.save(signature, "PNG"));
+        QVERIFY(!m_document->addSignature(signature, QRectF(), at(105, 185), 50));
+        QVERIFY(!QFile::exists(signature));
+        QVERIFY(drawn.save(signature, "PNG"));
+        QVERIFY(m_document->addSignature(signature, QRectF(40, 38, 220, 44), at(105, 185), 50));
+        QTRY_VERIFY(!m_document->selection().drawings.isEmpty());
+        QVERIFY(!QFile::exists(signature));
+        const TextSelection::Drawing picture = m_document->selection().drawings.first();
+        qreal left = 1, right = 0;
+        for (const QPointF &corner : picture.corners)
+            left = qMin(left, corner.x()), right = qMax(right, corner.x());
+        QVERIFY(qAbs((right - left) * size.width() - 50) < 1);
+        QVERIFY(qAbs((left + right) / 2 * size.width() - 105) < 1);
+
+        m_document->save();
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(), 1, OpenTimeout);
+        QCOMPARE(saved.last().at(0).toInt(), int(DocumentController::Saved));
+        QFile pdf(path);
+        QVERIFY(pdf.open(QIODevice::ReadOnly));
+        QVERIFY(pdf.readAll().contains("/Image"));
+        pdf.close();
+        m_document->close(id);
+
+        // Opened again: all of it filled in
+        id = m_document->open(path);
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        id = m_document->editPdf();
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        QVERIFY(m_document->pdfEditor());
+        QCOMPARE(m_document->info().fields.size(), 7);
+        for (const DocumentInfo::Field &field : m_document->info().fields)
+            QVERIFY2(!field.empty, qPrintable(field.name));
+        QCOMPARE(m_document->emptyRequiredFields(), 0);
         m_document->close(id);
     }
 

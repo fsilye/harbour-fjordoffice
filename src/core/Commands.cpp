@@ -177,7 +177,10 @@ const QVector<Command> &Command::all()
         {"eraser", Annotate, TEXT("Draw"), Toggle, TEXT("Eraser"), "eraser", 1, Edit::Eraser, "eraser"},
         {"textBox", Annotate, TEXT("Add"), Page, TEXT("Text box"), "text-box", 4, Edit::TextBox, ""},
         {"deleteAnnotation", Annotate, TEXT("Add"), Action, TEXT("Delete"), "delete-annotation", 4, Edit::DeleteAnnotation, "",
-         -1000, 0, 0, "", "", AnnotationSelected}
+         -1000, 0, 0, "", "", AnnotationSelected},
+        {"signature", Annotate, TEXT("Forms"), Page, TEXT("Signature"), "signature", 4, Edit::FieldOption, ""},
+        {"nextField", Annotate, TEXT("Forms"), Page, TEXT("Next required field"), "next-field", 4, Edit::FieldOption, "",
+         -1000, 0, 0, "", "", EmptyRequiredField}
     };
     return commands;
 }

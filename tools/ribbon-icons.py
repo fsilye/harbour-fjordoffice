@@ -106,6 +106,11 @@ def own():
         # A mark on a line of text, struck out
         "delete-annotation": '<path fill="white" opacity=".5" d="M3 6h12v6H3z"/><path fill="white" d="M3 14h9v2H3z"/>'
                              '<path fill="none" stroke="white" stroke-width="2" d="M15 15l6 6M21 15l-6 6"/>',
+        # Forms: a signature written on its line
+        "signature": '<path fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'
+                     ' d="M3 15c2-6 4-9 5-7s-2 8 0 8 3-6 5-5 1 4 3 4 3-2 5-3"/><path fill="white" d="M3 19h18v1.5H3z"/>',
+        # A field, and down to the next one
+        "next-field": '<path fill="none" stroke="white" stroke-width="2" d="M3 3h18v7H3zM12 12v8M8 16.5l4 4 4-4"/>',
     }
 
 

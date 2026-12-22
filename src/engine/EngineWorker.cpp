@@ -228,11 +228,13 @@ void EngineWorker::draw(int id, const QVector<TileKey> &tiles, int received)
 
 void EngineWorker::findLink(int id, int page, const QPointF &point, double reach)
 {
-    if (id != m_id || !m_info.finished || page < 0 || page >= m_info.pages.size())
+    if (id != m_id || !(m_info.finished || m_info.pdfEditor) || page < 0 || page >= m_info.pages.size())
         return;
     if (!m_links.contains(page)) {
         setMarker(m_path);
-        m_links.insert(page, PageLinks::read(m_engine.links(page), page, m_info));
+        const QByteArray lines = m_info.pdfEditor ? QByteArray(m_engine.execute(DocumentInfo::linksScript(page).constData()))
+                                                  : QByteArray(m_engine.links(page));
+        m_links.insert(page, PageLinks::read(lines, page, m_info));
         setMarker(QString());
     }
     const PageLink link = PageLinks::at(m_links.value(page), point, reach, m_info.pages.at(page));
@@ -635,6 +637,14 @@ DocumentInfo EngineWorker::readInfo(QVector<int> *changedPages, QByteArray *stat
     info.readState(json, changedPages);
     if (state)
         *state = json;
+    // A PDF's form fields; its contents once (they don't change)
+    if (info.pdfEditor) {
+        info.readFields(m_engine.execute(DocumentInfo::fieldsScript().constData()));
+        if (m_info.pdfEditor && m_info.pages.size() == info.pages.size())
+            info.contents = m_info.contents;
+        else
+            info.readContents(m_engine.execute(DocumentInfo::contentsScript().constData()));
+    }
     info.text = m_info.text;
     if (info.columns.isEmpty() && info.rows.isEmpty() && info.sheet == m_info.sheet) {
         info.columns = m_info.columns;

@@ -1,6 +1,6 @@
 # FjordOffice: dette gjenstår
 
-Status 22. desember 2026: trinn 26 av 51 er laget. PDF-redigering er flyttet fram til trinn 26–28. Versjon 0.26 kan sette merknader i PDF-er: utheving, penn, viskelær og tekstbokser. 0.25 har fanen Referanser med fotnoter, sluttnoter og innholdsfortegnelse, og lenker i tekstdokumenter kan følges. 0.24 har søk og erstatt og fanen Visning; nye dokumenter er A4 (0.23.1).
+Status 22. desember 2026: trinn 27 av 51 er laget. PDF-redigering er flyttet fram til trinn 26–28. Versjon 0.27 fyller ut PDF-skjemaer og setter inn en tegnet signatur, og innholdslisten og lenkene virker også mens PDF-en redigeres. 0.26 kan sette merknader i PDF-er: utheving, penn, viskelær og tekstbokser. 0.25 har fanen Referanser med fotnoter, sluttnoter og innholdsfortegnelse, og lenker i tekstdokumenter kan følges. 0.24 har søk og erstatt og fanen Visning; nye dokumenter er A4 (0.23.1).
 Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig først når det virker på telefonen.
 
 ## Må prøves på telefonen
@@ -31,6 +31,9 @@ Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig f�
 - [ ] **Rediger PDF (0.26):** «Rediger» i nedtrekksmenyen åpner PDF-en på nytt på samme side, uten å vente lenge; også en lang PDF og en med passord.
 - [ ] **Merknader (0.26):** merk tekst og uthev, understrek og stryk over i en farge; penn og viskelær med fingeren; tekstboks med tastaturet; slett og angre. Lagret og åpnet i en annen PDF-leser.
 - [ ] **PDF-arbeid tas vare på (0.26):** stoppes appen, tilbys det ulagrede arbeidet i PDF-en igjen.
+- [ ] **Skjema (0.27):** et ekte PDF-skjema (for eksempel fra NAV eller Skatteetaten): tekstfelt med tastaturet, avkrysning og radioknapper med trykk, nedtrekkslister åpner en liste. Påkrevde felt har rød ramme til de er fylt ut. Lagret og åpnet i en annen PDF-leser.
+- [ ] **Signatur (0.27):** «Signatur» i fanen Merknader, tegn med fingeren, «Legg til». Signaturen kommer midt på skjermen, kan flyttes og gjøres større, og står der i en annen PDF-leser.
+- [ ] **Lenker under redigering (0.27):** innholdslisten og lenker i en PDF virker også etter «Rediger».
 - [ ] **Overskrifter og ordtelling (0.24):** innholdslisten viser overskriftene og går til dem; tallene stemmer med Word eller LibreOffice.
 - [ ] **Tekstformat, avsnitt og lister (0.18–0.20):** knappene viser det som gjelder ved markøren, og alt kan angres.
 - [ ] **Åpne fra andre apper (0.9):** fra filbehandleren, med appen lukket og åpen, og vedlegg fra e-post.
@@ -51,7 +54,7 @@ Etter trinn 25: sammenlign med Euro-Office på nytt.
 PDF-er åpnes i visningen som før; «Rediger» åpner dem på nytt i PDF-redigereren til sdkjs. Plan: [PDF-EDITING.md](PDF-EDITING.md).
 
 - [x] 26 Merknader: utheve, understreke, gjennomstreke, penn, viskelær, tekstbokser, slette; lagre og gjenopprette
-- [ ] 27 Skjemaer og signatur
+- [x] 27 Skjemaer og signatur: fylle ut felt, påkrevde felt merket, tegnet signatur; innholdsliste og lenker under redigering
 - [ ] 28 Redigere tekst og bilder på sidene, legge til, slette og snu sider
 
 ## Nextcloud

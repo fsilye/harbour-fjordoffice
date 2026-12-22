@@ -28,11 +28,11 @@ PDFs still open in the viewer (`DrawingDocument`). It is quick, needs no sdkjs, 
 |---|---|---|
 | Engine | `DrawingDocument`, `fo_finished_pages()` | `eo::Document` with pdf.js |
 | App | `DocumentInfo::finished` | `DocumentInfo::pdfEditor`, kind still `Pdf` |
-| Contents list, links | yes | not yet (`getFileOutline` is there for later) |
+| Contents list, links | yes | yes, from sdkjs: `getFileOutline` and the link annotations (not web addresses in plain text) |
 | Saving | no | `fo_save(path, "pdf")`, the same safe replace as documents |
 | Recovery copies | – | PDF, not docx (`Recovery::formatFor`) |
 
-Editing uses the same pipeline as text documents: `TextEdit` scripts, `getState()`, and `TextSelection` for the selection and its handles. The difference is the ribbon: a PDF has the tab **Annotate**, later also **Forms** and **Pages**, and not the text tabs. sdkjs' Word-only functions (`boundsScript`, headings, find) are not used for PDFs. The handles come from the selected areas.
+Editing uses the same pipeline as text documents: `TextEdit` scripts, `getState()`, and `TextSelection` for the selection and its handles. The difference is the ribbon: a PDF has the tab **Annotate** (with the group Forms), later also **Pages**, and not the text tabs. sdkjs' Word-only functions (`boundsScript`, headings, find) are not used for PDFs. The handles come from the selected areas.
 
 ## Touch
 
@@ -41,6 +41,8 @@ Editing uses the same pipeline as text documents: `TextEdit` scripts, `getState(
 - **Pen and eraser** (toggles): a finger draws instead of scrolling (`InkLayer`). The stroke shows at once and goes to the engine when the finger is lifted, as mouse down, moves and up (one call), and stays on screen until the page is drawn again. Turn the pen off to scroll or zoom.
 - **Text box:** put in the middle of what is on screen, with the cursor in it. sdkjs reports the cursor of a free text annotation as `cursor` in the state, not as `pdf.textBox`; `TextFormat::textBox` is either.
 - **Marks** from the row use the colour chosen last (yellow, blue, red at first); the tab has the colours.
+- **Form fields:** a tap fills them as in the web editor's viewer. A text field gets the cursor and the keyboard; a check box or radio button changes; a list box chooses the line tapped. A combo box opens a Silica page with its options (`pdf.field`, then `selectFieldOption`). Fields that must be filled in and are empty have a red frame (`FieldFrames`), and saving says how many are left. Two taps in quick succession count as one (`PutCursor` is replaceable).
+- **Signature:** drawn with a finger on white in a dialog, saved as a PNG that can be seen through, cut to what was drawn, and put in the middle of the screen with `placeImage`, as wide on the page as on the dialog's 80 mm "paper". It is then a selected picture, which can be moved and resized.
 
 ## Stages
 
@@ -50,11 +52,12 @@ Editing uses the same pipeline as text documents: `TextEdit` scripts, `getState(
 - Save, keep unsaved work as a PDF copy and offer it again, save a copy as PDF.
 - Test: annotations made in the app are in the file, and poppler draws them.
 
-**27 Forms and signature**
-- Text fields typed with the keyboard; check boxes and radio buttons by tapping; lists and combo boxes from `pdf.field` in a Silica list; required fields marked.
-- Signature: drawn with the pen in a dialog, put in as a picture (`placeImage`) or as ink.
-- ONLYOFFICE forms (opened in the document editor) need a decision: view them as PDFs, or fill them as forms.
-- Contents list and links in the editor too (`getFileOutline`, `followLink`).
+**27 Forms and signature** (0.27)
+- Text fields typed with the keyboard; check boxes and radio buttons by tapping; list boxes by tapping, combo boxes from `pdf.field` in a Silica list; empty required fields framed in red, a notice when saving, and **Next required field** in the ribbon.
+- Signature: drawn in a dialog, put in as a picture (`placeImage`), in the Forms group of the Annotate tab.
+- Contents list and links in the editor too, from sdkjs (`DocumentInfo::contentsScript`, `linksScript`).
+- Test: `engine-test/make-form.py` writes a form with every kind of field (`samples/form.pdf`); `tst_document pdfForms` fills it, signs it, saves it and reads the values back.
+- Still open: ONLYOFFICE forms (opened in the document editor) need a decision: view them as PDFs, or fill them as forms.
 
 **28 Edit pages**
 - Page text (`editPage`, then the text tools of documents), pictures from the gallery and the camera, shapes.
@@ -69,8 +72,16 @@ Comments on PDFs belong with the other comments (stage 45). The engine's functio
 - pdf.js' `afterSave()` resets the undo history's saved point but not `isDocumentModified()`: the worker sets it to false after saving into the file. A fix for upstream.
 - sdkjs gives no selection bounds (`GetSelectionBounds`) in PDFs: the handles come from the first and last selected area.
 
+## Found while building 0.27
+
+- pdf.js opens a PDF with the restriction `OnlyForms`: then fields are filled. With `None`, which Edit used to set, sdkjs designs the fields instead (taps select them). Edit now sets `OnlyForms` for PDFs.
+- Core's PDF reader keeps its settings in one global object (`globalParams`), made and deleted by each `CPdfReader`. A second reader beside the editor (tried for links) broke the editor's saving, so there is only one.
+- sdkjs' `GetLinks` gives nothing in the editor (core's link list is commented out there), but the link annotations keep their actions in `_triggers.MouseUp.Actions`: GoTo with `GetPageIdx()` and `rect.top`, URI with `uri`.
+- A widget's `GetRect()` is in points from the page's top left, before the page is turned.
+
 ## Risks
 
 - **Memory and speed on the phone:** the editor loads sdkjs (as for documents) and reads each page's text when it is first touched. The viewer stays the default for that reason. Measure with a long PDF on the phone.
+- **Large forms:** the fields are read again after every change (`fieldsScript`), for the frames. Measure typing in a form with hundreds of fields on the phone.
 - **Pen input:** strokes are sent when the finger is lifted. If that feels slow, send them in parts.
 - **Encrypted PDFs:** the editor gets the password. Check that a saved file keeps its encryption.

@@ -684,6 +684,10 @@
         <translation>Kopioitu</translation>
     </message>
     <message>
+        <source>Required fields still empty: %1</source>
+        <translation>Tyhjiä pakollisia kenttiä: %1</translation>
+    </message>
+    <message>
         <source>File</source>
         <translation>Tiedosto</translation>
     </message>
@@ -762,6 +766,13 @@
     <message>
         <source>Cancel</source>
         <translation>Peruuta</translation>
+    </message>
+</context>
+<context>
+    <name>FieldChoicePage</name>
+    <message>
+        <source>Choose</source>
+        <translation>Valitse</translation>
     </message>
 </context>
 <context>
@@ -1070,6 +1081,25 @@
     <message>
         <source>Format</source>
         <translation>Muoto</translation>
+    </message>
+</context>
+<context>
+    <name>SignatureDialog</name>
+    <message>
+        <source>Add</source>
+        <translation>Lisää</translation>
+    </message>
+    <message>
+        <source>Signature</source>
+        <translation>Allekirjoitus</translation>
+    </message>
+    <message>
+        <source>Sign with your finger. The signature goes on the page as a picture, which you can move and make larger or smaller.</source>
+        <translation>Allekirjoita sormella. Allekirjoitus lisätään sivulle kuvana, jota voit siirtää ja suurentaa tai pienentää.</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Tyhjennä</translation>
     </message>
 </context>
 <context>
@@ -1686,6 +1716,18 @@
     <message>
         <source>Delete</source>
         <translation>Poista</translation>
+    </message>
+    <message>
+        <source>Forms</source>
+        <translation>Lomakkeet</translation>
+    </message>
+    <message>
+        <source>Signature</source>
+        <translation>Allekirjoitus</translation>
+    </message>
+    <message>
+        <source>Next required field</source>
+        <translation>Seuraava pakollinen kenttä</translation>
     </message>
 </context>
 </TS>

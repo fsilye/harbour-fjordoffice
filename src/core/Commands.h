@@ -38,7 +38,8 @@ struct Command
         InHeaderFooter,
         InBody, // not in a header or footer, nor in a note
         InNote,
-        AnnotationSelected // in a PDF
+        AnnotationSelected, // in a PDF
+        EmptyRequiredField // a PDF's form has one
     };
 
     const char *name;

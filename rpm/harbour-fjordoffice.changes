@@ -1,3 +1,13 @@
+* Tue Dec 22 2026 Frank Paul Silye 0.27-1
+- PDF forms can be filled in while editing: text fields with the keyboard,
+  check boxes, radio buttons and list boxes with a tap, and combo boxes from
+  a list of their options.
+- Required fields that are empty have a red frame; Next required field goes
+  to the next one, and saving says how many are left.
+- A signature drawn with a finger goes on the page as a picture, which can
+  be moved and resized (Signature in the Annotate tab).
+- The contents list and the links of a PDF work while editing too.
+
 * Tue Dec 22 2026 Frank Paul Silye 0.26-1
 - PDFs can be annotated: Edit in the pull-down menu opens the PDF again in
   the PDF editor, on the same page.

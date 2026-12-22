@@ -256,6 +256,31 @@ private slots:
         edit.action = TextEdit::Edit;
         edit.on = false;
         QVERIFY(edit.script(pages).contains("eoEngine.stopInk();"));
+
+        // Forms: an option of a combo box; a signature, centred where it was asked for and not
+        // larger than the page
+        edit.action = TextEdit::Format;
+        edit.property = TextEdit::FieldOption;
+        edit.value = 2;
+        QVERIFY(edit.script(pages).contains("eoEngine.selectFieldOption(2);"));
+        QVERIFY(edit.changes());
+        edit.value = -1;
+        QVERIFY(!edit.script(pages).contains("selectFieldOption"));
+        edit.action = TextEdit::InsertImage;
+        edit.text = QStringLiteral("picture-1.png");
+        edit.imageSize = QSize(200, 50);
+        edit.value = 40;
+        edit.from = QPointF(0.5, 1.5);
+        QVERIFY(edit.script(pages).contains("eoEngine.placeImage(\"picture-1.png\", 200, 50, 1, 80.000, 145.000, 40.000, 10.000);"));
+        edit.value = 500;
+        edit.from = QPointF(0.99, 1.0);
+        QVERIFY(edit.script(pages).contains("eoEngine.placeImage(\"picture-1.png\", 200, 50, 1, 0.000, 0.000, 200.000, 50.000);"));
+        edit.value = 0; // in a text document
+        QVERIFY(edit.script(pages).contains("eoEngine.insertImage(\"picture-1.png\", 200, 50);"));
+        // They need the view
+        for (const char *name : {"signature", "nextField"})
+            QCOMPARE(Command::find(QLatin1String(name))->type, Command::Page);
+        QCOMPARE(Command::find(QStringLiteral("nextField"))->needs, Command::EmptyRequiredField);
     }
 
     // Of the wrong kind, or nothing the engine takes: nothing is asked

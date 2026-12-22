@@ -684,6 +684,10 @@
         <translation>Copié</translation>
     </message>
     <message>
+        <source>Required fields still empty: %1</source>
+        <translation>Champs obligatoires encore vides : %1</translation>
+    </message>
+    <message>
         <source>File</source>
         <translation>Fichier</translation>
     </message>
@@ -762,6 +766,13 @@
     <message>
         <source>Cancel</source>
         <translation>Annuler</translation>
+    </message>
+</context>
+<context>
+    <name>FieldChoicePage</name>
+    <message>
+        <source>Choose</source>
+        <translation>Choisir</translation>
     </message>
 </context>
 <context>
@@ -1070,6 +1081,25 @@
     <message>
         <source>Format</source>
         <translation>Format</translation>
+    </message>
+</context>
+<context>
+    <name>SignatureDialog</name>
+    <message>
+        <source>Add</source>
+        <translation>Ajouter</translation>
+    </message>
+    <message>
+        <source>Signature</source>
+        <translation>Signature</translation>
+    </message>
+    <message>
+        <source>Sign with your finger. The signature goes on the page as a picture, which you can move and make larger or smaller.</source>
+        <translation>Signez avec le doigt. La signature est placée sur la page comme une image, que vous pouvez déplacer, agrandir ou réduire.</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Effacer</translation>
     </message>
 </context>
 <context>
@@ -1686,6 +1716,18 @@
     <message>
         <source>Delete</source>
         <translation>Supprimer</translation>
+    </message>
+    <message>
+        <source>Forms</source>
+        <translation>Formulaires</translation>
+    </message>
+    <message>
+        <source>Signature</source>
+        <translation>Signature</translation>
+    </message>
+    <message>
+        <source>Next required field</source>
+        <translation>Champ obligatoire suivant</translation>
     </message>
 </context>
 </TS>

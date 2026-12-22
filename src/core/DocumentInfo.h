@@ -9,6 +9,7 @@
 
 #include <QByteArray>
 #include <QMetaType>
+#include <QRectF>
 #include <QSizeF>
 #include <QString>
 #include <QStringList>
@@ -36,6 +37,17 @@ struct DocumentInfo
         double place = 0; // the page from 0, plus how far down it as a part of its height
     };
 
+    // A form field of a PDF in the editor: one for each place on a page (the buttons of a group
+    // of radio buttons have the same name)
+    struct Field {
+        QString name;
+        QString type; // text, checkBox, radioButton, comboBox, listBox, signature or button
+        int page = 0;
+        QRectF area; // on the page, as a part of its width and height
+        bool required = false;
+        bool empty = true; // nothing typed or chosen, in any of the field's places
+    };
+
     int pageCount = 0;         // sheets that aren't hidden, for a spreadsheet
     QVector<QSizeF> pages;     // the size of each page or slide, in mm; none for a spreadsheet
     bool finished = false;     // a PDF, XPS or DjVu file: its pages are as they are
@@ -50,6 +62,8 @@ struct DocumentInfo
     QVector<double> rows;
     // Only when finished
     QVector<Entry> contents;
+    // Only for the PDF editor
+    QVector<Field> fields;
     int frozenColumns = 0; // these stay in place when the sheet is scrolled
     int frozenRows = 0;
 
@@ -73,6 +87,17 @@ struct DocumentInfo
     void readContents(const QByteArray &lines);
     // How far down a page that is, as a part of its height
     double partOf(int page, double mm) const;
+    // From JSON, as FieldsScript gives them; the pages must be there already
+    void readFields(const QByteArray &json);
+    // Those that must be filled in and are empty, in the order of the pages, from the top
+    QVector<Field> emptyRequired() const;
+
+    // Scripts for the PDF editor, which has neither fo_contents() nor fo_links() (engine_api.h):
+    // its form fields, as readFields() takes them; its contents and the links on a page, as those
+    // two give them
+    static QByteArray fieldsScript();
+    static QByteArray contentsScript();
+    static QByteArray linksScript(int page);
 };
 
 inline bool operator==(const DocumentInfo::Sheet &a, const DocumentInfo::Sheet &b)
@@ -85,12 +110,19 @@ inline bool operator==(const DocumentInfo::Entry &a, const DocumentInfo::Entry &
     return a.title == b.title && a.level == b.level && a.place == b.place;
 }
 
+inline bool operator==(const DocumentInfo::Field &a, const DocumentInfo::Field &b)
+{
+    return a.name == b.name && a.type == b.type && a.page == b.page && a.area == b.area
+            && a.required == b.required && a.empty == b.empty;
+}
+
 inline bool operator==(const DocumentInfo &a, const DocumentInfo &b)
 {
     return a.pageCount == b.pageCount && a.pages == b.pages && a.layoutPending == b.layoutPending
             && a.sheets == b.sheets && a.sheet == b.sheet && a.columns == b.columns && a.rows == b.rows
             && a.frozenColumns == b.frozenColumns && a.frozenRows == b.frozenRows
-            && a.finished == b.finished && a.pdfEditor == b.pdfEditor && a.contents == b.contents && a.text == b.text;
+            && a.finished == b.finished && a.pdfEditor == b.pdfEditor && a.contents == b.contents && a.fields == b.fields
+            && a.text == b.text;
 }
 
 inline bool operator!=(const DocumentInfo &a, const DocumentInfo &b)

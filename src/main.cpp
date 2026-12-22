@@ -8,6 +8,7 @@
 #include "view/DocumentView.h"
 #include "view/DocumentInput.h"
 #include "view/PreviewImages.h"
+#include "view/FieldFrames.h"
 #include "view/SelectionView.h"
 #include "view/SheetHeadings.h"
 #include "view/SheetView.h"
@@ -64,6 +65,7 @@ int main(int argc, char *argv[])
     qmlRegisterType<DocumentView>("FjordOffice", 1, 0, "DocumentView");
     qmlRegisterType<DocumentInput>("FjordOffice", 1, 0, "DocumentInput");
     qmlRegisterType<SelectionView>("FjordOffice", 1, 0, "SelectionView");
+    qmlRegisterType<FieldFrames>("FjordOffice", 1, 0, "FieldFrames");
     qmlRegisterType<SheetHeadings>("FjordOffice", 1, 0, "SheetHeadings");
     qmlRegisterType<SheetView>("FjordOffice", 1, 0, "SheetView");
     const EnginePaths paths = enginePaths();

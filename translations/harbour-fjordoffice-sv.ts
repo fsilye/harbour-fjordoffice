@@ -684,6 +684,10 @@
         <translation>Kopierat</translation>
     </message>
     <message>
+        <source>Required fields still empty: %1</source>
+        <translation>Obligatoriska fält som är tomma: %1</translation>
+    </message>
+    <message>
         <source>File</source>
         <translation>Arkiv</translation>
     </message>
@@ -762,6 +766,13 @@
     <message>
         <source>Cancel</source>
         <translation>Avbryt</translation>
+    </message>
+</context>
+<context>
+    <name>FieldChoicePage</name>
+    <message>
+        <source>Choose</source>
+        <translation>Välj</translation>
     </message>
 </context>
 <context>
@@ -1070,6 +1081,25 @@
     <message>
         <source>Format</source>
         <translation>Format</translation>
+    </message>
+</context>
+<context>
+    <name>SignatureDialog</name>
+    <message>
+        <source>Add</source>
+        <translation>Lägg till</translation>
+    </message>
+    <message>
+        <source>Signature</source>
+        <translation>Signatur</translation>
+    </message>
+    <message>
+        <source>Sign with your finger. The signature goes on the page as a picture, which you can move and make larger or smaller.</source>
+        <translation>Skriv under med fingret. Signaturen läggs på sidan som en bild, som du kan flytta och göra större eller mindre.</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Rensa</translation>
     </message>
 </context>
 <context>
@@ -1686,6 +1716,18 @@
     <message>
         <source>Delete</source>
         <translation>Ta bort</translation>
+    </message>
+    <message>
+        <source>Forms</source>
+        <translation>Formulär</translation>
+    </message>
+    <message>
+        <source>Signature</source>
+        <translation>Signatur</translation>
+    </message>
+    <message>
+        <source>Next required field</source>
+        <translation>Nästa obligatoriska fält</translation>
     </message>
 </context>
 </TS>

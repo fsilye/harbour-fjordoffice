@@ -40,6 +40,10 @@ class DocumentController : public QObject
     Q_PROPERTY(bool canEdit READ canEdit NOTIFY changed)
     Q_PROPERTY(bool canEditPdf READ canEditPdf NOTIFY changed)
     Q_PROPERTY(bool pdfEditor READ pdfEditor NOTIFY changed)
+    // A PDF's form fields that must be filled in and are empty: how many, and each as {page, area
+    // (as parts of the page), name}
+    Q_PROPERTY(int emptyRequiredFields READ emptyRequiredFields NOTIFY changed)
+    Q_PROPERTY(QVariantList requiredFields READ requiredFields NOTIFY changed)
     Q_PROPERTY(bool editing READ editing WRITE setEditing NOTIFY editingChanged)
     Q_PROPERTY(bool hasSelection READ hasSelection NOTIFY selectionChanged)
     Q_PROPERTY(bool hasCursor READ hasCursor NOTIFY selectionChanged)
@@ -229,6 +233,8 @@ public:
     bool canEditPdf() const;
     // A PDF in the PDF editor: the ribbon has its own tabs, and pen() draws
     bool pdfEditor() const { return m_kind == Pdf && m_info.pdfEditor; }
+    int emptyRequiredFields() const;
+    QVariantList requiredFields() const;
     // Taps put the cursor, and the text can be cut and pasted. Not: it can only be selected and copied
     bool editing() const { return m_editing; }
     void setEditing(bool editing);
@@ -270,6 +276,16 @@ public:
     Q_INVOKABLE void drawInk(const QVariantList &places);
     // PDFs: a text box centred there, with the cursor in it
     Q_INVOKABLE void addTextBox(const QPointF &place);
+    // PDFs: the option chosen, from 0, in the combo box or list box tapped (format's fieldOptions)
+    Q_INVOKABLE void chooseFieldOption(int index);
+    // PDFs: a drawn signature, a PNG file which then is the document's; drawn: the part drawn on,
+    // in its pixels. It goes on the page width mm wide, centred on place. False if it can't
+    // Where the signature page saves what was drawn, for addSignature()
+    Q_INVOKABLE QString signatureFile() const;
+    Q_INVOKABLE bool addSignature(const QString &path, const QRectF &drawn, const QPointF &place, qreal width);
+    // Where the next empty required field is after place (as DocumentPlace's): its top, or the
+    // first one's after the last. -1: there is none
+    Q_INVOKABLE double nextRequiredField(double place) const;
 
     // Into the file, after what was asked before; saved() follows. A file the engine can't write
     // (.doc) gets a .docx beside it instead, which is the document's file from then on

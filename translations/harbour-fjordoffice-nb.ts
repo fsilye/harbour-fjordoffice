@@ -684,6 +684,10 @@
         <translation>Kopiert</translation>
     </message>
     <message>
+        <source>Required fields still empty: %1</source>
+        <translation>Påkrevde felt som er tomme: %1</translation>
+    </message>
+    <message>
         <source>File</source>
         <translation>Fil</translation>
     </message>
@@ -762,6 +766,13 @@
     <message>
         <source>Cancel</source>
         <translation>Avbryt</translation>
+    </message>
+</context>
+<context>
+    <name>FieldChoicePage</name>
+    <message>
+        <source>Choose</source>
+        <translation>Velg</translation>
     </message>
 </context>
 <context>
@@ -1070,6 +1081,25 @@
     <message>
         <source>Format</source>
         <translation>Format</translation>
+    </message>
+</context>
+<context>
+    <name>SignatureDialog</name>
+    <message>
+        <source>Add</source>
+        <translation>Legg til</translation>
+    </message>
+    <message>
+        <source>Signature</source>
+        <translation>Signatur</translation>
+    </message>
+    <message>
+        <source>Sign with your finger. The signature goes on the page as a picture, which you can move and make larger or smaller.</source>
+        <translation>Signer med fingeren. Signaturen legges på siden som et bilde, som du kan flytte og gjøre større eller mindre.</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Tøm</translation>
     </message>
 </context>
 <context>
@@ -1686,6 +1716,18 @@
     <message>
         <source>Delete</source>
         <translation>Slett</translation>
+    </message>
+    <message>
+        <source>Forms</source>
+        <translation>Skjema</translation>
+    </message>
+    <message>
+        <source>Signature</source>
+        <translation>Signatur</translation>
+    </message>
+    <message>
+        <source>Next required field</source>
+        <translation>Neste påkrevde felt</translation>
     </message>
 </context>
 </TS>

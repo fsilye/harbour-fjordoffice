@@ -684,6 +684,10 @@
         <translation>Másolva</translation>
     </message>
     <message>
+        <source>Required fields still empty: %1</source>
+        <translation>Üres kötelező mezők: %1</translation>
+    </message>
+    <message>
         <source>File</source>
         <translation>Fájl</translation>
     </message>
@@ -762,6 +766,13 @@
     <message>
         <source>Cancel</source>
         <translation>Mégse</translation>
+    </message>
+</context>
+<context>
+    <name>FieldChoicePage</name>
+    <message>
+        <source>Choose</source>
+        <translation>Választás</translation>
     </message>
 </context>
 <context>
@@ -1070,6 +1081,25 @@
     <message>
         <source>Format</source>
         <translation>Formátum</translation>
+    </message>
+</context>
+<context>
+    <name>SignatureDialog</name>
+    <message>
+        <source>Add</source>
+        <translation>Hozzáadás</translation>
+    </message>
+    <message>
+        <source>Signature</source>
+        <translation>Aláírás</translation>
+    </message>
+    <message>
+        <source>Sign with your finger. The signature goes on the page as a picture, which you can move and make larger or smaller.</source>
+        <translation>Írja alá az ujjával. Az aláírás képként kerül az oldalra, amelyet áthelyezhet, nagyíthat vagy kicsinyíthet.</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Törlés</translation>
     </message>
 </context>
 <context>
@@ -1686,6 +1716,18 @@
     <message>
         <source>Delete</source>
         <translation>Törlés</translation>
+    </message>
+    <message>
+        <source>Forms</source>
+        <translation>Űrlapok</translation>
+    </message>
+    <message>
+        <source>Signature</source>
+        <translation>Aláírás</translation>
+    </message>
+    <message>
+        <source>Next required field</source>
+        <translation>Következő kötelező mező</translation>
     </message>
 </context>
 </TS>
