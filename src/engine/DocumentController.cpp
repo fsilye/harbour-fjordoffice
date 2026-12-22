@@ -93,6 +93,8 @@ DocumentController::DocumentController(const EnginePaths &paths, QObject *parent
     connect(m_worker, &EngineWorker::pagesChanged, this, &DocumentController::onPagesChanged);
     connect(m_worker, &EngineWorker::tileDrawn, this, &DocumentController::onTileDrawn);
     connect(m_worker, &EngineWorker::linkFound, this, &DocumentController::onLinkFound);
+    connect(m_worker, &EngineWorker::wordsCounted, this, &DocumentController::onWordsCounted);
+    connect(m_worker, &EngineWorker::headingsRead, this, &DocumentController::onHeadingsRead);
     connect(m_worker, &EngineWorker::failed, this, &DocumentController::onFailed);
     connect(m_worker, &EngineWorker::edited, this, &DocumentController::onEdited);
     connect(m_worker, &EngineWorker::copied, this, &DocumentController::onCopied);
@@ -213,6 +215,13 @@ void DocumentController::reset(State state)
     m_longestDrawingTime = 0;
     m_edits.clear();
     m_editSent = false;
+    m_headings.clear();
+    m_headingsWanted = false;
+    m_wordsWanted = false;
+    if (m_mobileView) {
+        m_mobileView = false;
+        emit mobileViewChanged();
+    }
     m_restoring = false;
     m_restoreMarked = false;
     m_changed = false;
@@ -253,6 +262,9 @@ void DocumentController::setEditing(bool editing)
     edit.on = editing;
     ask(edit);
     emit editingChanged();
+    // They may have changed
+    if (!editing)
+        askHeadings();
 }
 
 void DocumentController::selectWords(const QPointF &from, const QPointF &to)
@@ -420,6 +432,7 @@ QVariantMap DocumentController::format() const
         {QStringLiteral("margins"), known ? TextEdit::marginSetName(format.margins) : QString()},
         {QStringLiteral("pageColumns"), known ? format.pageColumns : 0},
         {QStringLiteral("watermark"), known ? format.watermark : QString()},
+        {QStringLiteral("mobileView"), m_mobileView},
         {QStringLiteral("inHeaderFooter"), known && format.inHeaderFooter},
         {QStringLiteral("differentFirst"), known && format.differentFirst},
         {QStringLiteral("differentOddEven"), known && format.differentOddEven}
@@ -727,7 +740,8 @@ void DocumentController::ask(const TextEdit &edit)
         if (!m_copyTimer.isActive())
             m_copyTimer.start(CopyAfterMs);
     }
-    if (!m_edits.isEmpty() && ((edit.replaceable() && m_edits.last().action == edit.action)
+    if (!m_edits.isEmpty() && ((edit.replaceable() && m_edits.last().action == edit.action
+                                && m_edits.last().property == edit.property)
                                || (edit.composesOnly() && m_edits.last().composesOnly())))
         m_edits.last() = edit;
     else
@@ -754,11 +768,15 @@ void DocumentController::onEdited(int id, const TextSelection &selection, bool a
         m_editSent = false;
     if (selection.modified && m_restoreMarked)
         m_restoring = false;
+    const bool navigated = selection.navigate >= 0;
     if (selection != m_selection) {
         m_selection = selection;
         emit selectionChanged();
     }
+    if (navigated)
+        emit this->navigated(selection.navigate);
     sendEdit();
+    sendQuestions();
 }
 
 void DocumentController::onCopied(int id, const QString &text, const QString &internal)
@@ -830,6 +848,8 @@ QStringList DocumentController::sheetNames() const
 
 QVariantList DocumentController::contents() const
 {
+    if (m_kind == Text)
+        return m_headings;
     QVariantList entries;
     for (const DocumentInfo::Entry &entry : m_info.contents)
         entries.append(QVariantMap{
@@ -846,6 +866,112 @@ void DocumentController::findLink(int page, qreal x, qreal y, qreal reach)
     if (m_state == Ready)
         QMetaObject::invokeMethod(m_worker, "findLink", Qt::QueuedConnection, Q_ARG(int, m_id), Q_ARG(int, page),
                                   Q_ARG(QPointF, QPointF(x, y)), Q_ARG(double, reach));
+}
+
+void DocumentController::askHeadings()
+{
+    if (!canEdit())
+        return;
+    m_headingsWanted = true;
+    sendQuestions();
+}
+
+void DocumentController::countWords()
+{
+    if (!canEdit())
+        return;
+    m_wordsWanted = true;
+    sendQuestions();
+}
+
+void DocumentController::sendQuestions()
+{
+    if (m_editSent || !m_edits.isEmpty())
+        return;
+    if (m_headingsWanted)
+        QMetaObject::invokeMethod(m_worker, "readHeadings", Qt::QueuedConnection, Q_ARG(int, m_id));
+    if (m_wordsWanted)
+        QMetaObject::invokeMethod(m_worker, "countWords", Qt::QueuedConnection, Q_ARG(int, m_id));
+    m_headingsWanted = false;
+    m_wordsWanted = false;
+}
+
+void DocumentController::onWordsCounted(int id, const QVariantMap &counts)
+{
+    if (id == m_id)
+        emit wordsCounted(counts);
+}
+
+void DocumentController::onHeadingsRead(int id, const QVariantList &headings)
+{
+    if (id != m_id || headings == m_headings)
+        return;
+    m_headings = headings;
+    emit changed();
+}
+
+void DocumentController::find(const QString &text, bool matchCase, bool wholeWords, bool forward)
+{
+    TextEdit edit;
+    edit.action = TextEdit::Format;
+    edit.property = TextEdit::Find;
+    edit.text = text;
+    edit.value = (matchCase ? TextEdit::MatchCase : 0) | (wholeWords ? TextEdit::WholeWords : 0);
+    edit.on = forward;
+    if (!text.isEmpty())
+        ask(edit);
+}
+
+void DocumentController::replace(const QString &text, const QString &replacement, bool matchCase, bool wholeWords, bool all)
+{
+    TextEdit edit;
+    edit.action = TextEdit::Format;
+    edit.property = TextEdit::Replace;
+    edit.text = text;
+    edit.replacement = replacement;
+    edit.value = (matchCase ? TextEdit::MatchCase : 0) | (wholeWords ? TextEdit::WholeWords : 0);
+    edit.on = all;
+    if (m_editing && !text.isEmpty())
+        ask(edit);
+}
+
+void DocumentController::endFind()
+{
+    TextEdit edit;
+    edit.action = TextEdit::Format;
+    edit.property = TextEdit::EndFind;
+    if (m_selection.search.count >= 0)
+        ask(edit);
+}
+
+QVariantMap DocumentController::search() const
+{
+    return QVariantMap{
+        {QStringLiteral("count"), m_selection.search.count},
+        {QStringLiteral("current"), m_selection.search.current},
+        {QStringLiteral("replaced"), m_selection.search.replaced}
+    };
+}
+
+void DocumentController::setMobileView(bool on, qreal widthMm, qreal heightMm, qreal scale, qreal keep)
+{
+    if (!canEdit() || (!on && !m_mobileView) || (on && (widthMm < 20 || heightMm < 20 || scale <= 0)))
+        return;
+    TextEdit edit;
+    edit.action = TextEdit::Format;
+    edit.property = TextEdit::MobileView;
+    edit.on = on;
+    edit.from = QPointF(widthMm, heightMm);
+    edit.value = scale;
+    edit.to = QPointF(0, keep);
+    ask(edit);
+    if (on != m_mobileView) {
+        m_mobileView = on;
+        emit mobileViewChanged();
+    }
+    // At other places now
+    if (!m_headings.isEmpty())
+        askHeadings();
 }
 
 void DocumentController::setCurrentSheet(int sheet)
@@ -933,6 +1059,7 @@ void DocumentController::onSheetShown(int id, const DocumentInfo &info)
 
 void DocumentController::setInfo(const DocumentInfo &info)
 {
+    const bool wasPending = m_info.layoutPending || m_info.pages.isEmpty();
     m_info = info;
     // The name may say something else
     if (info.isSpreadsheet())
@@ -949,6 +1076,9 @@ void DocumentController::setInfo(const DocumentInfo &info)
     emit changed();
     if (first)
         emit currentSheetChanged();
+    // The headings, once they are all laid out
+    if (m_kind == Text && m_state == Ready && wasPending && !info.layoutPending)
+        askHeadings();
 }
 
 void DocumentController::onPagesChanged(int id, const QVector<int> &pages)

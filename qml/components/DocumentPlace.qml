@@ -19,6 +19,7 @@
 
     Functions:
         place() - where it is; go(real at); back()
+        show(real at) - the pages changed: there, once that page is laid out, without going back
         stay() - the document is opened once more: go to where it is now, then
         keep() - the pages are getting another width: the same place stays at the top
 
@@ -68,6 +69,16 @@ Item {
         _history = _history.slice(0, -1)
         if (at > 0)
             _show(at, 0)
+        else
+            _scroll(0)
+    }
+
+    function show(at) {
+        _history = []
+        start = at
+        _waiting = at > 0
+        if (_waiting)
+            next.restart()
         else
             _scroll(0)
     }

@@ -9,6 +9,7 @@ DocumentIcon 1.0 DocumentIcon.qml
 DocumentItem 1.0 DocumentItem.qml
 DocumentPlace 1.0 DocumentPlace.qml
 DocumentZoom 1.0 DocumentZoom.qml
+FindBar 1.0 FindBar.qml
 PageNumber 1.0 PageNumber.qml
 ParagraphLabel 1.0 ParagraphLabel.qml
 PasswordRequest 1.0 PasswordRequest.qml

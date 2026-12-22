@@ -67,6 +67,41 @@
     </message>
 </context>
 <context>
+    <name>FindBar</name>
+    <message>
+        <source>Find in the document</source>
+        <translation>Søg i dokumentet</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Ingen</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 af %2</translation>
+    </message>
+    <message>
+        <source>Match case</source>
+        <translation>Store/små bogstaver</translation>
+    </message>
+    <message>
+        <source>Whole words</source>
+        <translation>Hele ord</translation>
+    </message>
+    <message>
+        <source>Replace with</source>
+        <translation>Erstat med</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>Erstat</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Alle</translation>
+    </message>
+</context>
+<context>
     <name>PageNumber</name>
     <message>
         <source>%1 / %2</source>
@@ -128,6 +163,10 @@
     <message>
         <source>Layout</source>
         <translation>Layout</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>Visning</translation>
     </message>
     <message>
         <source>Header</source>
@@ -649,6 +688,18 @@
         <translation>Gem</translation>
     </message>
     <message>
+        <source>Find</source>
+        <translation>Søg</translation>
+    </message>
+    <message>
+        <source>Page view</source>
+        <translation>Sidevisning</translation>
+    </message>
+    <message>
+        <source>Mobile view</source>
+        <translation>Mobilvisning</translation>
+    </message>
+    <message>
         <source>Encoding</source>
         <translation>Tegnkodning</translation>
     </message>
@@ -683,6 +734,10 @@
     <message>
         <source>Changes discarded</source>
         <translation>Ændringerne er kasseret</translation>
+    </message>
+    <message>
+        <source>Replaced: %1</source>
+        <translation>Erstattet: %1</translation>
     </message>
     <message>
         <source>Starting</source>
@@ -1168,6 +1223,33 @@
     </message>
 </context>
 <context>
+    <name>WordCountPage</name>
+    <message>
+        <source>Word count</source>
+        <translation>Ordoptælling</translation>
+    </message>
+    <message>
+        <source>Words</source>
+        <translation>Ord</translation>
+    </message>
+    <message>
+        <source>Characters without spaces</source>
+        <translation>Tegn uden mellemrum</translation>
+    </message>
+    <message>
+        <source>Characters with spaces</source>
+        <translation>Tegn med mellemrum</translation>
+    </message>
+    <message>
+        <source>Paragraphs</source>
+        <translation>Afsnit</translation>
+    </message>
+    <message>
+        <source>Pages</source>
+        <translation>Sider</translation>
+    </message>
+</context>
+<context>
     <name>Commands</name>
     <message>
         <source>Font</source>
@@ -1224,6 +1306,14 @@
     <message>
         <source>Clear formatting</source>
         <translation>Ryd formatering</translation>
+    </message>
+    <message>
+        <source>Find</source>
+        <translation>Søg</translation>
+    </message>
+    <message>
+        <source>Find and replace</source>
+        <translation>Søg og erstat</translation>
     </message>
     <message>
         <source>Copy format</source>
@@ -1408,6 +1498,22 @@
     <message>
         <source>Watermark</source>
         <translation>Vandmærke</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>Visning</translation>
+    </message>
+    <message>
+        <source>Mobile view</source>
+        <translation>Mobilvisning</translation>
+    </message>
+    <message>
+        <source>Headings</source>
+        <translation>Overskrifter</translation>
+    </message>
+    <message>
+        <source>Word count</source>
+        <translation>Ordoptælling</translation>
     </message>
     <message>
         <source>Header and footer</source>

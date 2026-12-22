@@ -239,6 +239,45 @@ void EngineWorker::findLink(int id, int page, const QPointF &point, double reach
         emit linkFound(m_id, page, link);
 }
 
+void EngineWorker::countWords(int id)
+{
+    if (id != m_id || m_info.finished || m_info.isSpreadsheet() || m_info.pages.isEmpty())
+        return;
+    emit wordsCounted(m_id, QJsonDocument::fromJson(m_engine.execute("eoEngine.getStatistics()")).object().toVariantMap());
+}
+
+// eoEngine.getOutline()'s headings, with where each paragraph begins
+void EngineWorker::readHeadings(int id)
+{
+    if (id != m_id || m_info.finished || m_info.isSpreadsheet() || m_info.pages.isEmpty())
+        return;
+    const QByteArray json = m_engine.execute(
+            "(function () { var outline = Asc.editor.asc_ShowDocumentOutline(), headings = [];"
+            " try { for (var i = 0; i < outline.get_ElementsCount(); ++i) {"
+            " if (i === 0 && outline.isFirstItemNotHeader()) continue;"
+            " var text = (outline.get_Text(i) || '').trim(), paragraph = outline.Elements[i].Paragraph;"
+            " if (!text || !paragraph) continue;"
+            " var at = paragraph.Get_XYByContentPos(paragraph.Get_StartPos());"
+            " headings.push({ title: text, level: outline.get_Level(i) + 1, page: at ? at.PageNum : -1, y: at ? at.Y : 0 }); }"
+            " } finally { Asc.editor.asc_HideDocumentOutline(); }"
+            " return JSON.stringify(headings); })()");
+    QVariantList headings;
+    for (const QJsonValue &value : QJsonDocument::fromJson(json).array()) {
+        const QJsonObject heading = value.toObject();
+        const int page = heading.value(QStringLiteral("page")).toInt(-1);
+        if (page < 0 || page >= m_info.pages.size() || m_info.pages.at(page).height() <= 0)
+            continue;
+        const double y = qBound(0.0, heading.value(QStringLiteral("y")).toDouble() / m_info.pages.at(page).height(), 0.999);
+        headings.append(QVariantMap{
+            {QStringLiteral("title"), heading.value(QStringLiteral("title")).toString()},
+            {QStringLiteral("level"), qMax(1, heading.value(QStringLiteral("level")).toInt())},
+            {QStringLiteral("page"), page + 1},
+            {QStringLiteral("place"), page + y}
+        });
+    }
+    emit headingsRead(m_id, headings);
+}
+
 void EngineWorker::edit(int id, const QVector<TextEdit> &edits)
 {
     if (id != m_id)

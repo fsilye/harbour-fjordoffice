@@ -67,6 +67,41 @@
     </message>
 </context>
 <context>
+    <name>FindBar</name>
+    <message>
+        <source>Find in the document</source>
+        <translation>Keresés a dokumentumban</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Nincs</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>Match case</source>
+        <translation>Kis- és nagybetű</translation>
+    </message>
+    <message>
+        <source>Whole words</source>
+        <translation>Teljes szavak</translation>
+    </message>
+    <message>
+        <source>Replace with</source>
+        <translation>Csere erre</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>Csere</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Mind</translation>
+    </message>
+</context>
+<context>
     <name>PageNumber</name>
     <message>
         <source>%1 / %2</source>
@@ -128,6 +163,10 @@
     <message>
         <source>Layout</source>
         <translation>Elrendezés</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>Nézet</translation>
     </message>
     <message>
         <source>Header</source>
@@ -649,6 +688,18 @@
         <translation>Mentés</translation>
     </message>
     <message>
+        <source>Find</source>
+        <translation>Keresés</translation>
+    </message>
+    <message>
+        <source>Page view</source>
+        <translation>Oldalnézet</translation>
+    </message>
+    <message>
+        <source>Mobile view</source>
+        <translation>Mobilnézet</translation>
+    </message>
+    <message>
         <source>Encoding</source>
         <translation>Kódolás</translation>
     </message>
@@ -683,6 +734,10 @@
     <message>
         <source>Changes discarded</source>
         <translation>Módosítások elvetve</translation>
+    </message>
+    <message>
+        <source>Replaced: %1</source>
+        <translation>Lecserélve: %1</translation>
     </message>
     <message>
         <source>Starting</source>
@@ -1168,6 +1223,33 @@
     </message>
 </context>
 <context>
+    <name>WordCountPage</name>
+    <message>
+        <source>Word count</source>
+        <translation>Szavak száma</translation>
+    </message>
+    <message>
+        <source>Words</source>
+        <translation>Szavak</translation>
+    </message>
+    <message>
+        <source>Characters without spaces</source>
+        <translation>Karakterek szóközök nélkül</translation>
+    </message>
+    <message>
+        <source>Characters with spaces</source>
+        <translation>Karakterek szóközökkel</translation>
+    </message>
+    <message>
+        <source>Paragraphs</source>
+        <translation>Bekezdések</translation>
+    </message>
+    <message>
+        <source>Pages</source>
+        <translation>Oldalak</translation>
+    </message>
+</context>
+<context>
     <name>Commands</name>
     <message>
         <source>Font</source>
@@ -1224,6 +1306,14 @@
     <message>
         <source>Clear formatting</source>
         <translation>Formázás törlése</translation>
+    </message>
+    <message>
+        <source>Find</source>
+        <translation>Keresés</translation>
+    </message>
+    <message>
+        <source>Find and replace</source>
+        <translation>Keresés és csere</translation>
     </message>
     <message>
         <source>Copy format</source>
@@ -1408,6 +1498,22 @@
     <message>
         <source>Watermark</source>
         <translation>Vízjel</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>Nézet</translation>
+    </message>
+    <message>
+        <source>Mobile view</source>
+        <translation>Mobilnézet</translation>
+    </message>
+    <message>
+        <source>Headings</source>
+        <translation>Címsorok</translation>
+    </message>
+    <message>
+        <source>Word count</source>
+        <translation>Szavak száma</translation>
     </message>
     <message>
         <source>Header and footer</source>

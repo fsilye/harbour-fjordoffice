@@ -156,6 +156,51 @@ private slots:
         // A page of their own; the app inserts what they give
         QVERIFY(script(QStringLiteral("insertPicture"), QStringLiteral("/home/a.jpg")).isEmpty());
         QVERIFY(script(QStringLiteral("insertPhoto")).isEmpty());
+        QVERIFY(script(QStringLiteral("find")).isEmpty());
+        QVERIFY(script(QStringLiteral("headings")).isEmpty());
+        QVERIFY(script(QStringLiteral("wordCount")).isEmpty());
+        // The ribbon gives the screen's size: nothing without it
+        QVERIFY(!script(QStringLiteral("mobileView"), true).contains("setMobileView"));
+    }
+
+    // Finding and the mobile view, as DocumentController asks for them
+    void findAndView()
+    {
+        const QVector<QSizeF> pages = {QSizeF(210, 297), QSizeF(210, 297)};
+        TextEdit edit;
+        edit.action = TextEdit::Format;
+        edit.property = TextEdit::Find;
+        edit.text = QStringLiteral("a\"b");
+        edit.value = TextEdit::WholeWords;
+        edit.on = true;
+        QVERIFY(edit.script(pages).contains("eoEngine.find(\"a\\\"b\", false, true, true);"));
+        QVERIFY(!edit.changes());
+        edit.text.clear();
+        QVERIFY(!edit.script(pages).contains("eoEngine.find"));
+        edit.property = TextEdit::Replace;
+        edit.text = QStringLiteral("fjord");
+        edit.replacement = QStringLiteral("vik");
+        edit.value = TextEdit::MatchCase;
+        edit.on = false;
+        QVERIFY(edit.script(pages).contains("eoEngine.replace(\"fjord\", \"vik\", true, false, false);"));
+        QVERIFY(edit.changes());
+        edit.property = TextEdit::EndFind;
+        QVERIFY(edit.script(pages).contains("eoEngine.endFind();"));
+        QVERIFY(!edit.changes());
+        edit.property = TextEdit::MobileView;
+        edit.on = true;
+        edit.from = QPointF(60, 120);
+        edit.value = 1;
+        edit.to = QPointF(0, 1.5);
+        QVERIFY(edit.script(pages).contains("eoEngine.setMobileView(true, 60.000, 120.000, 1.000, 1, 0.000, 148.500);"));
+        QVERIFY(!edit.changes());
+        QVERIFY(edit.replaceable());
+        edit.to = QPointF(0, -1);
+        QVERIFY(edit.script(pages).contains("eoEngine.setMobileView(true, 60.000, 120.000, 1.000);"));
+        edit.from = QPointF(5, 120);
+        QVERIFY(!edit.script(pages).contains("setMobileView"));
+        edit.on = false;
+        QVERIFY(edit.script(pages).contains("eoEngine.setMobileView(false, 0, 0, 1);"));
     }
 
     // Of the wrong kind, or nothing the engine takes: nothing is asked

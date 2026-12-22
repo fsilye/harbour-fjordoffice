@@ -1,3 +1,17 @@
+* Tue Dec 22 2026 Frank Paul Silye 0.24-1
+- Find and replace: Find in the pull-down menu, or on the Home tab, opens a
+  bar at the top. The match is selected, with how many there are; up and
+  down go through them, as the words are written or as whole words. While
+  editing it also replaces the match, or all of them.
+- Finding works while viewing too.
+- The View tab: the mobile view lays the text out as wide as the screen, in
+  letters as large as the phone's, and back to the pages again, keeping the
+  place. The document and saving stay the same.
+- Headings: the contents list of a text document has its headings, with
+  their pages, to go to.
+- Word count: words, characters with and without spaces, paragraphs and
+  pages.
+
 * Tue Dec 22 2026 Frank Paul Silye 0.23.1-1
 - New documents are A4 instead of Letter, with the same margins.
 

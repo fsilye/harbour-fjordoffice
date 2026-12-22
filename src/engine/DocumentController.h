@@ -57,6 +57,8 @@ class DocumentController : public QObject
     Q_PROPERTY(QStringList styles READ styles NOTIFY fontsChanged)
     Q_PROPERTY(QStringList listKinds READ listKinds CONSTANT)
     Q_PROPERTY(QVariantMap previews READ previews NOTIFY previewsChanged)
+    Q_PROPERTY(QVariantMap search READ search NOTIFY selectionChanged)
+    Q_PROPERTY(bool mobileView READ mobileView NOTIFY mobileViewChanged)
 
 public:
     enum State {
@@ -153,8 +155,10 @@ public:
     int currentSheet() const { return m_sheet; }
     void setCurrentSheet(int sheet);
     // The contents list, for a PDF, XPS or DjVu file: title, level (from 1), page (from 1) and place, as
-    // in DocumentView.placeAt().y
+    // in DocumentView.placeAt().y. For a text document its headings, as askHeadings() read them
     QVariantList contents() const;
+    // The headings of a text document again, for contents(); changed() follows
+    Q_INVOKABLE void askHeadings();
     bool layoutPending() const { return m_info.layoutPending; }
     // How a text file was read (core/TextOptions.h); -1 for everything else
     int encoding() const { return m_info.text.encoding; }
@@ -190,6 +194,24 @@ public:
     // Looks for a link there; linkFound() follows if there is one. x and y: parts of the page's
     // width and height; reach: how far beside a link still counts, a part of the width
     Q_INVOKABLE void findLink(int page, qreal x, qreal y, qreal reach);
+
+    // Finding text, while viewing too: the next match (or the one before) is selected, and search
+    // tells which of how many it is. matchCase, wholeWords: as the words are written, whole words only
+    Q_INVOKABLE void find(const QString &text, bool matchCase, bool wholeWords, bool forward = true);
+    // While editing: the selected match by replacement, then the next one is selected; all: every
+    // match, and search's replaced tells how many
+    Q_INVOKABLE void replace(const QString &text, const QString &replacement, bool matchCase, bool wholeWords, bool all);
+    Q_INVOKABLE void endFind();
+    // count: how many there are, -1 while not finding; current: which is selected, from 0 (-1 for
+    // none); replaced: by the last replace(all), -1 before that
+    QVariantMap search() const;
+    // The text laid out on pages of the screen's width and height (mm), as large as scale; off: the
+    // document's own pages. keep: the place, as DocumentView.placeAt(), that navigated() tells of
+    // again once the pages are laid out; -1 for none
+    Q_INVOKABLE void setMobileView(bool on, qreal widthMm, qreal heightMm, qreal scale, qreal keep);
+    bool mobileView() const { return m_mobileView; }
+    // wordsCounted() follows
+    Q_INVOKABLE void countWords();
 
     // Text: a text document's, not of a presentation, spreadsheet or PDF yet
     bool canEdit() const { return m_state == Ready && m_kind == Text; }
@@ -303,6 +325,11 @@ signals:
     // pageNumber: from 0. area: on that page, parts of its width and height. The link leads to an
     // address or, if that is empty, to a place in the document
     void linkFound(int pageNumber, const QRectF &area, const QString &address, qreal goal);
+    // The place to show after the pages changed, as DocumentView.placeAt().y
+    void navigated(qreal at);
+    void mobileViewChanged();
+    // pages (-1 in mobile view), words, paragraphs, symbols, symbolsWithSpaces
+    void wordsCounted(const QVariantMap &counts);
     // For DocumentView and SheetView
     void pagesChanged(const QVector<int> &pages);
     void tileDrawn(const TileKey &tile, const QImage &image);
@@ -326,6 +353,8 @@ private slots:
     void onPagesChanged(int id, const QVector<int> &pages);
     void onTileDrawn(int id, const TileKey &tile, const QImage &image, int ms);
     void onLinkFound(int id, int page, const PageLink &link);
+    void onWordsCounted(int id, const QVariantMap &counts);
+    void onHeadingsRead(int id, const QVariantList &headings);
     void onFailed(int id, OpenError error, const QString &details);
     void onEdited(int id, const TextSelection &selection, bool answer);
     void onCopied(int id, const QString &text, const QString &internal);
@@ -339,6 +368,8 @@ private slots:
 
 private:
     void reset(State state);
+    // Asked for after the edits before them
+    void sendQuestions();
     void setInfo(const DocumentInfo &info);
     void askForSheet();
     void sendSoon();
@@ -384,6 +415,10 @@ private:
     QStringList m_styles;
     QStringList m_themeColors;
     QVariantMap m_previews;
+    QVariantList m_headings;
+    bool m_headingsWanted = false;
+    bool m_wordsWanted = false;
+    bool m_mobileView = false;
     QHash<QString, int> m_previewRounds; // the last one listed of each kind
     QVector<TextEdit> m_edits; // to send
     bool m_editSent = false; // and not answered yet

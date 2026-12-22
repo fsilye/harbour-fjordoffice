@@ -4,7 +4,7 @@
 /*!
     Ribbon - everything to do with the text, at the bottom of the page. A row above the keyboard has
     what is used most; its first button opens the ribbon, which takes the keyboard's place, so the
-    document stays where it is and shows each change at once. Its tabs: Home, Insert, Layout; Table
+    document stays where it is and shows each change at once. Its tabs: Home, Insert, Layout, View; Table
     first while the cursor is in a table, Picture while a picture is selected, and Header and footer
     while the cursor is in one; a search finds a command in any of them. In landscape the ribbon
     is beside the document. Viewing, the row has only copy and select all.
@@ -24,7 +24,9 @@
 
     Signals:
         aboutToTurn() - the document is getting another width
-        pageWanted(string command) - a command of DocumentController.Page: insertPicture, insertPhoto, link
+        pageWanted(string command) - a command of DocumentController.Page: insertPicture, insertPhoto, link,
+            find, headings, wordCount
+        mobileViewWanted(bool on) - the page needs the screen's size for it
 */
 import QtQuick 2.6
 import Sailfish.Silica 1.0
@@ -52,7 +54,7 @@ Item {
     readonly property bool _picture: !!document.format.picture
     readonly property bool _inHeader: !!document.format.inHeaderFooter
     readonly property var _tabs: (_inHeader ? ["header"] : []).concat(_picture ? ["picture"] : []).concat(_inTable ? ["table"] : [])
-                                 .concat(["home", "insert", "layout"])
+                                 .concat(["home", "insert", "layout", "view"])
     property bool _finding // a command, by its name
     readonly property bool _searching: (values.item !== null && values.item.searching) || finder.activeFocus
     readonly property bool _beside: landscape && open
@@ -71,6 +73,7 @@ Item {
 
     signal aboutToTurn()
     signal pageWanted(string command)
+    signal mobileViewWanted(bool on)
 
     function show(tab) {
         selection.finishWord()
@@ -91,6 +94,8 @@ Item {
         case "table": return qsTr("Table")
         case "picture": return qsTr("Picture")
         case "layout": return qsTr("Layout")
+        //: The ribbon's tab with the mobile view, the headings and the word count
+        case "view": return qsTr("View")
         //: The ribbon's tab while writing in a header or footer
         case "header": return qsTr("Header")
         }
@@ -134,6 +139,10 @@ Item {
         selection.finishWord()
         if (command.type === DocumentController.Page) {
             pageWanted(command.name)
+            return
+        }
+        if (command.name === "mobileView") {
+            mobileViewWanted(value)
             return
         }
         document.run(command.name, value)

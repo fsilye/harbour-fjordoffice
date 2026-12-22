@@ -67,6 +67,41 @@
     </message>
 </context>
 <context>
+    <name>FindBar</name>
+    <message>
+        <source>Find in the document</source>
+        <translation>Rechercher dans le document</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Aucun</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 sur %2</translation>
+    </message>
+    <message>
+        <source>Match case</source>
+        <translation>Respecter la casse</translation>
+    </message>
+    <message>
+        <source>Whole words</source>
+        <translation>Mots entiers</translation>
+    </message>
+    <message>
+        <source>Replace with</source>
+        <translation>Remplacer par</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>Remplacer</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Tout</translation>
+    </message>
+</context>
+<context>
     <name>PageNumber</name>
     <message>
         <source>%1 / %2</source>
@@ -128,6 +163,10 @@
     <message>
         <source>Layout</source>
         <translation>Mise en page</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>Affichage</translation>
     </message>
     <message>
         <source>Header</source>
@@ -649,6 +688,18 @@
         <translation>Enregistrer</translation>
     </message>
     <message>
+        <source>Find</source>
+        <translation>Rechercher</translation>
+    </message>
+    <message>
+        <source>Page view</source>
+        <translation>Vue page</translation>
+    </message>
+    <message>
+        <source>Mobile view</source>
+        <translation>Vue mobile</translation>
+    </message>
+    <message>
         <source>Encoding</source>
         <translation>Encodage</translation>
     </message>
@@ -683,6 +734,10 @@
     <message>
         <source>Changes discarded</source>
         <translation>Modifications abandonnées</translation>
+    </message>
+    <message>
+        <source>Replaced: %1</source>
+        <translation>Remplacements : %1</translation>
     </message>
     <message>
         <source>Starting</source>
@@ -1168,6 +1223,33 @@
     </message>
 </context>
 <context>
+    <name>WordCountPage</name>
+    <message>
+        <source>Word count</source>
+        <translation>Nombre de mots</translation>
+    </message>
+    <message>
+        <source>Words</source>
+        <translation>Mots</translation>
+    </message>
+    <message>
+        <source>Characters without spaces</source>
+        <translation>Caractères sans espaces</translation>
+    </message>
+    <message>
+        <source>Characters with spaces</source>
+        <translation>Caractères avec espaces</translation>
+    </message>
+    <message>
+        <source>Paragraphs</source>
+        <translation>Paragraphes</translation>
+    </message>
+    <message>
+        <source>Pages</source>
+        <translation>Pages</translation>
+    </message>
+</context>
+<context>
     <name>Commands</name>
     <message>
         <source>Font</source>
@@ -1224,6 +1306,14 @@
     <message>
         <source>Clear formatting</source>
         <translation>Effacer la mise en forme</translation>
+    </message>
+    <message>
+        <source>Find</source>
+        <translation>Rechercher</translation>
+    </message>
+    <message>
+        <source>Find and replace</source>
+        <translation>Rechercher et remplacer</translation>
     </message>
     <message>
         <source>Copy format</source>
@@ -1408,6 +1498,22 @@
     <message>
         <source>Watermark</source>
         <translation>Filigrane</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>Affichage</translation>
+    </message>
+    <message>
+        <source>Mobile view</source>
+        <translation>Vue mobile</translation>
+    </message>
+    <message>
+        <source>Headings</source>
+        <translation>Titres</translation>
+    </message>
+    <message>
+        <source>Word count</source>
+        <translation>Nombre de mots</translation>
     </message>
     <message>
         <source>Header and footer</source>

@@ -73,6 +73,9 @@ public slots:
     // of those asked for before: previewsListed() follows, then previewDrawn() for each, between
     // the other work
     void drawPreviews(int id, const QString &kind, int width);
+    // Text documents: wordsCounted() follows, headingsRead()
+    void countWords(int id);
+    void readHeadings(int id);
 
 signals:
     void opening(int id);   // the engine has started
@@ -85,6 +88,10 @@ signals:
     // A null image: the engine can't draw it
     void tileDrawn(int id, const TileKey &tile, const QImage &image, int ms);
     void linkFound(int id, int page, const PageLink &link);
+    // pages (-1 in mobile view), words, paragraphs, symbols, symbolsWithSpaces
+    void wordsCounted(int id, const QVariantMap &counts);
+    // As DocumentController::contents(): title, level, page, place
+    void headingsRead(int id, const QVariantList &headings);
     // answer: to edit(); else the selection moved with the pages
     void edited(int id, const TextSelection &selection, bool answer);
     // text for other apps, internal for this one: it keeps more

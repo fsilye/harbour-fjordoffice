@@ -27,7 +27,7 @@ MATERIAL = {
     "bold": "bold", "italic": "italic", "underline": "underline", "align-left": "align_left",
     "align-center": "align_center", "align-right": "align_right", "ribbon": "format", "undo": "undo",
     "redo": "redo", "back": "back", "shading": "palette", "highlight": "pen", "table": "table",
-    "picture": "image", "camera": "camera", "link": "link", "close": "close",
+    "picture": "image", "camera": "camera", "link": "link", "close": "close", "headings": "outline",
 }
 ASCENSIO = {
     "strikeout": "strikeout", "subscript": "subscript", "superscript": "superscript", "clear-format": "clear_format",
@@ -37,7 +37,7 @@ ASCENSIO = {
     "column-right": "table_column_right", "delete-row": "table_delete_row", "delete-column": "table_delete_column",
     "merge-cells": "merge_cells", "search": "search", "wrap": "wrap_text",
     "page-break": "page_break", "section-break": "section_break", "portrait": "page_portrait",
-    "landscape": "page_landscape", "page-number": "page_number",
+    "landscape": "page_landscape", "page-number": "page_number", "mobile-view": "mobile_view",
 }
 
 LETTER = '<text x="{x}" y="{y}" font-family="Liberation Sans" font-size="{size}" text-anchor="middle" fill="white"{more}>{text}</text>'
@@ -80,6 +80,8 @@ def own():
                   '<path fill="white" d="M7 4h10v4H7z"/><path fill="white" opacity=".5" d="M8 11h8v1.5H8zM8 14h8v1.5H8zM8 17h6v1.5H8z"/>',
         "footer": '<path fill="none" stroke="white" stroke-width="2" d="M5 2h14v20H5z"/>'
                   '<path fill="white" d="M7 16h10v4H7z"/><path fill="white" opacity=".5" d="M8 5h8v1.5H8zM8 8h8v1.5H8zM8 11h6v1.5H8z"/>',
+        # Words above, and how many
+        "word-count": letters((12, 10, 9, "abc", ""), (12, 21, 9.5, "123", bold)),
         "paste-format": '<path fill="white" d="M3 5h12v5H3z"/><path fill="none" stroke="white" stroke-width="2"'
                         ' d="M3 14h9M3 18h7M13 17l3 3 6-7"/>',
     }

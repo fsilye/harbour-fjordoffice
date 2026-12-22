@@ -101,8 +101,24 @@ Page {
     }
 
     function openContents() {
+        // Again: they may have changed
+        if (openDocument.canEdit)
+            openDocument.askHeadings()
         var contents = pageStack.push(Qt.resolvedUrl("ContentsPage.qml"), { place: place.place() })
         contents.chosen.connect(place.go)
+    }
+
+    // As large as the letters of the screen: 11 points (3.88 mm) as Theme.fontSizeMedium
+    function setMobileView(on) {
+        var pixelsPerMm = Theme.fontSizeMedium / 3.88
+        openDocument.setMobileView(on, page.width / pixelsPerMm, (page.height - findBar.height) / pixelsPerMm, 1,
+                                   page.pages ? place.place() : -1)
+    }
+
+    function openFind() {
+        if (ribbon.open)
+            ribbon.close(false)
+        findBar.show()
     }
 
     function updateLeftEdge() {
@@ -165,6 +181,24 @@ Page {
         }
     }
 
+    // The pages changed: the same text stays in sight
+    Connections {
+        target: openDocument
+        onNavigated: if (page.pages) place.show(at)
+    }
+
+    // Turned: pages as wide as the screen again
+    onWidthChanged: if (openDocument.mobileView) mobileWidth.restart()
+    // Only for a text document's pages
+    onPagesChanged: if (!pages) findBar.close()
+
+    Timer {
+        id: mobileWidth
+
+        interval: 300
+        onTriggered: if (openDocument.mobileView) page.setMobileView(true)
+    }
+
     Connections {
         target: openDocument
         onCopied: {
@@ -192,6 +226,7 @@ Page {
 
         anchors {
             fill: parent
+            topMargin: findBar.height
             bottomMargin: ribbon.bottomSpace
             rightMargin: ribbon.sideSpace
         }
@@ -230,12 +265,23 @@ Page {
                 }
             }
             MenuItem {
+                visible: openDocument.canEdit
+                text: qsTr("Find")
+                onClicked: page.openFind()
+            }
+            MenuItem {
+                visible: openDocument.canEdit
+                //: Switches from the mobile view back to the document's own pages
+                text: openDocument.mobileView ? qsTr("Page view") : qsTr("Mobile view")
+                onClicked: page.setMobileView(!openDocument.mobileView)
+            }
+            MenuItem {
                 visible: openDocument.encoding >= 0
                 text: qsTr("Encoding")
                 onClicked: page.chooseTextOptions()
             }
             MenuItem {
-                visible: openDocument.pageCount > 1
+                visible: openDocument.pageCount > 1 || openDocument.contents.length > 0
                 text: openDocument.contents.length > 0 ? qsTr("Contents") : qsTr("Go to page")
                 onClicked: page.openContents()
             }
@@ -421,8 +467,18 @@ Page {
         fullHeight: page.isLandscape ? Screen.width : Screen.height
         landscape: page.isLandscape
         onAboutToTurn: place.keep()
+        onMobileViewWanted: page.setMobileView(on)
         onPageWanted: {
             switch (command) {
+            case "find":
+                page.openFind()
+                break
+            case "headings":
+                page.openContents()
+                break
+            case "wordCount":
+                pageStack.push(Qt.resolvedUrl("WordCountPage.qml"))
+                break
             case "insertPicture":
                 pageStack.push(picturePicker)
                 break
@@ -447,6 +503,16 @@ Page {
             onSelectedContentPropertiesChanged: openDocument.insertPicture(selectedContentProperties.filePath)
         }
     }
+
+    FindBar {
+        id: findBar
+
+        width: parent.width - ribbon.sideSpace
+        document: openDocument
+        selection: selection
+        onReplacedAll: Notices.show(qsTr("Replaced: %1").arg(count), Notice.Short)
+    }
+
 
     PageNumber {
         anchors {

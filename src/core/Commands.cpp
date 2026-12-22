@@ -27,6 +27,7 @@ const QVector<Command> &Command::all()
     static const char Layout[] = "layout";
     // Only while the cursor is in a header or footer
     static const char Header[] = "header";
+    static const char View[] = "view";
     static const QVector<Command> commands = {
         {"font", Home, TEXT("Font"), Choice, TEXT("Font"), "", 6, Edit::Font, "font"},
         {"size", Home, TEXT("Font"), Choice, TEXT("Size"), "", 2, Edit::Size, "size"},
@@ -45,6 +46,7 @@ const QVector<Command> &Command::all()
         {"smallCaps", Home, TEXT("Font"), Toggle, TEXT("Small capitals"), "small-caps", 1, Edit::SmallCaps, "smallCaps"},
         {"textCase", Home, TEXT("Font"), Choice, TEXT("Change case"), "text-case", 1, Edit::TextCase, ""},
         {"clearFormat", Home, TEXT("Font"), Action, TEXT("Clear formatting"), "clear-format", 1, Edit::ClearFormat, ""},
+        {"find", Home, TEXT("Find"), Page, TEXT("Find and replace"), "search", 8, Edit::Find, ""},
         {"copyFormat", Home, TEXT("Copy format"), Action, TEXT("Copy format"), "copy-format", 4, Edit::CopyFormat, ""},
         {"pasteFormat", Home, TEXT("Copy format"), Action, TEXT("Use format"), "paste-format", 4, Edit::PasteFormat, "",
          -1000, 0, 0, "", "", CopiedFormat},
@@ -101,6 +103,10 @@ const QVector<Command> &Command::all()
         {"margins", Layout, TEXT("Page"), Choice, TEXT("Margins"), "", 8, Edit::Margins, "margins"},
         {"columns", Layout, TEXT("Text"), Choice, TEXT("Columns"), "", 8, Edit::Columns, "pageColumns"},
         {"watermark", Layout, TEXT("Text"), Choice, TEXT("Watermark"), "", 8, Edit::Watermark, "watermark"},
+
+        {"mobileView", View, TEXT("View"), Toggle, TEXT("Mobile view"), "mobile-view", 8, Edit::MobileView, "mobileView"},
+        {"headings", View, TEXT("View"), Page, TEXT("Headings"), "headings", 4, Edit::Find, ""},
+        {"wordCount", View, TEXT("View"), Page, TEXT("Word count"), "word-count", 4, Edit::Find, ""},
 
         {"differentFirst", Header, TEXT("Header and footer"), Toggle, TEXT("Different first page"), "", 8, Edit::DifferentFirst,
          "differentFirst", -1000, 0, 0, "", "", InHeaderFooter},

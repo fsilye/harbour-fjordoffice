@@ -1,6 +1,6 @@
 # FjordOffice: dette gjenstår
 
-Status 22. desember 2026: trinn 23 av 51 er laget. Versjon 0.23 har fanen Oppsett, sideskift, topptekst, bunntekst, sidetall og vannmerke.
+Status 22. desember 2026: trinn 24 av 51 er laget. Versjon 0.24 har søk og erstatt, fanen Visning med mobilvisning, overskrifter og ordtelling. Nye dokumenter er A4 (0.23.1).
 Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig først når det virker på telefonen.
 
 ## Må prøves på telefonen
@@ -22,6 +22,10 @@ Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig f�
 - [ ] **Lenker og symboler (0.22):** legge til, endre og fjerne en lenke, og sette inn et symbol.
 - [ ] **Rapport med egen førsteside (0.23):** sideskift, topptekst fra side 2 med «Annerledes første side», sidetall nederst; lagret og åpnet i Word eller LibreOffice.
 - [ ] **Oppsett (0.23):** størrelse, stående og liggende, marger, spalter og vannmerke; siden tegnes riktig etterpå.
+- [ ] **A4 (0.23.1):** et nytt dokument er A4, også når det åpnes i Word eller LibreOffice.
+- [ ] **Søk og erstatt (0.24):** søkelinjen øverst, med tastaturet oppe; treffet vises og rulles fram, opp og ned går gjennom treffene, og erstatt og «Alle» kan angres. Søk virker også når dokumentet bare leses.
+- [ ] **Mobilvisning (0.24):** teksten passer skjermen og er lett å lese, stedet beholdes, skriving virker, og dokumentet har sine vanlige sider etter lagring. Også når telefonen snus.
+- [ ] **Overskrifter og ordtelling (0.24):** innholdslisten viser overskriftene og går til dem; tallene stemmer med Word eller LibreOffice.
 - [ ] **Tekstformat, avsnitt og lister (0.18–0.20):** knappene viser det som gjelder ved markøren, og alt kan angres.
 - [ ] **Åpne fra andre apper (0.9):** fra filbehandleren, med appen lukket og åpen, og vedlegg fra e-post.
 - [ ] **Tegnetid og minnebruk (0.7):** tallene under «Detaljer» i et langt dokument.
@@ -31,7 +35,7 @@ Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig f�
 - [x] 21 Tabeller: sette inn, rader, kolonner, slå sammen, dele, stiler. Fanene Sett inn og Tabell, og «Finn en funksjon»
 - [x] 22 Bilder fra galleriet og kameraet: flytte og endre størrelse, bryting. Lenker og symboler
 - [x] 23 Sideoppsett: størrelse, retning, marger, spalter, skift, topptekst, bunntekst, sidetall, vannmerke
-- [ ] 24 Søk og erstatt, navigasjon, ordtelling, mobilvisning
+- [x] 24 Søk og erstatt, navigasjon, ordtelling, mobilvisning
 - [ ] 25 Fotnoter, sluttnoter, innholdsfortegnelse, lenker
 
 Etter trinn 25: sammenlign med Euro-Office på nytt.

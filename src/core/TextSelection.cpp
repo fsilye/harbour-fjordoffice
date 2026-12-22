@@ -199,6 +199,16 @@ void TextSelection::read(const QByteArray &state, const QByteArray &bounds, cons
         drawing.canResize = one.value(QStringLiteral("canResize")).toBool();
         drawings.append(drawing);
     }
+    const QJsonValue found = engine.value(QStringLiteral("search"));
+    if (found.isObject()) {
+        search.count = found.toObject().value(QStringLiteral("count")).toInt();
+        search.current = found.toObject().value(QStringLiteral("current")).toInt(-1);
+        search.replaced = found.toObject().value(QStringLiteral("replaced")).toInt(-1);
+    }
+    const QJsonObject to = engine.value(QStringLiteral("navigate")).toObject();
+    const int toPage = to.value(QStringLiteral("page")).toInt(-1);
+    if (fits(toPage, info) && info.pages.at(toPage).height() > 0)
+        navigate = toPage + qBound(0.0, to.value(QStringLiteral("y")).toDouble() / info.pages.at(toPage).height(), 0.999);
     if (editing) {
         format.read(engine);
         formatCopied = edges.value(QStringLiteral("formatCopied")).toBool();
@@ -533,6 +543,21 @@ QString TextEdit::formatScript() const
                     .arg(place.captured(2) == QLatin1String("right") ? 0 : place.captured(2) == QLatin1String("left") ? 1 : 2);
         break;
     }
+    case Find:
+        if (!text.isEmpty())
+            command = QStringLiteral("eoEngine.find(%1, %2, %3, %4);").arg(quoted(text))
+                    .arg(QLatin1String(int(value) & MatchCase ? "true" : "false"), QLatin1String(int(value) & WholeWords ? "true" : "false"),
+                         QLatin1String(this->on ? "true" : "false"));
+        break;
+    case Replace:
+        if (!text.isEmpty())
+            command = QStringLiteral("eoEngine.replace(%1, %2, %3, %4, %5);").arg(quoted(text), quoted(replacement))
+                    .arg(QLatin1String(int(value) & MatchCase ? "true" : "false"), QLatin1String(int(value) & WholeWords ? "true" : "false"),
+                         QLatin1String(this->on ? "true" : "false"));
+        break;
+    case EndFind:
+        command = QStringLiteral("eoEngine.endFind();");
+        break;
     case DeleteDrawing: // as the Delete key does it
         command = QStringLiteral("if (Asc.editor.getSelectedElements().some(function (e)"
                                  " { return e.get_ObjectType() === Asc.c_oAscTypeSelectElement.Image; })) eoEngine.keyDown(46, false, false);");
@@ -675,7 +700,17 @@ QByteArray TextEdit::script(const QVector<QSizeF> &pages) const
         script = QStringLiteral("Asc.editor.SetDocumentModified(true);");
         break;
     case Format:
-        script = formatScript();
+        if (property == MobileView) {
+            // Places beside the pages: no place to keep
+            const QString keep = to.y() >= 0 && to.y() < pages.size() ? QStringLiteral(", ") + place(to) : QString();
+            if (!on)
+                script = QStringLiteral("eoEngine.setMobileView(false, 0, 0, 1%1);").arg(keep);
+            else if (from.x() >= 20 && from.y() >= 20 && value > 0)
+                script = QStringLiteral("eoEngine.setMobileView(true, %1, %2, %3%4);")
+                        .arg(number(from.x()), number(from.y()), number(value), keep);
+        } else {
+            script = formatScript();
+        }
         break;
     case InsertImage:
         // Without a path: the worker gives the name in the engine's folder

@@ -153,6 +153,17 @@ struct TextSelection
     QString after;
     TextFormat format; // while editing
     bool formatCopied = false; // to use on other text (TextEdit::PasteFormat)
+    // Finding: how many there are, which is selected (from 0, -1 for none), how many were replaced
+    // (-1 before replacing all); count -1 while not finding
+    struct Search
+    {
+        int count = -1;
+        int current = -1;
+        int replaced = -1;
+    };
+    Search search;
+    // Once, after a change of the view: the place to show, as DocumentView's; -1 for none
+    double navigate = -1;
 
     bool isEmpty() const { return areas.isEmpty(); }
 
@@ -184,7 +195,8 @@ inline bool operator==(const TextSelection &a, const TextSelection &b)
 {
     return a.areas == b.areas && a.start == b.start && a.end == b.end && a.cursor == b.cursor && a.modified == b.modified
             && a.canUndo == b.canUndo && a.canRedo == b.canRedo && a.before == b.before && a.after == b.after
-            && a.format == b.format && a.formatCopied == b.formatCopied && a.drawings == b.drawings;
+            && a.format == b.format && a.formatCopied == b.formatCopied && a.drawings == b.drawings
+            && a.search.count == b.search.count && a.search.current == b.search.current && a.search.replaced == b.search.replaced;
 }
 
 inline bool operator!=(const TextSelection &a, const TextSelection &b) { return !(a == b); }
@@ -268,7 +280,14 @@ struct TextEdit
         HeaderFooter, // text: header or footer, to write in it on page value; close
         DifferentFirst, // on
         DifferentOddEven,
-        PageNumber // text: header-left, header-center, header-right, footer-..., or here
+        PageNumber, // text: header-left, header-center, header-right, footer-..., or here
+        // Finding, also while viewing: text; value: FindOptions; on: forward
+        Find,
+        Replace, // the current match by replacement, then the next; on: all of them
+        EndFind,
+        // The view: the text laid out on pages from as wide and high in mm (to: a part of
+        // DocumentView's place, to keep in view), letters by value; off: the document's pages
+        MobileView
     };
 
     enum KeyCode {
@@ -305,6 +324,9 @@ struct TextEdit
     int property = Bold; // Property
     double value = 0;
     QSize imageSize; // InsertImage: in pixels
+    QString replacement; // Replace
+
+    enum FindOptions { MatchCase = 1, WholeWords = 2 };
 
     // The lists Format can make: none, bullets (dot, circle, square, dash), numbers (1., 1), I.,
     // A., a), a., i.) and multilevel ones (1. 1.1. 1.1.1., the same with the headings)
@@ -327,9 +349,14 @@ struct TextEdit
     // Whether it changes the document
     bool changes() const { return action == Type || action == Key || action == Cut || action == Paste || action == Undo || action == Redo
                                     || action == InsertImage || action == DragDrawing
-                                    || (action == Format && property != CopyFormat && property != HeaderFooter); }
+                                    || (action == Format && property != CopyFormat && property != HeaderFooter && property != Find
+                                        && property != EndFind && property != MobileView); }
     // Whether a later one of these can take its place before it is done
-    bool replaceable() const { return action == SelectWords || action == Select || action == PutCursor; }
+    bool replaceable() const
+    {
+        return action == SelectWords || action == Select || action == PutCursor
+               || (action == Format && property == MobileView);
+    }
     // A word composed, nothing else
     bool composesOnly() const { return action == Type && text.isEmpty() && !replaceLength && !dropComposed && !compose.isEmpty(); }
     // As JavaScript for the engine, in a document of those pages

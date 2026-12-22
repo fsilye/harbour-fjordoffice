@@ -67,6 +67,41 @@
     </message>
 </context>
 <context>
+    <name>FindBar</name>
+    <message>
+        <source>Find in the document</source>
+        <translation>Etsi asiakirjasta</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Ei mitään</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1/%2</translation>
+    </message>
+    <message>
+        <source>Match case</source>
+        <translation>Huomioi kirjainkoko</translation>
+    </message>
+    <message>
+        <source>Whole words</source>
+        <translation>Kokonaiset sanat</translation>
+    </message>
+    <message>
+        <source>Replace with</source>
+        <translation>Korvaa tekstillä</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>Korvaa</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Kaikki</translation>
+    </message>
+</context>
+<context>
     <name>PageNumber</name>
     <message>
         <source>%1 / %2</source>
@@ -128,6 +163,10 @@
     <message>
         <source>Layout</source>
         <translation>Asettelu</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>Näkymä</translation>
     </message>
     <message>
         <source>Header</source>
@@ -649,6 +688,18 @@
         <translation>Tallenna</translation>
     </message>
     <message>
+        <source>Find</source>
+        <translation>Etsi</translation>
+    </message>
+    <message>
+        <source>Page view</source>
+        <translation>Sivunäkymä</translation>
+    </message>
+    <message>
+        <source>Mobile view</source>
+        <translation>Mobiilinäkymä</translation>
+    </message>
+    <message>
         <source>Encoding</source>
         <translation>Merkistö</translation>
     </message>
@@ -683,6 +734,10 @@
     <message>
         <source>Changes discarded</source>
         <translation>Muutokset hylätty</translation>
+    </message>
+    <message>
+        <source>Replaced: %1</source>
+        <translation>Korvattu: %1</translation>
     </message>
     <message>
         <source>Starting</source>
@@ -1168,6 +1223,33 @@
     </message>
 </context>
 <context>
+    <name>WordCountPage</name>
+    <message>
+        <source>Word count</source>
+        <translation>Sanamäärä</translation>
+    </message>
+    <message>
+        <source>Words</source>
+        <translation>Sanat</translation>
+    </message>
+    <message>
+        <source>Characters without spaces</source>
+        <translation>Merkit ilman välilyöntejä</translation>
+    </message>
+    <message>
+        <source>Characters with spaces</source>
+        <translation>Merkit välilyönteineen</translation>
+    </message>
+    <message>
+        <source>Paragraphs</source>
+        <translation>Kappaleet</translation>
+    </message>
+    <message>
+        <source>Pages</source>
+        <translation>Sivut</translation>
+    </message>
+</context>
+<context>
     <name>Commands</name>
     <message>
         <source>Font</source>
@@ -1224,6 +1306,14 @@
     <message>
         <source>Clear formatting</source>
         <translation>Poista muotoilu</translation>
+    </message>
+    <message>
+        <source>Find</source>
+        <translation>Etsi</translation>
+    </message>
+    <message>
+        <source>Find and replace</source>
+        <translation>Etsi ja korvaa</translation>
     </message>
     <message>
         <source>Copy format</source>
@@ -1408,6 +1498,22 @@
     <message>
         <source>Watermark</source>
         <translation>Vesileima</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>Näkymä</translation>
+    </message>
+    <message>
+        <source>Mobile view</source>
+        <translation>Mobiilinäkymä</translation>
+    </message>
+    <message>
+        <source>Headings</source>
+        <translation>Otsikot</translation>
+    </message>
+    <message>
+        <source>Word count</source>
+        <translation>Sanamäärä</translation>
     </message>
     <message>
         <source>Header and footer</source>

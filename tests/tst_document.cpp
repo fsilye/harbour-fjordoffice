@@ -1119,7 +1119,8 @@ private slots:
         // format there is nothing to clear, and left is where the text is
         const QStringList elsewhere = {QStringLiteral("restartNumbering"), QStringLiteral("continueNumbering"), QStringLiteral("copyFormat"),
                                        QStringLiteral("pasteFormat"), QStringLiteral("clearFormat"), QStringLiteral("alignLeft"),
-                                       QStringLiteral("indentLess"), QStringLiteral("indentMore")};
+                                       QStringLiteral("indentLess"), QStringLiteral("indentMore"),
+                                       QStringLiteral("find")}; // findAndView()
         QVector<const Command *> commands;
         for (const Command &command : Command::all()) {
             // Tables: tables()
@@ -1588,6 +1589,147 @@ private slots:
         m_document->type(edit);
         QTRY_VERIFY(m_document->selection().before.endsWith(QStringLiteral("Side ")));
         m_document->close(id);
+    }
+
+    void findAndView()
+    {
+        QSignalSpy saved(m_document.data(), &DocumentController::saved);
+        QSignalSpy counted(m_document.data(), &DocumentController::wordsCounted);
+        QSignalSpy navigated(m_document.data(), &DocumentController::navigated);
+        const QString path = m_document->newDocument(m_home.filePath(QStringLiteral("files")), QStringLiteral("Søk"));
+        int id = m_document->open(path);
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        m_document->setEditing(true);
+        QTRY_VERIFY(m_document->hasCursor());
+        QTRY_VERIFY(!m_document->styles().isEmpty());
+        const auto format = [this](const char *name) { return m_document->format().value(QLatin1String(name)); };
+        const auto search = [this](const char *name) { return m_document->search().value(QLatin1String(name)).toInt(); };
+        const auto type = [this](const QString &text) {
+            TextEdit edit;
+            edit.action = TextEdit::Type;
+            edit.text = text;
+            m_document->type(edit);
+        };
+        QCOMPARE(search("count"), -1);
+        type(QStringLiteral("Fjorder"));
+        run("style", QStringLiteral("Heading 1"));
+        QTRY_COMPARE(format("style").toString(), QStringLiteral("Heading 1"));
+        type(QStringLiteral("\nFjord og fjell. FJORD er fint.\nVestlandet"));
+        run("style", QStringLiteral("Heading 2"));
+        QTRY_COMPARE(format("style").toString(), QStringLiteral("Heading 2"));
+        type(QStringLiteral("\nFjorden er dyp."));
+        QTRY_VERIFY(m_document->selection().before.endsWith(QStringLiteral("dyp.")));
+
+        // Any case, in words too: Fjorder, Fjord, FJORD, Fjorden
+        m_document->find(QStringLiteral("fjord"), false, false);
+        QTRY_COMPARE(search("count"), 4);
+        QVERIFY(m_document->hasSelection());
+        const int first = search("current");
+        QVERIFY2(first >= 0 && first < 4, qPrintable(QString::number(first)));
+        m_document->find(QStringLiteral("fjord"), false, false);
+        QTRY_COMPARE(search("current"), (first + 1) % 4);
+        m_document->find(QStringLiteral("fjord"), false, false, false);
+        QTRY_COMPARE(search("current"), first);
+        m_document->find(QStringLiteral("Fjord"), true, false);
+        QTRY_COMPARE(search("count"), 3);
+        m_document->find(QStringLiteral("fjord"), false, true);
+        QTRY_COMPARE(search("count"), 2);
+        m_document->find(QStringLiteral("havet"), false, false);
+        QTRY_COMPARE(search("count"), 0);
+        QCOMPARE(search("current"), -1);
+
+        // The one selected, then the rest
+        m_document->find(QStringLiteral("fjord"), false, true);
+        QTRY_COMPARE(search("count"), 2);
+        m_document->replace(QStringLiteral("fjord"), QStringLiteral("vik"), false, true, false);
+        QTRY_COMPARE(search("count"), 1);
+        QVERIFY(m_document->canUndo());
+        m_document->replace(QStringLiteral("fjord"), QStringLiteral("vik"), false, true, true);
+        QTRY_COMPARE(search("count"), 0);
+        QCOMPARE(search("replaced"), 1);
+        m_document->find(QStringLiteral("vik"), false, true);
+        QTRY_COMPARE(search("count"), 2);
+        m_document->undo();
+        m_document->find(QStringLiteral("vik"), false, true);
+        QTRY_COMPARE(search("count"), 1);
+        m_document->replace(QStringLiteral("fjord"), QStringLiteral("vik"), false, false, true);
+        QTRY_COMPARE(search("replaced"), 3);
+        m_document->undo();
+        m_document->endFind();
+        QTRY_COMPARE(search("count"), -1);
+
+        // The headings, and where they are
+        QSignalSpy changed(m_document.data(), &DocumentController::changed);
+        m_document->askHeadings();
+        QTRY_COMPARE(m_document->contents().size(), 2);
+        const QVariantMap heading = m_document->contents().at(1).toMap();
+        qInfo() << "headings:" << m_document->contents();
+        QCOMPARE(m_document->contents().at(0).toMap().value(QStringLiteral("title")).toString(), QStringLiteral("Fjorder"));
+        QCOMPARE(m_document->contents().at(0).toMap().value(QStringLiteral("level")).toInt(), 1);
+        QCOMPARE(heading.value(QStringLiteral("title")).toString(), QStringLiteral("Vestlandet"));
+        QCOMPARE(heading.value(QStringLiteral("level")).toInt(), 2);
+        QCOMPARE(heading.value(QStringLiteral("page")).toInt(), 1);
+        QVERIFY(heading.value(QStringLiteral("place")).toDouble() > m_document->contents().at(0).toMap().value(QStringLiteral("place")).toDouble());
+
+        m_document->countWords();
+        QTRY_COMPARE(counted.size(), 1);
+        qInfo() << "counted:" << counted.last().first();
+        QVariantMap counts = counted.last().first().toMap();
+        // Fjorder / Fjord og fjell. FJORD er fint. / Vestlandet / Fjorden er dyp.
+        QCOMPARE(counts.value(QStringLiteral("words")).toInt(), 11);
+        QCOMPARE(counts.value(QStringLiteral("paragraphs")).toInt(), 4);
+        QCOMPARE(counts.value(QStringLiteral("pages")).toInt(), 1);
+
+        // Mobile view: narrow pages, the same text
+        const QSizeF a4 = m_document->pageSize();
+        m_document->setMobileView(true, 30, 25, 1, 0.2);
+        QVERIFY(m_document->mobileView());
+        QVERIFY(format("mobileView").toBool());
+        QTRY_VERIFY(m_document->pageSize().width() < 40);
+        QTRY_VERIFY2(m_document->pageCount() > 1, qPrintable(QString::number(m_document->pageCount())));
+        qInfo() << "mobile view:" << m_document->pageSize() << m_document->pageCount() << "pages";
+        QTRY_COMPARE(navigated.size(), 1);
+        QVERIFY(navigated.last().first().toDouble() >= 0);
+        // At the end: undoing left the replaced words selected
+        m_document->selectAll();
+        m_document->pressKey(TextEdit::Right);
+        QTRY_VERIFY(!m_document->hasSelection());
+        type(QStringLiteral(" Sjø."));
+        QTRY_VERIFY(m_document->selection().before.endsWith(QStringLiteral("Sjø.")));
+        m_document->find(QStringLiteral("vestlandet"), false, false);
+        QTRY_COMPARE(search("count"), 1);
+        m_document->endFind();
+        m_document->countWords();
+        QTRY_COMPARE(counted.size(), 2);
+        counts = counted.last().first().toMap();
+        QCOMPARE(counts.value(QStringLiteral("words")).toInt(), 12);
+        QCOMPARE(counts.value(QStringLiteral("pages")).toInt(), -1);
+        // Saving has the document's pages
+        m_document->save();
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(), 1, OpenTimeout);
+        QVERIFY(m_document->mobileView());
+        m_document->setMobileView(false, 0, 0, 1, -1);
+        QVERIFY(!m_document->mobileView());
+        QTRY_COMPARE(m_document->pageSize(), a4);
+        QTRY_COMPARE(m_document->pageCount(), 1);
+
+        // Finding while viewing; replacing is only for editing
+        m_document->close(id);
+        id = m_document->open(path);
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        QCOMPARE(m_document->pageSize(), a4);
+        QVERIFY(!m_document->editing());
+        m_document->find(QStringLiteral("sjø"), false, false);
+        QTRY_COMPARE(search("count"), 1);
+        QTRY_VERIFY(m_document->hasSelection());
+        m_document->replace(QStringLiteral("sjø"), QStringLiteral("hav"), false, false, true);
+        QTest::qWait(300);
+        QCOMPARE(search("count"), 1);
+        QVERIFY(!m_document->modified());
+        m_document->setMobileView(true, 30, 25, 1, -1);
+        QTRY_VERIFY(m_document->pageSize().width() < 40);
+        m_document->close(id);
+        QVERIFY(!m_document->mobileView());
     }
 
     void copiedFormat()

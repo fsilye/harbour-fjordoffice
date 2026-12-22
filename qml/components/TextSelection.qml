@@ -20,6 +20,7 @@
 
     Functions:
         reveal() - scrolls to the cursor once it has moved: after pasting
+        revealSelection() - scrolls to the selection once it has moved, if it isn't in sight: a match found
         startTyping(), stopTyping() - take the keyboard's text, and show the keyboard; or not. Ends
             with editing
         finishWord() - before the cursor is put elsewhere: the word the keyboard composes is done
@@ -52,6 +53,7 @@ Item {
     property point _finger // in the Flickable
     property point _offset // from the finger to the line it moves, in the Flickable
     property bool _revealing // for a moment: the page may grow, and the cursor go to a new one
+    property bool _revealingSelection
 
     function begin(place) {
         input.finishWord()
@@ -72,7 +74,14 @@ Item {
     }
 
     function reveal() {
+        _revealingSelection = false
         _revealing = true
+        revealing.restart()
+    }
+
+    function revealSelection() {
+        _revealing = true
+        _revealingSelection = true
         revealing.restart()
     }
 
@@ -116,6 +125,18 @@ Item {
     function _showCursor() {
         if (!_revealing)
             return
+        if (_revealingSelection) {
+            if (!marks.hasStart)
+                return
+            var from = mapToItem(flickable.contentItem, marks.startTop.x, marks.startTop.y)
+            var to = mapToItem(flickable.contentItem, marks.startBottom.x, marks.startBottom.y)
+            // In the middle, as far as it goes
+            if (from.y < flickable.contentY || to.y > flickable.contentY + flickable.height)
+                flickable.contentY = Math.max(0, Math.min(from.y - flickable.height / 3, flickable.contentHeight - flickable.height))
+            if (from.x < flickable.contentX || from.x > flickable.contentX + flickable.width - touchSize)
+                flickable.contentX = Math.max(0, Math.min(from.x - flickable.width / 3, flickable.contentWidth - flickable.width))
+            return
+        }
         // A selection only when its start got covered
         if (!marks.hasCursor) {
             if (!keepsPlace || !marks.hasStart)
@@ -376,7 +397,10 @@ Item {
         id: revealing
 
         interval: 1000
-        onTriggered: root._revealing = false
+        onTriggered: {
+            root._revealing = false
+            root._revealingSelection = false
+        }
     }
 
     // While a finger is at an edge
