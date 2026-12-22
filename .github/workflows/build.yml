@@ -25,7 +25,7 @@ jobs:
 
       - name: Find an earlier build of the same sources
         id: cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: build/sdkjs.tar
           key: sdkjs-${{ hashFiles('versions.env', 'tools/fetch-upstream.sh') }}-2
@@ -40,7 +40,7 @@ jobs:
           cp -r upstream/sdkjs/LICENSES build/sdkjs/
           tar -C build -cf build/sdkjs.tar sdkjs
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: sdkjs
           path: build/sdkjs.tar
@@ -58,7 +58,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         with:
           name: sdkjs
           path: build
@@ -104,7 +104,7 @@ jobs:
       - name: Run Euro-Office's own engine tests
         run: tools/run-upstream-tests.sh build/engine build/core build/payload build/results-upstream
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: results-${{ matrix.arch }}
@@ -113,7 +113,7 @@ jobs:
             build/results-*/results/
           retention-days: 30
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: matrix.arch == 'arm64'
         with:
           name: payload
@@ -126,7 +126,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         with:
           name: payload
           path: build
@@ -156,7 +156,7 @@ jobs:
               mkdir -p /source/RPMS && cp RPMS/*.rpm /source/RPMS/"
           ls -l build/app/RPMS
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: rpm
           path: build/app/RPMS/*.rpm
@@ -182,7 +182,7 @@ jobs:
           mkdir -p build
           tools/make-source-archive.sh "build/harbour-fjordoffice-$(sed -n 's/^Version: *//p' rpm/harbour-fjordoffice.spec)-source.tar"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: source
           path: build/*-source.tar
@@ -198,7 +198,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         with:
           path: build
           merge-multiple: true
