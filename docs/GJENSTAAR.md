@@ -14,7 +14,7 @@ Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig f�
 - [ ] **Ribbon, halvskrevet ord:** ordet blir skrevet ferdig, ikke borte eller doblet, når en knapp trykkes.
 - [ ] **Ribbon, fart:** knappene svarer med en gang, også i et langt dokument.
 - [ ] **Ribbon, liggende:** den står ved siden av dokumentet, og stedet i dokumentet beholdes.
-- [ ] **Tabeller (0.21):** sette inn ved å dra over rutenettet, rader og kolonner, slå sammen og dele, stiler; lagret og åpnet i Word eller LibreOffice.
+- [x] **Tabeller (0.21):** sette inn ved å dra over rutenettet, rader og kolonner, slå sammen og dele, stiler; lagret og åpnet i Word eller LibreOffice.
 - [ ] **Faner og søk (0.21):** sveipe mellom fanene, og «Finn en funksjon» med tastaturet oppe.
 - [ ] **Bilder fra galleriet (0.22):** velgeren åpner, bildet kommer inn, og det er der etter lagring, også i Word eller LibreOffice.
 - [ ] **Kamera (0.22):** kameraet starter, bildet står riktig vei (stående og liggende, bak og foran), og det kommer inn i dokumentet.
