@@ -4,7 +4,7 @@
 Name:       harbour-fjordoffice
 
 Summary:    Office documents on Sailfish OS
-Version:    0.27.1
+Version:    0.28
 Release:    1
 License:    AGPL-3.0-only
 URL:        https://github.com/fsilye/harbour-fjordoffice
@@ -17,6 +17,7 @@ BuildRequires:  pkgconfig(sailfishapp)
 BuildRequires:  pkgconfig(Qt5Core)
 BuildRequires:  pkgconfig(Qt5DBus)
 BuildRequires:  pkgconfig(Qt5Gui)
+BuildRequires:  pkgconfig(Qt5Network)
 BuildRequires:  pkgconfig(Qt5Qml)
 BuildRequires:  pkgconfig(Qt5Quick)
 BuildRequires:  qt5-qttools-linguist

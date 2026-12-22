@@ -68,18 +68,18 @@ See [PDF-EDITING.md](PDF-EDITING.md) for how. PDFs open in the viewer as before;
 |---|---|---|---|
 | 26 | Annotate: edit mode for PDFs; highlight, underline, strike out, pen, eraser, text boxes; delete; save and recovery | Another PDF reader shows the annotations | M |
 | 27 | Forms and signature: text fields, check boxes, radio buttons, lists, required fields, drawn signature | A form can be filled in, signed and shared | M |
-| 28 | Edit: page text, pictures, shapes; add, delete and turn pages | The changed PDF opens correctly elsewhere | M |
+| 32 | Edit: page text, pictures, shapes; add, delete and turn pages (after section E) | The changed PDF opens correctly elsewhere | M |
 
 ## E. Nextcloud
 
-Can be moved up to follow stage 17 if you want it sooner.
+Moved ahead of the last PDF stage (now 32). The login is Nextcloud's own Login Flow v2 in the web browser, so single sign-on works; FjordOffice gets an app password and never sees the user's own one. Only Nextcloud's public APIs are used (WebDAV and OCS).
 
 | # | Stage | Done when | Size |
 |---|---|---|---|
-| 29 | Log in and browse folders, with search and sorting | The user's files are listed after a browser login | M |
-| 30 | Open, edit and save back; detect conflicts | A file changed elsewhere is never overwritten silently | M |
-| 31 | File management: create, upload, rename, move, copy, delete | Each change shows on the server | M |
-| 32 | Several accounts, and app lock with a PIN | Two servers can be used side by side | S |
+| 28 | Log in from Settings, browse folders, open documents read-only | The user's files are listed after a browser login, and a document opens | M |
+| 29 | Edit and save back; detect conflicts | A file changed elsewhere is never overwritten silently | M |
+| 30 | File management: create, upload, rename, move, copy, delete; search and sorting | Each change shows on the server | M |
+| 31 | Several accounts, and app lock with a PIN | Two servers can be used side by side | S |
 
 ## F. Spreadsheets
 

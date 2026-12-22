@@ -4,6 +4,9 @@
 #include "core/RecentFiles.h"
 #include "engine/Converter.h"
 #include "engine/DocumentController.h"
+#include "nextcloud/NextcloudAccount.h"
+#include "nextcloud/NextcloudClient.h"
+#include "nextcloud/NextcloudFiles.h"
 #include "platform/FileOpener.h"
 #include "view/DocumentView.h"
 #include "view/DocumentInput.h"
@@ -68,16 +71,23 @@ int main(int argc, char *argv[])
     qmlRegisterType<FieldFrames>("FjordOffice", 1, 0, "FieldFrames");
     qmlRegisterType<SheetHeadings>("FjordOffice", 1, 0, "SheetHeadings");
     qmlRegisterType<SheetView>("FjordOffice", 1, 0, "SheetView");
+    qmlRegisterUncreatableType<NextcloudAccount>("FjordOffice", 1, 0, "NextcloudAccount", QString());
+    qmlRegisterUncreatableType<NextcloudFiles>("FjordOffice", 1, 0, "NextcloudFiles", QString());
     const EnginePaths paths = enginePaths();
     DocumentController document(paths);
     RecentFiles recentFiles(paths.data + QStringLiteral("/recent.json"));
     FileOpener fileOpener;
+    NextcloudClient nextcloudClient;
+    NextcloudAccount nextcloud(&nextcloudClient, paths.data + QStringLiteral("/settings.conf"));
+    NextcloudFiles nextcloudFiles(&nextcloudClient, &nextcloud, paths.cache + QStringLiteral("/nextcloud"));
     QScopedPointer<QQuickView> view(SailfishApp::createView());
     view->engine()->addImageProvider(QStringLiteral("previews"), new PreviewImages);
     view->rootContext()->setContextProperty(QStringLiteral("appVersion"), app->applicationVersion());
     view->rootContext()->setContextProperty(QStringLiteral("openDocument"), &document);
     view->rootContext()->setContextProperty(QStringLiteral("recentFiles"), &recentFiles);
     view->rootContext()->setContextProperty(QStringLiteral("fileOpener"), &fileOpener);
+    view->rootContext()->setContextProperty(QStringLiteral("nextcloud"), &nextcloud);
+    view->rootContext()->setContextProperty(QStringLiteral("nextcloudFiles"), &nextcloudFiles);
     view->setSource(SailfishApp::pathToMainQml());
     // Calls come in exec(), when the pages are there
     fileOpener.listen();

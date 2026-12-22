@@ -19,7 +19,7 @@ if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/payload/lib/libfjordengine.so")
     message(FATAL_ERROR "payload/ is missing: make it with tools/make-payload.sh, or let GitHub Actions build")
 endif()
 
-find_package(Qt5 COMPONENTS Core DBus Gui Qml Quick LinguistTools REQUIRED)
+find_package(Qt5 COMPONENTS Core DBus Gui Network Qml Quick LinguistTools REQUIRED)
 include(FindPkgConfig)
 pkg_search_module(SAILFISH sailfishapp REQUIRED)
 
@@ -44,6 +44,11 @@ add_executable(harbour-fjordoffice
     src/view/PreviewImages.cpp
     src/view/SelectionView.cpp
     src/view/FieldFrames.cpp
+    src/core/DavXml.cpp
+    src/core/ServerUrl.cpp
+    src/nextcloud/NextcloudAccount.cpp
+    src/nextcloud/NextcloudClient.cpp
+    src/nextcloud/NextcloudFiles.cpp
     src/view/DocumentInput.cpp
     src/view/SheetHeadings.cpp
     src/view/SheetView.cpp
@@ -63,7 +68,7 @@ set_target_properties(harbour-fjordoffice PROPERTIES
     BUILD_WITH_INSTALL_RPATH TRUE
     INSTALL_RPATH "/usr/share/harbour-fjordoffice/lib")
 target_link_options(harbour-fjordoffice PRIVATE "LINKER:--disable-new-dtags")
-target_link_libraries(harbour-fjordoffice Qt5::DBus Qt5::Gui Qt5::Qml Qt5::Quick ${SAILFISH_LDFLAGS} dl)
+target_link_libraries(harbour-fjordoffice Qt5::DBus Qt5::Gui Qt5::Network Qt5::Qml Qt5::Quick ${SAILFISH_LDFLAGS} dl)
 
 # Translations: translations/harbour-fjordoffice-<lang>.ts -> .qm
 file(GLOB TsFiles "translations/*.ts")

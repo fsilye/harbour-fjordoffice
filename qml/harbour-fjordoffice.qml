@@ -60,6 +60,12 @@ ApplicationWindow {
         }
     }
 
+    // The login in the web browser is done: back to the app
+    Connections {
+        target: nextcloud
+        onLoginFinished: window.activate()
+    }
+
     // From other apps
     Connections {
         target: fileOpener

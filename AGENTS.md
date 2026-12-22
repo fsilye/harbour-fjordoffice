@@ -79,6 +79,14 @@
 - Other apps: `MimeType` in the `.desktop` file, and `X-Maemo-Service`, `-Object-Path` and `-Method` name a D-Bus method that gets a list of addresses. Sailfish OS calls it for a tap on the icon too, with an empty list, and `ExecDBus` starts the app for it. The service has to be `<OrganizationName>.<ApplicationName>`: Sailjail allows no other. `tst_fileopener` calls it with the names in the `.desktop` file. A new kind of file belongs both there and in `DocumentInfo`.
 - Sailjail hides what is outside `Permissions`, so such a file seems not to exist. `checkFile()` says `NoAccess` for it; change the folders there together with `Permissions`.
 
+## Nextcloud
+
+- Partly from FjordTalk (the same author, there Apache-2.0, here AGPL-3.0-only): `NextcloudClient` (the only place that talks HTTP; cookies off, no redirects, 30 s timeout, a download stops after 60 s without data), `NextcloudAccount` (QML: `nextcloud`), `core/ServerUrl` and `core/DavXml`. No Nextcloud code, only its public APIs: Login Flow v2, WebDAV and OCS.
+- Login: `login()` asks `/index.php/login/v2`, the page opens in the web browser (`browserRequested`, `Qt.openUrlExternally`), so single sign-on works; the poll address must be https (or http to localhost, for the tests) and on the same host. The app password and login name are in `settings.conf` in the app's data folder, group `nextcloud`, readable by the owner only (0600, made before writing). `logout()` deletes the app password on the server too; a 401 calls `reject()` (error `Expired`). `loginFinished` brings the app to the front (`harbour-fjordoffice.qml`).
+- `NextcloudFiles` (QML: `nextcloudFiles`): one folder from a PROPFIND, folders first, hidden files left out, `kind` from `DocumentInfo::kindName()`. `fetch()` takes only files FjordOffice can open and paths without `..`; the copy goes to the cache folder (`nextcloud/` + the server's path) by `QSaveFile`, made read-only, and the cache folder is emptied when the app starts. `DocumentPage { readOnly: true }` opens it with `DocumentController::open(..., readOnly)`: no Edit, no password; copies, PDF export and sharing still work. Saving back is stage 29.
+- Errors are enums (`NextcloudAccount::Error`, `NextcloudFiles::Error`); their texts are in `NextcloudError.qml`, since `ts.py` doesn't read C++ `tr()`.
+- `Internet` is in the `.desktop` file's `Permissions` for this.
+
 ## Building
 
 - Let GitHub Actions build. Upstream's parallel `sdkjs` build needs more memory than a 16 GB laptop has to spare.

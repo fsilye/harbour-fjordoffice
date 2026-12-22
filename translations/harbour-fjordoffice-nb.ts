@@ -102,6 +102,53 @@
     </message>
 </context>
 <context>
+    <name>NextcloudError</name>
+    <message>
+        <source>Enter the address of your Nextcloud, such as cloud.example.com. It must use https.</source>
+        <translation>Skriv inn adressen til din Nextcloud, for eksempel cloud.example.com. Den må bruke https.</translation>
+    </message>
+    <message>
+        <source>Can't reach the server: %1</source>
+        <translation>Når ikke serveren: %1</translation>
+    </message>
+    <message>
+        <source>There is no Nextcloud login at this address.</source>
+        <translation>Det finnes ingen Nextcloud-innlogging på denne adressen.</translation>
+    </message>
+    <message>
+        <source>The login wasn't completed in time. Try again.</source>
+        <translation>Innloggingen ble ikke fullført i tide. Prøv igjen.</translation>
+    </message>
+    <message>
+        <source>Nextcloud didn't allow access.</source>
+        <translation>Nextcloud ga ikke tilgang.</translation>
+    </message>
+    <message>
+        <source>Nextcloud no longer accepts the login. Log in again in Settings.</source>
+        <translation>Nextcloud godtar ikke lenger innloggingen. Logg inn på nytt i Innstillinger.</translation>
+    </message>
+    <message>
+        <source>Can't log in to Nextcloud</source>
+        <translation>Kan ikke logge inn på Nextcloud</translation>
+    </message>
+    <message>
+        <source>Can't read the folder: %1</source>
+        <translation>Kan ikke lese mappen: %1</translation>
+    </message>
+    <message>
+        <source>Can't fetch the file: %1</source>
+        <translation>Kan ikke hente filen: %1</translation>
+    </message>
+    <message>
+        <source>Not enough space on the phone</source>
+        <translation>Ikke nok plass på telefonen</translation>
+    </message>
+    <message>
+        <source>Can't read the folder</source>
+        <translation>Kan ikke lese mappen</translation>
+    </message>
+</context>
+<context>
     <name>PageNumber</name>
     <message>
         <source>%1 / %2</source>
@@ -736,6 +783,10 @@
         <translation>Ulagrede endringer</translation>
     </message>
     <message>
+        <source>From Nextcloud, read-only</source>
+        <translation>Fra Nextcloud, skrivebeskyttet</translation>
+    </message>
+    <message>
         <source>Changes to this document from %1 weren't saved. FjordOffice kept them.</source>
         <translation>Endringer i dette dokumentet fra %1 ble ikke lagret. FjordOffice tok vare på dem.</translation>
     </message>
@@ -943,6 +994,64 @@
     </message>
 </context>
 <context>
+    <name>NextcloudFilesPage</name>
+    <message>
+        <source>Refresh</source>
+        <translation>Oppdater</translation>
+    </message>
+    <message>
+        <source>Nextcloud</source>
+        <translation>Nextcloud</translation>
+    </message>
+    <message>
+        <source>Fetching %1</source>
+        <translation>Henter %1</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Avbryt</translation>
+    </message>
+    <message>
+        <source>Up one folder</source>
+        <translation>Opp én mappe</translation>
+    </message>
+    <message>
+        <source>The folder is empty</source>
+        <translation>Mappen er tom</translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudLoginPage</name>
+    <message>
+        <source>Log in to Nextcloud</source>
+        <translation>Logg inn på Nextcloud</translation>
+    </message>
+    <message>
+        <source>Nextcloud address</source>
+        <translation>Nextcloud-adresse</translation>
+    </message>
+    <message>
+        <source>Complete the login in the web browser. FjordOffice continues by itself when you are done.</source>
+        <translation>Fullfør innloggingen i nettleseren. FjordOffice fortsetter av seg selv når du er ferdig.</translation>
+    </message>
+    <message>
+        <source>The web browser opens your Nextcloud login page. Log in there as you usually do, for example with your work account, and allow access for FjordOffice.</source>
+        <translation>Nettleseren åpner innloggingssiden til din Nextcloud. Logg inn der slik du pleier, for eksempel med jobbkontoen din, og gi FjordOffice tilgang.</translation>
+    </message>
+    <message>
+        <source>Log in</source>
+        <translation>Logg inn</translation>
+    </message>
+    <message>
+        <source>Open browser again</source>
+        <translation>Åpne nettleseren igjen</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Avbryt</translation>
+    </message>
+</context>
+<context>
     <name>PasswordDialog</name>
     <message>
         <source>Set</source>
@@ -1096,6 +1205,45 @@
     </message>
 </context>
 <context>
+    <name>SettingsPage</name>
+    <message>
+        <source>Settings</source>
+        <translation>Innstillinger</translation>
+    </message>
+    <message>
+        <source>Nextcloud</source>
+        <translation>Nextcloud</translation>
+    </message>
+    <message>
+        <source>Open documents stored in your Nextcloud. They open read-only: FjordOffice doesn't change them on the server yet.</source>
+        <translation>Åpne dokumenter som er lagret i din Nextcloud. De åpnes skrivebeskyttet: FjordOffice endrer dem ikke på serveren ennå.</translation>
+    </message>
+    <message>
+        <source>Logged in as</source>
+        <translation>Logget inn som</translation>
+    </message>
+    <message>
+        <source>Server</source>
+        <translation>Server</translation>
+    </message>
+    <message>
+        <source>Log in</source>
+        <translation>Logg inn</translation>
+    </message>
+    <message>
+        <source>Open from Nextcloud</source>
+        <translation>Åpne fra Nextcloud</translation>
+    </message>
+    <message>
+        <source>Log out</source>
+        <translation>Logg ut</translation>
+    </message>
+    <message>
+        <source>Logged out</source>
+        <translation>Logget ut</translation>
+    </message>
+</context>
+<context>
     <name>SignatureDialog</name>
     <message>
         <source>Add</source>
@@ -1121,6 +1269,10 @@
         <translation>Om</translation>
     </message>
     <message>
+        <source>Settings</source>
+        <translation>Innstillinger</translation>
+    </message>
+    <message>
         <source>Samples</source>
         <translation>Eksempler</translation>
     </message>
@@ -1139,6 +1291,10 @@
     <message>
         <source>Can't make the document there</source>
         <translation>Kan ikke lage dokumentet der</translation>
+    </message>
+    <message>
+        <source>Open from Nextcloud</source>
+        <translation>Åpne fra Nextcloud</translation>
     </message>
     <message>
         <source>Open document</source>

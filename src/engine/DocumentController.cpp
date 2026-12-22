@@ -127,7 +127,7 @@ bool DocumentController::stop(int timeoutMs)
     return false;
 }
 
-int DocumentController::open(const QString &path, const QString &password, int encoding, int delimiter)
+int DocumentController::open(const QString &path, const QString &password, int encoding, int delimiter, bool readOnly)
 {
     TextOptions text;
     text.encoding = encoding;
@@ -137,13 +137,15 @@ int DocumentController::open(const QString &path, const QString &password, int e
     const int id = openFile(path, path, password, text);
     m_hasPassword = !password.isEmpty();
     m_password = password;
+    m_readOnly = readOnly;
+    emit changed();
     return id;
 }
 
 bool DocumentController::canEditPdf() const
 {
     // The engine knows a PDF to edit by its name
-    return m_state == Ready && m_kind == Pdf && m_info.finished && QFileInfo(m_path).suffix() == QLatin1String("pdf");
+    return !m_readOnly && m_state == Ready && m_kind == Pdf && m_info.finished && QFileInfo(m_path).suffix() == QLatin1String("pdf");
 }
 
 int DocumentController::editPdf()
@@ -165,6 +167,7 @@ int DocumentController::restore(const QString &path, const QString &password)
     // A PDF's work is a PDF, for the PDF editor
     const int id = openFile(copy.copy, path, password, TextOptions(), DocumentInfo::kindOf(path) == DocumentInfo::Pdf);
     m_restoring = true;
+    m_readOnly = false;
     m_hasPassword = !password.isEmpty();
     m_password = password;
     return id;
@@ -278,7 +281,7 @@ void DocumentController::reset(State state)
 
 void DocumentController::setEditing(bool editing)
 {
-    if (editing == m_editing || (editing && !canEdit()))
+    if (editing == m_editing || (editing && (!canEdit() || m_readOnly)))
         return;
     m_editing = editing;
     TextEdit edit;
@@ -776,7 +779,7 @@ void DocumentController::exportPdf()
 bool DocumentController::canSetPassword() const
 {
     const QString suffix = QFileInfo(m_path).suffix().toLower();
-    return canEdit() && (suffix == QLatin1String("docx") || suffix == QLatin1String("docm") || suffix == QLatin1String("dotx")
+    return canEdit() && !m_readOnly && (suffix == QLatin1String("docx") || suffix == QLatin1String("docm") || suffix == QLatin1String("dotx")
                          || suffix == QLatin1String("dotm"));
 }
 

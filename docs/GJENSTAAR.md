@@ -1,6 +1,6 @@
 # FjordOffice: dette gjenstår
 
-Status 22. desember 2026: trinn 27 av 51 er laget. PDF-redigering er flyttet fram til trinn 26–28. Versjon 0.27 fyller ut PDF-skjemaer og setter inn en tegnet signatur, og innholdslisten og lenkene virker også mens PDF-en redigeres. 0.26 kan sette merknader i PDF-er: utheving, penn, viskelær og tekstbokser. 0.25 har fanen Referanser med fotnoter, sluttnoter og innholdsfortegnelse, og lenker i tekstdokumenter kan følges. 0.24 har søk og erstatt og fanen Visning; nye dokumenter er A4 (0.23.1).
+Status 22. desember 2026: trinn 28 av 51 er laget. Nextcloud er flyttet fram til trinn 28–31, foran det siste PDF-trinnet (nå 32). Versjon 0.28 logger inn på Nextcloud gjennom nettleseren (SSO) fra Innstillinger, og dokumenter der kan åpnes skrivebeskyttet. 0.27 fyller ut PDF-skjemaer og setter inn en tegnet signatur, og innholdslisten og lenkene virker også mens PDF-en redigeres. 0.26 kan sette merknader i PDF-er: utheving, penn, viskelær og tekstbokser. 0.25 har fanen Referanser med fotnoter, sluttnoter og innholdsfortegnelse, og lenker i tekstdokumenter kan følges. 0.24 har søk og erstatt og fanen Visning; nye dokumenter er A4 (0.23.1).
 Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig først når det virker på telefonen.
 
 ## Må prøves på telefonen
@@ -34,6 +34,9 @@ Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig f�
 - [ ] **Skjema (0.27):** et ekte PDF-skjema (for eksempel fra NAV eller Skatteetaten): tekstfelt med tastaturet, avkrysning og radioknapper med trykk, nedtrekkslister åpner en liste. Påkrevde felt har rød ramme til de er fylt ut. Lagret og åpnet i en annen PDF-leser.
 - [ ] **Signatur (0.27):** «Signatur» i fanen Merknader, tegn med fingeren, «Legg til». Signaturen kommer midt på skjermen, kan flyttes og gjøres større, og står der i en annen PDF-leser.
 - [ ] **Nytt ODT-dokument (0.27.1):** «Nytt dokument», velg «OpenDocument-tekst (odt)», skriv og lagre. Filen er fortsatt .odt og åpnes i LibreOffice eller Collabora.
+- [ ] **Nextcloud-innlogging (0.28):** Innstillinger i nedtrekksmenyen, «Logg inn», skriv adressen. Nettleseren åpner innloggingen (også med jobbkonto/SSO), og FjordOffice kommer fram av seg selv etterpå og viser navnet ditt.
+- [ ] **Åpne fra Nextcloud (0.28):** «Åpne fra Nextcloud» viser mappene; et trykk på et dokument henter det (med fremdrift, kan avbrytes) og åpner det skrivebeskyttet, uten «Rediger». Filer FjordOffice ikke kan åpne er grå. «Lagre en kopi» legger det på telefonen.
+- [ ] **Logge ut (0.28):** «Logg ut» i Innstillinger; app-passordet er borte under Personlige innstillinger → Sikkerhet i Nextcloud.
 - [ ] **Lenker under redigering (0.27):** innholdslisten og lenker i en PDF virker også etter «Rediger».
 - [ ] **Overskrifter og ordtelling (0.24):** innholdslisten viser overskriftene og går til dem; tallene stemmer med Word eller LibreOffice.
 - [ ] **Tekstformat, avsnitt og lister (0.18–0.20):** knappene viser det som gjelder ved markøren, og alt kan angres.
@@ -56,16 +59,16 @@ PDF-er åpnes i visningen som før; «Rediger» åpner dem på nytt i PDF-redige
 
 - [x] 26 Merknader: utheve, understreke, gjennomstreke, penn, viskelær, tekstbokser, slette; lagre og gjenopprette
 - [x] 27 Skjemaer og signatur: fylle ut felt, påkrevde felt merket, tegnet signatur; innholdsliste og lenker under redigering
-- [ ] 28 Redigere tekst og bilder på sidene, legge til, slette og snu sider
+- [ ] 32 Redigere tekst og bilder på sidene, legge til, slette og snu sider (etter Nextcloud)
 
 ## Nextcloud
 
-Kan flyttes fram hvis det haster mer.
+Flyttet fram foran det siste PDF-trinnet. Innloggingen skjer i nettleseren (Login Flow v2), så SSO virker.
 
-- [ ] 29 Logge inn, bla i mapper, søke og sortere
-- [ ] 30 Åpne, redigere og lagre tilbake, og oppdage konflikter
-- [ ] 31 Opprette, laste opp, gi nytt navn, flytte, kopiere, slette
-- [ ] 32 Flere kontoer, og applås med PIN
+- [x] 28 Logge inn fra Innstillinger, bla i mapper, åpne dokumenter skrivebeskyttet
+- [ ] 29 Redigere og lagre tilbake, og oppdage konflikter
+- [ ] 30 Opprette, laste opp, gi nytt navn, flytte, kopiere, slette; søke og sortere
+- [ ] 31 Flere kontoer, og applås med PIN
 
 ## Regneark
 

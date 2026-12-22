@@ -59,6 +59,11 @@ Page {
             }
 
             MenuItem {
+                text: qsTr("Settings")
+                onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
+            }
+
+            MenuItem {
                 text: qsTr("Samples")
                 onClicked: pageStack.push(Qt.resolvedUrl("SamplesPage.qml"))
             }
@@ -82,6 +87,12 @@ Page {
                         page.pickedFile = dialog.path
                     })
                 }
+            }
+
+            MenuItem {
+                visible: nextcloud.loggedIn
+                text: qsTr("Open from Nextcloud")
+                onClicked: pageStack.push(Qt.resolvedUrl("NextcloudFilesPage.qml"))
             }
 
             MenuItem {

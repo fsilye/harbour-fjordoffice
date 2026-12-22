@@ -102,6 +102,53 @@
     </message>
 </context>
 <context>
+    <name>NextcloudError</name>
+    <message>
+        <source>Enter the address of your Nextcloud, such as cloud.example.com. It must use https.</source>
+        <translation>Add meg a Nextcloudod címét, például cloud.example.com. https-t kell használnia.</translation>
+    </message>
+    <message>
+        <source>Can't reach the server: %1</source>
+        <translation>A kiszolgáló nem érhető el: %1</translation>
+    </message>
+    <message>
+        <source>There is no Nextcloud login at this address.</source>
+        <translation>Ezen a címen nincs Nextcloud-bejelentkezés.</translation>
+    </message>
+    <message>
+        <source>The login wasn't completed in time. Try again.</source>
+        <translation>A bejelentkezés nem fejeződött be időben. Próbáld újra.</translation>
+    </message>
+    <message>
+        <source>Nextcloud didn't allow access.</source>
+        <translation>A Nextcloud nem engedélyezte a hozzáférést.</translation>
+    </message>
+    <message>
+        <source>Nextcloud no longer accepts the login. Log in again in Settings.</source>
+        <translation>A Nextcloud már nem fogadja el a bejelentkezést. Jelentkezz be újra a Beállításokban.</translation>
+    </message>
+    <message>
+        <source>Can't log in to Nextcloud</source>
+        <translation>Nem lehet bejelentkezni a Nextcloudba</translation>
+    </message>
+    <message>
+        <source>Can't read the folder: %1</source>
+        <translation>A mappa nem olvasható: %1</translation>
+    </message>
+    <message>
+        <source>Can't fetch the file: %1</source>
+        <translation>A fájl nem tölthető le: %1</translation>
+    </message>
+    <message>
+        <source>Not enough space on the phone</source>
+        <translation>Nincs elég hely a telefonon</translation>
+    </message>
+    <message>
+        <source>Can't read the folder</source>
+        <translation>A mappa nem olvasható</translation>
+    </message>
+</context>
+<context>
     <name>PageNumber</name>
     <message>
         <source>%1 / %2</source>
@@ -736,6 +783,10 @@
         <translation>Nem mentett módosítások</translation>
     </message>
     <message>
+        <source>From Nextcloud, read-only</source>
+        <translation>Nextcloudból, csak olvasható</translation>
+    </message>
+    <message>
         <source>Changes to this document from %1 weren't saved. FjordOffice kept them.</source>
         <translation>A dokumentum módosításai (%1) nem lettek mentve. A FjordOffice megőrizte őket.</translation>
     </message>
@@ -943,6 +994,64 @@
     </message>
 </context>
 <context>
+    <name>NextcloudFilesPage</name>
+    <message>
+        <source>Refresh</source>
+        <translation>Frissítés</translation>
+    </message>
+    <message>
+        <source>Nextcloud</source>
+        <translation>Nextcloud</translation>
+    </message>
+    <message>
+        <source>Fetching %1</source>
+        <translation>%1 letöltése</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Mégse</translation>
+    </message>
+    <message>
+        <source>Up one folder</source>
+        <translation>Egy mappával feljebb</translation>
+    </message>
+    <message>
+        <source>The folder is empty</source>
+        <translation>A mappa üres</translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudLoginPage</name>
+    <message>
+        <source>Log in to Nextcloud</source>
+        <translation>Bejelentkezés a Nextcloudba</translation>
+    </message>
+    <message>
+        <source>Nextcloud address</source>
+        <translation>Nextcloud címe</translation>
+    </message>
+    <message>
+        <source>Complete the login in the web browser. FjordOffice continues by itself when you are done.</source>
+        <translation>Fejezd be a bejelentkezést a böngészőben. A FjordOffice magától folytatja, amikor végeztél.</translation>
+    </message>
+    <message>
+        <source>The web browser opens your Nextcloud login page. Log in there as you usually do, for example with your work account, and allow access for FjordOffice.</source>
+        <translation>A böngésző megnyitja a Nextcloudod bejelentkezési oldalát. Jelentkezz be ott a szokásos módon, például a munkahelyi fiókoddal, és engedélyezd a hozzáférést a FjordOffice számára.</translation>
+    </message>
+    <message>
+        <source>Log in</source>
+        <translation>Bejelentkezés</translation>
+    </message>
+    <message>
+        <source>Open browser again</source>
+        <translation>Böngésző újbóli megnyitása</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Mégse</translation>
+    </message>
+</context>
+<context>
     <name>PasswordDialog</name>
     <message>
         <source>Set</source>
@@ -1096,6 +1205,45 @@
     </message>
 </context>
 <context>
+    <name>SettingsPage</name>
+    <message>
+        <source>Settings</source>
+        <translation>Beállítások</translation>
+    </message>
+    <message>
+        <source>Nextcloud</source>
+        <translation>Nextcloud</translation>
+    </message>
+    <message>
+        <source>Open documents stored in your Nextcloud. They open read-only: FjordOffice doesn't change them on the server yet.</source>
+        <translation>Nyisd meg a Nextcloudban tárolt dokumentumokat. Csak olvasásra nyílnak meg: a FjordOffice még nem módosítja őket a kiszolgálón.</translation>
+    </message>
+    <message>
+        <source>Logged in as</source>
+        <translation>Bejelentkezve mint</translation>
+    </message>
+    <message>
+        <source>Server</source>
+        <translation>Kiszolgáló</translation>
+    </message>
+    <message>
+        <source>Log in</source>
+        <translation>Bejelentkezés</translation>
+    </message>
+    <message>
+        <source>Open from Nextcloud</source>
+        <translation>Megnyitás Nextcloudból</translation>
+    </message>
+    <message>
+        <source>Log out</source>
+        <translation>Kijelentkezés</translation>
+    </message>
+    <message>
+        <source>Logged out</source>
+        <translation>Kijelentkezve</translation>
+    </message>
+</context>
+<context>
     <name>SignatureDialog</name>
     <message>
         <source>Add</source>
@@ -1121,6 +1269,10 @@
         <translation>Névjegy</translation>
     </message>
     <message>
+        <source>Settings</source>
+        <translation>Beállítások</translation>
+    </message>
+    <message>
         <source>Samples</source>
         <translation>Minták</translation>
     </message>
@@ -1139,6 +1291,10 @@
     <message>
         <source>Can't make the document there</source>
         <translation>Ott nem hozható létre a dokumentum</translation>
+    </message>
+    <message>
+        <source>Open from Nextcloud</source>
+        <translation>Megnyitás Nextcloudból</translation>
     </message>
     <message>
         <source>Open document</source>

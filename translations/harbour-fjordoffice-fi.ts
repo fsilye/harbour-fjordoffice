@@ -102,6 +102,53 @@
     </message>
 </context>
 <context>
+    <name>NextcloudError</name>
+    <message>
+        <source>Enter the address of your Nextcloud, such as cloud.example.com. It must use https.</source>
+        <translation>Anna Nextcloudisi osoite, esimerkiksi cloud.example.com. Sen on käytettävä https:ää.</translation>
+    </message>
+    <message>
+        <source>Can't reach the server: %1</source>
+        <translation>Palvelimeen ei saada yhteyttä: %1</translation>
+    </message>
+    <message>
+        <source>There is no Nextcloud login at this address.</source>
+        <translation>Tässä osoitteessa ei ole Nextcloud-kirjautumista.</translation>
+    </message>
+    <message>
+        <source>The login wasn't completed in time. Try again.</source>
+        <translation>Kirjautumista ei viety loppuun ajoissa. Yritä uudelleen.</translation>
+    </message>
+    <message>
+        <source>Nextcloud didn't allow access.</source>
+        <translation>Nextcloud ei antanut käyttöoikeutta.</translation>
+    </message>
+    <message>
+        <source>Nextcloud no longer accepts the login. Log in again in Settings.</source>
+        <translation>Nextcloud ei enää hyväksy kirjautumista. Kirjaudu uudelleen asetuksissa.</translation>
+    </message>
+    <message>
+        <source>Can't log in to Nextcloud</source>
+        <translation>Nextcloudiin ei voi kirjautua</translation>
+    </message>
+    <message>
+        <source>Can't read the folder: %1</source>
+        <translation>Kansiota ei voi lukea: %1</translation>
+    </message>
+    <message>
+        <source>Can't fetch the file: %1</source>
+        <translation>Tiedostoa ei voi hakea: %1</translation>
+    </message>
+    <message>
+        <source>Not enough space on the phone</source>
+        <translation>Puhelimessa ei ole tarpeeksi tilaa</translation>
+    </message>
+    <message>
+        <source>Can't read the folder</source>
+        <translation>Kansiota ei voi lukea</translation>
+    </message>
+</context>
+<context>
     <name>PageNumber</name>
     <message>
         <source>%1 / %2</source>
@@ -736,6 +783,10 @@
         <translation>Tallentamattomia muutoksia</translation>
     </message>
     <message>
+        <source>From Nextcloud, read-only</source>
+        <translation>Nextcloudista, vain luku</translation>
+    </message>
+    <message>
         <source>Changes to this document from %1 weren't saved. FjordOffice kept them.</source>
         <translation>Tämän asiakirjan muutoksia (%1) ei tallennettu. FjordOffice säilytti ne.</translation>
     </message>
@@ -943,6 +994,64 @@
     </message>
 </context>
 <context>
+    <name>NextcloudFilesPage</name>
+    <message>
+        <source>Refresh</source>
+        <translation>Päivitä</translation>
+    </message>
+    <message>
+        <source>Nextcloud</source>
+        <translation>Nextcloud</translation>
+    </message>
+    <message>
+        <source>Fetching %1</source>
+        <translation>Haetaan %1</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Peruuta</translation>
+    </message>
+    <message>
+        <source>Up one folder</source>
+        <translation>Kansio ylöspäin</translation>
+    </message>
+    <message>
+        <source>The folder is empty</source>
+        <translation>Kansio on tyhjä</translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudLoginPage</name>
+    <message>
+        <source>Log in to Nextcloud</source>
+        <translation>Kirjaudu Nextcloudiin</translation>
+    </message>
+    <message>
+        <source>Nextcloud address</source>
+        <translation>Nextcloudin osoite</translation>
+    </message>
+    <message>
+        <source>Complete the login in the web browser. FjordOffice continues by itself when you are done.</source>
+        <translation>Vie kirjautuminen loppuun selaimessa. FjordOffice jatkaa itsestään, kun olet valmis.</translation>
+    </message>
+    <message>
+        <source>The web browser opens your Nextcloud login page. Log in there as you usually do, for example with your work account, and allow access for FjordOffice.</source>
+        <translation>Selain avaa Nextcloudisi kirjautumissivun. Kirjaudu siellä tavalliseen tapaan, esimerkiksi työtililläsi, ja salli FjordOfficelle pääsy.</translation>
+    </message>
+    <message>
+        <source>Log in</source>
+        <translation>Kirjaudu</translation>
+    </message>
+    <message>
+        <source>Open browser again</source>
+        <translation>Avaa selain uudelleen</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Peruuta</translation>
+    </message>
+</context>
+<context>
     <name>PasswordDialog</name>
     <message>
         <source>Set</source>
@@ -1096,6 +1205,45 @@
     </message>
 </context>
 <context>
+    <name>SettingsPage</name>
+    <message>
+        <source>Settings</source>
+        <translation>Asetukset</translation>
+    </message>
+    <message>
+        <source>Nextcloud</source>
+        <translation>Nextcloud</translation>
+    </message>
+    <message>
+        <source>Open documents stored in your Nextcloud. They open read-only: FjordOffice doesn't change them on the server yet.</source>
+        <translation>Avaa Nextcloudiin tallennettuja asiakirjoja. Ne avautuvat vain luku -tilassa: FjordOffice ei vielä muuta niitä palvelimella.</translation>
+    </message>
+    <message>
+        <source>Logged in as</source>
+        <translation>Kirjautunut käyttäjänä</translation>
+    </message>
+    <message>
+        <source>Server</source>
+        <translation>Palvelin</translation>
+    </message>
+    <message>
+        <source>Log in</source>
+        <translation>Kirjaudu</translation>
+    </message>
+    <message>
+        <source>Open from Nextcloud</source>
+        <translation>Avaa Nextcloudista</translation>
+    </message>
+    <message>
+        <source>Log out</source>
+        <translation>Kirjaudu ulos</translation>
+    </message>
+    <message>
+        <source>Logged out</source>
+        <translation>Kirjauduttu ulos</translation>
+    </message>
+</context>
+<context>
     <name>SignatureDialog</name>
     <message>
         <source>Add</source>
@@ -1121,6 +1269,10 @@
         <translation>Tietoja</translation>
     </message>
     <message>
+        <source>Settings</source>
+        <translation>Asetukset</translation>
+    </message>
+    <message>
         <source>Samples</source>
         <translation>Esimerkit</translation>
     </message>
@@ -1139,6 +1291,10 @@
     <message>
         <source>Can't make the document there</source>
         <translation>Asiakirjaa ei voi luoda sinne</translation>
+    </message>
+    <message>
+        <source>Open from Nextcloud</source>
+        <translation>Avaa Nextcloudista</translation>
     </message>
     <message>
         <source>Open document</source>

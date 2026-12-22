@@ -72,6 +72,8 @@ struct DocumentInfo
     bool isSpreadsheet() const { return !sheets.isEmpty(); }
 
     static Kind kindOf(const QString &fileName);
+    // As DocumentIcon's kind: text, spreadsheet, presentation, pdf, pages (XPS and DjVu); "" for none
+    static QString kindName(const QString &fileName);
     // "*.docx" and so on, of every kind
     static QStringList namePatterns();
 

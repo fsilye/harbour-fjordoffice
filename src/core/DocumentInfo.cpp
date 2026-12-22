@@ -49,6 +49,18 @@ DocumentInfo::Kind DocumentInfo::kindOf(const QString &fileName)
     return kinds().value(QFileInfo(fileName).suffix().toLower(), Unknown);
 }
 
+QString DocumentInfo::kindName(const QString &fileName)
+{
+    switch (kindOf(fileName)) {
+    case Text: return QStringLiteral("text");
+    case Spreadsheet: return QStringLiteral("spreadsheet");
+    case Presentation: return QStringLiteral("presentation");
+    case Pdf: return fileName.endsWith(QLatin1String(".pdf"), Qt::CaseInsensitive) ? QStringLiteral("pdf") : QStringLiteral("pages");
+    case Unknown: break;
+    }
+    return QString();
+}
+
 QStringList DocumentInfo::namePatterns()
 {
     QStringList patterns;

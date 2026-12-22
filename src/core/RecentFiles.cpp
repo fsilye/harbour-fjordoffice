@@ -24,19 +24,6 @@ namespace
         return real.isEmpty() ? QDir::cleanPath(path) : real;
     }
 
-    QString kindName(const QString &path)
-    {
-        switch (DocumentInfo::kindOf(path)) {
-        case DocumentInfo::Text: return QStringLiteral("text");
-        case DocumentInfo::Spreadsheet: return QStringLiteral("spreadsheet");
-        case DocumentInfo::Presentation: return QStringLiteral("presentation");
-        case DocumentInfo::Pdf:
-            return path.endsWith(QLatin1String(".pdf"), Qt::CaseInsensitive) ? QStringLiteral("pdf") : QStringLiteral("pages");
-        case DocumentInfo::Unknown: break;
-        }
-        return QString();
-    }
-
     bool isPlace(double place)
     {
         return std::isfinite(place) && place >= 0;
@@ -64,7 +51,7 @@ QVariant RecentFiles::data(const QModelIndex &index, int role) const
     case PathRole: return file.path;
     case NameRole: return QFileInfo(file.path).fileName();
     case FolderRole: return folderOf(file.path);
-    case KindRole: return kindName(file.path);
+    case KindRole: return DocumentInfo::kindName(file.path);
     case OpenedRole: return file.opened;
     case MissingRole: return file.missing;
     }

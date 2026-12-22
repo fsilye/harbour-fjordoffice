@@ -38,6 +38,8 @@ class DocumentController : public QObject
     Q_PROPERTY(QString crashedFile READ crashedFile NOTIFY changed)
     Q_PROPERTY(QStringList namePatterns READ namePatterns CONSTANT)
     Q_PROPERTY(bool canEdit READ canEdit NOTIFY changed)
+    // Opened to be looked at only (a copy from Nextcloud): it can't be edited, only selected and copied
+    Q_PROPERTY(bool readOnly READ readOnly NOTIFY changed)
     Q_PROPERTY(bool canEditPdf READ canEditPdf NOTIFY changed)
     Q_PROPERTY(bool pdfEditor READ pdfEditor NOTIFY changed)
     // A PDF's form fields that must be filled in and are empty: how many, and each as {page, area
@@ -185,7 +187,8 @@ public:
     // Opens a file instead of the one that is open. Returns a number for close(). password is kept
     // only in memory, while the file is open, for editPdf(); encoding and delimiter are for text
     // files, -1 to guess
-    Q_INVOKABLE int open(const QString &path, const QString &password = QString(), int encoding = -1, int delimiter = -1);
+    Q_INVOKABLE int open(const QString &path, const QString &password = QString(), int encoding = -1, int delimiter = -1,
+                         bool readOnly = false);
     // Closes that document, nothing if another is open by now. One that is being opened is
     // cancelled: its conversion stops at once, what comes after that runs on and is dropped
     Q_INVOKABLE void close(int id);
@@ -233,6 +236,7 @@ public:
     bool canEditPdf() const;
     // A PDF in the PDF editor: the ribbon has its own tabs, and pen() draws
     bool pdfEditor() const { return m_kind == Pdf && m_info.pdfEditor; }
+    bool readOnly() const { return m_readOnly; }
     int emptyRequiredFields() const;
     QVariantList requiredFields() const;
     // Taps put the cursor, and the text can be cut and pasted. Not: it can only be selected and copied
@@ -462,6 +466,7 @@ private:
     QString m_path;
     const QString m_templates; // runtime/empty/: new.docx and new.odt
     bool m_hasPassword = false;
+    bool m_readOnly = false;
     QString m_password; // of the open file, for editPdf()
     // The pen of PDFs, for the next time it is on
     QString m_penColor = QStringLiteral("2962FF");

@@ -18,6 +18,8 @@ Page {
     // For a text file, as chosen by the user; -1 to guess
     property int encoding: listed ? recentFiles.encoding(path) : -1
     property int delimiter: listed ? recentFiles.delimiter(path) : -1
+    // A copy from Nextcloud: read, not changed
+    property bool readOnly
 
     readonly property bool ready: openDocument.state === DocumentController.Ready
     readonly property bool failed: openDocument.state === DocumentController.Failed
@@ -74,7 +76,7 @@ Page {
     property bool startEditing
 
     function open(password) {
-        documentId = restoring ? openDocument.restore(path, password) : openDocument.open(path, password, encoding, delimiter)
+        documentId = restoring ? openDocument.restore(path, password) : openDocument.open(path, password, encoding, delimiter, readOnly)
     }
 
     // The PDF again, in the PDF editor, at the same place
@@ -334,7 +336,7 @@ Page {
                 }
             }
             MenuItem {
-                visible: openDocument.canEdit || openDocument.canEditPdf
+                visible: (openDocument.canEdit || openDocument.canEditPdf) && !openDocument.readOnly
                 text: openDocument.editing ? qsTr("Stop editing") : qsTr("Edit")
                 onClicked: {
                     if (openDocument.canEditPdf)
@@ -425,7 +427,8 @@ Page {
                 width: flickable.width
                 title: page.asking ? page.path.split("/").pop() : openDocument.fileName
                 description: openDocument.saving ? qsTr("Saving")
-                             : openDocument.modified ? qsTr("Unsaved changes") : ""
+                             : openDocument.modified ? qsTr("Unsaved changes")
+                             : page.readOnly ? qsTr("From Nextcloud, read-only") : ""
             }
 
             PasswordRequest {

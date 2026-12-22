@@ -6,7 +6,8 @@
     Highlighted it is like any other icon.
 
     Properties: those of HighlightImage, and
-        kind (string) - "text", "spreadsheet", "presentation", "pdf" or "pages" (XPS and DjVu).
+        kind (string) - "text", "spreadsheet", "presentation", "pdf", "pages" (XPS and DjVu) or
+            "folder".
 
     Example:
         DocumentIcon { kind: "spreadsheet"; highlighted: item.highlighted }
@@ -21,7 +22,8 @@ HighlightImage {
         text: "image://theme/icon-m-file-formatted",
         spreadsheet: "image://theme/icon-m-file-spreadsheet",
         presentation: "image://theme/icon-m-file-presentation",
-        pdf: "image://theme/icon-m-file-pdf"
+        pdf: "image://theme/icon-m-file-pdf",
+        folder: "image://theme/icon-m-file-folder"
     })
     readonly property var colors: ({
         text: "#287CA9",

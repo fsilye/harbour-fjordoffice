@@ -1,3 +1,15 @@
+* Tue Dec 22 2026 Frank Paul Silye 0.28-1
+- Nextcloud: Settings in the start page's pull-down menu has a Nextcloud
+  section. Log in opens your Nextcloud's login page in the web browser, so
+  single sign-on and work accounts work; FjordOffice gets an app password of
+  its own and comes back by itself when you are done.
+- Open from Nextcloud lists your folders and documents. A document is
+  fetched, with progress that can be cancelled, and opens read-only; Save a
+  copy puts it on the phone. Saving back to Nextcloud comes in 0.29.
+- Log out also deletes the app password on the server.
+- Documents can open read-only: no Edit and no password, but find, copies,
+  PDF export and sharing.
+
 * Tue Dec 22 2026 Frank Paul Silye 0.27.1-1
 - New document can make an OpenDocument text (odt) as well as a Word
   document (docx): Euro-Office's empty one, A4, saved as odt again.
