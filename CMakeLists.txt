@@ -55,6 +55,12 @@ target_compile_definitions(harbour-fjordoffice PRIVATE
     APP_VERSION="${APP_VERSION}"
     QT_NO_CAST_FROM_ASCII
 )
+# Harbour asks for it, since the RPM has libraries of its own; the app loads them by their full
+# path anyway. An RPATH, not a RUNPATH: the validator looks for that
+set_target_properties(harbour-fjordoffice PROPERTIES
+    BUILD_WITH_INSTALL_RPATH TRUE
+    INSTALL_RPATH "/usr/share/harbour-fjordoffice/lib")
+target_link_options(harbour-fjordoffice PRIVATE "LINKER:--disable-new-dtags")
 target_link_libraries(harbour-fjordoffice Qt5::DBus Qt5::Gui Qt5::Qml Qt5::Quick ${SAILFISH_LDFLAGS} dl)
 
 # Translations: translations/harbour-fjordoffice-<lang>.ts -> .qm
