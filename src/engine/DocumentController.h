@@ -313,8 +313,9 @@ public:
     bool canSetPassword() const;
     // From the next saving on; "" for none. The document counts as changed
     Q_INVOKABLE void setPassword(const QString &password);
-    // An empty text document, name.docx in folder (name (2).docx, ...). Returns its path, or ""
-    Q_INVOKABLE QString newDocument(const QString &folder, const QString &name) const;
+    // An empty text document, name.docx or name.odt (format) in folder (name (2).docx, ...).
+    // Returns its path, or ""
+    Q_INVOKABLE QString newDocument(const QString &folder, const QString &name, const QString &format = QStringLiteral("docx")) const;
 
     // The format of the text at the cursor, or of the selected text, while editing: known (bool:
     // there is one), bold, italic, underline, strikeout, caps, smallCaps (bool), baseline (Baseline), font
@@ -459,7 +460,7 @@ private:
     QString m_copiedText;
     QString m_copiedInternal;
     QString m_path;
-    const QString m_template;
+    const QString m_templates; // runtime/empty/: new.docx and new.odt
     bool m_hasPassword = false;
     QString m_password; // of the open file, for editPdf()
     // The pen of PDFs, for the next time it is on

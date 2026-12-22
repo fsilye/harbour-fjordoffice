@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Frank Paul Silye
 // SPDX-License-Identifier: AGPL-3.0-only
 
-// An empty text document: its name and folder. path is the new file, once accepted.
+// An empty text document: its name, folder and format. path is the new file, once accepted.
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import Sailfish.Pickers 1.0
@@ -12,10 +12,14 @@ Dialog {
 
     property string folder: StandardPaths.documents
     property string path
+    readonly property var formats: [
+        { suffix: "docx", name: qsTr("Word document (docx)") },
+        { suffix: "odt", name: qsTr("OpenDocument text (odt)") }
+    ]
 
     allowedOrientations: Orientation.All
     canAccept: nameField.text.trim().length > 0 && nameField.text.indexOf("/") < 0
-    onAccepted: path = openDocument.newDocument(folder, nameField.text)
+    onAccepted: path = openDocument.newDocument(folder, nameField.text, formats[formatBox.currentIndex].suffix)
 
     Component {
         id: folderPicker
@@ -58,8 +62,21 @@ Dialog {
                 onClicked: pageStack.push(folderPicker)
             }
 
+            ComboBox {
+                id: formatBox
+
+                label: qsTr("Format")
+                menu: ContextMenu {
+                    Repeater {
+                        model: dialog.formats
+
+                        MenuItem { text: modelData.name }
+                    }
+                }
+            }
+
             ParagraphLabel {
-                text: qsTr("An empty text document (docx).")
+                text: qsTr("An empty text document, A4.")
             }
         }
 

@@ -60,7 +60,7 @@ DocumentController::DocumentController(const EnginePaths &paths, QObject *parent
     : QObject(parent)
     , m_marker(paths.marker())
     , m_worker(new EngineWorker(paths))
-    , m_template(paths.install + QStringLiteral("/runtime/empty/new.docx"))
+    , m_templates(paths.install + QStringLiteral("/runtime/empty/"))
     , m_recovery(paths.data + QStringLiteral("/recovery"))
 {
     qRegisterMetaType<DocumentInfo>();
@@ -798,13 +798,14 @@ void DocumentController::setPassword(const QString &password)
     }
 }
 
-QString DocumentController::newDocument(const QString &folder, const QString &name) const
+QString DocumentController::newDocument(const QString &folder, const QString &name, const QString &format) const
 {
     const QString trimmed = name.trimmed();
-    if (trimmed.isEmpty() || trimmed.contains(QLatin1Char('/')) || !QDir().mkpath(folder))
+    if (trimmed.isEmpty() || trimmed.contains(QLatin1Char('/'))
+            || (format != QLatin1String("docx") && format != QLatin1String("odt")) || !QDir().mkpath(folder))
         return QString();
-    const QString path = freeName(folder + QLatin1Char('/') + trimmed + QStringLiteral(".docx"), QStringLiteral("docx"));
-    if (!QFile::copy(m_template, path))
+    const QString path = freeName(folder + QLatin1Char('/') + trimmed + QLatin1Char('.') + format, format);
+    if (!QFile::copy(m_templates + QStringLiteral("new.") + format, path))
         return QString();
     QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadUser | QFileDevice::WriteUser);
     return path;

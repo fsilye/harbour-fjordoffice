@@ -47,7 +47,8 @@ Included, at the commits listed in versions.env (the files named here are in
                    Foundation, Inc. GPL-3.0-or-later with the GCC Runtime
                    Library Exception (libatomic.txt)
   document-templates  https://github.com/Euro-Office/document-templates
-                   Apache-2.0 (the sample documents)
+                   Apache-2.0 (the sample documents, and the empty new.docx
+                   and new.odt for new documents)
   app icon         https://fonts.google.com/icons
                    Euro-Office's: Material Symbols "description", Copyright
                    Google LLC, Apache-2.0 (icon.txt); redrawn by

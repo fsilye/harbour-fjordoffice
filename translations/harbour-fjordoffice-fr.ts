@@ -906,6 +906,14 @@
 <context>
     <name>NewDocumentDialog</name>
     <message>
+        <source>Word document (docx)</source>
+        <translation>Document Word (docx)</translation>
+    </message>
+    <message>
+        <source>OpenDocument text (odt)</source>
+        <translation>Texte OpenDocument (odt)</translation>
+    </message>
+    <message>
         <source>Folder</source>
         <translation>Dossier</translation>
     </message>
@@ -926,8 +934,12 @@
         <translation>Document</translation>
     </message>
     <message>
-        <source>An empty text document (docx).</source>
-        <translation>Un document texte vide (docx).</translation>
+        <source>Format</source>
+        <translation>Format</translation>
+    </message>
+    <message>
+        <source>An empty text document, A4.</source>
+        <translation>Un document texte vide, A4.</translation>
     </message>
 </context>
 <context>

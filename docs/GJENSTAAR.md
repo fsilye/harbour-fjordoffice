@@ -33,6 +33,7 @@ Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig f�
 - [ ] **PDF-arbeid tas vare på (0.26):** stoppes appen, tilbys det ulagrede arbeidet i PDF-en igjen.
 - [ ] **Skjema (0.27):** et ekte PDF-skjema (for eksempel fra NAV eller Skatteetaten): tekstfelt med tastaturet, avkrysning og radioknapper med trykk, nedtrekkslister åpner en liste. Påkrevde felt har rød ramme til de er fylt ut. Lagret og åpnet i en annen PDF-leser.
 - [ ] **Signatur (0.27):** «Signatur» i fanen Merknader, tegn med fingeren, «Legg til». Signaturen kommer midt på skjermen, kan flyttes og gjøres større, og står der i en annen PDF-leser.
+- [ ] **Nytt ODT-dokument (0.27.1):** «Nytt dokument», velg «OpenDocument-tekst (odt)», skriv og lagre. Filen er fortsatt .odt og åpnes i LibreOffice eller Collabora.
 - [ ] **Lenker under redigering (0.27):** innholdslisten og lenker i en PDF virker også etter «Rediger».
 - [ ] **Overskrifter og ordtelling (0.24):** innholdslisten viser overskriftene og går til dem; tallene stemmer med Word eller LibreOffice.
 - [ ] **Tekstformat, avsnitt og lister (0.18–0.20):** knappene viser det som gjelder ved markøren, og alt kan angres.
@@ -111,7 +112,8 @@ Krever en Nextcloud med Euro-Office og en dokumenttjener å teste mot.
 
 - [ ] Se gjennom og send patchen i `patches/` til Euro-Office
 - [ ] Bestem om Noto-skriftene skal med (appen blir større)
-- [ ] Ta i bruk Euro-Offices nye tomme maler for odt, ods og odp i «Nytt dokument»
+- [x] Euro-Offices tomme mal for odt i «Nytt dokument» (0.27.1)
+- [ ] Tomme maler for ods og odp i «Nytt dokument», når regneark og presentasjoner kan redigeres
 - [ ] Bygg med Sailfish SDK 5.2.0.15 (nå brukes 5.1.0.11)
 - [ ] Utskrift: finnes det en utskriftstjeneste for Sailfish-apper? Inntil videre: eksporter en PDF og del den
 

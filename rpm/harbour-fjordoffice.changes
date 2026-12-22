@@ -1,3 +1,8 @@
+* Tue Dec 22 2026 Frank Paul Silye 0.27.1-1
+- New document can make an OpenDocument text (odt) as well as a Word
+  document (docx): Euro-Office's empty one, A4, saved as odt again.
+- The build no longer hangs when Ubuntu's package mirror stalls.
+
 * Tue Dec 22 2026 Frank Paul Silye 0.27-1
 - PDF forms can be filled in while editing: text fields with the keyboard,
   check boxes, radio buttons and list boxes with a tap, and combo boxes from

@@ -906,6 +906,14 @@
 <context>
     <name>NewDocumentDialog</name>
     <message>
+        <source>Word document (docx)</source>
+        <translation>Word-asiakirja (docx)</translation>
+    </message>
+    <message>
+        <source>OpenDocument text (odt)</source>
+        <translation>OpenDocument-teksti (odt)</translation>
+    </message>
+    <message>
         <source>Folder</source>
         <translation>Kansio</translation>
     </message>
@@ -926,8 +934,12 @@
         <translation>Asiakirja</translation>
     </message>
     <message>
-        <source>An empty text document (docx).</source>
-        <translation>Tyhjä tekstiasiakirja (docx).</translation>
+        <source>Format</source>
+        <translation>Muoto</translation>
+    </message>
+    <message>
+        <source>An empty text document, A4.</source>
+        <translation>Tyhjä tekstiasiakirja, A4.</translation>
     </message>
 </context>
 <context>

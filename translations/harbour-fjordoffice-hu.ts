@@ -906,6 +906,14 @@
 <context>
     <name>NewDocumentDialog</name>
     <message>
+        <source>Word document (docx)</source>
+        <translation>Word-dokumentum (docx)</translation>
+    </message>
+    <message>
+        <source>OpenDocument text (odt)</source>
+        <translation>OpenDocument-szöveg (odt)</translation>
+    </message>
+    <message>
         <source>Folder</source>
         <translation>Mappa</translation>
     </message>
@@ -926,8 +934,12 @@
         <translation>Dokumentum</translation>
     </message>
     <message>
-        <source>An empty text document (docx).</source>
-        <translation>Egy üres szöveges dokumentum (docx).</translation>
+        <source>Format</source>
+        <translation>Formátum</translation>
+    </message>
+    <message>
+        <source>An empty text document, A4.</source>
+        <translation>Üres szöveges dokumentum, A4.</translation>
     </message>
 </context>
 <context>

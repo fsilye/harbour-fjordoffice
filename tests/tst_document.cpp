@@ -793,7 +793,7 @@ private slots:
         QVERIFY(m_document->recoveredFiles().isEmpty());
     }
 
-    // The file menu: a copy in another format, a PDF, a password, a new document
+    // The file menu: a copy in another format, a PDF, a password, a new document (docx and odt)
     void fileMenu()
     {
         QSignalSpy copied(m_document.data(), &DocumentController::copied);
@@ -921,6 +921,32 @@ private slots:
         QVERIFY(!m_document->canSetPassword());
         m_document->setPassword(QStringLiteral("x"));
         QVERIFY(!m_document->hasPassword());
+        m_document->close(id);
+
+        // A new document as ODT: Euro-Office's empty one, A4; written in and saved as ODT again
+        QCOMPARE(m_document->newDocument(folder, QStringLiteral("Brev"), QStringLiteral("pdf")), QString());
+        const QString letter = m_document->newDocument(folder, QStringLiteral(" Brev "), QStringLiteral("odt"));
+        QCOMPARE(letter, folder + QStringLiteral("/Brev.odt"));
+        QCOMPARE(m_document->newDocument(folder, QStringLiteral("Brev"), QStringLiteral("odt")), folder + QStringLiteral("/Brev (2).odt"));
+        id = openReady(letter);
+        QVERIFY(id);
+        QCOMPARE(text(), QString());
+        QVERIFY(qAbs(m_document->pageSize().width() - 210) < 1 && qAbs(m_document->pageSize().height() - 297) < 1);
+        type(QStringLiteral("Kjære fjord"));
+        m_document->save();
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(), 4, OpenTimeout);
+        QCOMPARE(saved.last().at(0).toInt(), int(DocumentController::Saved));
+        QCOMPARE(saved.last().at(1).toString(), QStringLiteral("Brev.odt"));
+        QCOMPARE(m_document->filePath(), letter);
+        m_document->close(id);
+        QFile saved_odt(letter);
+        QVERIFY(saved_odt.open(QIODevice::ReadOnly));
+        QVERIFY(saved_odt.read(80).contains("mimetypeapplication/vnd.oasis.opendocument.text"));
+        saved_odt.close();
+        QVERIFY(!QFile::exists(folder + QStringLiteral("/Brev.docx")));
+        id = openReady(letter);
+        QVERIFY(id);
+        QCOMPARE(text(), QStringLiteral("Kjære fjord"));
         m_document->close(id);
     }
 

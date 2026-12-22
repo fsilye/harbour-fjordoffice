@@ -41,7 +41,7 @@ case "${1:-}" in
         fetch core-fonts "$CORE_FONTS" /ASC.ttf /caladea/ /crosextra/ /openoffice/ /opensans/
         # Liberation from its own project: core-fonts has the old GPL version without its licence
         python3 tools/fetch-checked.py "$LIBERATION_URL" "$LIBERATION_SHA256" upstream/liberation-fonts
-        fetch document-templates "$DOCUMENT_TEMPLATES" /LICENSE /sample/ /new/en-US/
+        fetch document-templates "$DOCUMENT_TEMPLATES" /LICENSE /sample/ /new/en-US/ /new/default/new.odt
         ;;
     *)
         sed -n 's/^# \(Usage.*\)/\1/p' "${BASH_SOURCE[0]}" >&2
