@@ -81,6 +81,26 @@ void SelectionView::place()
     m_start = lineOf(selection.start);
     m_end = lineOf(selection.end);
     m_cursor = lineOf(selection.cursor);
+    m_drawing = QRectF();
+    m_canMove = m_canResize = false;
+    const QRectF page = !selection.drawings.isEmpty() && m_view ? m_view->pageRect(selection.drawings.first().page) : QRectF();
+    if (!page.isEmpty()) {
+        const TextSelection::Drawing &drawing = selection.drawings.first();
+        // Turned, it is the rectangle around it
+        qreal left = 1e9, top = 1e9, right = -1e9, bottom = -1e9;
+        for (const QPointF &part : drawing.corners) {
+            const QPointF point(page.x() + part.x() * page.width(), page.y() + part.y() * page.height());
+            left = qMin(left, point.x());
+            top = qMin(top, point.y());
+            right = qMax(right, point.x());
+            bottom = qMax(bottom, point.y());
+        }
+        if (right > left && bottom > top) {
+            m_drawing = QRectF(left, top, right - left, bottom - top);
+            m_canMove = drawing.canMove;
+            m_canResize = drawing.canResize;
+        }
+    }
     update();
     emit linesChanged();
 }

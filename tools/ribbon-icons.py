@@ -27,6 +27,7 @@ MATERIAL = {
     "bold": "bold", "italic": "italic", "underline": "underline", "align-left": "align_left",
     "align-center": "align_center", "align-right": "align_right", "ribbon": "format", "undo": "undo",
     "redo": "redo", "back": "back", "shading": "palette", "highlight": "pen", "table": "table",
+    "picture": "image", "camera": "camera", "link": "link",
 }
 ASCENSIO = {
     "strikeout": "strikeout", "subscript": "subscript", "superscript": "superscript", "clear-format": "clear_format",
@@ -34,7 +35,7 @@ ASCENSIO = {
     "indent-more": "indent_more", "line-spacing": "line_spacing", "rtl": "text_rtl",
     "row-above": "table_row_above", "row-below": "table_row_below", "column-left": "table_column_left",
     "column-right": "table_column_right", "delete-row": "table_delete_row", "delete-column": "table_delete_column",
-    "merge-cells": "merge_cells", "search": "search",
+    "merge-cells": "merge_cells", "search": "search", "wrap": "wrap_text",
 }
 
 LETTER = '<text x="{x}" y="{y}" font-family="Liberation Sans" font-size="{size}" text-anchor="middle" fill="white"{more}>{text}</text>'
@@ -63,6 +64,15 @@ def own():
                         '<path fill="none" stroke="white" stroke-width="2" d="M15 15l6 6M21 15l-6 6"/>',
         "select-table": '<path fill="none" stroke="white" stroke-width="2" d="M5 7h14v10H5zM5 12h14M12 7v10"/>'
                         '<path fill="none" stroke="white" stroke-width="2" d="M2 5V2h3M19 2h3v3M22 19v3h-3M5 22H2v-3"/>',
+        "symbol": letters((12, 19, 19, "Ω", "")),
+        # A picture's frame: struck out, and back to its own size
+        "delete-picture": '<path fill="none" stroke="white" stroke-width="2" d="M3 4h14v12H3z"/>'
+                          '<path fill="white" d="M5 14l4-5 3 4 2-2 3 3z"/>'
+                          '<path fill="none" stroke="white" stroke-width="2" d="M15 15l6 6M21 15l-6 6"/>',
+        "original-size": '<path fill="none" stroke="white" stroke-width="2" d="M6 6h12v12H6z"/>'
+                         '<path fill="none" stroke="white" stroke-width="2" d="M2 7V2h5M17 2h5v5M22 17v5h-5M7 22H2v-5"/>',
+        # Material's link, struck through
+        "link-off": '<path fill="none" stroke="white" stroke-width="2" d="M10 8H7a4 4 0 0 0 0 8h3M14 8h3a4 4 0 0 1 0 8h-3M3 3l18 18"/>',
         "paste-format": '<path fill="white" d="M3 5h12v5H3z"/><path fill="none" stroke="white" stroke-width="2"'
                         ' d="M3 14h9M3 18h7M13 17l3 3 6-7"/>',
     }

@@ -12,7 +12,7 @@
     Functions:
         options(string command, list styles) - what to choose from, for a command of
         DocumentController.commands(): {value, text}. styles: the document's
-        valueText(string command, value) - the value a command has, to show
+        valueText(string command, value) - the value a command has, to show (wrap: its name)
         step(real points, int direction) - the next space before or after a paragraph
         firstLine(real mm) - the one of the first line's options that is nearest: none, indented or hanging
         styleName(string name) - a paragraph style's name in the app's language, for those of Word
@@ -30,6 +30,15 @@ QtObject {
                                        "808080", "C0C0C0", "000000"]
     readonly property var _lineSpacings: [1, 1.15, 1.5, 2, 2.5, 3]
     readonly property var _spaces: [0, 6, 12, 18, 24, 30, 36, 48, 60, 72]
+    // What a keyboard seldom has
+    readonly property var _symbols: ["\u00a9", "\u00ae", "\u2122", "\u00a7", "\u00b6", "\u2020",
+                                     "\u20ac", "\u00a3", "\u00a5", "\u00a2", "\u00b0", "\u00b1",
+                                     "\u00d7", "\u00f7", "\u2260", "\u2264", "\u2265", "\u2248",
+                                     "\u221e", "\u221a", "\u00bd", "\u00bc", "\u00be", "\u2030",
+                                     "\u2192", "\u2190", "\u2191", "\u2193", "\u2194", "\u21d2",
+                                     "\u2026", "\u2013", "\u2014", "\u00ab", "\u00bb", "\u201e",
+                                     "\u201c", "\u201d", "\u2018", "\u2019", "\u2022", "\u00b7",
+                                     "\u2713", "\u2717", "\u2605", "\u2665", "\u263a", "\u00bf"]
     readonly property real _firstLineIndent: 12.5 // mm, as Word's
     readonly property var _lists: [
         { value: "none", text: qsTr("No list") },
@@ -92,6 +101,16 @@ QtObject {
             { value: 3, text: qsTr("Each Word") },
             { value: 4, text: qsTr("sMALL aND lARGE tHE oTHER wAY rOUND") }
         ]
+        // As sdkjs has them; through (3) needs a shape's outline, which a picture hasn't
+        case "wrap": return [
+            { value: 0, text: qsTr("In line with text") },
+            { value: 1, text: qsTr("Square") },
+            { value: 2, text: qsTr("Tight") },
+            { value: 4, text: qsTr("Top and bottom") },
+            { value: 5, text: qsTr("Behind text") },
+            { value: 6, text: qsTr("In front of text") }
+        ]
+        case "symbol": return _symbols.map(function (symbol) { return { value: symbol, text: symbol } })
         case "firstLine": return [
             { value: 0, text: qsTr("No indent") },
             { value: _firstLineIndent, text: qsTr("Indented") },
@@ -108,6 +127,13 @@ QtObject {
         case "style": return value ? styleName(value) : qsTr("Several styles")
         //: Points, the size of type
         case "spaceBefore": case "spaceAfter": return qsTr("%1 pt").arg(_number(value || 0, 1))
+        case "wrap":
+            var wraps = options("wrap")
+            for (var i = 0; i < wraps.length; ++i) {
+                if (wraps[i].value === value)
+                    return wraps[i].text
+            }
+            return ""
         case "firstLine": return value > 0 ? qsTr("Indented") : value < 0 ? qsTr("Hanging") : qsTr("No indent")
         }
         return ""

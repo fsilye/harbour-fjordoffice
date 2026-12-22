@@ -4,8 +4,8 @@
 /*!
     Ribbon - everything to do with the text, at the bottom of the page. A row above the keyboard has
     what is used most; its first button opens the ribbon, which takes the keyboard's place, so the
-    document stays where it is and shows each change at once. Its tabs: Home, Insert, and Table first
-    while the cursor is in a table; a search finds a command in any of them. In landscape the ribbon
+    document stays where it is and shows each change at once. Its tabs: Home, Insert, Table first
+    while the cursor is in a table, and Picture first while a picture is selected; a search finds a command in any of them. In landscape the ribbon
     is beside the document. Viewing, the row has only copy and select all.
 
     Properties:
@@ -23,6 +23,7 @@
 
     Signals:
         aboutToTurn() - the document is getting another width
+        pageWanted(string command) - a command of DocumentController.Page: insertPicture, insertPhoto, link
 */
 import QtQuick 2.6
 import Sailfish.Silica 1.0
@@ -47,7 +48,8 @@ Item {
     property var _values: null // the command whose values are shown
     property string _tab: "home"
     readonly property bool _inTable: !!document.format.inTable
-    readonly property var _tabs: _inTable ? ["table", "home", "insert"] : ["home", "insert"]
+    readonly property bool _picture: !!document.format.picture
+    readonly property var _tabs: (_picture ? ["picture"] : []).concat(_inTable ? ["table"] : []).concat(["home", "insert"])
     property bool _finding // a command, by its name
     readonly property bool _searching: (values.item !== null && values.item.searching) || finder.activeFocus
     readonly property bool _beside: landscape && open
@@ -65,6 +67,7 @@ Item {
                                                       : Math.max(0, _height - _covered)
 
     signal aboutToTurn()
+    signal pageWanted(string command)
 
     function show(tab) {
         selection.finishWord()
@@ -83,6 +86,7 @@ Item {
         case "home": return qsTr("Home")
         case "insert": return qsTr("Insert")
         case "table": return qsTr("Table")
+        case "picture": return qsTr("Picture")
         }
         return tab
     }
@@ -122,6 +126,10 @@ Item {
 
     function run(command, value) {
         selection.finishWord()
+        if (command.type === DocumentController.Page) {
+            pageWanted(command.name)
+            return
+        }
         document.run(command.name, value)
         // The new table is there to be changed
         if (command.name === "insertTable") {
@@ -180,6 +188,8 @@ Item {
     onFormatShownChanged: if (!formatShown) close(false)
     // The table's tab goes with the table
     on_TabsChanged: if (_tabs.indexOf(_tab) < 0) _tab = "home"
+    // A picture just put in, from Insert, is there to be changed
+    on_PictureChanged: if (_picture && open && _tab === "insert" && !_values) _tab = "picture"
 
     // No keyboard came: a real one, perhaps
     Timer {
@@ -252,7 +262,7 @@ Item {
                 id: content
 
                 Repeater {
-                    model: ["tableTab", "cut", "copy", "paste", "bold", "italic", "underline", "bullets", "numbers", "style", "pasteLast", "selectAll"]
+                    model: ["pictureTab", "tableTab", "cut", "copy", "paste", "bold", "italic", "underline", "bullets", "numbers", "style", "pasteLast", "selectAll"]
 
                     Loader {
                         id: button
@@ -263,6 +273,7 @@ Item {
                         readonly property bool possible: name.indexOf("paste") < 0
                                                          || (Clipboard.hasText && (selected || ribbon.document.hasCursor))
                         readonly property string text: name === "tableTab" ? ribbon.tabName("table")
+                                                       : name === "pictureTab" ? ribbon.tabName("picture")
                                                        : name === "cut" ? qsTr("Cut") : name === "copy" ? qsTr("Copy")
                                                        : name === "selectAll" ? qsTr("Select all")
                                                        : name === "style" ? TextFormats.valueText(name, ribbon.document.format.style)
@@ -282,6 +293,9 @@ Item {
                                 break
                             case "tableTab":
                                 ribbon.show("table")
+                                break
+                            case "pictureTab":
+                                ribbon.show("picture")
                                 break
                             default:
                                 ribbon.selection.reveal()
@@ -323,6 +337,7 @@ Item {
                         }
 
                         active: name === "tableTab" ? ribbon.formatShown && ribbon._inTable
+                                : name === "pictureTab" ? ribbon.formatShown && ribbon._picture
                                 : name === "selectAll" ? true
                                 : name === "copy" ? selected
                                 : !ribbon.editing ? false

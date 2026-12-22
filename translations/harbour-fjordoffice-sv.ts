@@ -122,6 +122,10 @@
         <translation>Tabell</translation>
     </message>
     <message>
+        <source>Picture</source>
+        <translation>Bild</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Klipp ut</translation>
     </message>
@@ -275,6 +279,30 @@
         <translation>gEMENER oCH vERSALER tVÄRTOM</translation>
     </message>
     <message>
+        <source>In line with text</source>
+        <translation>I nivå med texten</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Fyrkant</translation>
+    </message>
+    <message>
+        <source>Tight</source>
+        <translation>Tätt</translation>
+    </message>
+    <message>
+        <source>Top and bottom</source>
+        <translation>Över och under</translation>
+    </message>
+    <message>
+        <source>Behind text</source>
+        <translation>Bakom texten</translation>
+    </message>
+    <message>
+        <source>In front of text</source>
+        <translation>Framför texten</translation>
+    </message>
+    <message>
         <source>No indent</source>
         <translation>Inget indrag</translation>
     </message>
@@ -391,6 +419,21 @@
     <message>
         <source>Report a problem</source>
         <translation>Rapportera ett problem</translation>
+    </message>
+</context>
+<context>
+    <name>CameraPage</name>
+    <message>
+        <source>The photo could not be taken</source>
+        <translation>Bilden kunde inte tas</translation>
+    </message>
+    <message>
+        <source>The camera could not be started</source>
+        <translation>Kameran kunde inte startas</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Kamera</translation>
     </message>
 </context>
 <context>
@@ -654,6 +697,25 @@
     <message>
         <source>Libraries in the editors: license texts</source>
         <translation>Bibliotek i redigerarna: licenstexter</translation>
+    </message>
+</context>
+<context>
+    <name>LinkAddressDialog</name>
+    <message>
+        <source>Change link</source>
+        <translation>Ändra länk</translation>
+    </message>
+    <message>
+        <source>Link</source>
+        <translation>Länk</translation>
+    </message>
+    <message>
+        <source>Web or mail address</source>
+        <translation>Webb- eller e-postadress</translation>
+    </message>
+    <message>
+        <source>Remove link</source>
+        <translation>Ta bort länk</translation>
     </message>
 </context>
 <context>
@@ -1166,6 +1228,50 @@
     <message>
         <source>Table</source>
         <translation>Tabell</translation>
+    </message>
+    <message>
+        <source>Pictures</source>
+        <translation>Bilder</translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation>Bild</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Kamera</translation>
+    </message>
+    <message>
+        <source>Links</source>
+        <translation>Länkar</translation>
+    </message>
+    <message>
+        <source>Link</source>
+        <translation>Länk</translation>
+    </message>
+    <message>
+        <source>Remove link</source>
+        <translation>Ta bort länk</translation>
+    </message>
+    <message>
+        <source>Symbols</source>
+        <translation>Symboler</translation>
+    </message>
+    <message>
+        <source>Symbol</source>
+        <translation>Symbol</translation>
+    </message>
+    <message>
+        <source>Wrap text</source>
+        <translation>Textbrytning</translation>
+    </message>
+    <message>
+        <source>Original size</source>
+        <translation>Ursprunglig storlek</translation>
+    </message>
+    <message>
+        <source>Delete picture</source>
+        <translation>Ta bort bild</translation>
     </message>
     <message>
         <source>Rows and columns</source>

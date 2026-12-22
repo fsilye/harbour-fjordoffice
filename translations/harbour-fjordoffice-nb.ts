@@ -122,6 +122,10 @@
         <translation>Tabell</translation>
     </message>
     <message>
+        <source>Picture</source>
+        <translation>Bilde</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Klipp ut</translation>
     </message>
@@ -275,6 +279,30 @@
         <translation>sMÅ oG sTORE oMVENDT</translation>
     </message>
     <message>
+        <source>In line with text</source>
+        <translation>På linje med teksten</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Firkant</translation>
+    </message>
+    <message>
+        <source>Tight</source>
+        <translation>Tett</translation>
+    </message>
+    <message>
+        <source>Top and bottom</source>
+        <translation>Over og under</translation>
+    </message>
+    <message>
+        <source>Behind text</source>
+        <translation>Bak teksten</translation>
+    </message>
+    <message>
+        <source>In front of text</source>
+        <translation>Foran teksten</translation>
+    </message>
+    <message>
         <source>No indent</source>
         <translation>Uten innrykk</translation>
     </message>
@@ -391,6 +419,21 @@
     <message>
         <source>Report a problem</source>
         <translation>Rapporter et problem</translation>
+    </message>
+</context>
+<context>
+    <name>CameraPage</name>
+    <message>
+        <source>The photo could not be taken</source>
+        <translation>Bildet kunne ikke tas</translation>
+    </message>
+    <message>
+        <source>The camera could not be started</source>
+        <translation>Kameraet kunne ikke startes</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Kamera</translation>
     </message>
 </context>
 <context>
@@ -654,6 +697,25 @@
     <message>
         <source>Libraries in the editors: license texts</source>
         <translation>Biblioteker i redigeringsprogrammene: lisenstekster</translation>
+    </message>
+</context>
+<context>
+    <name>LinkAddressDialog</name>
+    <message>
+        <source>Change link</source>
+        <translation>Endre lenke</translation>
+    </message>
+    <message>
+        <source>Link</source>
+        <translation>Lenke</translation>
+    </message>
+    <message>
+        <source>Web or mail address</source>
+        <translation>Nett- eller e-postadresse</translation>
+    </message>
+    <message>
+        <source>Remove link</source>
+        <translation>Fjern lenke</translation>
     </message>
 </context>
 <context>
@@ -1166,6 +1228,50 @@
     <message>
         <source>Table</source>
         <translation>Tabell</translation>
+    </message>
+    <message>
+        <source>Pictures</source>
+        <translation>Bilder</translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation>Bilde</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Kamera</translation>
+    </message>
+    <message>
+        <source>Links</source>
+        <translation>Lenker</translation>
+    </message>
+    <message>
+        <source>Link</source>
+        <translation>Lenke</translation>
+    </message>
+    <message>
+        <source>Remove link</source>
+        <translation>Fjern lenke</translation>
+    </message>
+    <message>
+        <source>Symbols</source>
+        <translation>Symboler</translation>
+    </message>
+    <message>
+        <source>Symbol</source>
+        <translation>Symbol</translation>
+    </message>
+    <message>
+        <source>Wrap text</source>
+        <translation>Tekstbryting</translation>
+    </message>
+    <message>
+        <source>Original size</source>
+        <translation>Opprinnelig størrelse</translation>
+    </message>
+    <message>
+        <source>Delete picture</source>
+        <translation>Slett bilde</translation>
     </message>
     <message>
         <source>Rows and columns</source>

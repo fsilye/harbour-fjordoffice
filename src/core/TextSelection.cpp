@@ -185,6 +185,20 @@ void TextSelection::read(const QByteArray &state, const QByteArray &bounds, cons
         }
         areas.append(Area{page, QRectF(part(left, top, size), part(right, bottom, size))});
     }
+    for (const QJsonValue &value : engine.value(QStringLiteral("drawings")).toArray()) {
+        const QJsonObject one = value.toObject();
+        const int page = one.value(QStringLiteral("page")).toInt(-1);
+        const QJsonArray points = one.value(QStringLiteral("points")).toArray();
+        if (!fits(page, info) || points.size() != 8)
+            continue;
+        Drawing drawing;
+        drawing.page = page;
+        for (int i = 0; i < 8; i += 2)
+            drawing.corners.append(part(points.at(i).toDouble(), points.at(i + 1).toDouble(), info.pages.at(page)));
+        drawing.canMove = one.value(QStringLiteral("canMove")).toBool();
+        drawing.canResize = one.value(QStringLiteral("canResize")).toBool();
+        drawings.append(drawing);
+    }
     if (editing) {
         format.read(engine);
         formatCopied = edges.value(QStringLiteral("formatCopied")).toBool();
@@ -196,6 +210,10 @@ void TextSelection::read(const QByteArray &state, const QByteArray &bounds, cons
         format.tableStyleName = table.value(QStringLiteral("styleName")).toString();
         format.rows = table.value(QStringLiteral("rows")).toInt();
         format.columns = table.value(QStringLiteral("columns")).toInt();
+        const QJsonObject picture = edges.value(QStringLiteral("picture")).toObject();
+        format.picture = !picture.isEmpty();
+        format.wrap = picture.value(QStringLiteral("wrap")).toInt(-1);
+        format.link = edges.value(QStringLiteral("link")).toString();
     }
     if (!areas.isEmpty()) {
         start = lineOf(edges.value(QStringLiteral("start")).toObject(), info);
@@ -232,6 +250,14 @@ const char *TextSelection::boundsScript()
            "  result.table = { merge: !!Asc.editor.CheckBeforeMergeCells(), split: !!Asc.editor.CheckBeforeSplitCells(),"
            "   style: styleId || \"\", styleName: style ? style.GetName() : \"\","
            "   rows: table ? table.GetRowsCount() : 0, columns: table ? table.TableGrid.length : 0 };"
+           " }"
+           // A picture, not a shape; and a link at the cursor
+           " for (var j = 0; j < elements.length; ++j) {"
+           "  var element = elements[j].get_ObjectValue();"
+           "  if (elements[j].get_ObjectType() === Asc.c_oAscTypeSelectElement.Image && element.get_ImageUrl && element.get_ImageUrl())"
+           "   result.picture = { wrap: element.get_WrappingStyle() };"
+           "  if (elements[j].get_ObjectType() === Asc.c_oAscTypeSelectElement.Hyperlink)"
+           "   result.link = element.get_Value() || \"\";"
            " }"
            " var bounds = logic.GetSelectionBounds();"
            " var matrix = Asc.editor.WordControl.m_oDrawingDocument.SelectionMatrix;"
@@ -409,8 +435,50 @@ QString TextEdit::formatScript() const
         if (tableActions().contains(text))
             command = QStringLiteral("eoEngine.tableAction(\"%1\");").arg(text);
         break;
+    case Wrap: {
+        const int style = int(value);
+        if (style == value && style >= 0 && style <= 6 && style != 3)
+            command = QStringLiteral("var picture = new Asc.asc_CImgProperty(); picture.put_WrappingStyle(%1);"
+                                     " Asc.editor.ImgApply(picture);").arg(style);
+        break;
+    }
+    case OriginalSize:
+        // At 96 pixels to the inch, as sdkjs counts it; no larger than the page's margins let it be
+        command = QStringLiteral("var size = Asc.editor.get_OriginalSizeImage(); if (size) {"
+                                 " var w = size.get_ImageWidth(), h = size.get_ImageHeight();"
+                                 " var frame = logic.GetPageContentFrame(logic.CurPage);"
+                                 " var scale = Math.min(1, (frame.XLimit - frame.X) / w, (frame.YLimit - frame.Y) / h);"
+                                 " var picture = new Asc.asc_CImgProperty(); picture.put_Width(w * scale);"
+                                 " picture.put_Height(h * scale); Asc.editor.ImgApply(picture); }");
+        break;
+    case DeleteDrawing: // as the Delete key does it
+        command = QStringLiteral("if (Asc.editor.getSelectedElements().some(function (e)"
+                                 " { return e.get_ObjectType() === Asc.c_oAscTypeSelectElement.Image; })) eoEngine.keyDown(46, false, false);");
+        break;
+    case Link: {
+        const QString address = text.trimmed();
+        // Changes the one at the cursor, or makes one of the selected text, or of the address
+        if (address.isEmpty())
+            command = QStringLiteral("Asc.editor.getSelectedElements().forEach(function (e) {"
+                                     " if (e.get_ObjectType() === Asc.c_oAscTypeSelectElement.Hyperlink) Asc.editor.remove_Hyperlink(e.get_ObjectValue()); });");
+        else if (isLink(address))
+            command = QStringLiteral("var address = %1, old = null;"
+                                     " Asc.editor.getSelectedElements().forEach(function (e) {"
+                                     "  if (e.get_ObjectType() === Asc.c_oAscTypeSelectElement.Hyperlink) old = e.get_ObjectValue(); });"
+                                     " if (old) { old.put_Text(old.get_Text() === old.get_Value() ? address : null);"
+                                     "  old.put_Value(address); Asc.editor.change_Hyperlink(old); }"
+                                     " else { var link = new Asc.CHyperlinkProperty(); link.put_Value(address);"
+                                     "  link.put_Text(logic.IsSelectionUse() ? null : address); Asc.editor.add_Hyperlink(link); }").arg(quoted(address));
+        break;
+    }
     }
     return command.isEmpty() ? command : QStringLiteral("eoEngine.finishComposingText(); ") + command;
+}
+
+bool TextEdit::isLink(const QString &text)
+{
+    static const QRegularExpression Address(QStringLiteral("^(https?://|mailto:)\\S+$"), QRegularExpression::CaseInsensitiveOption);
+    return Address.match(text.trimmed()).hasMatch();
 }
 
 QStringList TextEdit::tableActions()
@@ -488,6 +556,15 @@ QByteArray TextEdit::script(const QVector<QSizeF> &pages) const
         break;
     case Format:
         script = formatScript();
+        break;
+    case InsertImage:
+        // Without a path: the worker gives the name in the engine's folder
+        if (!text.isEmpty() && !text.contains(QLatin1Char('/')) && imageSize.isValid())
+            script = QStringLiteral("eoEngine.insertImage(%1, %2, %3);").arg(quoted(text)).arg(imageSize.width()).arg(imageSize.height());
+        break;
+    case DragDrawing:
+        // On the picture that is selected: not a new cursor first
+        script = QStringLiteral("eoEngine.mouse(0, %1, 1); eoEngine.mouse(1, %2, 1); eoEngine.mouse(2, %2, 1);").arg(place(from), place(to));
         break;
     }
     // Without a selection the engine's cursor stays where it was; at the start of the page, if there was none

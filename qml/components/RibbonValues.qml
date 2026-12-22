@@ -3,7 +3,7 @@
 
 /*!
     RibbonValues - the values of a command, in the ribbon's place: fonts, sizes, styles, lists,
-    colours, a table's size or its style. A tap changes the document at once, and the values stay,
+    colours, a table's size or its style, a picture's wrapping, symbols. A tap changes the document at once, and the values stay,
     to try another.
 
     Properties:
@@ -105,7 +105,8 @@ Item {
         id: grid
 
         // Short values stand beside each other
-        readonly property int columns: ["size", "lineSpacing"].indexOf(values.command.name) >= 0 ? 4
+        readonly property int columns: values.command.name === "symbol" ? 6
+                                       : ["size", "lineSpacing"].indexOf(values.command.name) >= 0 ? 4
                                        : values.command.name === "list" ? 2 : 1
 
         anchors {

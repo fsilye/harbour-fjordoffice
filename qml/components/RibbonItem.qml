@@ -10,7 +10,7 @@
         current (var) - what DocumentController.commandState has for it
         columnWidth (real) - of one of the ribbon's columns
 
-    Signals: run(var value) - to do; wanted() - a choice or a colour: its values
+    Signals: run(var value) - to do, or a page of its own to open; wanted() - a choice or a colour: its values
 */
 import QtQuick 2.6
 import Sailfish.Silica 1.0
@@ -27,7 +27,7 @@ BackgroundItem {
     readonly property bool stepper: command.type === DocumentController.Stepper
     readonly property bool isColor: command.type === DocumentController.Color
     // Its name and its value, on a line
-    readonly property bool field: command.type === DocumentController.Choice && !command.icon
+    readonly property bool field: command.type === DocumentController.Choice && (!command.icon || command.name === "wrap")
     readonly property color textColor: !enabled ? Theme.rgba(Theme.primaryColor, Theme.opacityLow)
                                        : highlighted ? Theme.highlightColor : Theme.primaryColor
 
@@ -39,7 +39,7 @@ BackgroundItem {
     enabled: !!current.enabled
     highlighted: !stepper && (down || on)
     onClicked: {
-        if (command.type === DocumentController.Action)
+        if (command.type === DocumentController.Action || command.type === DocumentController.Page)
             run(undefined)
         else if (command.type === DocumentController.Toggle)
             run(!on)

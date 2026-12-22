@@ -20,6 +20,8 @@ const QVector<Command> &Command::all()
     static const char Insert[] = "insert";
     // Only while the cursor is in a table
     static const char Table[] = "table";
+    // Only while a picture is selected
+    static const char Picture[] = "picture";
     static const QVector<Command> commands = {
         {"font", Home, TEXT("Font"), Choice, TEXT("Font"), "", 6, Edit::Font, "font"},
         {"size", Home, TEXT("Font"), Choice, TEXT("Size"), "", 2, Edit::Size, "size"},
@@ -72,6 +74,19 @@ const QVector<Command> &Command::all()
          -1000, 0, 0, "", "", NumberedList},
 
         {"insertTable", Insert, TEXT("Tables"), Choice, TEXT("Table"), "table", 2, Edit::InsertTable, ""},
+        {"insertPicture", Insert, TEXT("Pictures"), Page, TEXT("Picture"), "picture", 2, Edit::Wrap, ""},
+        {"insertPhoto", Insert, TEXT("Pictures"), Page, TEXT("Camera"), "camera", 2, Edit::Wrap, ""},
+        {"link", Insert, TEXT("Links"), Page, TEXT("Link"), "link", 2, Edit::Link, "link"},
+        {"removeLink", Insert, TEXT("Links"), Action, TEXT("Remove link"), "link-off", 1, Edit::Link, "",
+         -1000, 0, 0, "", "", InLink},
+        {"symbol", Insert, TEXT("Symbols"), Choice, TEXT("Symbol"), "symbol", 1, Edit::Symbol, ""},
+
+        {"wrap", Picture, TEXT("Picture"), Choice, TEXT("Wrap text"), "wrap", 8, Edit::Wrap, "wrap",
+         -1000, 0, 0, "", "", PictureSelected},
+        {"originalSize", Picture, TEXT("Picture"), Action, TEXT("Original size"), "original-size", 4, Edit::OriginalSize, "",
+         -1000, 0, 0, "", "", PictureSelected},
+        {"deletePicture", Picture, TEXT("Picture"), Action, TEXT("Delete picture"), "delete-picture", 4, Edit::DeleteDrawing, "",
+         -1000, 0, 0, "", "", PictureSelected},
 
         {"rowAbove", Table, TEXT("Rows and columns"), Action, TEXT("Row above"), "row-above", 1, Edit::TableAction, "",
          -1000, 0, 0, "rowAbove", "", InTable},
@@ -131,10 +146,21 @@ bool Command::edit(const QVariant &value, TextEdit *edit) const
     case Color:
         edit->text = value.toString();
         return isText;
+    case Page:
+        edit->text = value.toString();
+        // Nothing removes it
+        return property == TextEdit::Link && isText && (edit->text.trimmed().isEmpty() || TextEdit::isLink(edit->text));
     case Choice:
     case Stepper: {
         const bool wantsText = property == TextEdit::Font || property == TextEdit::Style || property == TextEdit::List
-                               || property == TextEdit::InsertTable || property == TextEdit::TableStyle;
+                               || property == TextEdit::InsertTable || property == TextEdit::TableStyle
+                               || property == TextEdit::Symbol;
+        if (property == TextEdit::Symbol) {
+            // One character, or two that are one (outside the BMP)
+            edit->action = TextEdit::Type;
+            edit->text = value.toString();
+            return isText && !edit->text.isEmpty() && edit->text.size() <= 2 && edit->text.at(0) >= QChar(0x20);
+        }
         if (wantsText) {
             edit->text = value.toString();
             return isText;

@@ -122,6 +122,10 @@
         <translation>Table</translation>
     </message>
     <message>
+        <source>Picture</source>
+        <translation>Picture</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Cut</translation>
     </message>
@@ -275,6 +279,30 @@
         <translation>sMALL aND lARGE tHE oTHER wAY rOUND</translation>
     </message>
     <message>
+        <source>In line with text</source>
+        <translation>In line with text</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Square</translation>
+    </message>
+    <message>
+        <source>Tight</source>
+        <translation>Tight</translation>
+    </message>
+    <message>
+        <source>Top and bottom</source>
+        <translation>Top and bottom</translation>
+    </message>
+    <message>
+        <source>Behind text</source>
+        <translation>Behind text</translation>
+    </message>
+    <message>
+        <source>In front of text</source>
+        <translation>In front of text</translation>
+    </message>
+    <message>
         <source>No indent</source>
         <translation>No indent</translation>
     </message>
@@ -391,6 +419,21 @@
     <message>
         <source>Report a problem</source>
         <translation>Report a problem</translation>
+    </message>
+</context>
+<context>
+    <name>CameraPage</name>
+    <message>
+        <source>The photo could not be taken</source>
+        <translation>The photo could not be taken</translation>
+    </message>
+    <message>
+        <source>The camera could not be started</source>
+        <translation>The camera could not be started</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Camera</translation>
     </message>
 </context>
 <context>
@@ -654,6 +697,25 @@
     <message>
         <source>Libraries in the editors: license texts</source>
         <translation>Libraries in the editors: license texts</translation>
+    </message>
+</context>
+<context>
+    <name>LinkAddressDialog</name>
+    <message>
+        <source>Change link</source>
+        <translation>Change link</translation>
+    </message>
+    <message>
+        <source>Link</source>
+        <translation>Link</translation>
+    </message>
+    <message>
+        <source>Web or mail address</source>
+        <translation>Web or mail address</translation>
+    </message>
+    <message>
+        <source>Remove link</source>
+        <translation>Remove link</translation>
     </message>
 </context>
 <context>
@@ -1166,6 +1228,50 @@
     <message>
         <source>Table</source>
         <translation>Table</translation>
+    </message>
+    <message>
+        <source>Pictures</source>
+        <translation>Pictures</translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation>Picture</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Camera</translation>
+    </message>
+    <message>
+        <source>Links</source>
+        <translation>Links</translation>
+    </message>
+    <message>
+        <source>Link</source>
+        <translation>Link</translation>
+    </message>
+    <message>
+        <source>Remove link</source>
+        <translation>Remove link</translation>
+    </message>
+    <message>
+        <source>Symbols</source>
+        <translation>Symbols</translation>
+    </message>
+    <message>
+        <source>Symbol</source>
+        <translation>Symbol</translation>
+    </message>
+    <message>
+        <source>Wrap text</source>
+        <translation>Wrap text</translation>
+    </message>
+    <message>
+        <source>Original size</source>
+        <translation>Original size</translation>
+    </message>
+    <message>
+        <source>Delete picture</source>
+        <translation>Delete picture</translation>
     </message>
     <message>
         <source>Rows and columns</source>

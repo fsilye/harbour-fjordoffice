@@ -4,6 +4,7 @@
 // An open document: its pages below each other, a spreadsheet's cells or a presentation's slides.
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import Sailfish.Pickers 1.0
 import FjordOffice 1.0
 import "../components"
 
@@ -420,6 +421,31 @@ Page {
         fullHeight: page.isLandscape ? Screen.width : Screen.height
         landscape: page.isLandscape
         onAboutToTurn: place.keep()
+        onPageWanted: {
+            switch (command) {
+            case "insertPicture":
+                pageStack.push(picturePicker)
+                break
+            case "insertPhoto":
+                var camera = pageStack.push(Qt.resolvedUrl("CameraPage.qml"))
+                camera.taken.connect(function (path) {
+                    openDocument.insertPicture(path, true)
+                    pageStack.pop(page)
+                })
+                break
+            case "link":
+                pageStack.push(Qt.resolvedUrl("LinkAddressDialog.qml"), { address: openDocument.format.link || "" })
+                break
+            }
+        }
+    }
+
+    Component {
+        id: picturePicker
+
+        ImagePickerPage {
+            onSelectedContentPropertiesChanged: openDocument.insertPicture(selectedContentProperties.filePath)
+        }
     }
 
     PageNumber {

@@ -1,3 +1,13 @@
+* Tue Dec 22 2026 Frank Paul Silye 0.22-1
+- Pictures: insert one from the gallery or take a photo with the camera, from
+  the Insert tab. Large photos are kept at 2560 pixels, turned the right way.
+- The Picture tab comes first while a picture is selected: how the text wraps
+  around it, its original size, and delete. A finger moves it, or makes it
+  larger or smaller at the handle on its corner.
+- Links: add one to a web or mail address, change it or remove it.
+- Symbols that a keyboard seldom has, such as ©, the euro, arrows and
+  fractions.
+
 * Tue Dec 22 2026 Frank Paul Silye 0.21-1
 - Tables: insert one from the ribbon's new Insert tab, by dragging over a grid
   to its size.

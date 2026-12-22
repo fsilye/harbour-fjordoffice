@@ -119,6 +119,18 @@ private slots:
         QVERIFY(script(QStringLiteral("rowAbove")).contains("eoEngine.tableAction(\"rowAbove\");"));
         QVERIFY(script(QStringLiteral("deleteTable")).contains("eoEngine.tableAction(\"deleteTable\");"));
         QVERIFY(script(QStringLiteral("tableStyle"), QStringLiteral("a\"b")).contains("eoEngine.setTableStyle(\"a\\\"b\");"));
+        QVERIFY(script(QStringLiteral("wrap"), 1).contains("put_WrappingStyle(1);"));
+        QVERIFY(script(QStringLiteral("wrap"), 6).contains("put_WrappingStyle(6);"));
+        QVERIFY(script(QStringLiteral("originalSize")).contains("get_OriginalSizeImage()"));
+        QVERIFY(script(QStringLiteral("deletePicture")).contains("eoEngine.keyDown(46"));
+        QVERIFY(script(QStringLiteral("link"), QStringLiteral("https://example.org/a?b=\"c\"")).contains("var address = \"https://example.org/a?b=\\\"c\\\"\""));
+        QVERIFY(script(QStringLiteral("link"), QStringLiteral("mailto:a@example.org")).contains("add_Hyperlink"));
+        QVERIFY(script(QStringLiteral("removeLink")).contains("remove_Hyperlink"));
+        QVERIFY(script(QStringLiteral("symbol"), QStringLiteral("\u00a9")).contains(QStringLiteral("\u00a9").toUtf8()));
+        QVERIFY(script(QStringLiteral("symbol"), QStringLiteral("\U0001F600")).contains(QStringLiteral("\U0001F600").toUtf8()));
+        // A page of their own; the app inserts what they give
+        QVERIFY(script(QStringLiteral("insertPicture"), QStringLiteral("/home/a.jpg")).isEmpty());
+        QVERIFY(script(QStringLiteral("insertPhoto")).isEmpty());
     }
 
     // Of the wrong kind, or nothing the engine takes: nothing is asked
@@ -141,12 +153,27 @@ private slots:
             {QStringLiteral("insertTable"), QStringLiteral("3x2); x(")},
             {QStringLiteral("insertTable"), 3},
             {QStringLiteral("tableStyle"), QStringLiteral("")},
-            {QStringLiteral("tableStyle"), 3}
+            {QStringLiteral("tableStyle"), 3},
+            {QStringLiteral("wrap"), 3}, // through, which needs a shape's outline
+            {QStringLiteral("wrap"), 7},
+            {QStringLiteral("wrap"), 1.5},
+            {QStringLiteral("wrap"), QStringLiteral("1")}
         };
         for (const auto &one : refused)
             QVERIFY2(!script(one.first, one.second).contains("eoEngine.set") && !script(one.first, one.second).contains("TextCase")
                      && !script(one.first, one.second).contains("insertTable("),
                      qPrintable(one.first));
+        // Only web and mail addresses, one character, nothing that ends the script
+        for (const QString &address : {QStringLiteral("javascript:alert(1)"), QStringLiteral("file:///etc/passwd"),
+                                       QStringLiteral("https://a b"), QStringLiteral("example.org")})
+            QVERIFY2(script(QStringLiteral("link"), address).isEmpty(), qPrintable(address));
+        QVERIFY(script(QStringLiteral("link"), 3).isEmpty());
+        QVERIFY(script(QStringLiteral("symbol"), QStringLiteral("abc")).isEmpty());
+        QVERIFY(script(QStringLiteral("symbol"), QStringLiteral("")).isEmpty());
+        QVERIFY(script(QStringLiteral("symbol"), QStringLiteral("\n")).isEmpty());
+        QVERIFY(script(QStringLiteral("symbol"), 3).isEmpty());
+        for (const int wrong : {3, 7, -1})
+            QVERIFY(!script(QStringLiteral("wrap"), wrong).contains("WrappingStyle"));
     }
 };
 

@@ -122,6 +122,10 @@
         <translation>Tableau</translation>
     </message>
     <message>
+        <source>Picture</source>
+        <translation>Image</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Couper</translation>
     </message>
@@ -275,6 +279,30 @@
         <translation>mINUSCULES eT mAJUSCULES iNVERSÉES</translation>
     </message>
     <message>
+        <source>In line with text</source>
+        <translation>Aligné sur le texte</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Carré</translation>
+    </message>
+    <message>
+        <source>Tight</source>
+        <translation>Rapproché</translation>
+    </message>
+    <message>
+        <source>Top and bottom</source>
+        <translation>Haut et bas</translation>
+    </message>
+    <message>
+        <source>Behind text</source>
+        <translation>Derrière le texte</translation>
+    </message>
+    <message>
+        <source>In front of text</source>
+        <translation>Devant le texte</translation>
+    </message>
+    <message>
         <source>No indent</source>
         <translation>Aucun retrait</translation>
     </message>
@@ -391,6 +419,21 @@
     <message>
         <source>Report a problem</source>
         <translation>Signaler un problème</translation>
+    </message>
+</context>
+<context>
+    <name>CameraPage</name>
+    <message>
+        <source>The photo could not be taken</source>
+        <translation>Impossible de prendre la photo</translation>
+    </message>
+    <message>
+        <source>The camera could not be started</source>
+        <translation>Impossible de démarrer l'appareil photo</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Appareil photo</translation>
     </message>
 </context>
 <context>
@@ -654,6 +697,25 @@
     <message>
         <source>Libraries in the editors: license texts</source>
         <translation>Bibliothèques des éditeurs : textes des licences</translation>
+    </message>
+</context>
+<context>
+    <name>LinkAddressDialog</name>
+    <message>
+        <source>Change link</source>
+        <translation>Modifier le lien</translation>
+    </message>
+    <message>
+        <source>Link</source>
+        <translation>Lien</translation>
+    </message>
+    <message>
+        <source>Web or mail address</source>
+        <translation>Adresse web ou e-mail</translation>
+    </message>
+    <message>
+        <source>Remove link</source>
+        <translation>Supprimer le lien</translation>
     </message>
 </context>
 <context>
@@ -1166,6 +1228,50 @@
     <message>
         <source>Table</source>
         <translation>Tableau</translation>
+    </message>
+    <message>
+        <source>Pictures</source>
+        <translation>Images</translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation>Image</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Appareil photo</translation>
+    </message>
+    <message>
+        <source>Links</source>
+        <translation>Liens</translation>
+    </message>
+    <message>
+        <source>Link</source>
+        <translation>Lien</translation>
+    </message>
+    <message>
+        <source>Remove link</source>
+        <translation>Supprimer le lien</translation>
+    </message>
+    <message>
+        <source>Symbols</source>
+        <translation>Symboles</translation>
+    </message>
+    <message>
+        <source>Symbol</source>
+        <translation>Symbole</translation>
+    </message>
+    <message>
+        <source>Wrap text</source>
+        <translation>Habillage</translation>
+    </message>
+    <message>
+        <source>Original size</source>
+        <translation>Taille d'origine</translation>
+    </message>
+    <message>
+        <source>Delete picture</source>
+        <translation>Supprimer l'image</translation>
     </message>
     <message>
         <source>Rows and columns</source>

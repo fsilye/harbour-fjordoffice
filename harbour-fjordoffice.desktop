@@ -21,7 +21,7 @@ X-Maemo-Object-Path=/
 X-Maemo-Method=io.github.fsilye.fjordoffice.openFiles
 
 [X-Sailjail]
-Permissions=Documents;Downloads;RemovableMedia
+Permissions=Documents;Downloads;RemovableMedia;Pictures;Camera
 OrganizationName=io.github.fsilye
 ApplicationName=harbour-fjordoffice
 ExecDBus=harbour-fjordoffice

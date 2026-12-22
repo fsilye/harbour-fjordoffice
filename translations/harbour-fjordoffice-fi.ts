@@ -122,6 +122,10 @@
         <translation>Taulukko</translation>
     </message>
     <message>
+        <source>Picture</source>
+        <translation>Kuva</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Leikkaa</translation>
     </message>
@@ -275,6 +279,30 @@
         <translation>pIENET jA iSOT tOISINPÄIN</translation>
     </message>
     <message>
+        <source>In line with text</source>
+        <translation>Tekstin tasossa</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Neliö</translation>
+    </message>
+    <message>
+        <source>Tight</source>
+        <translation>Tiivis</translation>
+    </message>
+    <message>
+        <source>Top and bottom</source>
+        <translation>Ylä- ja alapuolella</translation>
+    </message>
+    <message>
+        <source>Behind text</source>
+        <translation>Tekstin takana</translation>
+    </message>
+    <message>
+        <source>In front of text</source>
+        <translation>Tekstin edessä</translation>
+    </message>
+    <message>
         <source>No indent</source>
         <translation>Ei sisennystä</translation>
     </message>
@@ -391,6 +419,21 @@
     <message>
         <source>Report a problem</source>
         <translation>Ilmoita ongelmasta</translation>
+    </message>
+</context>
+<context>
+    <name>CameraPage</name>
+    <message>
+        <source>The photo could not be taken</source>
+        <translation>Kuvaa ei voitu ottaa</translation>
+    </message>
+    <message>
+        <source>The camera could not be started</source>
+        <translation>Kameraa ei voitu käynnistää</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Kamera</translation>
     </message>
 </context>
 <context>
@@ -654,6 +697,25 @@
     <message>
         <source>Libraries in the editors: license texts</source>
         <translation>Editorien kirjastot: lisenssitekstit</translation>
+    </message>
+</context>
+<context>
+    <name>LinkAddressDialog</name>
+    <message>
+        <source>Change link</source>
+        <translation>Muuta linkkiä</translation>
+    </message>
+    <message>
+        <source>Link</source>
+        <translation>Linkki</translation>
+    </message>
+    <message>
+        <source>Web or mail address</source>
+        <translation>Verkko- tai sähköpostiosoite</translation>
+    </message>
+    <message>
+        <source>Remove link</source>
+        <translation>Poista linkki</translation>
     </message>
 </context>
 <context>
@@ -1166,6 +1228,50 @@
     <message>
         <source>Table</source>
         <translation>Taulukko</translation>
+    </message>
+    <message>
+        <source>Pictures</source>
+        <translation>Kuvat</translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation>Kuva</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Kamera</translation>
+    </message>
+    <message>
+        <source>Links</source>
+        <translation>Linkit</translation>
+    </message>
+    <message>
+        <source>Link</source>
+        <translation>Linkki</translation>
+    </message>
+    <message>
+        <source>Remove link</source>
+        <translation>Poista linkki</translation>
+    </message>
+    <message>
+        <source>Symbols</source>
+        <translation>Symbolit</translation>
+    </message>
+    <message>
+        <source>Symbol</source>
+        <translation>Symboli</translation>
+    </message>
+    <message>
+        <source>Wrap text</source>
+        <translation>Tekstin rivitys</translation>
+    </message>
+    <message>
+        <source>Original size</source>
+        <translation>Alkuperäinen koko</translation>
+    </message>
+    <message>
+        <source>Delete picture</source>
+        <translation>Poista kuva</translation>
     </message>
     <message>
         <source>Rows and columns</source>

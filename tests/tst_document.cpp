@@ -11,6 +11,7 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QScopedPointer>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -1319,6 +1320,145 @@ private slots:
         QTRY_VERIFY(!format("inTable").toBool());
         m_document->undo();
         QTRY_VERIFY(format("inTable").toBool());
+        m_document->close(id);
+    }
+
+    // Pictures from a file, moved and resized and wrapped; links; symbols
+    void pictures()
+    {
+        QSignalSpy saved(m_document.data(), &DocumentController::saved);
+        const QString path = m_document->newDocument(m_home.filePath(QStringLiteral("files")), QStringLiteral("Bilde"));
+        int id = m_document->open(path);
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        m_document->setEditing(true);
+        QTRY_VERIFY(m_document->hasCursor());
+        const auto state = [this](const char *command, const char *what) {
+            return m_document->commandState().value(QLatin1String(command)).toMap().value(QLatin1String(what));
+        };
+        const auto format = [this](const char *name) { return m_document->format().value(QLatin1String(name)); };
+        const auto drawing = [this] {
+            const QVector<TextSelection::Drawing> &drawings = m_document->selection().drawings;
+            if (drawings.isEmpty())
+                return QRectF();
+            QPolygonF corners;
+            for (const QPointF &corner : drawings.first().corners)
+                corners << corner;
+            return corners.boundingRect();
+        };
+        TextEdit edit;
+        edit.action = TextEdit::Type;
+        edit.text = QStringLiteral("Før bildet ");
+        m_document->type(edit);
+        QTRY_VERIFY(m_document->canUndo());
+        QVERIFY(!state("wrap", "enabled").toBool());
+        QVERIFY(!state("removeLink", "enabled").toBool());
+
+        // Larger than the app keeps, from a phone's camera: 3:2
+        QImage big(3600, 2400, QImage::Format_RGB32);
+        for (int y = 0; y < big.height(); ++y) {
+            QRgb *line = reinterpret_cast<QRgb *>(big.scanLine(y));
+            for (int x = 0; x < big.width(); ++x)
+                line[x] = qRgb(x * 255 / big.width(), y * 255 / big.height(), 128);
+        }
+        const QString file = m_home.filePath(QStringLiteral("files/foto.jpg"));
+        QVERIFY(big.save(file, "JPEG", 85));
+        m_document->insertPicture(QUrl::fromLocalFile(file).toString());
+        QTRY_VERIFY_WITH_TIMEOUT(format("picture").toBool(), 10000);
+        QTRY_VERIFY(!drawing().isEmpty());
+        QRectF frame = drawing();
+        qInfo() << "picture" << frame << "wrap" << format("wrap") << m_document->selection().drawings.first().canMove
+                << m_document->selection().drawings.first().canResize;
+        // Inside the page, as wide as it can be, and still 3:2 on an A4 or Letter page
+        QVERIFY(frame.left() >= 0 && frame.right() <= 1 && frame.bottom() <= 1);
+        const QSizeF page = m_document->pageSize();
+        QVERIFY2(qAbs(frame.width() * page.width() / (frame.height() * page.height()) - 1.5) < 0.02, qPrintable(QString::number(frame.width())));
+        QVERIFY(state("wrap", "enabled").toBool());
+        QCOMPARE(state("wrap", "value").toInt(), 0); // in line with the text
+
+        // Wrapped: square, then back
+        QVERIFY(m_document->run(QStringLiteral("wrap"), 1));
+        QTRY_COMPARE(format("wrap").toInt(), 1);
+        QVERIFY(!m_document->run(QStringLiteral("wrap"), QStringLiteral("square")));
+
+        // Smaller, from its lower right corner, then moved
+        frame = drawing(); // a little higher
+        const QPointF corner(frame.right(), frame.bottom());
+        m_document->dragDrawing(corner, corner - QPointF(frame.width() / 2, frame.height() / 2));
+        QTRY_VERIFY(!drawing().isEmpty() && drawing().width() < frame.width() * 0.75);
+        const QRectF smaller = drawing();
+        qInfo() << "smaller" << smaller;
+        m_document->dragDrawing(smaller.center(), smaller.center() + QPointF(0.1, 0.1));
+        QTRY_VERIFY(drawing().left() > smaller.left() + 0.05);
+        QVERIFY(qAbs(drawing().width() - smaller.width()) < 0.01);
+        qInfo() << "moved" << drawing();
+        // As large as the file again; the page limits it
+        QVERIFY(m_document->run(QStringLiteral("originalSize")));
+        QTRY_VERIFY(drawing().width() > smaller.width() * 1.2);
+        qInfo() << "original size" << drawing();
+        QVERIFY(m_document->run(QStringLiteral("wrap"), 0));
+        QTRY_COMPARE(format("wrap").toInt(), 0);
+
+        // Deleted, and back
+        QVERIFY(m_document->run(QStringLiteral("deletePicture")));
+        QTRY_VERIFY(!format("picture").toBool());
+        QVERIFY(m_document->selection().drawings.isEmpty());
+        m_document->undo();
+        QTRY_VERIFY(!drawing().isEmpty());
+
+        // A link, typed after the picture
+        m_document->putCursor(QPointF(0.9, 0.95));
+        QTRY_VERIFY(m_document->hasCursor() && !format("picture").toBool());
+        m_document->pressKey(TextEdit::End);
+        m_document->pressKey(TextEdit::Enter);
+        edit.text = QStringLiteral("Se ");
+        m_document->type(edit);
+        QTRY_COMPARE(m_document->selection().before, QStringLiteral("Se "));
+        QVERIFY(!m_document->run(QStringLiteral("link"), QStringLiteral("javascript:alert(1)")));
+        QVERIFY(m_document->run(QStringLiteral("link"), QStringLiteral("https://example.org/")));
+        // The cursor is after it: in it, one back
+        QTRY_VERIFY(m_document->selection().before.endsWith(QStringLiteral("example.org/")));
+        m_document->pressKey(TextEdit::Left);
+        QTRY_COMPARE(format("link").toString(), QStringLiteral("https://example.org/"));
+        QVERIFY(state("removeLink", "enabled").toBool());
+        QVERIFY(m_document->run(QStringLiteral("link"), QStringLiteral("https://example.com/")));
+        // Its text was its address, and changes with it; the cursor is after it again
+        QTRY_COMPARE(m_document->selection().before, QStringLiteral("Se https://example.com/"));
+        m_document->pressKey(TextEdit::Left);
+        QTRY_COMPARE(format("link").toString(), QStringLiteral("https://example.com/"));
+        QVERIFY(m_document->run(QStringLiteral("removeLink")));
+        QTRY_VERIFY(format("link").toString().isEmpty());
+        m_document->undo();
+        QTRY_COMPARE(format("link").toString(), QStringLiteral("https://example.com/"));
+        m_document->pressKey(TextEdit::End);
+        // A symbol, at the cursor; a word isn't one
+        QVERIFY(!m_document->run(QStringLiteral("symbol"), QStringLiteral("abc")));
+        QVERIFY(m_document->run(QStringLiteral("symbol"), QStringLiteral("\u00a9")));
+        QTRY_VERIFY(m_document->selection().before.endsWith(QChar(0xa9)));
+        // The camera's photo goes once it is in the document; no other file does
+        const QString cache = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+        QVERIFY(QDir().mkpath(cache));
+        const QString photo = cache + QStringLiteral("/photo-1.jpg");
+        QVERIFY(QFile::copy(file, photo));
+        m_document->insertPicture(file, true);
+        m_document->insertPicture(photo, true);
+        QTRY_VERIFY(!QFile::exists(photo));
+        QVERIFY(QFile::exists(file));
+        QTRY_COMPARE(m_document->selection().drawings.size(), 1);
+
+        m_document->save();
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(), 1, OpenTimeout);
+        m_document->close(id);
+        QFile docx(path);
+        QVERIFY(docx.open(QIODevice::ReadOnly));
+        const QByteArray bytes = docx.readAll();
+        QVERIFY(bytes.contains("word/media/"));
+        qInfo() << "saved" << bytes.size() << "bytes";
+        id = m_document->open(path);
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        m_document->setEditing(true);
+        QTRY_VERIFY(m_document->hasCursor());
+        m_document->putCursor(QPointF(frame.center().x(), frame.center().y()));
+        QTRY_VERIFY(format("picture").toBool());
         m_document->close(id);
     }
 

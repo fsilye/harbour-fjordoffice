@@ -129,7 +129,8 @@ public:
         Toggle = Command::Toggle,
         Choice = Command::Choice,
         Stepper = Command::Stepper,
-        Color = Command::Color
+        Color = Command::Color,
+        Page = Command::Page
     };
     Q_ENUM(CommandType)
 
@@ -223,6 +224,12 @@ public:
     Q_INVOKABLE void pressKey(int key, bool shift = false);
     Q_INVOKABLE void undo();
     Q_INVOKABLE void redo();
+    // A picture file at the cursor, while editing: a copy of it, at most 2560 pixels wide or high.
+    // photo: the camera's, in the app's cache, which goes once it is copied
+    Q_INVOKABLE void insertPicture(const QString &path, bool photo = false);
+    // The selected picture: pressed at from and let go at to, as DocumentView.placeAt(). From its
+    // frame it moves, from its corner it gets larger or smaller
+    Q_INVOKABLE void dragDrawing(const QPointF &from, const QPointF &to);
 
     // Into the file, after what was asked before; saved() follows. A file the engine can't write
     // (.doc) gets a .docx beside it instead, which is the document's file from then on

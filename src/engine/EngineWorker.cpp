@@ -13,6 +13,8 @@
 #include <QJsonObject>
 #include <QDebug>
 #include <QFileInfo>
+#include <QDateTime>
+#include <QImageReader>
 #include <QLocale>
 #include <QRegularExpression>
 
@@ -257,6 +259,15 @@ void EngineWorker::edit(int id, const QVector<TextEdit> &edits)
             m_engine.setPassword(edit.text.toUtf8().constData());
             continue;
         }
+        if (edit.action == TextEdit::InsertImage) {
+            const TextEdit picture = takePicture(edit);
+            if (picture.text.isEmpty())
+                qWarning() << "Can't insert the picture" << edit.text;
+            else
+                m_engine.execute(picture.script(m_info.pages).constData());
+            m_composed.clear();
+            continue;
+        }
         const QByteArray result = m_engine.execute(edit.script(m_info.pages).constData());
         if (edit.action == TextEdit::Edit && edit.on)
             readFonts();
@@ -317,6 +328,42 @@ SaveError EngineWorker::saveTo(const QString &path, const QString &format, bool 
         m_engine.execute("Asc.editor.SetDocumentModified(true); \"\"");
     }
     return error;
+}
+
+// A copy of the picture in the engine's folder, upright as the camera saw it and at most
+// MaxSide pixels long: photos are much larger than a page needs, and the engine keeps them in
+// memory and in the file
+TextEdit EngineWorker::takePicture(const TextEdit &edit)
+{
+    const int MaxSide = 2560;
+    TextEdit picture = edit;
+    picture.text.clear();
+    QImageReader reader(edit.text);
+    reader.setAutoTransform(true);
+    const QSize size = reader.size();
+    QImage image;
+    if (size.isValid() && qint64(size.width()) * size.height() <= 100000000LL) // not to fill the memory
+        image = reader.read();
+    // A photo the app took is the document's now
+    if (edit.on)
+        QFile::remove(edit.text);
+    if (image.isNull())
+        return picture;
+    if (image.width() > MaxSide || image.height() > MaxSide)
+        image = image.scaled(MaxSide, MaxSide, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    const QString folder = QString::fromUtf8(m_engine.execute("eoEngine.getImagesDirectory()"));
+    if (folder.isEmpty() || !QDir().mkpath(folder))
+        return picture;
+    // Photos as JPEG; what may be see-through as PNG
+    const bool png = image.hasAlphaChannel();
+    static int count = 0;
+    const QString name = QStringLiteral("picture-%1-%2.%3").arg(QDateTime::currentMSecsSinceEpoch(), 0, 36).arg(++count)
+            .arg(QLatin1String(png ? "png" : "jpg"));
+    if (!image.save(folder + QLatin1Char('/') + name, png ? "PNG" : "JPEG", png ? -1 : 90))
+        return picture;
+    picture.text = name;
+    picture.imageSize = image.size();
+    return picture;
 }
 
 void EngineWorker::drawPreviews(int id, const QString &kind, int width)

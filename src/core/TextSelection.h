@@ -11,6 +11,7 @@
 #include <QJsonObject>
 #include <QMetaType>
 #include <QRectF>
+#include <QSize>
 #include <QString>
 #include <QStringList>
 #include <QVector>
@@ -75,6 +76,10 @@ struct TextFormat
     QString tableStyleName;
     int rows = 0;
     int columns = 0;
+    // A selected picture
+    bool picture = false;
+    int wrap = -1; // TextEdit::Wrap; -1 for none
+    QString link; // the address of the link at the cursor; "" for none
 
     void read(const QJsonObject &state);
 };
@@ -87,7 +92,8 @@ inline bool operator==(const TextFormat &a, const TextFormat &b)
             && a.list == b.list && a.lineRule == b.lineRule && a.line == b.line && a.spaceBefore == b.spaceBefore
             && a.spaceAfter == b.spaceAfter && a.firstLine == b.firstLine && a.rtl == b.rtl
             && a.shading == b.shading && a.inTable == b.inTable && a.canMerge == b.canMerge && a.canSplit == b.canSplit
-            && a.tableStyle == b.tableStyle && a.tableStyleName == b.tableStyleName && a.rows == b.rows && a.columns == b.columns;
+            && a.tableStyle == b.tableStyle && a.tableStyleName == b.tableStyleName && a.rows == b.rows && a.columns == b.columns
+            && a.picture == b.picture && a.wrap == b.wrap && a.link == b.link;
 }
 
 // Everything is on a page, as parts of its width and height
@@ -108,7 +114,18 @@ struct TextSelection
         bool isValid() const { return page >= 0; }
     };
 
+    // A selected picture or shape: its corners, clockwise from the top left, or where it would
+    // go while it is moved
+    struct Drawing
+    {
+        int page = -1;
+        QVector<QPointF> corners;
+        bool canMove = false;
+        bool canResize = false;
+    };
+
     QVector<Area> areas; // what is selected; on a line, those that meet are one
+    QVector<Drawing> drawings;
     Line start;
     Line end;
     Line cursor; // without a selection, and only while editing
@@ -143,11 +160,16 @@ inline bool operator==(const TextSelection::Area &a, const TextSelection::Area &
     return a.page == b.page && a.rect == b.rect;
 }
 
+inline bool operator==(const TextSelection::Drawing &a, const TextSelection::Drawing &b)
+{
+    return a.page == b.page && a.corners == b.corners && a.canMove == b.canMove && a.canResize == b.canResize;
+}
+
 inline bool operator==(const TextSelection &a, const TextSelection &b)
 {
     return a.areas == b.areas && a.start == b.start && a.end == b.end && a.cursor == b.cursor && a.modified == b.modified
             && a.canUndo == b.canUndo && a.canRedo == b.canRedo && a.before == b.before && a.after == b.after
-            && a.format == b.format && a.formatCopied == b.formatCopied;
+            && a.format == b.format && a.formatCopied == b.formatCopied && a.drawings == b.drawings;
 }
 
 inline bool operator!=(const TextSelection &a, const TextSelection &b) { return !(a == b); }
@@ -174,8 +196,10 @@ struct TextEdit
               // document; recovery: of the unsaved work
         Modified, // counts as changed: what was restored
         Password, // text, from the next saving on; "" for none
-        Format // of the selected text, or of what is typed at the cursor, or of the paragraphs:
-               // property, to on, value or text
+        Format, // of the selected text, or of what is typed at the cursor, or of the paragraphs:
+                // property, to on, value or text
+        InsertImage, // text: a picture file, which the worker copies into the engine's folder
+        DragDrawing // the selected picture: pressed at from, let go at to. On a corner it resizes
     };
 
     // What Format changes
@@ -211,7 +235,13 @@ struct TextEdit
         // Tables
         InsertTable, // text: "<columns>x<rows>"
         TableStyle, // text: the style's id
-        TableAction // text: one of tableActions()
+        TableAction, // text: one of tableActions()
+        // Pictures
+        Wrap, // value: as sdkjs has it: 0 in line with the text, 1 square, 2 tight, 4 top and bottom, 5 behind, 6 in front
+        OriginalSize,
+        DeleteDrawing,
+        Link, // text: a web or mail address; "" removes the link at the cursor
+        Symbol // not a format: text typed at the cursor. Commands make it a Type
     };
 
     enum KeyCode {
@@ -247,6 +277,7 @@ struct TextEdit
     bool shift = false;
     int property = Bold; // Property
     double value = 0;
+    QSize imageSize; // InsertImage: in pixels
 
     // The lists Format can make: none, bullets (dot, circle, square, dash), numbers (1., 1), I.,
     // A., a), a., i.) and multilevel ones (1. 1.1. 1.1.1., the same with the headings)
@@ -254,10 +285,12 @@ struct TextEdit
     // What TableAction does: rows and columns added and deleted, cells merged and split, the
     // table selected or deleted
     static QStringList tableActions();
+    // A web or mail address that Link takes: http, https or mailto
+    static bool isLink(const QString &text);
 
     // Whether it changes the document
     bool changes() const { return action == Type || action == Key || action == Cut || action == Paste || action == Undo || action == Redo
-                                    || (action == Format && property != CopyFormat); }
+                                    || action == InsertImage || action == DragDrawing || (action == Format && property != CopyFormat); }
     // Whether a later one of these can take its place before it is done
     bool replaceable() const { return action == SelectWords || action == Select || action == PutCursor; }
     // A word composed, nothing else

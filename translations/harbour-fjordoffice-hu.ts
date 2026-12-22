@@ -122,6 +122,10 @@
         <translation>Táblázat</translation>
     </message>
     <message>
+        <source>Picture</source>
+        <translation>Kép</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Kivágás</translation>
     </message>
@@ -275,6 +279,30 @@
         <translation>kIS- éS nAGYBETŰK fORDÍTVA</translation>
     </message>
     <message>
+        <source>In line with text</source>
+        <translation>Szöveggel egy sorban</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Négyzetes</translation>
+    </message>
+    <message>
+        <source>Tight</source>
+        <translation>Szoros</translation>
+    </message>
+    <message>
+        <source>Top and bottom</source>
+        <translation>Alul és felül</translation>
+    </message>
+    <message>
+        <source>Behind text</source>
+        <translation>Szöveg mögött</translation>
+    </message>
+    <message>
+        <source>In front of text</source>
+        <translation>Szöveg előtt</translation>
+    </message>
+    <message>
         <source>No indent</source>
         <translation>Nincs behúzás</translation>
     </message>
@@ -391,6 +419,21 @@
     <message>
         <source>Report a problem</source>
         <translation>Hiba jelentése</translation>
+    </message>
+</context>
+<context>
+    <name>CameraPage</name>
+    <message>
+        <source>The photo could not be taken</source>
+        <translation>A fényképet nem sikerült elkészíteni</translation>
+    </message>
+    <message>
+        <source>The camera could not be started</source>
+        <translation>A kamerát nem sikerült elindítani</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Kamera</translation>
     </message>
 </context>
 <context>
@@ -654,6 +697,25 @@
     <message>
         <source>Libraries in the editors: license texts</source>
         <translation>A szerkesztők könyvtárai: licencszövegek</translation>
+    </message>
+</context>
+<context>
+    <name>LinkAddressDialog</name>
+    <message>
+        <source>Change link</source>
+        <translation>Hivatkozás módosítása</translation>
+    </message>
+    <message>
+        <source>Link</source>
+        <translation>Hivatkozás</translation>
+    </message>
+    <message>
+        <source>Web or mail address</source>
+        <translation>Webcím vagy e-mail-cím</translation>
+    </message>
+    <message>
+        <source>Remove link</source>
+        <translation>Hivatkozás eltávolítása</translation>
     </message>
 </context>
 <context>
@@ -1166,6 +1228,50 @@
     <message>
         <source>Table</source>
         <translation>Táblázat</translation>
+    </message>
+    <message>
+        <source>Pictures</source>
+        <translation>Képek</translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation>Kép</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Kamera</translation>
+    </message>
+    <message>
+        <source>Links</source>
+        <translation>Hivatkozások</translation>
+    </message>
+    <message>
+        <source>Link</source>
+        <translation>Hivatkozás</translation>
+    </message>
+    <message>
+        <source>Remove link</source>
+        <translation>Hivatkozás eltávolítása</translation>
+    </message>
+    <message>
+        <source>Symbols</source>
+        <translation>Szimbólumok</translation>
+    </message>
+    <message>
+        <source>Symbol</source>
+        <translation>Szimbólum</translation>
+    </message>
+    <message>
+        <source>Wrap text</source>
+        <translation>Szöveg körbefuttatása</translation>
+    </message>
+    <message>
+        <source>Original size</source>
+        <translation>Eredeti méret</translation>
+    </message>
+    <message>
+        <source>Delete picture</source>
+        <translation>Kép törlése</translation>
     </message>
     <message>
         <source>Rows and columns</source>

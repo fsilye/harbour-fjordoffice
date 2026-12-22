@@ -11,6 +11,8 @@
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QJSValue>
+#include <QStandardPaths>
+#include <QUrl>
 
 #include <algorithm>
 #include <climits>
@@ -271,6 +273,30 @@ void DocumentController::select(const QPointF &from, const QPointF &to)
     ask(edit);
 }
 
+void DocumentController::insertPicture(const QString &path, bool photo)
+{
+    TextEdit edit;
+    edit.action = TextEdit::InsertImage;
+    // The pickers give a URL
+    edit.text = path.startsWith(QLatin1String("file:")) ? QUrl(path).toLocalFile() : path;
+    // Only the app's own photos are removed
+    const QFileInfo file(edit.text);
+    edit.on = photo && file.fileName().startsWith(QLatin1String("photo-"))
+              && file.absolutePath() == QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+    if (m_editing && !path.isEmpty())
+        ask(edit);
+}
+
+void DocumentController::dragDrawing(const QPointF &from, const QPointF &to)
+{
+    TextEdit edit;
+    edit.action = TextEdit::DragDrawing;
+    edit.from = from;
+    edit.to = to;
+    if (m_editing && !m_selection.drawings.isEmpty())
+        ask(edit);
+}
+
 void DocumentController::selectAll()
 {
     TextEdit edit;
@@ -382,7 +408,10 @@ QVariantMap DocumentController::format() const
         {QStringLiteral("tableStyle"), known ? format.tableStyle : QString()},
         {QStringLiteral("tableStyleName"), known ? format.tableStyleName : QString()},
         {QStringLiteral("rows"), known ? format.rows : 0},
-        {QStringLiteral("columns"), known ? format.columns : 0}
+        {QStringLiteral("columns"), known ? format.columns : 0},
+        {QStringLiteral("picture"), known && format.picture},
+        {QStringLiteral("wrap"), known ? format.wrap : -1},
+        {QStringLiteral("link"), known ? format.link : QString()}
     };
 }
 
@@ -435,6 +464,8 @@ bool DocumentController::isPossible(const Command &command) const
     case Command::InTable: return m_selection.format.inTable;
     case Command::MergeableCells: return m_selection.format.canMerge;
     case Command::SplittableCell: return m_selection.format.canSplit;
+    case Command::PictureSelected: return m_selection.format.picture;
+    case Command::InLink: return !m_selection.format.link.isEmpty();
     }
     return false;
 }

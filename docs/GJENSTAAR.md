@@ -1,6 +1,6 @@
 # FjordOffice: dette gjenstår
 
-Status 21. desember 2026: trinn 21 av 51 er laget. Versjon 0.21 har tabeller, fanene Sett inn og Tabell, og «Finn en funksjon».
+Status 22. desember 2026: trinn 22 av 51 er laget. Versjon 0.22 har bilder fra galleriet og kameraet, lenker og symboler.
 Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig først når det virker på telefonen.
 
 ## Må prøves på telefonen
@@ -16,6 +16,10 @@ Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig f�
 - [ ] **Ribbon, liggende:** den står ved siden av dokumentet, og stedet i dokumentet beholdes.
 - [ ] **Tabeller (0.21):** sette inn ved å dra over rutenettet, rader og kolonner, slå sammen og dele, stiler; lagret og åpnet i Word eller LibreOffice.
 - [ ] **Faner og søk (0.21):** sveipe mellom fanene, og «Finn en funksjon» med tastaturet oppe.
+- [ ] **Bilder fra galleriet (0.22):** velgeren åpner, bildet kommer inn, og det er der etter lagring, også i Word eller LibreOffice.
+- [ ] **Kamera (0.22):** kameraet starter, bildet står riktig vei (stående og liggende, bak og foran), og det kommer inn i dokumentet.
+- [ ] **Flytte og endre størrelse (0.22):** dra i bildet og i hjørnet med fingeren, uten at siden ruller.
+- [ ] **Lenker og symboler (0.22):** legge til, endre og fjerne en lenke, og sette inn et symbol.
 - [ ] **Tekstformat, avsnitt og lister (0.18–0.20):** knappene viser det som gjelder ved markøren, og alt kan angres.
 - [ ] **Åpne fra andre apper (0.9):** fra filbehandleren, med appen lukket og åpen, og vedlegg fra e-post.
 - [ ] **Tegnetid og minnebruk (0.7):** tallene under «Detaljer» i et langt dokument.
@@ -23,7 +27,7 @@ Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig f�
 ## Tekstdokumenter
 
 - [x] 21 Tabeller: sette inn, rader, kolonner, slå sammen, dele, stiler. Fanene Sett inn og Tabell, og «Finn en funksjon»
-- [ ] 22 Bilder fra galleriet og kameraet: flytte og endre størrelse
+- [x] 22 Bilder fra galleriet og kameraet: flytte og endre størrelse, bryting. Lenker og symboler
 - [ ] 23 Sideoppsett: størrelse, marger, skift, topptekst, bunntekst, sidetall
 - [ ] 24 Søk og erstatt, navigasjon, ordtelling, mobilvisning
 - [ ] 25 Fotnoter, sluttnoter, innholdsfortegnelse, lenker

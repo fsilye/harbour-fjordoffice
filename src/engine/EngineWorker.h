@@ -115,6 +115,7 @@ private:
     bool measureRows(const TileKey &tile);
     void drawTile();
     void drawPreview();
+    TextEdit takePicture(const TextEdit &edit);
     void layOut();
     void workOn();
     void setMarker(const QString &path);

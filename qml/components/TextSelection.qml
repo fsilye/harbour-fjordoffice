@@ -6,6 +6,8 @@
     the cursor while editing. Lay it over the view, as large and in the same place, inside the
     Flickable. A finger held down selects words: DocumentZoom's held(), holdMoved() and holdEnded()
     go to begin(), drag() and end(). Moving a finger to the screen's top or bottom edge scrolls on.
+    A selected picture has a frame: a finger moves it, or at the handle on its corner makes it larger
+    or smaller. Its new place shows while the finger moves, and the engine has it when it lets go.
 
     Properties:
         document (DocumentController), view (DocumentView), flickable (Flickable)
@@ -40,7 +42,7 @@ Item {
     property real touchSize: 80
     property bool keepsPlace
 
-    readonly property bool dragging: _holding || _handle >= 0
+    readonly property bool dragging: _holding || _handle >= 0 || picture.moving
     readonly property bool typing: input.activeFocus
 
     property bool _holding
@@ -252,6 +254,120 @@ Item {
                     root._handle = -1
                     scroller.direction = 0
                 }
+            }
+        }
+    }
+
+    // The selected picture, and where the finger takes it
+    Item {
+        id: picture
+
+        readonly property rect frame: marks.drawing
+        property bool moving
+        property bool resizing // from the corner
+        property point pressed // in this item
+        property point delta
+
+        anchors.fill: parent
+        visible: root.document && root.document.editing && marks.hasDrawing
+
+        function placeOf(point) {
+            return root._placeAt(point)
+        }
+
+        Rectangle {
+            x: picture.frame.x + (picture.resizing ? 0 : picture.delta.x)
+            y: picture.frame.y + (picture.resizing ? 0 : picture.delta.y)
+            width: Math.max(root.handleSize, picture.frame.width + (picture.resizing ? picture.delta.x : 0))
+            height: Math.max(root.handleSize, picture.frame.height + (picture.resizing ? picture.delta.y : 0))
+            color: picture.moving ? Qt.rgba(root.handleColor.r, root.handleColor.g, root.handleColor.b, 0.2) : "transparent"
+            border.color: root.handleColor
+            border.width: Math.max(2, Math.round(root.handleSize / 12))
+
+            Rectangle {
+                anchors {
+                    horizontalCenter: parent.right
+                    verticalCenter: parent.bottom
+                }
+                width: root.handleSize
+                height: root.handleSize
+                radius: width / 2
+                visible: marks.canResizeDrawing
+                color: root.handleColor
+                border.color: "white"
+                border.width: Math.max(1, Math.round(root.handleSize / 16))
+            }
+        }
+
+        // On the picture: to move it. A tap leaves it as it is
+        MouseArea {
+            id: body
+
+            x: picture.frame.x
+            y: picture.frame.y
+            width: picture.frame.width
+            height: picture.frame.height
+            enabled: marks.canMoveDrawing
+            preventStealing: true // the document doesn't scroll under it
+            drag.threshold: root.handleSize / 2
+            onPressed: {
+                input.finishWord()
+                picture.pressed = mapToItem(picture, mouse.x, mouse.y)
+                picture.delta = Qt.point(0, 0)
+            }
+            onPositionChanged: {
+                var at = mapToItem(picture, mouse.x, mouse.y)
+                var delta = Qt.point(at.x - picture.pressed.x, at.y - picture.pressed.y)
+                if (!picture.moving && Math.abs(delta.x) + Math.abs(delta.y) < drag.threshold)
+                    return
+                picture.moving = true
+                picture.delta = delta
+            }
+            onReleased: {
+                if (picture.moving)
+                    root.document.dragDrawing(picture.placeOf(picture.pressed),
+                                              picture.placeOf(Qt.point(picture.pressed.x + picture.delta.x,
+                                                                       picture.pressed.y + picture.delta.y)))
+                picture.moving = false
+                picture.delta = Qt.point(0, 0)
+            }
+            onCanceled: {
+                picture.moving = false
+                picture.delta = Qt.point(0, 0)
+            }
+        }
+
+        // At the corner's handle: larger or smaller. The engine keeps a photo's shape
+        MouseArea {
+            x: picture.frame.x + picture.frame.width - root.touchSize / 2
+            y: picture.frame.y + picture.frame.height - root.touchSize / 2
+            width: root.touchSize
+            height: root.touchSize
+            enabled: marks.canResizeDrawing
+            preventStealing: true
+            onPressed: {
+                input.finishWord()
+                picture.pressed = mapToItem(picture, mouse.x, mouse.y)
+                picture.delta = Qt.point(0, 0)
+                picture.moving = true
+                picture.resizing = true
+            }
+            onPositionChanged: {
+                var at = mapToItem(picture, mouse.x, mouse.y)
+                picture.delta = Qt.point(at.x - picture.pressed.x, at.y - picture.pressed.y)
+            }
+            onReleased: {
+                // From the corner itself, where the engine's handle is
+                var corner = Qt.point(picture.frame.x + picture.frame.width, picture.frame.y + picture.frame.height)
+                if (Math.abs(picture.delta.x) + Math.abs(picture.delta.y) >= 1)
+                    root.document.dragDrawing(picture.placeOf(corner),
+                                              picture.placeOf(Qt.point(corner.x + picture.delta.x, corner.y + picture.delta.y)))
+                picture.moving = picture.resizing = false
+                picture.delta = Qt.point(0, 0)
+            }
+            onCanceled: {
+                picture.moving = picture.resizing = false
+                picture.delta = Qt.point(0, 0)
             }
         }
     }
