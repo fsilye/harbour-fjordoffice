@@ -1485,6 +1485,9 @@ private slots:
         qInfo() << "new document:" << format("pageSize") << format("pageWidth") << format("pageHeight") << "margins"
                 << format("margins") << "columns" << format("pageColumns") << "orientation" << format("orientation");
         QCOMPARE(format("orientation").toInt(), 0);
+        // A4, from tools/a4-template.py; Word's normal margins
+        QCOMPARE(format("pageSize").toString(), QStringLiteral("A4"));
+        QCOMPARE(format("margins").toString(), QStringLiteral("normal"));
         QVERIFY(state("portrait", "on").toBool());
         QVERIFY(!state("landscape", "on").toBool());
         QVERIFY(state("header", "enabled").toBool());

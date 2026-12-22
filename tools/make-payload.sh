@@ -51,7 +51,8 @@ grep -qF "$(base64 -w0 "$out/runtime/bundled-fonts/ASC.ttf")" "$out/runtime/sdkj
     { echo "ASC.ttf isn't the font in sdkjs" >&2; exit 1; }
 mkdir "$out/runtime/bundled-fonts/liberation"
 cp upstream/liberation-fonts/*/{*.ttf,LICENSE} "$out/runtime/bundled-fonts/liberation/"
-cp upstream/document-templates/new/en-US/new.docx "$out/runtime/empty/"
+# A4, as the phone's users mostly have it (the template is Letter)
+python3 tools/a4-template.py upstream/document-templates/new/en-US/new.docx "$out/runtime/empty/new.docx"
 # sdkjs before 10 December 2026 also needs xregexp
 {
     echo '<Settings>'
