@@ -16,8 +16,8 @@ Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig f�
 - [ ] **Ribbon, liggende:** den står ved siden av dokumentet, og stedet i dokumentet beholdes.
 - [x] **Tabeller (0.21):** sette inn ved å dra over rutenettet, rader og kolonner, slå sammen og dele, stiler; lagret og åpnet i Word eller LibreOffice.
 - [ ] **Faner og søk (0.21):** sveipe mellom fanene, og «Finn en funksjon» med tastaturet oppe.
-- [ ] **Bilder fra galleriet (0.22):** velgeren åpner, bildet kommer inn, og det er der etter lagring, også i Word eller LibreOffice.
-- [ ] **Kamera (0.22):** kameraet starter, bildet står riktig vei (stående og liggende, bak og foran), og det kommer inn i dokumentet.
+- [ ] **Bilder fra galleriet (0.22, rettet i 0.24.1):** velgeren åpner og viser bildene i mappene, bildet kommer inn, og det er der etter lagring, også i Word eller LibreOffice.
+- [ ] **Kamera (0.22, rettet i 0.24.1):** kameraet starter, søkeren står riktig vei (stående og liggende, bak og foran), bildet står riktig vei i dokumentet.
 - [ ] **Flytte og endre størrelse (0.22):** dra i bildet og i hjørnet med fingeren, uten at siden ruller.
 - [ ] **Lenker og symboler (0.22):** legge til, endre og fjerne en lenke, og sette inn et symbol.
 - [ ] **Rapport med egen førsteside (0.23):** sideskift, topptekst fra side 2 med «Annerledes første side», sidetall nederst; lagret og åpnet i Word eller LibreOffice.

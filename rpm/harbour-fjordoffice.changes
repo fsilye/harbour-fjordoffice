@@ -1,3 +1,11 @@
+* Tue Dec 22 2026 Frank Paul Silye 0.24.1-1
+- Insert picture: the picker shows the pictures in the folders. The app may
+  now use the phone's media index (Sailjail MediaIndexing), which the picker
+  lists them from.
+- Camera: the viewfinder stands the right way while the phone is held
+  upright; it turned a quarter to the right. It is turned back by as much as
+  the page is turned, so it stays right when the phone is turned.
+
 * Tue Dec 22 2026 Frank Paul Silye 0.24-1
 - Find and replace: Find in the pull-down menu, or on the Home tab, opens a
   bar at the top. The match is selected, with how many there are; up and

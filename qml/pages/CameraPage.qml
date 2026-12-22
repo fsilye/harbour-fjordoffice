@@ -17,8 +17,35 @@ Page {
                                   : orientation === Orientation.PortraitInverted ? 180
                                   : orientation === Orientation.LandscapeInverted ? 270 : 0
 
+    // How far the page is turned on the screen, clockwise: the viewfinder turns back by as much, so
+    // that it shows what is in front of the phone however the page stands
+    property int _pageTurn: 0
+    // What turns the viewfinder's pictures straight (anticlockwise) while the phone is held
+    // upright: on the phone, a quarter turn more than the sensor's orientation (0.24.1)
+    readonly property int _cameraTurn: camera.position === Camera.FrontFace ? (camera.orientation + 270) % 360
+                                                                             : (camera.orientation + 90) % 360
+
+    function _measureTurn() {
+        var origin = page.mapToItem(null, 0, 0)
+        var right = page.mapToItem(null, 100, 0)
+        var degrees = Math.round(Math.atan2(right.y - origin.y, right.x - origin.x) * 180 / Math.PI / 90) * 90
+        _pageTurn = (degrees + 360) % 360
+    }
+
     allowedOrientations: Orientation.All
     backgroundColor: "black"
+    onOrientationChanged: turning.restart()
+    onOrientationTransitionRunningChanged: if (!orientationTransitionRunning) _measureTurn()
+    onStatusChanged: if (status === PageStatus.Active) _measureTurn()
+    Component.onCompleted: _measureTurn()
+
+    // After the page has turned
+    Timer {
+        id: turning
+
+        interval: 600
+        onTriggered: page._measureTurn()
+    }
 
     Camera {
         id: camera
@@ -42,7 +69,7 @@ Page {
         anchors.fill: parent
         source: camera
         fillMode: VideoOutput.PreserveAspectFit
-        orientation: camera.orientation - page.turned * (camera.position === Camera.FrontFace ? -1 : 1)
+        orientation: (page._cameraTurn + page._pageTurn) % 360
         autoOrientation: false
     }
 
