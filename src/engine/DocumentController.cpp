@@ -411,7 +411,18 @@ QVariantMap DocumentController::format() const
         {QStringLiteral("columns"), known ? format.columns : 0},
         {QStringLiteral("picture"), known && format.picture},
         {QStringLiteral("wrap"), known ? format.wrap : -1},
-        {QStringLiteral("link"), known ? format.link : QString()}
+        {QStringLiteral("link"), known ? format.link : QString()},
+        // The page: a size and margins by their names, "" for others
+        {QStringLiteral("pageSize"), known ? TextEdit::pageSizeName(format.pageWidth, format.pageHeight) : QString()},
+        {QStringLiteral("pageWidth"), known ? format.pageWidth : 0},
+        {QStringLiteral("pageHeight"), known ? format.pageHeight : 0},
+        {QStringLiteral("orientation"), known ? int(format.landscape) : -1},
+        {QStringLiteral("margins"), known ? TextEdit::marginSetName(format.margins) : QString()},
+        {QStringLiteral("pageColumns"), known ? format.pageColumns : 0},
+        {QStringLiteral("watermark"), known ? format.watermark : QString()},
+        {QStringLiteral("inHeaderFooter"), known && format.inHeaderFooter},
+        {QStringLiteral("differentFirst"), known && format.differentFirst},
+        {QStringLiteral("differentOddEven"), known && format.differentOddEven}
     };
 }
 
@@ -466,6 +477,8 @@ bool DocumentController::isPossible(const Command &command) const
     case Command::SplittableCell: return m_selection.format.canSplit;
     case Command::PictureSelected: return m_selection.format.picture;
     case Command::InLink: return !m_selection.format.link.isEmpty();
+    case Command::InHeaderFooter: return m_selection.format.inHeaderFooter;
+    case Command::InBody: return !m_selection.format.inHeaderFooter;
     }
     return false;
 }
@@ -481,6 +494,9 @@ bool DocumentController::run(const QString &name, const QVariant &value)
         qWarning() << "Can't run" << name << value;
         return false;
     }
+    // A header or footer of the page the cursor is on
+    if (edit.property == TextEdit::HeaderFooter && edit.action == TextEdit::Format)
+        edit.value = qMax(0, m_selection.cursor.isValid() ? m_selection.cursor.page : m_selection.start.page);
     type(edit);
     return true;
 }

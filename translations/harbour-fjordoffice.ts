@@ -126,6 +126,14 @@
         <translation>Picture</translation>
     </message>
     <message>
+        <source>Layout</source>
+        <translation>Layout</translation>
+    </message>
+    <message>
+        <source>Header</source>
+        <translation>Header</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Cut</translation>
     </message>
@@ -303,6 +311,86 @@
         <translation>In front of text</translation>
     </message>
     <message>
+        <source>%1 × %2 mm</source>
+        <translation>%1 × %2 mm</translation>
+    </message>
+    <message>
+        <source>%1 mm all round</source>
+        <translation>%1 mm all round</translation>
+    </message>
+    <message>
+        <source>Narrow</source>
+        <translation>Narrow</translation>
+    </message>
+    <message>
+        <source>Moderate</source>
+        <translation>Moderate</translation>
+    </message>
+    <message>
+        <source>%1 mm at the sides</source>
+        <translation>%1 mm at the sides</translation>
+    </message>
+    <message>
+        <source>Wide</source>
+        <translation>Wide</translation>
+    </message>
+    <message>
+        <source>One column</source>
+        <translation>One column</translation>
+    </message>
+    <message>
+        <source>Two columns</source>
+        <translation>Two columns</translation>
+    </message>
+    <message>
+        <source>Three columns</source>
+        <translation>Three columns</translation>
+    </message>
+    <message>
+        <source>No watermark</source>
+        <translation>No watermark</translation>
+    </message>
+    <message>
+        <source>DRAFT</source>
+        <translation>DRAFT</translation>
+    </message>
+    <message>
+        <source>CONFIDENTIAL</source>
+        <translation>CONFIDENTIAL</translation>
+    </message>
+    <message>
+        <source>COPY</source>
+        <translation>COPY</translation>
+    </message>
+    <message>
+        <source>URGENT</source>
+        <translation>URGENT</translation>
+    </message>
+    <message>
+        <source>Top, left</source>
+        <translation>Top, left</translation>
+    </message>
+    <message>
+        <source>Top, centre</source>
+        <translation>Top, centre</translation>
+    </message>
+    <message>
+        <source>Top, right</source>
+        <translation>Top, right</translation>
+    </message>
+    <message>
+        <source>Bottom, left</source>
+        <translation>Bottom, left</translation>
+    </message>
+    <message>
+        <source>Bottom, centre</source>
+        <translation>Bottom, centre</translation>
+    </message>
+    <message>
+        <source>Bottom, right</source>
+        <translation>Bottom, right</translation>
+    </message>
+    <message>
         <source>No indent</source>
         <translation>No indent</translation>
     </message>
@@ -325,6 +413,14 @@
     <message>
         <source>%1 pt</source>
         <translation>%1 pt</translation>
+    </message>
+    <message>
+        <source>Other size</source>
+        <translation>Other size</translation>
+    </message>
+    <message>
+        <source>Other margins</source>
+        <translation>Other margins</translation>
     </message>
 </context>
 <context>
@@ -1260,6 +1356,78 @@
     <message>
         <source>Symbol</source>
         <translation>Symbol</translation>
+    </message>
+    <message>
+        <source>Pages</source>
+        <translation>Pages</translation>
+    </message>
+    <message>
+        <source>Page break</source>
+        <translation>Page break</translation>
+    </message>
+    <message>
+        <source>Section break</source>
+        <translation>Section break</translation>
+    </message>
+    <message>
+        <source>Header</source>
+        <translation>Header</translation>
+    </message>
+    <message>
+        <source>Footer</source>
+        <translation>Footer</translation>
+    </message>
+    <message>
+        <source>Page numbers</source>
+        <translation>Page numbers</translation>
+    </message>
+    <message>
+        <source>Page</source>
+        <translation>Page</translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation>Portrait</translation>
+    </message>
+    <message>
+        <source>Landscape</source>
+        <translation>Landscape</translation>
+    </message>
+    <message>
+        <source>Margins</source>
+        <translation>Margins</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>Text</translation>
+    </message>
+    <message>
+        <source>Columns</source>
+        <translation>Columns</translation>
+    </message>
+    <message>
+        <source>Watermark</source>
+        <translation>Watermark</translation>
+    </message>
+    <message>
+        <source>Header and footer</source>
+        <translation>Header and footer</translation>
+    </message>
+    <message>
+        <source>Different first page</source>
+        <translation>Different first page</translation>
+    </message>
+    <message>
+        <source>Different odd and even pages</source>
+        <translation>Different odd and even pages</translation>
+    </message>
+    <message>
+        <source>Page number</source>
+        <translation>Page number</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Close</translation>
     </message>
     <message>
         <source>Wrap text</source>

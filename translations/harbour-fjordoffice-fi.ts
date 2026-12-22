@@ -126,6 +126,14 @@
         <translation>Kuva</translation>
     </message>
     <message>
+        <source>Layout</source>
+        <translation>Asettelu</translation>
+    </message>
+    <message>
+        <source>Header</source>
+        <translation>Ylätunniste</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Leikkaa</translation>
     </message>
@@ -303,6 +311,86 @@
         <translation>Tekstin edessä</translation>
     </message>
     <message>
+        <source>%1 × %2 mm</source>
+        <translation>%1 × %2 mm</translation>
+    </message>
+    <message>
+        <source>%1 mm all round</source>
+        <translation>%1 mm joka puolella</translation>
+    </message>
+    <message>
+        <source>Narrow</source>
+        <translation>Kapea</translation>
+    </message>
+    <message>
+        <source>Moderate</source>
+        <translation>Kohtuullinen</translation>
+    </message>
+    <message>
+        <source>%1 mm at the sides</source>
+        <translation>%1 mm sivuilla</translation>
+    </message>
+    <message>
+        <source>Wide</source>
+        <translation>Leveä</translation>
+    </message>
+    <message>
+        <source>One column</source>
+        <translation>Yksi palsta</translation>
+    </message>
+    <message>
+        <source>Two columns</source>
+        <translation>Kaksi palstaa</translation>
+    </message>
+    <message>
+        <source>Three columns</source>
+        <translation>Kolme palstaa</translation>
+    </message>
+    <message>
+        <source>No watermark</source>
+        <translation>Ei vesileimaa</translation>
+    </message>
+    <message>
+        <source>DRAFT</source>
+        <translation>LUONNOS</translation>
+    </message>
+    <message>
+        <source>CONFIDENTIAL</source>
+        <translation>LUOTTAMUKSELLINEN</translation>
+    </message>
+    <message>
+        <source>COPY</source>
+        <translation>KOPIO</translation>
+    </message>
+    <message>
+        <source>URGENT</source>
+        <translation>KIIREELLINEN</translation>
+    </message>
+    <message>
+        <source>Top, left</source>
+        <translation>Ylhäällä, vasemmalla</translation>
+    </message>
+    <message>
+        <source>Top, centre</source>
+        <translation>Ylhäällä, keskellä</translation>
+    </message>
+    <message>
+        <source>Top, right</source>
+        <translation>Ylhäällä, oikealla</translation>
+    </message>
+    <message>
+        <source>Bottom, left</source>
+        <translation>Alhaalla, vasemmalla</translation>
+    </message>
+    <message>
+        <source>Bottom, centre</source>
+        <translation>Alhaalla, keskellä</translation>
+    </message>
+    <message>
+        <source>Bottom, right</source>
+        <translation>Alhaalla, oikealla</translation>
+    </message>
+    <message>
         <source>No indent</source>
         <translation>Ei sisennystä</translation>
     </message>
@@ -325,6 +413,14 @@
     <message>
         <source>%1 pt</source>
         <translation>%1 pt</translation>
+    </message>
+    <message>
+        <source>Other size</source>
+        <translation>Muu koko</translation>
+    </message>
+    <message>
+        <source>Other margins</source>
+        <translation>Muut reunukset</translation>
     </message>
 </context>
 <context>
@@ -1260,6 +1356,78 @@
     <message>
         <source>Symbol</source>
         <translation>Symboli</translation>
+    </message>
+    <message>
+        <source>Pages</source>
+        <translation>Sivut</translation>
+    </message>
+    <message>
+        <source>Page break</source>
+        <translation>Sivunvaihto</translation>
+    </message>
+    <message>
+        <source>Section break</source>
+        <translation>Osanvaihto</translation>
+    </message>
+    <message>
+        <source>Header</source>
+        <translation>Ylätunniste</translation>
+    </message>
+    <message>
+        <source>Footer</source>
+        <translation>Alatunniste</translation>
+    </message>
+    <message>
+        <source>Page numbers</source>
+        <translation>Sivunumerot</translation>
+    </message>
+    <message>
+        <source>Page</source>
+        <translation>Sivu</translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation>Pysty</translation>
+    </message>
+    <message>
+        <source>Landscape</source>
+        <translation>Vaaka</translation>
+    </message>
+    <message>
+        <source>Margins</source>
+        <translation>Reunukset</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>Teksti</translation>
+    </message>
+    <message>
+        <source>Columns</source>
+        <translation>Palstat</translation>
+    </message>
+    <message>
+        <source>Watermark</source>
+        <translation>Vesileima</translation>
+    </message>
+    <message>
+        <source>Header and footer</source>
+        <translation>Ylä- ja alatunniste</translation>
+    </message>
+    <message>
+        <source>Different first page</source>
+        <translation>Erilainen ensimmäinen sivu</translation>
+    </message>
+    <message>
+        <source>Different odd and even pages</source>
+        <translation>Erilaiset parittomat ja parilliset sivut</translation>
+    </message>
+    <message>
+        <source>Page number</source>
+        <translation>Sivunumero</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Sulje</translation>
     </message>
     <message>
         <source>Wrap text</source>

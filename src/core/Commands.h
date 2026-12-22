@@ -33,7 +33,9 @@ struct Command
         MergeableCells, // selected
         SplittableCell,
         PictureSelected,
-        InLink
+        InLink,
+        InHeaderFooter,
+        InBody // not in a header or footer
     };
 
     const char *name;

@@ -128,6 +128,31 @@ private slots:
         QVERIFY(script(QStringLiteral("removeLink")).contains("remove_Hyperlink"));
         QVERIFY(script(QStringLiteral("symbol"), QStringLiteral("\u00a9")).contains(QStringLiteral("\u00a9").toUtf8()));
         QVERIFY(script(QStringLiteral("symbol"), QStringLiteral("\U0001F600")).contains(QStringLiteral("\U0001F600").toUtf8()));
+        // The page
+        QVERIFY(script(QStringLiteral("pageSize"), QStringLiteral("A5")).contains("eoEngine.setPageSetup({ width: 148.000, height: 210.000 });"));
+        QVERIFY(script(QStringLiteral("pageSize"), QStringLiteral("Letter")).contains("width: 215.900, height: 279.400"));
+        QVERIFY(script(QStringLiteral("landscape"), true).contains("eoEngine.setPageSetup({ landscape: true });"));
+        QVERIFY(script(QStringLiteral("landscape"), false).contains("eoEngine.setPageSetup({ landscape: false });"));
+        QVERIFY(script(QStringLiteral("portrait"), true).contains("eoEngine.setPageSetup({ landscape: false });"));
+        QVERIFY(script(QStringLiteral("margins"), QStringLiteral("narrow")).contains("left: 12.700, top: 12.700, right: 12.700, bottom: 12.700"));
+        QVERIFY(script(QStringLiteral("columns"), 2).contains("eoEngine.setPageSetup({ columns: 2 });"));
+        QVERIFY(script(QStringLiteral("watermark"), QStringLiteral("UTKAST")).contains("mark.put_Text(\"UTKAST\")"));
+        QVERIFY(script(QStringLiteral("watermark"), QStringLiteral("")).contains("asc_WatermarkRemove()"));
+        QVERIFY(script(QStringLiteral("pageBreak")).contains("eoEngine.insertBreak(\"page\");"));
+        QVERIFY(script(QStringLiteral("sectionBreak")).contains("eoEngine.insertBreak(\"sectionNextPage\");"));
+        QVERIFY(script(QStringLiteral("header")).contains("eoEngine.editHeaderFooter(0, false);"));
+        QVERIFY(script(QStringLiteral("footer")).contains("eoEngine.editHeaderFooter(0, true);"));
+        QVERIFY(script(QStringLiteral("closeHeader")).contains("eoEngine.endHeaderFooter();"));
+        QVERIFY(script(QStringLiteral("differentFirst"), true).contains("setHeaderFooterOption(\"differentFirst\", true);"));
+        QVERIFY(script(QStringLiteral("differentOddEven"), false).contains("setHeaderFooterOption(\"differentOddEven\", false);"));
+        QVERIFY(script(QStringLiteral("pageNumber"), QStringLiteral("footer-center")).contains("eoEngine.insertPageNumber(2, 2);"));
+        QVERIFY(script(QStringLiteral("pageNumber"), QStringLiteral("header-right")).contains("eoEngine.insertPageNumber(1, 0);"));
+        QVERIFY(script(QStringLiteral("pageNumberHere")).contains("eoEngine.insertPageNumber(-1, 0);"));
+        QCOMPARE(TextEdit::pageSizeName(297, 210), QStringLiteral("A4"));
+        QCOMPARE(TextEdit::pageSizeName(216, 279.4), QStringLiteral("Letter"));
+        QVERIFY(TextEdit::pageSizeName(200, 300).isEmpty());
+        QCOMPARE(TextEdit::marginSetName(QMarginsF(19.05, 25.4, 19.05, 25.4)), QStringLiteral("moderate"));
+        QVERIFY(TextEdit::marginSetName(QMarginsF(20, 25.4, 19.05, 25.4)).isEmpty());
         // A page of their own; the app inserts what they give
         QVERIFY(script(QStringLiteral("insertPicture"), QStringLiteral("/home/a.jpg")).isEmpty());
         QVERIFY(script(QStringLiteral("insertPhoto")).isEmpty());
@@ -172,6 +197,17 @@ private slots:
         QVERIFY(script(QStringLiteral("symbol"), QStringLiteral("")).isEmpty());
         QVERIFY(script(QStringLiteral("symbol"), QStringLiteral("\n")).isEmpty());
         QVERIFY(script(QStringLiteral("symbol"), 3).isEmpty());
+        // Only the sizes, margins, places and breaks it knows
+        for (const auto &wrong : QList<QPair<QString, QVariant>>{
+                 {QStringLiteral("pageSize"), QStringLiteral("A9")}, {QStringLiteral("pageSize"), 4},
+                 {QStringLiteral("margins"), QStringLiteral("huge")}, {QStringLiteral("columns"), 4},
+                 {QStringLiteral("columns"), 0}, {QStringLiteral("columns"), 1.5}, {QStringLiteral("landscape"), 1},
+                 {QStringLiteral("pageNumber"), QStringLiteral("middle")}, {QStringLiteral("pageNumber"), QStringLiteral("footer-center\"); x(")},
+                 {QStringLiteral("watermark"), QString(41, QLatin1Char('x'))}, {QStringLiteral("watermark"), QStringLiteral("a\nb")},
+                 {QStringLiteral("watermark"), 3}})
+            QVERIFY2(!script(wrong.first, wrong.second).contains("setPageSetup") && !script(wrong.first, wrong.second).contains("insertPageNumber")
+                     && !script(wrong.first, wrong.second).contains("mark."),
+                     qPrintable(wrong.first + QLatin1Char(' ') + wrong.second.toString()));
         for (const int wrong : {3, 7, -1})
             QVERIFY(!script(QStringLiteral("wrap"), wrong).contains("WrappingStyle"));
     }

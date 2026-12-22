@@ -126,6 +126,14 @@
         <translation>Kép</translation>
     </message>
     <message>
+        <source>Layout</source>
+        <translation>Elrendezés</translation>
+    </message>
+    <message>
+        <source>Header</source>
+        <translation>Élőfej</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Kivágás</translation>
     </message>
@@ -303,6 +311,86 @@
         <translation>Szöveg előtt</translation>
     </message>
     <message>
+        <source>%1 × %2 mm</source>
+        <translation>%1 × %2 mm</translation>
+    </message>
+    <message>
+        <source>%1 mm all round</source>
+        <translation>%1 mm körben</translation>
+    </message>
+    <message>
+        <source>Narrow</source>
+        <translation>Keskeny</translation>
+    </message>
+    <message>
+        <source>Moderate</source>
+        <translation>Közepes</translation>
+    </message>
+    <message>
+        <source>%1 mm at the sides</source>
+        <translation>%1 mm oldalt</translation>
+    </message>
+    <message>
+        <source>Wide</source>
+        <translation>Széles</translation>
+    </message>
+    <message>
+        <source>One column</source>
+        <translation>Egy hasáb</translation>
+    </message>
+    <message>
+        <source>Two columns</source>
+        <translation>Két hasáb</translation>
+    </message>
+    <message>
+        <source>Three columns</source>
+        <translation>Három hasáb</translation>
+    </message>
+    <message>
+        <source>No watermark</source>
+        <translation>Nincs vízjel</translation>
+    </message>
+    <message>
+        <source>DRAFT</source>
+        <translation>PISZKOZAT</translation>
+    </message>
+    <message>
+        <source>CONFIDENTIAL</source>
+        <translation>BIZALMAS</translation>
+    </message>
+    <message>
+        <source>COPY</source>
+        <translation>MÁSOLAT</translation>
+    </message>
+    <message>
+        <source>URGENT</source>
+        <translation>SÜRGŐS</translation>
+    </message>
+    <message>
+        <source>Top, left</source>
+        <translation>Fent, balra</translation>
+    </message>
+    <message>
+        <source>Top, centre</source>
+        <translation>Fent, középen</translation>
+    </message>
+    <message>
+        <source>Top, right</source>
+        <translation>Fent, jobbra</translation>
+    </message>
+    <message>
+        <source>Bottom, left</source>
+        <translation>Lent, balra</translation>
+    </message>
+    <message>
+        <source>Bottom, centre</source>
+        <translation>Lent, középen</translation>
+    </message>
+    <message>
+        <source>Bottom, right</source>
+        <translation>Lent, jobbra</translation>
+    </message>
+    <message>
         <source>No indent</source>
         <translation>Nincs behúzás</translation>
     </message>
@@ -325,6 +413,14 @@
     <message>
         <source>%1 pt</source>
         <translation>%1 pt</translation>
+    </message>
+    <message>
+        <source>Other size</source>
+        <translation>Más méret</translation>
+    </message>
+    <message>
+        <source>Other margins</source>
+        <translation>Más margók</translation>
     </message>
 </context>
 <context>
@@ -1260,6 +1356,78 @@
     <message>
         <source>Symbol</source>
         <translation>Szimbólum</translation>
+    </message>
+    <message>
+        <source>Pages</source>
+        <translation>Oldalak</translation>
+    </message>
+    <message>
+        <source>Page break</source>
+        <translation>Oldaltörés</translation>
+    </message>
+    <message>
+        <source>Section break</source>
+        <translation>Szakasztörés</translation>
+    </message>
+    <message>
+        <source>Header</source>
+        <translation>Élőfej</translation>
+    </message>
+    <message>
+        <source>Footer</source>
+        <translation>Élőláb</translation>
+    </message>
+    <message>
+        <source>Page numbers</source>
+        <translation>Oldalszámok</translation>
+    </message>
+    <message>
+        <source>Page</source>
+        <translation>Oldal</translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation>Álló</translation>
+    </message>
+    <message>
+        <source>Landscape</source>
+        <translation>Fekvő</translation>
+    </message>
+    <message>
+        <source>Margins</source>
+        <translation>Margók</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>Szöveg</translation>
+    </message>
+    <message>
+        <source>Columns</source>
+        <translation>Hasábok</translation>
+    </message>
+    <message>
+        <source>Watermark</source>
+        <translation>Vízjel</translation>
+    </message>
+    <message>
+        <source>Header and footer</source>
+        <translation>Élőfej és élőláb</translation>
+    </message>
+    <message>
+        <source>Different first page</source>
+        <translation>Eltérő első oldal</translation>
+    </message>
+    <message>
+        <source>Different odd and even pages</source>
+        <translation>Eltérő páros és páratlan oldalak</translation>
+    </message>
+    <message>
+        <source>Page number</source>
+        <translation>Oldalszám</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Bezárás</translation>
     </message>
     <message>
         <source>Wrap text</source>

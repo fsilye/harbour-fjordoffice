@@ -11,6 +11,7 @@
 #include <QJsonObject>
 #include <QMetaType>
 #include <QRectF>
+#include <QMarginsF>
 #include <QSize>
 #include <QString>
 #include <QStringList>
@@ -80,6 +81,17 @@ struct TextFormat
     bool picture = false;
     int wrap = -1; // TextEdit::Wrap; -1 for none
     QString link; // the address of the link at the cursor; "" for none
+    // The page setup of the section at the cursor, in mm
+    double pageWidth = 0;
+    double pageHeight = 0;
+    bool landscape = false;
+    QMarginsF margins; // left, top, right, bottom
+    int pageColumns = 1;
+    QString watermark; // its text; "" for none
+    // Headers and footers
+    bool inHeaderFooter = false;
+    bool differentFirst = false;
+    bool differentOddEven = false;
 
     void read(const QJsonObject &state);
 };
@@ -93,7 +105,10 @@ inline bool operator==(const TextFormat &a, const TextFormat &b)
             && a.spaceAfter == b.spaceAfter && a.firstLine == b.firstLine && a.rtl == b.rtl
             && a.shading == b.shading && a.inTable == b.inTable && a.canMerge == b.canMerge && a.canSplit == b.canSplit
             && a.tableStyle == b.tableStyle && a.tableStyleName == b.tableStyleName && a.rows == b.rows && a.columns == b.columns
-            && a.picture == b.picture && a.wrap == b.wrap && a.link == b.link;
+            && a.picture == b.picture && a.wrap == b.wrap && a.link == b.link
+            && a.pageWidth == b.pageWidth && a.pageHeight == b.pageHeight && a.landscape == b.landscape
+            && a.margins == b.margins && a.pageColumns == b.pageColumns && a.watermark == b.watermark
+            && a.inHeaderFooter == b.inHeaderFooter && a.differentFirst == b.differentFirst && a.differentOddEven == b.differentOddEven;
 }
 
 // Everything is on a page, as parts of its width and height
@@ -241,7 +256,19 @@ struct TextEdit
         OriginalSize,
         DeleteDrawing,
         Link, // text: a web or mail address; "" removes the link at the cursor
-        Symbol // not a format: text typed at the cursor. Commands make it a Type
+        Symbol, // not a format: text typed at the cursor. Commands make it a Type
+        // The section's page setup
+        PageSize, // text: one of pageSizes()
+        Orientation, // value: 0 portrait, 1 landscape
+        Margins, // text: one of marginSets()
+        Columns, // value: 1 to 3
+        Watermark, // text, diagonal and light grey; "" for none
+        Break, // text: page, sectionNextPage, sectionContinuous, column
+        // Headers and footers
+        HeaderFooter, // text: header or footer, to write in it on page value; close
+        DifferentFirst, // on
+        DifferentOddEven,
+        PageNumber // text: header-left, header-center, header-right, footer-..., or here
     };
 
     enum KeyCode {
@@ -287,10 +314,20 @@ struct TextEdit
     static QStringList tableActions();
     // A web or mail address that Link takes: http, https or mailto
     static bool isLink(const QString &text);
+    // The page sizes PageSize knows, as {name, width, height} in mm, portrait; and the margins
+    // Margins knows, as {name, left, top, right, bottom} (Word's)
+    struct PaperSize { const char *name; double width, height; };
+    struct MarginSet { const char *name; double left, top, right, bottom; };
+    static const QVector<PaperSize> &pageSizes();
+    static const QVector<MarginSet> &marginSets();
+    // Which of them it is; "" for another
+    static QString pageSizeName(double width, double height);
+    static QString marginSetName(const QMarginsF &margins);
 
     // Whether it changes the document
     bool changes() const { return action == Type || action == Key || action == Cut || action == Paste || action == Undo || action == Redo
-                                    || action == InsertImage || action == DragDrawing || (action == Format && property != CopyFormat); }
+                                    || action == InsertImage || action == DragDrawing
+                                    || (action == Format && property != CopyFormat && property != HeaderFooter); }
     // Whether a later one of these can take its place before it is done
     bool replaceable() const { return action == SelectWords || action == Select || action == PutCursor; }
     // A word composed, nothing else

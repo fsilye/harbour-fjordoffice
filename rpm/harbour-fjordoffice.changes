@@ -1,3 +1,14 @@
+* Tue Dec 22 2026 Frank Paul Silye 0.23-1
+- The Layout tab: page size, portrait or landscape, margins, columns, and a
+  watermark across the page.
+- Insert has page and section breaks, the header and footer, and page
+  numbers at the top or bottom.
+- While writing in a header or footer its own tab comes first: a different
+  first page, different odd and even pages, a page number, and close.
+- The text around the cursor is read in a paragraph with a picture, a page
+  number or a watermark too, so the ribbon and the keyboard know where they
+  are there.
+
 * Tue Dec 22 2026 Frank Paul Silye 0.22-1
 - Pictures: insert one from the gallery or take a photo with the camera, from
   the Insert tab. Large photos are kept at 2560 pixels, turned the right way.

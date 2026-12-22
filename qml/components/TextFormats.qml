@@ -110,6 +110,44 @@ QtObject {
             { value: 5, text: qsTr("Behind text") },
             { value: 6, text: qsTr("In front of text") }
         ]
+        // Sizes as the engine knows them (TextEdit::pageSizes), with their measures
+        case "pageSize": return [
+            { value: "A3", text: "A3", note: qsTr("%1 × %2 mm").arg(297).arg(420) },
+            { value: "A4", text: "A4", note: qsTr("%1 × %2 mm").arg(210).arg(297) },
+            { value: "A5", text: "A5", note: qsTr("%1 × %2 mm").arg(148).arg(210) },
+            { value: "B5", text: "B5", note: qsTr("%1 × %2 mm").arg(176).arg(250) },
+            { value: "Letter", text: "Letter", note: qsTr("%1 × %2 mm").arg(_number(215.9, 1)).arg(_number(279.4, 1)) },
+            { value: "Legal", text: "Legal", note: qsTr("%1 × %2 mm").arg(_number(215.9, 1)).arg(_number(355.6, 1)) }
+        ]
+        // As Word's (TextEdit::marginSets): top and bottom, left and right
+        case "margins": return [
+            { value: "normal", text: qsTr("Normal"), note: qsTr("%1 mm all round").arg(_number(25.4, 1)) },
+            { value: "narrow", text: qsTr("Narrow"), note: qsTr("%1 mm all round").arg(_number(12.7, 1)) },
+            { value: "moderate", text: qsTr("Moderate"), note: qsTr("%1 mm at the sides").arg(_number(19.05, 2)) },
+            { value: "wide", text: qsTr("Wide"), note: qsTr("%1 mm at the sides").arg(_number(50.8, 1)) }
+        ]
+        case "columns": return [
+            { value: 1, text: qsTr("One column") },
+            { value: 2, text: qsTr("Two columns") },
+            { value: 3, text: qsTr("Three columns") }
+        ]
+        // What it says goes into the document: in the app's language
+        case "watermark": return [
+            { value: "", text: qsTr("No watermark") },
+            //: A watermark, across the page: capitals, short
+            { value: qsTr("DRAFT"), text: qsTr("DRAFT") },
+            { value: qsTr("CONFIDENTIAL"), text: qsTr("CONFIDENTIAL") },
+            { value: qsTr("COPY"), text: qsTr("COPY") },
+            { value: qsTr("URGENT"), text: qsTr("URGENT") }
+        ]
+        case "pageNumber": return [
+            { value: "header-left", text: qsTr("Top, left") },
+            { value: "header-center", text: qsTr("Top, centre") },
+            { value: "header-right", text: qsTr("Top, right") },
+            { value: "footer-left", text: qsTr("Bottom, left") },
+            { value: "footer-center", text: qsTr("Bottom, centre") },
+            { value: "footer-right", text: qsTr("Bottom, right") }
+        ]
         case "symbol": return _symbols.map(function (symbol) { return { value: symbol, text: symbol } })
         case "firstLine": return [
             { value: 0, text: qsTr("No indent") },
@@ -127,6 +165,16 @@ QtObject {
         case "style": return value ? styleName(value) : qsTr("Several styles")
         //: Points, the size of type
         case "spaceBefore": case "spaceAfter": return qsTr("%1 pt").arg(_number(value || 0, 1))
+        case "pageSize": return value || qsTr("Other size")
+        case "margins":
+        case "columns":
+            var known = options(command)
+            for (var k = 0; k < known.length; ++k) {
+                if (known[k].value === value)
+                    return known[k].text
+            }
+            return command === "margins" ? qsTr("Other margins") : ""
+        case "watermark": return value || qsTr("No watermark")
         case "wrap":
             var wraps = options("wrap")
             for (var i = 0; i < wraps.length; ++i) {

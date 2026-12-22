@@ -4,8 +4,9 @@
 /*!
     Ribbon - everything to do with the text, at the bottom of the page. A row above the keyboard has
     what is used most; its first button opens the ribbon, which takes the keyboard's place, so the
-    document stays where it is and shows each change at once. Its tabs: Home, Insert, Table first
-    while the cursor is in a table, and Picture first while a picture is selected; a search finds a command in any of them. In landscape the ribbon
+    document stays where it is and shows each change at once. Its tabs: Home, Insert, Layout; Table
+    first while the cursor is in a table, Picture while a picture is selected, and Header and footer
+    while the cursor is in one; a search finds a command in any of them. In landscape the ribbon
     is beside the document. Viewing, the row has only copy and select all.
 
     Properties:
@@ -49,7 +50,9 @@ Item {
     property string _tab: "home"
     readonly property bool _inTable: !!document.format.inTable
     readonly property bool _picture: !!document.format.picture
-    readonly property var _tabs: (_picture ? ["picture"] : []).concat(_inTable ? ["table"] : []).concat(["home", "insert"])
+    readonly property bool _inHeader: !!document.format.inHeaderFooter
+    readonly property var _tabs: (_inHeader ? ["header"] : []).concat(_picture ? ["picture"] : []).concat(_inTable ? ["table"] : [])
+                                 .concat(["home", "insert", "layout"])
     property bool _finding // a command, by its name
     readonly property bool _searching: (values.item !== null && values.item.searching) || finder.activeFocus
     readonly property bool _beside: landscape && open
@@ -87,6 +90,9 @@ Item {
         case "insert": return qsTr("Insert")
         case "table": return qsTr("Table")
         case "picture": return qsTr("Picture")
+        case "layout": return qsTr("Layout")
+        //: The ribbon's tab while writing in a header or footer
+        case "header": return qsTr("Header")
         }
         return tab
     }
@@ -190,6 +196,8 @@ Item {
     on_TabsChanged: if (_tabs.indexOf(_tab) < 0) _tab = "home"
     // A picture just put in, from Insert, is there to be changed
     on_PictureChanged: if (_picture && open && _tab === "insert" && !_values) _tab = "picture"
+    // And a header or footer, to close it again
+    on_InHeaderChanged: if (_inHeader && open && _tab === "insert" && !_values) _tab = "header"
 
     // No keyboard came: a real one, perhaps
     Timer {
@@ -262,7 +270,7 @@ Item {
                 id: content
 
                 Repeater {
-                    model: ["pictureTab", "tableTab", "cut", "copy", "paste", "bold", "italic", "underline", "bullets", "numbers", "style", "pasteLast", "selectAll"]
+                    model: ["headerTab", "pictureTab", "tableTab", "cut", "copy", "paste", "bold", "italic", "underline", "bullets", "numbers", "style", "pasteLast", "selectAll"]
 
                     Loader {
                         id: button
@@ -274,6 +282,7 @@ Item {
                                                          || (Clipboard.hasText && (selected || ribbon.document.hasCursor))
                         readonly property string text: name === "tableTab" ? ribbon.tabName("table")
                                                        : name === "pictureTab" ? ribbon.tabName("picture")
+                                                       : name === "headerTab" ? ribbon.tabName("header")
                                                        : name === "cut" ? qsTr("Cut") : name === "copy" ? qsTr("Copy")
                                                        : name === "selectAll" ? qsTr("Select all")
                                                        : name === "style" ? TextFormats.valueText(name, ribbon.document.format.style)
@@ -296,6 +305,9 @@ Item {
                                 break
                             case "pictureTab":
                                 ribbon.show("picture")
+                                break
+                            case "headerTab":
+                                ribbon.show("header")
                                 break
                             default:
                                 ribbon.selection.reveal()
@@ -338,6 +350,7 @@ Item {
 
                         active: name === "tableTab" ? ribbon.formatShown && ribbon._inTable
                                 : name === "pictureTab" ? ribbon.formatShown && ribbon._picture
+                                : name === "headerTab" ? ribbon.formatShown && ribbon._inHeader
                                 : name === "selectAll" ? true
                                 : name === "copy" ? selected
                                 : !ribbon.editing ? false

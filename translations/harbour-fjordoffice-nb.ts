@@ -126,6 +126,14 @@
         <translation>Bilde</translation>
     </message>
     <message>
+        <source>Layout</source>
+        <translation>Oppsett</translation>
+    </message>
+    <message>
+        <source>Header</source>
+        <translation>Topptekst</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Klipp ut</translation>
     </message>
@@ -303,6 +311,86 @@
         <translation>Foran teksten</translation>
     </message>
     <message>
+        <source>%1 × %2 mm</source>
+        <translation>%1 × %2 mm</translation>
+    </message>
+    <message>
+        <source>%1 mm all round</source>
+        <translation>%1 mm rundt</translation>
+    </message>
+    <message>
+        <source>Narrow</source>
+        <translation>Smal</translation>
+    </message>
+    <message>
+        <source>Moderate</source>
+        <translation>Middels</translation>
+    </message>
+    <message>
+        <source>%1 mm at the sides</source>
+        <translation>%1 mm på sidene</translation>
+    </message>
+    <message>
+        <source>Wide</source>
+        <translation>Bred</translation>
+    </message>
+    <message>
+        <source>One column</source>
+        <translation>Én spalte</translation>
+    </message>
+    <message>
+        <source>Two columns</source>
+        <translation>To spalter</translation>
+    </message>
+    <message>
+        <source>Three columns</source>
+        <translation>Tre spalter</translation>
+    </message>
+    <message>
+        <source>No watermark</source>
+        <translation>Uten vannmerke</translation>
+    </message>
+    <message>
+        <source>DRAFT</source>
+        <translation>UTKAST</translation>
+    </message>
+    <message>
+        <source>CONFIDENTIAL</source>
+        <translation>KONFIDENSIELT</translation>
+    </message>
+    <message>
+        <source>COPY</source>
+        <translation>KOPI</translation>
+    </message>
+    <message>
+        <source>URGENT</source>
+        <translation>HASTER</translation>
+    </message>
+    <message>
+        <source>Top, left</source>
+        <translation>Øverst, venstre</translation>
+    </message>
+    <message>
+        <source>Top, centre</source>
+        <translation>Øverst, midten</translation>
+    </message>
+    <message>
+        <source>Top, right</source>
+        <translation>Øverst, høyre</translation>
+    </message>
+    <message>
+        <source>Bottom, left</source>
+        <translation>Nederst, venstre</translation>
+    </message>
+    <message>
+        <source>Bottom, centre</source>
+        <translation>Nederst, midten</translation>
+    </message>
+    <message>
+        <source>Bottom, right</source>
+        <translation>Nederst, høyre</translation>
+    </message>
+    <message>
         <source>No indent</source>
         <translation>Uten innrykk</translation>
     </message>
@@ -325,6 +413,14 @@
     <message>
         <source>%1 pt</source>
         <translation>%1 pkt</translation>
+    </message>
+    <message>
+        <source>Other size</source>
+        <translation>Annen størrelse</translation>
+    </message>
+    <message>
+        <source>Other margins</source>
+        <translation>Andre marger</translation>
     </message>
 </context>
 <context>
@@ -1260,6 +1356,78 @@
     <message>
         <source>Symbol</source>
         <translation>Symbol</translation>
+    </message>
+    <message>
+        <source>Pages</source>
+        <translation>Sider</translation>
+    </message>
+    <message>
+        <source>Page break</source>
+        <translation>Sideskift</translation>
+    </message>
+    <message>
+        <source>Section break</source>
+        <translation>Inndelingsskift</translation>
+    </message>
+    <message>
+        <source>Header</source>
+        <translation>Topptekst</translation>
+    </message>
+    <message>
+        <source>Footer</source>
+        <translation>Bunntekst</translation>
+    </message>
+    <message>
+        <source>Page numbers</source>
+        <translation>Sidetall</translation>
+    </message>
+    <message>
+        <source>Page</source>
+        <translation>Side</translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation>Stående</translation>
+    </message>
+    <message>
+        <source>Landscape</source>
+        <translation>Liggende</translation>
+    </message>
+    <message>
+        <source>Margins</source>
+        <translation>Marger</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>Tekst</translation>
+    </message>
+    <message>
+        <source>Columns</source>
+        <translation>Spalter</translation>
+    </message>
+    <message>
+        <source>Watermark</source>
+        <translation>Vannmerke</translation>
+    </message>
+    <message>
+        <source>Header and footer</source>
+        <translation>Topptekst og bunntekst</translation>
+    </message>
+    <message>
+        <source>Different first page</source>
+        <translation>Annerledes første side</translation>
+    </message>
+    <message>
+        <source>Different odd and even pages</source>
+        <translation>Ulike oddetalls- og partallssider</translation>
+    </message>
+    <message>
+        <source>Page number</source>
+        <translation>Sidetall</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Lukk</translation>
     </message>
     <message>
         <source>Wrap text</source>

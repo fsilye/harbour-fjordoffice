@@ -1462,6 +1462,131 @@ private slots:
         m_document->close(id);
     }
 
+    // A report with a title page of its own: no header there, the header and page numbers after it;
+    // and the page's size, orientation, margins, columns and watermark
+    void layout()
+    {
+        QSignalSpy saved(m_document.data(), &DocumentController::saved);
+        const QString path = m_document->newDocument(m_home.filePath(QStringLiteral("files")), QStringLiteral("Rapport"));
+        int id = m_document->open(path);
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        m_document->setEditing(true);
+        QTRY_VERIFY(m_document->hasCursor());
+        const auto state = [this](const char *command, const char *what) {
+            return m_document->commandState().value(QLatin1String(command)).toMap().value(QLatin1String(what));
+        };
+        const auto format = [this](const char *name) { return m_document->format().value(QLatin1String(name)); };
+        TextEdit edit;
+        edit.action = TextEdit::Type;
+        edit.text = QStringLiteral("Tittelside");
+        m_document->type(edit);
+        QTRY_VERIFY(m_document->canUndo());
+        QTRY_VERIFY(format("pageWidth").toDouble() > 0);
+        qInfo() << "new document:" << format("pageSize") << format("pageWidth") << format("pageHeight") << "margins"
+                << format("margins") << "columns" << format("pageColumns") << "orientation" << format("orientation");
+        QCOMPARE(format("orientation").toInt(), 0);
+        QVERIFY(state("portrait", "on").toBool());
+        QVERIFY(!state("landscape", "on").toBool());
+        QVERIFY(state("header", "enabled").toBool());
+        QVERIFY(!state("closeHeader", "enabled").toBool());
+
+        QVERIFY(m_document->run(QStringLiteral("pageBreak")));
+        edit.text = QStringLiteral("Innhold");
+        m_document->type(edit);
+        QTRY_COMPARE(m_document->pageCount(), 2);
+
+        // The header, from the second page; then none on the first
+        QTRY_COMPARE(m_document->selection().cursor.page, 1);
+        QVERIFY(m_document->run(QStringLiteral("header")));
+        QTRY_VERIFY(format("inHeaderFooter").toBool());
+        QVERIFY(state("closeHeader", "enabled").toBool());
+        QVERIFY(!state("pageBreak", "enabled").toBool());
+        edit.text = QStringLiteral("Årsrapport 2026");
+        m_document->type(edit);
+        QTRY_COMPARE(m_document->selection().before, QStringLiteral("Årsrapport 2026"));
+        QVERIFY(m_document->run(QStringLiteral("differentFirst"), true));
+        QTRY_VERIFY(format("differentFirst").toBool());
+        QVERIFY(m_document->run(QStringLiteral("closeHeader")));
+        QTRY_VERIFY(!format("inHeaderFooter").toBool());
+        // Page numbers, at the bottom in the middle: from the second page, as the first has its own
+        m_document->putCursor(QPointF(0.5, 1.5));
+        QTRY_COMPARE(m_document->selection().cursor.page, 1);
+        QVERIFY(m_document->run(QStringLiteral("pageNumber"), QStringLiteral("footer-center")));
+        QTRY_VERIFY(!format("inHeaderFooter").toBool());
+
+        // The page, and back
+        QVERIFY(m_document->run(QStringLiteral("margins"), QStringLiteral("narrow")));
+        QTRY_COMPARE(format("margins").toString(), QStringLiteral("narrow"));
+        QVERIFY(m_document->run(QStringLiteral("landscape"), true));
+        QTRY_COMPARE(format("orientation").toInt(), 1);
+        QVERIFY(format("pageWidth").toDouble() > format("pageHeight").toDouble());
+        QTRY_VERIFY(m_document->pageSize().width() > m_document->pageSize().height());
+        QVERIFY(state("landscape", "on").toBool());
+        QVERIFY(m_document->run(QStringLiteral("portrait"), true));
+        QTRY_COMPARE(format("orientation").toInt(), 0);
+        QVERIFY(m_document->run(QStringLiteral("pageSize"), QStringLiteral("A5")));
+        QTRY_COMPARE(format("pageSize").toString(), QStringLiteral("A5"));
+        QVERIFY(qAbs(format("pageWidth").toDouble() - 148) < 1);
+        QVERIFY(m_document->run(QStringLiteral("pageSize"), QStringLiteral("A4")));
+        QTRY_COMPARE(format("pageSize").toString(), QStringLiteral("A4"));
+        QVERIFY(m_document->run(QStringLiteral("columns"), 2));
+        QTRY_COMPARE(format("pageColumns").toInt(), 2);
+        QVERIFY(m_document->run(QStringLiteral("columns"), 1));
+        QTRY_COMPARE(format("pageColumns").toInt(), 1);
+        QVERIFY(m_document->run(QStringLiteral("watermark"), QStringLiteral("UTKAST")));
+        QTRY_COMPARE(format("watermark").toString(), QStringLiteral("UTKAST"));
+        QVERIFY(m_document->run(QStringLiteral("watermark"), QString()));
+        QTRY_VERIFY(format("watermark").toString().isEmpty());
+        m_document->undo();
+        QTRY_COMPARE(format("watermark").toString(), QStringLiteral("UTKAST"));
+        QVERIFY(!m_document->run(QStringLiteral("pageSize"), QStringLiteral("A9")));
+        QVERIFY(!m_document->run(QStringLiteral("margins"), 3));
+
+        m_document->save();
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(), 1, OpenTimeout);
+        m_document->close(id);
+        id = m_document->open(path);
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        QCOMPARE(m_document->pageCount(), 2);
+        m_document->setEditing(true);
+        QTRY_VERIFY(m_document->hasCursor());
+        QTRY_COMPARE(format("margins").toString(), QStringLiteral("narrow"));
+        QCOMPARE(format("watermark").toString(), QStringLiteral("UTKAST"));
+        // The second page's header has the text, the first page's not
+        m_document->putCursor(QPointF(0.5, 1.5));
+        QTRY_COMPARE(m_document->selection().cursor.page, 1);
+        QVERIFY(m_document->run(QStringLiteral("header")));
+        QTRY_VERIFY(format("inHeaderFooter").toBool());
+        // Beside the watermark's drawing
+        QTRY_VERIFY2(m_document->selection().after.startsWith(QStringLiteral("Årsrapport 2026")),
+                     qPrintable(m_document->selection().before + QLatin1Char('|') + m_document->selection().after
+                                + QStringLiteral(" page %1 drawings %2").arg(m_document->selection().cursor.page).arg(m_document->selection().drawings.size())));
+        QVERIFY(format("differentFirst").toBool());
+        QVERIFY(m_document->run(QStringLiteral("closeHeader")));
+        QTRY_VERIFY(!format("inHeaderFooter").toBool());
+        m_document->putCursor(QPointF(0.5, 0.5));
+        QTRY_COMPARE(m_document->selection().cursor.page, 0);
+        QVERIFY(m_document->run(QStringLiteral("header")));
+        QTRY_VERIFY(format("inHeaderFooter").toBool());
+        QTest::qWait(300);
+        qInfo() << "first page's header:" << m_document->selection().before << m_document->selection().after;
+        QVERIFY(!m_document->selection().after.contains(QStringLiteral("Årsrapport")));
+        // The footer of the second page has its number
+        QVERIFY(m_document->run(QStringLiteral("closeHeader")));
+        QTRY_VERIFY(!format("inHeaderFooter").toBool());
+        m_document->putCursor(QPointF(0.5, 1.5));
+        QTRY_COMPARE(m_document->selection().cursor.page, 1);
+        QVERIFY(m_document->run(QStringLiteral("footer")));
+        QTRY_VERIFY(format("inHeaderFooter").toBool());
+        QTest::qWait(300);
+        // Its page number is a field, which the text around the cursor leaves out; the rest is read
+        QTRY_VERIFY(format("pageWidth").toDouble() > 0);
+        edit.text = QStringLiteral("Side ");
+        m_document->type(edit);
+        QTRY_VERIFY(m_document->selection().before.endsWith(QStringLiteral("Side ")));
+        m_document->close(id);
+    }
+
     void copiedFormat()
     {
         const QString path = m_document->newDocument(m_home.filePath(QStringLiteral("files")), QStringLiteral("Kopiert"));

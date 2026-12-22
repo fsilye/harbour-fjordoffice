@@ -126,6 +126,14 @@
         <translation>Bild</translation>
     </message>
     <message>
+        <source>Layout</source>
+        <translation>Layout</translation>
+    </message>
+    <message>
+        <source>Header</source>
+        <translation>Sidhuvud</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Klipp ut</translation>
     </message>
@@ -303,6 +311,86 @@
         <translation>Framför texten</translation>
     </message>
     <message>
+        <source>%1 × %2 mm</source>
+        <translation>%1 × %2 mm</translation>
+    </message>
+    <message>
+        <source>%1 mm all round</source>
+        <translation>%1 mm runtom</translation>
+    </message>
+    <message>
+        <source>Narrow</source>
+        <translation>Smal</translation>
+    </message>
+    <message>
+        <source>Moderate</source>
+        <translation>Måttlig</translation>
+    </message>
+    <message>
+        <source>%1 mm at the sides</source>
+        <translation>%1 mm på sidorna</translation>
+    </message>
+    <message>
+        <source>Wide</source>
+        <translation>Bred</translation>
+    </message>
+    <message>
+        <source>One column</source>
+        <translation>En spalt</translation>
+    </message>
+    <message>
+        <source>Two columns</source>
+        <translation>Två spalter</translation>
+    </message>
+    <message>
+        <source>Three columns</source>
+        <translation>Tre spalter</translation>
+    </message>
+    <message>
+        <source>No watermark</source>
+        <translation>Ingen vattenstämpel</translation>
+    </message>
+    <message>
+        <source>DRAFT</source>
+        <translation>UTKAST</translation>
+    </message>
+    <message>
+        <source>CONFIDENTIAL</source>
+        <translation>KONFIDENTIELLT</translation>
+    </message>
+    <message>
+        <source>COPY</source>
+        <translation>KOPIA</translation>
+    </message>
+    <message>
+        <source>URGENT</source>
+        <translation>BRÅDSKANDE</translation>
+    </message>
+    <message>
+        <source>Top, left</source>
+        <translation>Överst, vänster</translation>
+    </message>
+    <message>
+        <source>Top, centre</source>
+        <translation>Överst, mitten</translation>
+    </message>
+    <message>
+        <source>Top, right</source>
+        <translation>Överst, höger</translation>
+    </message>
+    <message>
+        <source>Bottom, left</source>
+        <translation>Nederst, vänster</translation>
+    </message>
+    <message>
+        <source>Bottom, centre</source>
+        <translation>Nederst, mitten</translation>
+    </message>
+    <message>
+        <source>Bottom, right</source>
+        <translation>Nederst, höger</translation>
+    </message>
+    <message>
         <source>No indent</source>
         <translation>Inget indrag</translation>
     </message>
@@ -325,6 +413,14 @@
     <message>
         <source>%1 pt</source>
         <translation>%1 pt</translation>
+    </message>
+    <message>
+        <source>Other size</source>
+        <translation>Annan storlek</translation>
+    </message>
+    <message>
+        <source>Other margins</source>
+        <translation>Andra marginaler</translation>
     </message>
 </context>
 <context>
@@ -1260,6 +1356,78 @@
     <message>
         <source>Symbol</source>
         <translation>Symbol</translation>
+    </message>
+    <message>
+        <source>Pages</source>
+        <translation>Sidor</translation>
+    </message>
+    <message>
+        <source>Page break</source>
+        <translation>Sidbrytning</translation>
+    </message>
+    <message>
+        <source>Section break</source>
+        <translation>Avsnittsbrytning</translation>
+    </message>
+    <message>
+        <source>Header</source>
+        <translation>Sidhuvud</translation>
+    </message>
+    <message>
+        <source>Footer</source>
+        <translation>Sidfot</translation>
+    </message>
+    <message>
+        <source>Page numbers</source>
+        <translation>Sidnummer</translation>
+    </message>
+    <message>
+        <source>Page</source>
+        <translation>Sida</translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation>Stående</translation>
+    </message>
+    <message>
+        <source>Landscape</source>
+        <translation>Liggande</translation>
+    </message>
+    <message>
+        <source>Margins</source>
+        <translation>Marginaler</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>Text</translation>
+    </message>
+    <message>
+        <source>Columns</source>
+        <translation>Spalter</translation>
+    </message>
+    <message>
+        <source>Watermark</source>
+        <translation>Vattenstämpel</translation>
+    </message>
+    <message>
+        <source>Header and footer</source>
+        <translation>Sidhuvud och sidfot</translation>
+    </message>
+    <message>
+        <source>Different first page</source>
+        <translation>Annorlunda förstasida</translation>
+    </message>
+    <message>
+        <source>Different odd and even pages</source>
+        <translation>Olika udda och jämna sidor</translation>
+    </message>
+    <message>
+        <source>Page number</source>
+        <translation>Sidnummer</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Stäng</translation>
     </message>
     <message>
         <source>Wrap text</source>

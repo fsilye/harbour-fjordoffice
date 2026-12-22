@@ -1,6 +1,6 @@
 # FjordOffice: dette gjenstår
 
-Status 22. desember 2026: trinn 22 av 51 er laget. Versjon 0.22 har bilder fra galleriet og kameraet, lenker og symboler.
+Status 22. desember 2026: trinn 23 av 51 er laget. Versjon 0.23 har fanen Oppsett, sideskift, topptekst, bunntekst, sidetall og vannmerke.
 Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig først når det virker på telefonen.
 
 ## Må prøves på telefonen
@@ -20,6 +20,8 @@ Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig f�
 - [ ] **Kamera (0.22):** kameraet starter, bildet står riktig vei (stående og liggende, bak og foran), og det kommer inn i dokumentet.
 - [ ] **Flytte og endre størrelse (0.22):** dra i bildet og i hjørnet med fingeren, uten at siden ruller.
 - [ ] **Lenker og symboler (0.22):** legge til, endre og fjerne en lenke, og sette inn et symbol.
+- [ ] **Rapport med egen førsteside (0.23):** sideskift, topptekst fra side 2 med «Annerledes første side», sidetall nederst; lagret og åpnet i Word eller LibreOffice.
+- [ ] **Oppsett (0.23):** størrelse, stående og liggende, marger, spalter og vannmerke; siden tegnes riktig etterpå.
 - [ ] **Tekstformat, avsnitt og lister (0.18–0.20):** knappene viser det som gjelder ved markøren, og alt kan angres.
 - [ ] **Åpne fra andre apper (0.9):** fra filbehandleren, med appen lukket og åpen, og vedlegg fra e-post.
 - [ ] **Tegnetid og minnebruk (0.7):** tallene under «Detaljer» i et langt dokument.
@@ -28,7 +30,7 @@ Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig f�
 
 - [x] 21 Tabeller: sette inn, rader, kolonner, slå sammen, dele, stiler. Fanene Sett inn og Tabell, og «Finn en funksjon»
 - [x] 22 Bilder fra galleriet og kameraet: flytte og endre størrelse, bryting. Lenker og symboler
-- [ ] 23 Sideoppsett: størrelse, marger, skift, topptekst, bunntekst, sidetall
+- [x] 23 Sideoppsett: størrelse, retning, marger, spalter, skift, topptekst, bunntekst, sidetall, vannmerke
 - [ ] 24 Søk og erstatt, navigasjon, ordtelling, mobilvisning
 - [ ] 25 Fotnoter, sluttnoter, innholdsfortegnelse, lenker
 

@@ -5,6 +5,8 @@
 
 #include <QCoreApplication> // QT_TRANSLATE_NOOP
 
+#include <algorithm>
+
 #define TEXT(text) QT_TRANSLATE_NOOP("Commands", text)
 
 namespace
@@ -22,6 +24,9 @@ const QVector<Command> &Command::all()
     static const char Table[] = "table";
     // Only while a picture is selected
     static const char Picture[] = "picture";
+    static const char Layout[] = "layout";
+    // Only while the cursor is in a header or footer
+    static const char Header[] = "header";
     static const QVector<Command> commands = {
         {"font", Home, TEXT("Font"), Choice, TEXT("Font"), "", 6, Edit::Font, "font"},
         {"size", Home, TEXT("Font"), Choice, TEXT("Size"), "", 2, Edit::Size, "size"},
@@ -80,6 +85,31 @@ const QVector<Command> &Command::all()
         {"removeLink", Insert, TEXT("Links"), Action, TEXT("Remove link"), "link-off", 1, Edit::Link, "",
          -1000, 0, 0, "", "", InLink},
         {"symbol", Insert, TEXT("Symbols"), Choice, TEXT("Symbol"), "symbol", 1, Edit::Symbol, ""},
+        {"pageBreak", Insert, TEXT("Pages"), Action, TEXT("Page break"), "page-break", 4, Edit::Break, "",
+         -1000, 0, 0, "page", "", InBody},
+        {"sectionBreak", Insert, TEXT("Pages"), Action, TEXT("Section break"), "section-break", 4, Edit::Break, "",
+         -1000, 0, 0, "sectionNextPage", "", InBody},
+        {"header", Insert, TEXT("Pages"), Action, TEXT("Header"), "header", 4, Edit::HeaderFooter, "",
+         -1000, 0, 0, "header", "", InBody},
+        {"footer", Insert, TEXT("Pages"), Action, TEXT("Footer"), "footer", 4, Edit::HeaderFooter, "",
+         -1000, 0, 0, "footer", "", InBody},
+        {"pageNumber", Insert, TEXT("Pages"), Choice, TEXT("Page numbers"), "page-number", 8, Edit::PageNumber, ""},
+
+        {"pageSize", Layout, TEXT("Page"), Choice, TEXT("Size"), "", 8, Edit::PageSize, "pageSize"},
+        {"portrait", Layout, TEXT("Page"), Toggle, TEXT("Portrait"), "portrait", 4, Edit::Orientation, "orientation", 0, 0, 1},
+        {"landscape", Layout, TEXT("Page"), Toggle, TEXT("Landscape"), "landscape", 4, Edit::Orientation, "orientation", 1, 1, 0},
+        {"margins", Layout, TEXT("Page"), Choice, TEXT("Margins"), "", 8, Edit::Margins, "margins"},
+        {"columns", Layout, TEXT("Text"), Choice, TEXT("Columns"), "", 8, Edit::Columns, "pageColumns"},
+        {"watermark", Layout, TEXT("Text"), Choice, TEXT("Watermark"), "", 8, Edit::Watermark, "watermark"},
+
+        {"differentFirst", Header, TEXT("Header and footer"), Toggle, TEXT("Different first page"), "", 8, Edit::DifferentFirst,
+         "differentFirst", -1000, 0, 0, "", "", InHeaderFooter},
+        {"differentOddEven", Header, TEXT("Header and footer"), Toggle, TEXT("Different odd and even pages"), "", 8,
+         Edit::DifferentOddEven, "differentOddEven", -1000, 0, 0, "", "", InHeaderFooter},
+        {"pageNumberHere", Header, TEXT("Header and footer"), Action, TEXT("Page number"), "page-number", 4, Edit::PageNumber, "",
+         -1000, 0, 0, "here", "", InHeaderFooter},
+        {"closeHeader", Header, TEXT("Header and footer"), Action, TEXT("Close"), "close", 4, Edit::HeaderFooter, "",
+         -1000, 0, 0, "close", "", InHeaderFooter},
 
         {"wrap", Picture, TEXT("Picture"), Choice, TEXT("Wrap text"), "wrap", 8, Edit::Wrap, "wrap",
          -1000, 0, 0, "", "", PictureSelected},
@@ -154,12 +184,22 @@ bool Command::edit(const QVariant &value, TextEdit *edit) const
     case Stepper: {
         const bool wantsText = property == TextEdit::Font || property == TextEdit::Style || property == TextEdit::List
                                || property == TextEdit::InsertTable || property == TextEdit::TableStyle
-                               || property == TextEdit::Symbol;
+                               || property == TextEdit::Symbol || property == TextEdit::PageSize || property == TextEdit::Margins
+                               || property == TextEdit::Watermark || property == TextEdit::PageNumber;
         if (property == TextEdit::Symbol) {
             // One character, or two that are one (outside the BMP)
             edit->action = TextEdit::Type;
             edit->text = value.toString();
             return isText && !edit->text.isEmpty() && edit->text.size() <= 2 && edit->text.at(0) >= QChar(0x20);
+        }
+        if (property == TextEdit::PageSize || property == TextEdit::Margins) {
+            // Only those it knows
+            edit->text = value.toString();
+            const bool size = property == TextEdit::PageSize;
+            return isText && (size ? std::any_of(TextEdit::pageSizes().begin(), TextEdit::pageSizes().end(),
+                                                         [edit](const TextEdit::PaperSize &one) { return edit->text == QLatin1String(one.name); })
+                                   : std::any_of(TextEdit::marginSets().begin(), TextEdit::marginSets().end(),
+                                                 [edit](const TextEdit::MarginSet &one) { return edit->text == QLatin1String(one.name); }));
         }
         if (wantsText) {
             edit->text = value.toString();

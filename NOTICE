@@ -58,13 +58,15 @@ Included, at the commits listed in versions.env (the files named here are in
                    Material Design icons, Copyright Google LLC, Apache-2.0
                    (icon.txt): bold, italic, underline, align-left,
                    align-center, align-right, ribbon, undo, redo, back,
-                   shading, highlight, table, picture, camera, link.
+                   shading, highlight, table, picture, camera, link, close.
                    Copyright (C) Ascensio System SIA, CC BY-SA 4.0
                    (ribbon-icons.txt), and so are the changed ones here:
                    strikeout, subscript, superscript, clear-format, bullets,
                    numbers, list, indent-less, indent-more, line-spacing,
                    rtl, row-above, row-below, column-left, column-right,
-                   delete-row, delete-column, merge-cells, search, wrap.
+                   delete-row, delete-column, merge-cells, search, wrap,
+                   page-break, section-break, portrait, landscape,
+                   page-number.
                    The others are this project's, AGPL-3.0
   Apache POI       https://poi.apache.org
                    Apache-2.0 (tests/files/missing-moveto.ppt; for the tests

@@ -214,6 +214,18 @@ void TextSelection::read(const QByteArray &state, const QByteArray &bounds, cons
         format.picture = !picture.isEmpty();
         format.wrap = picture.value(QStringLiteral("wrap")).toInt(-1);
         format.link = edges.value(QStringLiteral("link")).toString();
+        const QJsonObject page = edges.value(QStringLiteral("page")).toObject();
+        format.pageWidth = page.value(QStringLiteral("width")).toDouble();
+        format.pageHeight = page.value(QStringLiteral("height")).toDouble();
+        format.landscape = page.value(QStringLiteral("landscape")).toBool();
+        format.margins = QMarginsF(page.value(QStringLiteral("left")).toDouble(), page.value(QStringLiteral("top")).toDouble(),
+                                   page.value(QStringLiteral("right")).toDouble(), page.value(QStringLiteral("bottom")).toDouble());
+        format.pageColumns = page.value(QStringLiteral("columns")).toInt(1);
+        format.watermark = edges.value(QStringLiteral("watermark")).toString();
+        const QJsonObject structure = engine.value(QStringLiteral("structure")).toObject();
+        format.inHeaderFooter = structure.value(QStringLiteral("inHeaderFooter")).toBool();
+        format.differentFirst = structure.value(QStringLiteral("differentFirst")).toBool();
+        format.differentOddEven = structure.value(QStringLiteral("differentOddEven")).toBool();
     }
     if (!areas.isEmpty()) {
         start = lineOf(edges.value(QStringLiteral("start")).toObject(), info);
@@ -259,6 +271,10 @@ const char *TextSelection::boundsScript()
            "  if (elements[j].get_ObjectType() === Asc.c_oAscTypeSelectElement.Hyperlink)"
            "   result.link = element.get_Value() || \"\";"
            " }"
+           // The section's page setup, and the watermark
+           " try { result.page = JSON.parse(eoEngine.getPageSetup()); } catch (e) {}"
+           " try { var watermark = Asc.editor.asc_GetWatermarkProps();"
+           "  result.watermark = watermark.get_Type() === Asc.c_oAscWatermarkType.Text ? watermark.get_Text() || \"\" : \"\"; } catch (e) {}"
            " var bounds = logic.GetSelectionBounds();"
            " var matrix = Asc.editor.WordControl.m_oDrawingDocument.SelectionMatrix;"
            " function point(x, y) { return matrix ? [matrix.TransformPointX(x, y), matrix.TransformPointY(x, y)] : [x, y]; }"
@@ -269,8 +285,10 @@ const char *TextSelection::boundsScript()
            "  var paragraph = logic.GetCurrentParagraph();"
            "  if (paragraph && paragraph.GetStartPos && !paragraph.IsSelectionUse()) {"
            "   var state = paragraph.SaveSelectionState(), at = paragraph.Get_ParaContentPos(false, false);"
+           // A picture, a page number or a watermark in it make the clear text null: without them then
            "   function text(from, to) { paragraph.Selection.Use = true; paragraph.Set_SelectionContentPos(from, to);"
-           "    return paragraph.GetSelectedText(true, { Numbering: false }); }"
+           "    var clear = paragraph.GetSelectedText(true, { Numbering: false });"
+           "    return clear !== null ? clear : paragraph.GetSelectedText(false, { Numbering: false }) || \"\"; }"
            "   try { result.before = text(paragraph.GetStartPos(), at).slice(-500);"
            "    result.after = text(at, paragraph.GetEndPos(false)).slice(0, 500); }"
            "   finally { paragraph.LoadSelectionState(state); }"
@@ -451,6 +469,70 @@ QString TextEdit::formatScript() const
                                  " var picture = new Asc.asc_CImgProperty(); picture.put_Width(w * scale);"
                                  " picture.put_Height(h * scale); Asc.editor.ImgApply(picture); }");
         break;
+    case PageSize:
+        for (const auto &size : pageSizes()) {
+            if (text == QLatin1String(size.name))
+                command = QStringLiteral("eoEngine.setPageSetup({ width: %1, height: %2 });").arg(number(size.width), number(size.height));
+        }
+        break;
+    case Orientation:
+        if (value == 0 || value == 1)
+            command = QStringLiteral("eoEngine.setPageSetup({ landscape: %1 });").arg(QLatin1String(value == 1 ? "true" : "false"));
+        break;
+    case Margins:
+        for (const auto &set : marginSets()) {
+            if (text == QLatin1String(set.name))
+                command = QStringLiteral("eoEngine.setPageSetup({ left: %1, top: %2, right: %3, bottom: %4 });")
+                        .arg(number(set.left), number(set.top), number(set.right), number(set.bottom));
+        }
+        break;
+    case Columns:
+        if (value == 1 || value == 2 || value == 3)
+            command = QStringLiteral("eoEngine.setPageSetup({ columns: %1 });").arg(int(value));
+        break;
+    case Watermark: {
+        const QString mark = text.trimmed();
+        if (mark.isEmpty()) {
+            command = QStringLiteral("Asc.editor.asc_WatermarkRemove();");
+        } else if (mark.size() <= 40 && !mark.contains(QLatin1Char('\n'))) {
+            // Across the page, as large as it fits
+            const int points = qBound(36, 1100 / qMax(4, int(mark.size())), 120);
+            command = QStringLiteral("var mark = new Asc.CAscWatermarkProperties(); mark.put_Api(Asc.editor);"
+                                     " mark.put_Type(Asc.c_oAscWatermarkType.Text); mark.put_Text(%1); mark.put_IsDiagonal(true);"
+                                     " mark.put_Opacity(128); var look = new Asc.CTextProp();"
+                                     " look.put_FontFamily(new AscCommon.asc_CTextFontFamily({ Name: \"Calibri\", Index: -1 }));"
+                                     " look.put_FontSize(%2); look.put_Color(AscCommon.CreateAscColorCustom(192, 192, 192));"
+                                     " mark.put_TextPr(look); Asc.editor.asc_SetWatermarkProps(mark);").arg(quoted(mark)).arg(points);
+        }
+        break;
+    }
+    case Break:
+        if (text == QLatin1String("page") || text == QLatin1String("sectionNextPage") || text == QLatin1String("sectionContinuous")
+            || text == QLatin1String("column"))
+            command = QStringLiteral("eoEngine.insertBreak(\"%1\");").arg(text);
+        break;
+    case HeaderFooter:
+        if (text == QLatin1String("close"))
+            command = QStringLiteral("eoEngine.endHeaderFooter();");
+        else if ((text == QLatin1String("header") || text == QLatin1String("footer")) && value >= 0 && value == int(value))
+            command = QStringLiteral("eoEngine.editHeaderFooter(%1, %2);").arg(int(value)).arg(QLatin1String(text == QLatin1String("footer") ? "true" : "false"));
+        break;
+    case DifferentFirst:
+    case DifferentOddEven:
+        command = QStringLiteral("eoEngine.setHeaderFooterOption(\"%1\", %2);")
+                .arg(QLatin1String(property == DifferentFirst ? "differentFirst" : "differentOddEven"), QLatin1String(this->on ? "true" : "false"));
+        break;
+    case PageNumber: {
+        // where: 1 header, 2 footer, -1 at the cursor; align: 0 right, 1 left, 2 center
+        static const QRegularExpression Place(QStringLiteral("^(header|footer)-(left|center|right)$"));
+        const QRegularExpressionMatch place = Place.match(text);
+        if (text == QLatin1String("here"))
+            command = QStringLiteral("eoEngine.insertPageNumber(-1, 0);");
+        else if (place.hasMatch())
+            command = QStringLiteral("eoEngine.insertPageNumber(%1, %2);").arg(place.captured(1) == QLatin1String("header") ? 1 : 2)
+                    .arg(place.captured(2) == QLatin1String("right") ? 0 : place.captured(2) == QLatin1String("left") ? 1 : 2);
+        break;
+    }
     case DeleteDrawing: // as the Delete key does it
         command = QStringLiteral("if (Asc.editor.getSelectedElements().some(function (e)"
                                  " { return e.get_ObjectType() === Asc.c_oAscTypeSelectElement.Image; })) eoEngine.keyDown(46, false, false);");
@@ -473,6 +555,44 @@ QString TextEdit::formatScript() const
     }
     }
     return command.isEmpty() ? command : QStringLiteral("eoEngine.finishComposingText(); ") + command;
+}
+
+const QVector<TextEdit::PaperSize> &TextEdit::pageSizes()
+{
+    static const QVector<PaperSize> sizes = {
+        {"A3", 297, 420}, {"A4", 210, 297}, {"A5", 148, 210}, {"B5", 176, 250},
+        {"Letter", 215.9, 279.4}, {"Legal", 215.9, 355.6}
+    };
+    return sizes;
+}
+
+const QVector<TextEdit::MarginSet> &TextEdit::marginSets()
+{
+    static const QVector<MarginSet> sets = {
+        {"normal", 25.4, 25.4, 25.4, 25.4}, {"narrow", 12.7, 12.7, 12.7, 12.7},
+        {"moderate", 19.05, 25.4, 19.05, 25.4}, {"wide", 50.8, 25.4, 50.8, 25.4}
+    };
+    return sets;
+}
+
+QString TextEdit::pageSizeName(double width, double height)
+{
+    const double shorter = qMin(width, height), longer = qMax(width, height);
+    for (const PaperSize &size : pageSizes()) {
+        if (qAbs(size.width - shorter) < 1 && qAbs(size.height - longer) < 1)
+            return QLatin1String(size.name);
+    }
+    return QString();
+}
+
+QString TextEdit::marginSetName(const QMarginsF &margins)
+{
+    for (const MarginSet &set : marginSets()) {
+        if (qAbs(set.left - margins.left()) < 0.5 && qAbs(set.top - margins.top()) < 0.5
+            && qAbs(set.right - margins.right()) < 0.5 && qAbs(set.bottom - margins.bottom()) < 0.5)
+            return QLatin1String(set.name);
+    }
+    return QString();
 }
 
 bool TextEdit::isLink(const QString &text)
