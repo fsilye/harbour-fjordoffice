@@ -67,6 +67,14 @@ struct TextFormat
     double firstLine = 0; // mm; less than 0: hanging
     bool rtl = false;
     QString shading; // "RRGGBB", or "" for none
+    // The table at the cursor, if there is one
+    bool inTable = false;
+    bool canMerge = false; // the selected cells
+    bool canSplit = false; // the cell at the cursor
+    QString tableStyle; // its id, as previews("tableStyles") has them
+    QString tableStyleName;
+    int rows = 0;
+    int columns = 0;
 
     void read(const QJsonObject &state);
 };
@@ -78,7 +86,8 @@ inline bool operator==(const TextFormat &a, const TextFormat &b)
             && a.color == b.color && a.highlight == b.highlight && a.style == b.style && a.align == b.align
             && a.list == b.list && a.lineRule == b.lineRule && a.line == b.line && a.spaceBefore == b.spaceBefore
             && a.spaceAfter == b.spaceAfter && a.firstLine == b.firstLine && a.rtl == b.rtl
-            && a.shading == b.shading;
+            && a.shading == b.shading && a.inTable == b.inTable && a.canMerge == b.canMerge && a.canSplit == b.canSplit
+            && a.tableStyle == b.tableStyle && a.tableStyleName == b.tableStyleName && a.rows == b.rows && a.columns == b.columns;
 }
 
 // Everything is on a page, as parts of its width and height
@@ -198,7 +207,11 @@ struct TextEdit
         Rtl, // on: right to left
         Shading, // text: as Color, or "" for none
         RestartNumbering, // from 1
-        ContinueNumbering // from the list before
+        ContinueNumbering, // from the list before
+        // Tables
+        InsertTable, // text: "<columns>x<rows>"
+        TableStyle, // text: the style's id
+        TableAction // text: one of tableActions()
     };
 
     enum KeyCode {
@@ -238,6 +251,9 @@ struct TextEdit
     // The lists Format can make: none, bullets (dot, circle, square, dash), numbers (1., 1), I.,
     // A., a), a., i.) and multilevel ones (1. 1.1. 1.1.1., the same with the headings)
     static QStringList listKinds();
+    // What TableAction does: rows and columns added and deleted, cells merged and split, the
+    // table selected or deleted
+    static QStringList tableActions();
 
     // Whether it changes the document
     bool changes() const { return action == Type || action == Key || action == Cut || action == Paste || action == Undo || action == Redo

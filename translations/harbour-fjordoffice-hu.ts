@@ -110,6 +110,18 @@
 <context>
     <name>Ribbon</name>
     <message>
+        <source>Home</source>
+        <translation>Kezdőlap</translation>
+    </message>
+    <message>
+        <source>Insert</source>
+        <translation>Beszúrás</translation>
+    </message>
+    <message>
+        <source>Table</source>
+        <translation>Táblázat</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Kivágás</translation>
     </message>
@@ -125,12 +137,24 @@
         <source>Paste</source>
         <translation>Beillesztés</translation>
     </message>
+    <message>
+        <source>Find a command</source>
+        <translation>Parancs keresése</translation>
+    </message>
+    <message>
+        <source>No command found</source>
+        <translation>Nincs ilyen parancs</translation>
+    </message>
 </context>
 <context>
     <name>RibbonValues</name>
     <message>
         <source>In this document</source>
         <translation>Ebben a dokumentumban</translation>
+    </message>
+    <message>
+        <source>%1 × %2</source>
+        <translation>%1 × %2</translation>
     </message>
     <message>
         <source>No fonts found</source>
@@ -1134,6 +1158,66 @@
     <message>
         <source>Continue</source>
         <translation>Folytatás</translation>
+    </message>
+    <message>
+        <source>Tables</source>
+        <translation>Táblázatok</translation>
+    </message>
+    <message>
+        <source>Table</source>
+        <translation>Táblázat</translation>
+    </message>
+    <message>
+        <source>Rows and columns</source>
+        <translation>Sorok és oszlopok</translation>
+    </message>
+    <message>
+        <source>Row above</source>
+        <translation>Sor fölé</translation>
+    </message>
+    <message>
+        <source>Row below</source>
+        <translation>Sor alá</translation>
+    </message>
+    <message>
+        <source>Column to the left</source>
+        <translation>Oszlop balra</translation>
+    </message>
+    <message>
+        <source>Column to the right</source>
+        <translation>Oszlop jobbra</translation>
+    </message>
+    <message>
+        <source>Delete row</source>
+        <translation>Sor törlése</translation>
+    </message>
+    <message>
+        <source>Delete column</source>
+        <translation>Oszlop törlése</translation>
+    </message>
+    <message>
+        <source>Cells</source>
+        <translation>Cellák</translation>
+    </message>
+    <message>
+        <source>Merge cells</source>
+        <translation>Cellák egyesítése</translation>
+    </message>
+    <message>
+        <source>Split cell</source>
+        <translation>Cella felosztása</translation>
+    </message>
+    <message>
+        <source>Table style</source>
+        <translation>Táblázatstílus</translation>
+    </message>
+    <message>
+        <source>Select table</source>
+        <translation>Táblázat kijelölése</translation>
+    </message>
+    <message>
+        <source>Delete table</source>
+        <translation>Táblázat törlése</translation>
     </message>
 </context>
 </TS>

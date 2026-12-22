@@ -68,6 +68,9 @@ private slots:
             if (*command.icon)
                 QVERIFY2(QFileInfo(QStringLiteral("%1/qml/icons/%2.png").arg(QLatin1String(App), QLatin1String(command.icon))).isFile(),
                          command.icon);
+            // An action the engine knows
+            if (command.property == TextEdit::TableAction)
+                QVERIFY2(TextEdit::tableActions().contains(QLatin1String(command.option)), command.name);
             // Groups are in one piece
             const QString group = QLatin1String(command.tab) + QLatin1Char('/') + QLatin1String(command.group);
             if (groups.isEmpty() || groups.last() != group) {
@@ -111,6 +114,11 @@ private slots:
         QVERIFY(script(QStringLiteral("textColor"), QStringLiteral("theme:14")).contains("(\"theme:14\");"));
         QVERIFY(script(QStringLiteral("shading"), QStringLiteral("")).contains("(\"\");"));
         QVERIFY(script(QStringLiteral("textCase"), 2).contains("asc_ChangeTextCase(2);"));
+        QVERIFY(script(QStringLiteral("insertTable"), QStringLiteral("3x2")).contains("eoEngine.insertTable(3, 2);"));
+        QVERIFY(script(QStringLiteral("insertTable"), QStringLiteral("63x200")).contains("eoEngine.insertTable(63, 200);"));
+        QVERIFY(script(QStringLiteral("rowAbove")).contains("eoEngine.tableAction(\"rowAbove\");"));
+        QVERIFY(script(QStringLiteral("deleteTable")).contains("eoEngine.tableAction(\"deleteTable\");"));
+        QVERIFY(script(QStringLiteral("tableStyle"), QStringLiteral("a\"b")).contains("eoEngine.setTableStyle(\"a\\\"b\");"));
     }
 
     // Of the wrong kind, or nothing the engine takes: nothing is asked
@@ -125,10 +133,19 @@ private slots:
             {QStringLiteral("highlight"), QStringLiteral("theme:1")}, // sdkjs has only plain ones there
             {QStringLiteral("shading"), QStringLiteral("red")},
             {QStringLiteral("textCase"), 5},
-            {QStringLiteral("list"), QStringLiteral("x")}
+            {QStringLiteral("list"), QStringLiteral("x")},
+            {QStringLiteral("insertTable"), QStringLiteral("0x2")},
+            {QStringLiteral("insertTable"), QStringLiteral("64x2")},
+            {QStringLiteral("insertTable"), QStringLiteral("3x0")},
+            {QStringLiteral("insertTable"), QStringLiteral("3x")},
+            {QStringLiteral("insertTable"), QStringLiteral("3x2); x(")},
+            {QStringLiteral("insertTable"), 3},
+            {QStringLiteral("tableStyle"), QStringLiteral("")},
+            {QStringLiteral("tableStyle"), 3}
         };
         for (const auto &one : refused)
-            QVERIFY2(!script(one.first, one.second).contains("eoEngine.set") && !script(one.first, one.second).contains("TextCase"),
+            QVERIFY2(!script(one.first, one.second).contains("eoEngine.set") && !script(one.first, one.second).contains("TextCase")
+                     && !script(one.first, one.second).contains("insertTable("),
                      qPrintable(one.first));
     }
 };

@@ -110,6 +110,18 @@
 <context>
     <name>Ribbon</name>
     <message>
+        <source>Home</source>
+        <translation>Home</translation>
+    </message>
+    <message>
+        <source>Insert</source>
+        <translation>Insert</translation>
+    </message>
+    <message>
+        <source>Table</source>
+        <translation>Table</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Cut</translation>
     </message>
@@ -125,12 +137,24 @@
         <source>Paste</source>
         <translation>Paste</translation>
     </message>
+    <message>
+        <source>Find a command</source>
+        <translation>Find a command</translation>
+    </message>
+    <message>
+        <source>No command found</source>
+        <translation>No command found</translation>
+    </message>
 </context>
 <context>
     <name>RibbonValues</name>
     <message>
         <source>In this document</source>
         <translation>In this document</translation>
+    </message>
+    <message>
+        <source>%1 × %2</source>
+        <translation>%1 × %2</translation>
     </message>
     <message>
         <source>No fonts found</source>
@@ -1134,6 +1158,66 @@
     <message>
         <source>Continue</source>
         <translation>Continue</translation>
+    </message>
+    <message>
+        <source>Tables</source>
+        <translation>Tables</translation>
+    </message>
+    <message>
+        <source>Table</source>
+        <translation>Table</translation>
+    </message>
+    <message>
+        <source>Rows and columns</source>
+        <translation>Rows and columns</translation>
+    </message>
+    <message>
+        <source>Row above</source>
+        <translation>Row above</translation>
+    </message>
+    <message>
+        <source>Row below</source>
+        <translation>Row below</translation>
+    </message>
+    <message>
+        <source>Column to the left</source>
+        <translation>Column to the left</translation>
+    </message>
+    <message>
+        <source>Column to the right</source>
+        <translation>Column to the right</translation>
+    </message>
+    <message>
+        <source>Delete row</source>
+        <translation>Delete row</translation>
+    </message>
+    <message>
+        <source>Delete column</source>
+        <translation>Delete column</translation>
+    </message>
+    <message>
+        <source>Cells</source>
+        <translation>Cells</translation>
+    </message>
+    <message>
+        <source>Merge cells</source>
+        <translation>Merge cells</translation>
+    </message>
+    <message>
+        <source>Split cell</source>
+        <translation>Split cell</translation>
+    </message>
+    <message>
+        <source>Table style</source>
+        <translation>Table style</translation>
+    </message>
+    <message>
+        <source>Select table</source>
+        <translation>Select table</translation>
+    </message>
+    <message>
+        <source>Delete table</source>
+        <translation>Delete table</translation>
     </message>
 </context>
 </TS>

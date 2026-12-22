@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 #include "DocumentController.h"
+#include "view/PreviewImages.h"
 
 #include <QCoreApplication>
 #include <QDebug>
@@ -95,6 +96,8 @@ DocumentController::DocumentController(const EnginePaths &paths, QObject *parent
     connect(m_worker, &EngineWorker::copied, this, &DocumentController::onCopied);
     connect(m_worker, &EngineWorker::fontsRead, this, &DocumentController::onFontsRead);
     connect(m_worker, &EngineWorker::saved, this, &DocumentController::onSaved);
+    connect(m_worker, &EngineWorker::previewsListed, this, &DocumentController::onPreviewsListed);
+    connect(m_worker, &EngineWorker::previewDrawn, this, &DocumentController::onPreviewDrawn);
     m_thread.setObjectName(QStringLiteral("engine"));
     m_thread.setStackSize(StackSize);
     m_thread.start();
@@ -224,6 +227,13 @@ void DocumentController::reset(State state)
         m_documentFonts.clear();
         m_styles.clear();
         emit fontsChanged();
+    }
+    if (!m_previews.isEmpty()) {
+        for (const QString &kind : m_previews.keys())
+            PreviewImages::clear(kind);
+        m_previews.clear();
+        m_previewRounds.clear();
+        emit previewsChanged();
     }
     if (m_editing) {
         m_editing = false;
@@ -367,7 +377,12 @@ QVariantMap DocumentController::format() const
         {QStringLiteral("spaceAfter"), known ? points(format.spaceAfter) : 0.0},
         {QStringLiteral("firstLine"), known ? std::round(format.firstLine * 10) / 10 : 0.0},
         {QStringLiteral("rtl"), known && format.rtl},
-        {QStringLiteral("shading"), known ? format.shading : QString()}
+        {QStringLiteral("shading"), known ? format.shading : QString()},
+        {QStringLiteral("inTable"), known && format.inTable},
+        {QStringLiteral("tableStyle"), known ? format.tableStyle : QString()},
+        {QStringLiteral("tableStyleName"), known ? format.tableStyleName : QString()},
+        {QStringLiteral("rows"), known ? format.rows : 0},
+        {QStringLiteral("columns"), known ? format.columns : 0}
     };
 }
 
@@ -375,12 +390,14 @@ QVariantList DocumentController::commands(const QString &tab) const
 {
     QVariantList list;
     for (const Command &command : Command::all()) {
-        if (tab != QLatin1String(command.tab))
+        // All of them for "": to find one
+        if (!tab.isEmpty() && tab != QLatin1String(command.tab))
             continue;
         list.append(QVariantMap{
             {QStringLiteral("name"), QString::fromLatin1(command.name)},
             {QStringLiteral("group"), QCoreApplication::translate("Commands", command.group)},
             {QStringLiteral("type"), int(command.type)},
+            {QStringLiteral("tab"), QString::fromLatin1(command.tab)},
             {QStringLiteral("text"), QCoreApplication::translate("Commands", command.text)},
             {QStringLiteral("icon"), QString::fromLatin1(command.icon)},
             {QStringLiteral("columns"), command.columns}
@@ -400,6 +417,8 @@ QVariantMap DocumentController::commandState() const
             {QStringLiteral("on"), known && command.type == Command::Toggle
                                    && (command.plain() ? value.toBool() : value.toInt() == command.stateValue)},
             {QStringLiteral("value"), value},
+            // What the value is called, where it isn't the value itself
+            {QStringLiteral("text"), command.property == TextEdit::TableStyle ? format.value(QStringLiteral("tableStyleName")) : QVariant()},
             {QStringLiteral("enabled"), known && isPossible(command)}
         });
     }
@@ -413,6 +432,9 @@ bool DocumentController::isPossible(const Command &command) const
     case Command::Selection: return hasSelection();
     case Command::NumberedList: return m_selection.format.list == TextFormat::Numbers;
     case Command::CopiedFormat: return m_selection.formatCopied;
+    case Command::InTable: return m_selection.format.inTable;
+    case Command::MergeableCells: return m_selection.format.canMerge;
+    case Command::SplittableCell: return m_selection.format.canSplit;
     }
     return false;
 }
@@ -443,6 +465,54 @@ void DocumentController::onFontsRead(int id, const QStringList &fonts, const QSt
     m_styles = styles;
     m_themeColors = themeColors;
     emit fontsChanged();
+}
+
+void DocumentController::askPreviews(const QString &kind, int width)
+{
+    if (!m_editing || m_id == 0)
+        return;
+    QMetaObject::invokeMethod(m_worker, "drawPreviews", Qt::QueuedConnection, Q_ARG(int, m_id), Q_ARG(QString, kind), Q_ARG(int, width));
+}
+
+void DocumentController::onPreviewsListed(int id, const QString &kind, int round, const QVariantList &items)
+{
+    if (id != m_id)
+        return;
+    // The old pictures, where the same one is in the same place
+    const QVariantList old = m_previews.value(kind).toList();
+    QVariantList list;
+    for (int i = 0; i < items.size(); ++i) {
+        const QVariantMap item = items.at(i).toMap();
+        const QVariantMap was = i < old.size() ? old.at(i).toMap() : QVariantMap();
+        const bool same = was.value(QStringLiteral("id")) == item.value(QStringLiteral("id"));
+        list.append(QVariantMap{
+            {QStringLiteral("id"), item.value(QStringLiteral("id")).toString()},
+            {QStringLiteral("name"), item.value(QStringLiteral("name")).toString()},
+            {QStringLiteral("source"), same ? was.value(QStringLiteral("source")).toString() : QString()}
+        });
+    }
+    m_previewRounds.insert(kind, round);
+    // Those of the round before stay until these are drawn
+    PreviewImages::forget(kind, (round - 1) * 1000);
+    m_previews.insert(kind, list);
+    emit previewsChanged();
+}
+
+void DocumentController::onPreviewDrawn(int id, const QString &kind, int round, int number, const QImage &image)
+{
+    if (id != m_id || m_previewRounds.value(kind) != round)
+        return;
+    QVariantList list = m_previews.value(kind).toList();
+    if (number >= list.size() || image.isNull())
+        return;
+    // Each round has its own addresses: QML keeps pictures by them
+    const int slot = round * 1000 + number;
+    PreviewImages::put(kind, slot, image);
+    QVariantMap item = list.at(number).toMap();
+    item.insert(QStringLiteral("source"), QStringLiteral("image://previews/%1/%2").arg(kind).arg(slot));
+    list[number] = item;
+    m_previews.insert(kind, list);
+    emit previewsChanged();
 }
 
 void DocumentController::save()

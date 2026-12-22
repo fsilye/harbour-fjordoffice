@@ -27,7 +27,10 @@ struct Command
         Nothing,
         Selection,
         NumberedList,
-        CopiedFormat
+        CopiedFormat,
+        InTable,
+        MergeableCells, // selected
+        SplittableCell
     };
 
     const char *name;
@@ -45,6 +48,7 @@ struct Command
     // What a toggle or an action sends instead of on and off
     double number = 0;
     double offNumber = 0;
+    // What a toggle sends for on, or an action always
     const char *option = "";
     const char *offOption = "";
     Needs needs = Nothing;

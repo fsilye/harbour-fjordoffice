@@ -110,6 +110,18 @@
 <context>
     <name>Ribbon</name>
     <message>
+        <source>Home</source>
+        <translation>Accueil</translation>
+    </message>
+    <message>
+        <source>Insert</source>
+        <translation>Insertion</translation>
+    </message>
+    <message>
+        <source>Table</source>
+        <translation>Tableau</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Couper</translation>
     </message>
@@ -125,12 +137,24 @@
         <source>Paste</source>
         <translation>Coller</translation>
     </message>
+    <message>
+        <source>Find a command</source>
+        <translation>Rechercher une commande</translation>
+    </message>
+    <message>
+        <source>No command found</source>
+        <translation>Aucune commande trouvée</translation>
+    </message>
 </context>
 <context>
     <name>RibbonValues</name>
     <message>
         <source>In this document</source>
         <translation>Dans ce document</translation>
+    </message>
+    <message>
+        <source>%1 × %2</source>
+        <translation>%1 × %2</translation>
     </message>
     <message>
         <source>No fonts found</source>
@@ -1134,6 +1158,66 @@
     <message>
         <source>Continue</source>
         <translation>Continuer</translation>
+    </message>
+    <message>
+        <source>Tables</source>
+        <translation>Tableaux</translation>
+    </message>
+    <message>
+        <source>Table</source>
+        <translation>Tableau</translation>
+    </message>
+    <message>
+        <source>Rows and columns</source>
+        <translation>Lignes et colonnes</translation>
+    </message>
+    <message>
+        <source>Row above</source>
+        <translation>Ligne au-dessus</translation>
+    </message>
+    <message>
+        <source>Row below</source>
+        <translation>Ligne en dessous</translation>
+    </message>
+    <message>
+        <source>Column to the left</source>
+        <translation>Colonne à gauche</translation>
+    </message>
+    <message>
+        <source>Column to the right</source>
+        <translation>Colonne à droite</translation>
+    </message>
+    <message>
+        <source>Delete row</source>
+        <translation>Supprimer la ligne</translation>
+    </message>
+    <message>
+        <source>Delete column</source>
+        <translation>Supprimer la colonne</translation>
+    </message>
+    <message>
+        <source>Cells</source>
+        <translation>Cellules</translation>
+    </message>
+    <message>
+        <source>Merge cells</source>
+        <translation>Fusionner les cellules</translation>
+    </message>
+    <message>
+        <source>Split cell</source>
+        <translation>Fractionner la cellule</translation>
+    </message>
+    <message>
+        <source>Table style</source>
+        <translation>Style de tableau</translation>
+    </message>
+    <message>
+        <source>Select table</source>
+        <translation>Sélectionner le tableau</translation>
+    </message>
+    <message>
+        <source>Delete table</source>
+        <translation>Supprimer le tableau</translation>
     </message>
 </context>
 </TS>

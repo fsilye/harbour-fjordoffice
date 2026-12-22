@@ -188,6 +188,14 @@ void TextSelection::read(const QByteArray &state, const QByteArray &bounds, cons
     if (editing) {
         format.read(engine);
         formatCopied = edges.value(QStringLiteral("formatCopied")).toBool();
+        const QJsonObject table = edges.value(QStringLiteral("table")).toObject();
+        format.inTable = !table.isEmpty();
+        format.canMerge = table.value(QStringLiteral("merge")).toBool();
+        format.canSplit = table.value(QStringLiteral("split")).toBool();
+        format.tableStyle = table.value(QStringLiteral("style")).toString();
+        format.tableStyleName = table.value(QStringLiteral("styleName")).toString();
+        format.rows = table.value(QStringLiteral("rows")).toInt();
+        format.columns = table.value(QStringLiteral("columns")).toInt();
     }
     if (!areas.isEmpty()) {
         start = lineOf(edges.value(QStringLiteral("start")).toObject(), info);
@@ -215,6 +223,16 @@ const char *TextSelection::boundsScript()
            " var logic = Asc.editor.WordControl.m_oLogicDocument;"
            " var result = { canUndo: Asc.editor.asc_getCanUndo(), canRedo: Asc.editor.asc_getCanRedo(),"
            " formatCopied: !!Asc.editor.getFormatPainterData() };"
+           // The table at the cursor: what the ribbon's Table tab needs
+           " var elements = Asc.editor.getSelectedElements() || [];"
+           " for (var i = 0; i < elements.length; ++i) {"
+           "  if (elements[i].get_ObjectType() !== Asc.c_oAscTypeSelectElement.Table) continue;"
+           "  var properties = elements[i].get_ObjectValue(), styleId = properties.get_TableStyle(), style = styleId ? logic.Styles.Get(styleId) : null;"
+           "  var current = logic.GetCurrentParagraph(), cell = current && current.IsTableCellContent(true), table = cell && cell.GetTable();"
+           "  result.table = { merge: !!Asc.editor.CheckBeforeMergeCells(), split: !!Asc.editor.CheckBeforeSplitCells(),"
+           "   style: styleId || \"\", styleName: style ? style.GetName() : \"\","
+           "   rows: table ? table.GetRowsCount() : 0, columns: table ? table.TableGrid.length : 0 };"
+           " }"
            " var bounds = logic.GetSelectionBounds();"
            " var matrix = Asc.editor.WordControl.m_oDrawingDocument.SelectionMatrix;"
            " function point(x, y) { return matrix ? [matrix.TransformPointX(x, y), matrix.TransformPointY(x, y)] : [x, y]; }"
@@ -375,8 +393,31 @@ QString TextEdit::formatScript() const
     case ContinueNumbering:
         command = QStringLiteral("eoEngine.continueNumbering();");
         break;
+    case InsertTable: {
+        static const QRegularExpression Size(QStringLiteral("^([0-9]{1,2})x([0-9]{1,3})$"));
+        const QRegularExpressionMatch size = Size.match(text);
+        // As the web editor: at most 63 columns
+        if (size.hasMatch() && size.captured(1).toInt() >= 1 && size.captured(1).toInt() <= 63 && size.captured(2).toInt() >= 1)
+            command = QStringLiteral("eoEngine.insertTable(%1, %2);").arg(size.captured(1).toInt()).arg(size.captured(2).toInt());
+        break;
+    }
+    case TableStyle:
+        if (!text.isEmpty())
+            command = QStringLiteral("eoEngine.setTableStyle(%1);").arg(quoted(text));
+        break;
+    case TableAction:
+        if (tableActions().contains(text))
+            command = QStringLiteral("eoEngine.tableAction(\"%1\");").arg(text);
+        break;
     }
     return command.isEmpty() ? command : QStringLiteral("eoEngine.finishComposingText(); ") + command;
+}
+
+QStringList TextEdit::tableActions()
+{
+    return {QStringLiteral("rowAbove"), QStringLiteral("rowBelow"), QStringLiteral("columnLeft"), QStringLiteral("columnRight"),
+            QStringLiteral("deleteRow"), QStringLiteral("deleteColumn"), QStringLiteral("deleteTable"), QStringLiteral("merge"),
+            QStringLiteral("split"), QStringLiteral("select")};
 }
 
 QByteArray TextEdit::script(const QVector<QSizeF> &pages) const

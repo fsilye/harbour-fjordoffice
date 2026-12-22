@@ -56,6 +56,7 @@ class DocumentController : public QObject
     Q_PROPERTY(QStringList themeColors READ themeColors NOTIFY fontsChanged)
     Q_PROPERTY(QStringList styles READ styles NOTIFY fontsChanged)
     Q_PROPERTY(QStringList listKinds READ listKinds CONSTANT)
+    Q_PROPERTY(QVariantMap previews READ previews NOTIFY previewsChanged)
 
 public:
     enum State {
@@ -275,6 +276,11 @@ public:
     QStringList styles() const { return m_styles; }
     // TextEdit::listKinds()
     QStringList listKinds() const { return TextEdit::listKinds(); }
+    // Pictures of choices, such as "tableStyles", while editing: previews() has them by kind, a
+    // list of {id, name, source (an image's address, "" until it is drawn)}. Asked for again,
+    // they are drawn again, the old ones shown in the meantime. width: in pixels
+    Q_INVOKABLE void askPreviews(const QString &kind, int width);
+    QVariantMap previews() const { return m_previews; }
     // The fonts the engine has, and those the document uses; sorted. They come when editing starts
     QStringList fonts() const { return m_fonts; }
     QStringList documentFonts() const { return m_documentFonts; }
@@ -296,6 +302,7 @@ signals:
     void editingChanged();
     void selectionChanged();
     void fontsChanged();
+    void previewsChanged();
     void copied(const QString &text);
     void savingChanged();
     // result: SaveResult. fileName: the file's, another one if it couldn't be written as it was
@@ -318,6 +325,8 @@ private slots:
     void onFontsRead(int id, const QStringList &fonts, const QStringList &documentFonts, const QStringList &styles,
                      const QStringList &themeColors);
     void onSaved(int id, const QString &path, SaveError error, bool copy, bool recovery);
+    void onPreviewsListed(int id, const QString &kind, int round, const QVariantList &items);
+    void onPreviewDrawn(int id, const QString &kind, int round, int number, const QImage &image);
     void onCopyTimer();
     void sendRequests();
 
@@ -367,6 +376,8 @@ private:
     QStringList m_documentFonts;
     QStringList m_styles;
     QStringList m_themeColors;
+    QVariantMap m_previews;
+    QHash<QString, int> m_previewRounds; // the last one listed of each kind
     QVector<TextEdit> m_edits; // to send
     bool m_editSent = false; // and not answered yet
     QString m_copiedText;

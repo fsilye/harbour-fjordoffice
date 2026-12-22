@@ -1,3 +1,13 @@
+* Tue Dec 22 2026 Frank Paul Silye 0.21-1
+- Tables: insert one from the ribbon's new Insert tab, by dragging over a grid
+  to its size.
+- The Table tab comes first while the cursor is in a table: rows and columns
+  above, below and beside, delete them, merge and split cells, select or
+  delete the table, and its style, chosen from pictures of all of them.
+- Tabs in the ribbon, to tap or to swipe between, and Find a command: type a
+  word, and the commands of all tabs that have it are there to use.
+- The row above the keyboard has Table while the cursor is in one.
+
 * Mon Dec 21 2026 Frank Paul Silye 0.20-1
 - Ribbon: everything for text and paragraphs in the keyboard's place, so the
   document stays in sight and shows each change at once. It replaces the pages

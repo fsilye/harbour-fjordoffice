@@ -110,6 +110,18 @@
 <context>
     <name>Ribbon</name>
     <message>
+        <source>Home</source>
+        <translation>Hjem</translation>
+    </message>
+    <message>
+        <source>Insert</source>
+        <translation>Indsæt</translation>
+    </message>
+    <message>
+        <source>Table</source>
+        <translation>Tabel</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Klip</translation>
     </message>
@@ -125,12 +137,24 @@
         <source>Paste</source>
         <translation>Indsæt</translation>
     </message>
+    <message>
+        <source>Find a command</source>
+        <translation>Find en kommando</translation>
+    </message>
+    <message>
+        <source>No command found</source>
+        <translation>Ingen kommando fundet</translation>
+    </message>
 </context>
 <context>
     <name>RibbonValues</name>
     <message>
         <source>In this document</source>
         <translation>I dette dokument</translation>
+    </message>
+    <message>
+        <source>%1 × %2</source>
+        <translation>%1 × %2</translation>
     </message>
     <message>
         <source>No fonts found</source>
@@ -1134,6 +1158,66 @@
     <message>
         <source>Continue</source>
         <translation>Fortsæt</translation>
+    </message>
+    <message>
+        <source>Tables</source>
+        <translation>Tabeller</translation>
+    </message>
+    <message>
+        <source>Table</source>
+        <translation>Tabel</translation>
+    </message>
+    <message>
+        <source>Rows and columns</source>
+        <translation>Rækker og kolonner</translation>
+    </message>
+    <message>
+        <source>Row above</source>
+        <translation>Række over</translation>
+    </message>
+    <message>
+        <source>Row below</source>
+        <translation>Række under</translation>
+    </message>
+    <message>
+        <source>Column to the left</source>
+        <translation>Kolonne til venstre</translation>
+    </message>
+    <message>
+        <source>Column to the right</source>
+        <translation>Kolonne til højre</translation>
+    </message>
+    <message>
+        <source>Delete row</source>
+        <translation>Slet række</translation>
+    </message>
+    <message>
+        <source>Delete column</source>
+        <translation>Slet kolonne</translation>
+    </message>
+    <message>
+        <source>Cells</source>
+        <translation>Celler</translation>
+    </message>
+    <message>
+        <source>Merge cells</source>
+        <translation>Flet celler</translation>
+    </message>
+    <message>
+        <source>Split cell</source>
+        <translation>Opdel celle</translation>
+    </message>
+    <message>
+        <source>Table style</source>
+        <translation>Tabeltypografi</translation>
+    </message>
+    <message>
+        <source>Select table</source>
+        <translation>Markér tabel</translation>
+    </message>
+    <message>
+        <source>Delete table</source>
+        <translation>Slet tabel</translation>
     </message>
 </context>
 </TS>

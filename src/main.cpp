@@ -7,6 +7,7 @@
 #include "platform/FileOpener.h"
 #include "view/DocumentView.h"
 #include "view/DocumentInput.h"
+#include "view/PreviewImages.h"
 #include "view/SelectionView.h"
 #include "view/SheetHeadings.h"
 #include "view/SheetView.h"
@@ -70,6 +71,7 @@ int main(int argc, char *argv[])
     RecentFiles recentFiles(paths.data + QStringLiteral("/recent.json"));
     FileOpener fileOpener;
     QScopedPointer<QQuickView> view(SailfishApp::createView());
+    view->engine()->addImageProvider(QStringLiteral("previews"), new PreviewImages);
     view->rootContext()->setContextProperty(QStringLiteral("appVersion"), app->applicationVersion());
     view->rootContext()->setContextProperty(QStringLiteral("openDocument"), &document);
     view->rootContext()->setContextProperty(QStringLiteral("recentFiles"), &recentFiles);

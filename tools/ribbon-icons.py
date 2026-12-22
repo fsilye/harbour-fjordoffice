@@ -26,12 +26,15 @@ ICONS = Path(__file__).resolve().parent.parent / "qml/icons"
 MATERIAL = {
     "bold": "bold", "italic": "italic", "underline": "underline", "align-left": "align_left",
     "align-center": "align_center", "align-right": "align_right", "ribbon": "format", "undo": "undo",
-    "redo": "redo", "back": "back", "shading": "palette", "highlight": "pen",
+    "redo": "redo", "back": "back", "shading": "palette", "highlight": "pen", "table": "table",
 }
 ASCENSIO = {
     "strikeout": "strikeout", "subscript": "subscript", "superscript": "superscript", "clear-format": "clear_format",
     "bullets": "bullets", "numbers": "numbering", "list": "multilevel", "indent-less": "indent_less",
     "indent-more": "indent_more", "line-spacing": "line_spacing", "rtl": "text_rtl",
+    "row-above": "table_row_above", "row-below": "table_row_below", "column-left": "table_column_left",
+    "column-right": "table_column_right", "delete-row": "table_delete_row", "delete-column": "table_delete_column",
+    "merge-cells": "merge_cells", "search": "search",
 }
 
 LETTER = '<text x="{x}" y="{y}" font-family="Liberation Sans" font-size="{size}" text-anchor="middle" fill="white"{more}>{text}</text>'
@@ -52,6 +55,14 @@ def own():
         "text-case": letters((7.5, 17, 14, "A", ""), (16.5, 17, 14, "a", "")),
         # A roller, and one on a page
         "copy-format": '<path fill="white" d="M4 3h13v2h3v7h-7v2h1v7h-4v-7h1v-4h7V7h-1v1H4z"/>',
+        # A table's frame, as Material's table: split in two, deleted, all of it selected
+        "split-cell": '<path fill="none" stroke="white" stroke-width="2" d="M3 5h18v14H3z"/>'
+                      '<path fill="none" stroke="white" stroke-width="2" stroke-dasharray="2 2" d="M12 5v14"/>'
+                      '<path fill="white" d="M5 12l3-3v6zM19 12l-3-3v6z"/>',
+        "delete-table": '<path fill="none" stroke="white" stroke-width="2" d="M3 4h14v12H3zM3 10h14M10 4v12"/>'
+                        '<path fill="none" stroke="white" stroke-width="2" d="M15 15l6 6M21 15l-6 6"/>',
+        "select-table": '<path fill="none" stroke="white" stroke-width="2" d="M5 7h14v10H5zM5 12h14M12 7v10"/>'
+                        '<path fill="none" stroke="white" stroke-width="2" d="M2 5V2h3M19 2h3v3M22 19v3h-3M5 22H2v-3"/>',
         "paste-format": '<path fill="white" d="M3 5h12v5H3z"/><path fill="none" stroke="white" stroke-width="2"'
                         ' d="M3 14h9M3 18h7M13 17l3 3 6-7"/>',
     }

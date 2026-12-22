@@ -5,6 +5,7 @@
 // process, so the tests share one controller and run in this order.
 
 #include "engine/DocumentController.h"
+#include "view/PreviewImages.h"
 
 #include <QDir>
 #include <QDirIterator>
@@ -1120,7 +1121,8 @@ private slots:
                                        QStringLiteral("indentLess"), QStringLiteral("indentMore")};
         QVector<const Command *> commands;
         for (const Command &command : Command::all()) {
-            if (elsewhere.contains(QLatin1String(command.name)))
+            // Tables: tables()
+            if (elsewhere.contains(QLatin1String(command.name)) || qstrcmp(command.tab, "home") != 0)
                 continue;
             const bool needsValue = command.type == Command::Choice || command.type == Command::Stepper || command.type == Command::Color;
             QCOMPARE(values.contains(QLatin1String(command.name)), needsValue);
@@ -1196,6 +1198,127 @@ private slots:
             QVERIFY(m_document->run(QStringLiteral("textColor"), QStringLiteral("theme:%1").arg(number)));
             QTRY_COMPARE(state(QStringLiteral("textColor"), "value").toString(), m_document->themeColors().at(number));
         }
+        m_document->close(id);
+    }
+
+    // A table inserted from the ribbon, changed, given a style, kept in the file
+    void tables()
+    {
+        QSignalSpy saved(m_document.data(), &DocumentController::saved);
+        const QString path = m_document->newDocument(m_home.filePath(QStringLiteral("files")), QStringLiteral("Tabell"));
+        int id = m_document->open(path);
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        m_document->setEditing(true);
+        QTRY_VERIFY(m_document->hasCursor());
+        const auto state = [this](const char *command, const char *what) {
+            return m_document->commandState().value(QLatin1String(command)).toMap().value(QLatin1String(what));
+        };
+        const auto format = [this](const char *name) { return m_document->format().value(QLatin1String(name)); };
+        const auto size = [&] { return QSize(format("columns").toInt(), format("rows").toInt()); };
+        TextEdit edit;
+        edit.action = TextEdit::Type;
+        edit.text = QStringLiteral("Før");
+        m_document->type(edit);
+        QTRY_VERIFY(m_document->canUndo());
+        QVERIFY(!format("inTable").toBool());
+        QVERIFY(!state("rowBelow", "enabled").toBool());
+        QVERIFY(state("insertTable", "enabled").toBool());
+
+        QVERIFY(m_document->run(QStringLiteral("insertTable"), QStringLiteral("3x2")));
+        QTRY_VERIFY(format("inTable").toBool());
+        QCOMPARE(size(), QSize(3, 2));
+        QVERIFY(state("rowBelow", "enabled").toBool());
+        QVERIFY(!state("merge", "enabled").toBool()); // one cell
+        QVERIFY(state("split", "enabled").toBool());
+        edit.text = QStringLiteral("A1");
+        m_document->type(edit);
+        // sdkjs selects what it added, and the cursor leaves the table when its last row goes:
+        // each step starts in the first cell of the second row, below the paragraph before
+        const auto inSecondRow = [&] {
+            m_document->putCursor(QPointF(0.2, 0.01));
+            m_document->pressKey(TextEdit::Down);
+            m_document->pressKey(TextEdit::Down);
+            m_document->pressKey(TextEdit::Home);
+            QTest::qWait(400); // the keys answered
+            return QTest::qWaitFor([&] { return m_document->hasCursor() && !m_document->hasSelection() && format("inTable").toBool(); }, 5000);
+        };
+        QVERIFY(inSecondRow());
+        const QList<QPair<const char *, QSize>> steps = {
+            {"rowBelow", QSize(3, 3)}, {"rowAbove", QSize(3, 4)}, {"columnRight", QSize(4, 4)}, {"columnLeft", QSize(5, 4)},
+            {"deleteRow", QSize(5, 3)}, {"deleteColumn", QSize(4, 3)}, {"split", QSize(5, 3)}
+        };
+        for (const auto &step : steps) {
+            const QSize before = size();
+            QVERIFY(m_document->run(QLatin1String(step.first)));
+            QTRY_COMPARE(size(), step.second);
+            m_document->undo();
+            QTRY_COMPARE(size(), before);
+            m_document->redo();
+            QTRY_COMPARE(size(), step.second);
+            QVERIFY(inSecondRow());
+        }
+        // All of it selected, made one cell
+        QVERIFY(m_document->run(QStringLiteral("selectTable")));
+        QTRY_VERIFY(state("merge", "enabled").toBool());
+        QVERIFY(m_document->hasSelection());
+        QVERIFY(m_document->run(QStringLiteral("merge")));
+        QTRY_VERIFY(!state("merge", "enabled").toBool());
+        QTRY_COMPARE(format("rows").toInt(), 1);
+        m_document->undo();
+        QTRY_COMPARE(size(), QSize(5, 3));
+
+        // The styles, as pictures
+        QElapsedTimer time;
+        time.start();
+        m_document->askPreviews(QStringLiteral("tableStyles"), 160);
+        QTRY_VERIFY(!m_document->previews().value(QStringLiteral("tableStyles")).toList().isEmpty());
+        const QVariantList styles = m_document->previews().value(QStringLiteral("tableStyles")).toList();
+        QVERIFY(styles.size() > 10);
+        QTRY_VERIFY_WITH_TIMEOUT(!m_document->previews().value(QStringLiteral("tableStyles")).toList().last().toMap()
+                                 .value(QStringLiteral("source")).toString().isEmpty(), 30000);
+        qInfo() << styles.size() << "table styles drawn in" << time.elapsed() << "ms";
+        const QVariantMap first = m_document->previews().value(QStringLiteral("tableStyles")).toList().first().toMap();
+        PreviewImages images;
+        QSize pictureSize;
+        const QImage picture = images.requestImage(first.value(QStringLiteral("source")).toString().mid(int(strlen("image://previews/"))),
+                                                   &pictureSize, QSize());
+        QCOMPARE(picture.width(), 160);
+        // Drawn: mostly paper, with lines
+        int white = 0, dark = 0;
+        for (int y = 0; y < picture.height(); ++y) {
+            for (int x = 0; x < picture.width(); ++x) {
+                const int grey = qGray(picture.pixel(x, y));
+                white += grey > 240;
+                dark += grey < 100;
+            }
+        }
+        QVERIFY2(white > picture.width() * picture.height() / 2 && dark > 100, qPrintable(QStringLiteral("%1 %2").arg(white).arg(dark)));
+        const QVariantMap chosen = styles.at(styles.size() / 2).toMap();
+        QVERIFY(chosen.value(QStringLiteral("id")) != state("tableStyle", "value"));
+        QVERIFY(m_document->run(QStringLiteral("tableStyle"), chosen.value(QStringLiteral("id"))));
+        QTRY_COMPARE(state("tableStyle", "value"), chosen.value(QStringLiteral("id")));
+        QCOMPARE(state("tableStyle", "text"), chosen.value(QStringLiteral("name")));
+        qInfo() << "style" << chosen.value(QStringLiteral("name"));
+        // Again: the same pictures until the new ones are there
+        m_document->askPreviews(QStringLiteral("tableStyles"), 160);
+        QTRY_VERIFY(m_document->previews().value(QStringLiteral("tableStyles")).toList().first().toMap()
+                    .value(QStringLiteral("source")) != first.value(QStringLiteral("source")));
+
+        m_document->save();
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(), 1, OpenTimeout);
+        m_document->close(id);
+        id = m_document->open(path);
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        m_document->setEditing(true);
+        QTRY_VERIFY(m_document->hasCursor());
+        m_document->pressKey(TextEdit::Down);
+        QTRY_VERIFY(format("inTable").toBool());
+        QCOMPARE(size(), QSize(5, 3));
+        QCOMPARE(state("tableStyle", "text"), chosen.value(QStringLiteral("name")));
+        QVERIFY(m_document->run(QStringLiteral("deleteTable")));
+        QTRY_VERIFY(!format("inTable").toBool());
+        m_document->undo();
+        QTRY_VERIFY(format("inTable").toBool());
         m_document->close(id);
     }
 

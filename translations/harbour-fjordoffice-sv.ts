@@ -110,6 +110,18 @@
 <context>
     <name>Ribbon</name>
     <message>
+        <source>Home</source>
+        <translation>Start</translation>
+    </message>
+    <message>
+        <source>Insert</source>
+        <translation>Infoga</translation>
+    </message>
+    <message>
+        <source>Table</source>
+        <translation>Tabell</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Klipp ut</translation>
     </message>
@@ -125,12 +137,24 @@
         <source>Paste</source>
         <translation>Klistra in</translation>
     </message>
+    <message>
+        <source>Find a command</source>
+        <translation>Hitta ett kommando</translation>
+    </message>
+    <message>
+        <source>No command found</source>
+        <translation>Inget kommando hittades</translation>
+    </message>
 </context>
 <context>
     <name>RibbonValues</name>
     <message>
         <source>In this document</source>
         <translation>I detta dokument</translation>
+    </message>
+    <message>
+        <source>%1 × %2</source>
+        <translation>%1 × %2</translation>
     </message>
     <message>
         <source>No fonts found</source>
@@ -1134,6 +1158,66 @@
     <message>
         <source>Continue</source>
         <translation>Fortsätt</translation>
+    </message>
+    <message>
+        <source>Tables</source>
+        <translation>Tabeller</translation>
+    </message>
+    <message>
+        <source>Table</source>
+        <translation>Tabell</translation>
+    </message>
+    <message>
+        <source>Rows and columns</source>
+        <translation>Rader och kolumner</translation>
+    </message>
+    <message>
+        <source>Row above</source>
+        <translation>Rad ovanför</translation>
+    </message>
+    <message>
+        <source>Row below</source>
+        <translation>Rad nedanför</translation>
+    </message>
+    <message>
+        <source>Column to the left</source>
+        <translation>Kolumn till vänster</translation>
+    </message>
+    <message>
+        <source>Column to the right</source>
+        <translation>Kolumn till höger</translation>
+    </message>
+    <message>
+        <source>Delete row</source>
+        <translation>Ta bort rad</translation>
+    </message>
+    <message>
+        <source>Delete column</source>
+        <translation>Ta bort kolumn</translation>
+    </message>
+    <message>
+        <source>Cells</source>
+        <translation>Celler</translation>
+    </message>
+    <message>
+        <source>Merge cells</source>
+        <translation>Sammanfoga celler</translation>
+    </message>
+    <message>
+        <source>Split cell</source>
+        <translation>Dela cell</translation>
+    </message>
+    <message>
+        <source>Table style</source>
+        <translation>Tabellformat</translation>
+    </message>
+    <message>
+        <source>Select table</source>
+        <translation>Markera tabell</translation>
+    </message>
+    <message>
+        <source>Delete table</source>
+        <translation>Ta bort tabell</translation>
     </message>
 </context>
 </TS>

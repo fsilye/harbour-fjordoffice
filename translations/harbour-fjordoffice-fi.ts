@@ -110,6 +110,18 @@
 <context>
     <name>Ribbon</name>
     <message>
+        <source>Home</source>
+        <translation>Aloitus</translation>
+    </message>
+    <message>
+        <source>Insert</source>
+        <translation>Lisää</translation>
+    </message>
+    <message>
+        <source>Table</source>
+        <translation>Taulukko</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Leikkaa</translation>
     </message>
@@ -125,12 +137,24 @@
         <source>Paste</source>
         <translation>Liitä</translation>
     </message>
+    <message>
+        <source>Find a command</source>
+        <translation>Etsi komento</translation>
+    </message>
+    <message>
+        <source>No command found</source>
+        <translation>Komentoa ei löytynyt</translation>
+    </message>
 </context>
 <context>
     <name>RibbonValues</name>
     <message>
         <source>In this document</source>
         <translation>Tässä asiakirjassa</translation>
+    </message>
+    <message>
+        <source>%1 × %2</source>
+        <translation>%1 × %2</translation>
     </message>
     <message>
         <source>No fonts found</source>
@@ -1134,6 +1158,66 @@
     <message>
         <source>Continue</source>
         <translation>Jatka</translation>
+    </message>
+    <message>
+        <source>Tables</source>
+        <translation>Taulukot</translation>
+    </message>
+    <message>
+        <source>Table</source>
+        <translation>Taulukko</translation>
+    </message>
+    <message>
+        <source>Rows and columns</source>
+        <translation>Rivit ja sarakkeet</translation>
+    </message>
+    <message>
+        <source>Row above</source>
+        <translation>Rivi yläpuolelle</translation>
+    </message>
+    <message>
+        <source>Row below</source>
+        <translation>Rivi alapuolelle</translation>
+    </message>
+    <message>
+        <source>Column to the left</source>
+        <translation>Sarake vasemmalle</translation>
+    </message>
+    <message>
+        <source>Column to the right</source>
+        <translation>Sarake oikealle</translation>
+    </message>
+    <message>
+        <source>Delete row</source>
+        <translation>Poista rivi</translation>
+    </message>
+    <message>
+        <source>Delete column</source>
+        <translation>Poista sarake</translation>
+    </message>
+    <message>
+        <source>Cells</source>
+        <translation>Solut</translation>
+    </message>
+    <message>
+        <source>Merge cells</source>
+        <translation>Yhdistä solut</translation>
+    </message>
+    <message>
+        <source>Split cell</source>
+        <translation>Jaa solu</translation>
+    </message>
+    <message>
+        <source>Table style</source>
+        <translation>Taulukon tyyli</translation>
+    </message>
+    <message>
+        <source>Select table</source>
+        <translation>Valitse taulukko</translation>
+    </message>
+    <message>
+        <source>Delete table</source>
+        <translation>Poista taulukko</translation>
     </message>
 </context>
 </TS>

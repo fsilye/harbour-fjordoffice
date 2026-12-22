@@ -14,6 +14,9 @@
 #include <QDebug>
 #include <QFileInfo>
 #include <QLocale>
+#include <QRegularExpression>
+
+#include <cmath>
 
 #include <fcntl.h>
 #include <stdio.h>
@@ -151,6 +154,8 @@ void EngineWorker::close()
     m_editing = false;
     m_selection = TextSelection();
     m_composed.clear();
+    m_previews.clear();
+    m_nextPreview = 0;
     m_engine.close();
     removeTemporaryFiles();
     setMarker(QString());
@@ -314,6 +319,38 @@ SaveError EngineWorker::saveTo(const QString &path, const QString &format, bool 
     return error;
 }
 
+void EngineWorker::drawPreviews(int id, const QString &kind, int width)
+{
+    if (id != m_id || m_info.finished || m_info.isSpreadsheet() || width <= 0)
+        return;
+    static const QRegularExpression Kind(QStringLiteral("^[A-Za-z-]+$"));
+    if (!Kind.match(kind).hasMatch())
+        return;
+    m_previewKind = kind;
+    m_previewWidth = qMin(width, 1000);
+    ++m_previewRound;
+    m_previews = QJsonDocument::fromJson(m_engine.execute(QStringLiteral("eoEngine.previews(\"%1\")").arg(kind).toLatin1().constData()))
+            .array().toVariantList();
+    m_nextPreview = 0;
+    emit previewsListed(m_id, kind, m_previewRound, m_previews);
+    workOn();
+}
+
+// The engine draws them as pages with negative numbers
+void EngineWorker::drawPreview()
+{
+    const int number = m_nextPreview++;
+    const QVariantMap item = m_previews.at(number).toMap();
+    const double width = item.value(QStringLiteral("width")).toDouble(), height = item.value(QStringLiteral("height")).toDouble();
+    QImage image;
+    if (width > 0 && height > 0) {
+        image = QImage(m_previewWidth, qMax(1, int(std::round(m_previewWidth * height / width))), QImage::Format_RGB32);
+        if (!m_engine.draw(-1 - number, image.width(), image.height(), 0, 0, image.width(), image.height(), image.bits()))
+            image = QImage();
+    }
+    emit previewDrawn(m_id, m_previewKind, m_previewRound, number, image);
+}
+
 void EngineWorker::readFonts()
 {
     const auto names = [this](const char *script) {
@@ -341,7 +378,7 @@ void EngineWorker::readSelection(const QByteArray &state)
 // One piece at a time and back to the event loop, so that new requests get their turn
 void EngineWorker::workOn()
 {
-    if (!m_tiles.isEmpty() || m_info.layoutPending)
+    if (!m_tiles.isEmpty() || m_info.layoutPending || m_nextPreview < m_previews.size())
         m_workTimer.start(0);
 }
 
@@ -349,6 +386,9 @@ void EngineWorker::work()
 {
     if (!m_tiles.isEmpty()) {
         drawTile();
+        workOn();
+    } else if (m_nextPreview < m_previews.size()) {
+        drawPreview();
         workOn();
     } else if (m_info.layoutPending) {
         layOut();

@@ -69,6 +69,10 @@ public slots:
     // Text documents only, one after the other; edited() follows once, and copied() before it for
     // each that copied something, saved() for each TextEdit::Save
     void edit(int id, const QVector<TextEdit> &edits);
+    // Pictures of choices (eoEngine.previews(kind), as "tableStyles"), width pixels wide, instead
+    // of those asked for before: previewsListed() follows, then previewDrawn() for each, between
+    // the other work
+    void drawPreviews(int id, const QString &kind, int width);
 
 signals:
     void opening(int id);   // the engine has started
@@ -88,6 +92,9 @@ signals:
     // When editing starts: the fonts the engine has, those the document uses, and its paragraph styles
     void fontsRead(int id, const QStringList &fonts, const QStringList &documentFonts, const QStringList &styles,
                    const QStringList &themeColors);
+    // items: {id, name, width, height (mm)}
+    void previewsListed(int id, const QString &kind, int round, const QVariantList &items);
+    void previewDrawn(int id, const QString &kind, int round, int number, const QImage &image);
     // To path; copy: not the document's file, which stays as it was; recovery: a copy of the
     // unsaved work
     void saved(int id, const QString &path, SaveError error, bool copy, bool recovery);
@@ -107,6 +114,7 @@ private:
     bool canDraw(const TileKey &tile) const;
     bool measureRows(const TileKey &tile);
     void drawTile();
+    void drawPreview();
     void layOut();
     void workOn();
     void setMarker(const QString &path);
@@ -128,6 +136,12 @@ private:
     bool m_editing = false;
     TextSelection m_selection;
     QString m_composed; // by the keyboard, in the document but not done
+    // The previews still to draw
+    QString m_previewKind;
+    int m_previewRound = 0;
+    int m_previewWidth = 0;
+    QVariantList m_previews;
+    int m_nextPreview = 0;
 
     QTimer m_workTimer;
 };

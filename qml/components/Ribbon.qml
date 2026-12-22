@@ -4,8 +4,9 @@
 /*!
     Ribbon - everything to do with the text, at the bottom of the page. A row above the keyboard has
     what is used most; its first button opens the ribbon, which takes the keyboard's place, so the
-    document stays where it is and shows each change at once. In landscape the ribbon is beside the
-    document. Viewing, the row has only copy and select all.
+    document stays where it is and shows each change at once. Its tabs: Home, Insert, and Table first
+    while the cursor is in a table; a search finds a command in any of them. In landscape the ribbon
+    is beside the document. Viewing, the row has only copy and select all.
 
     Properties:
         document (DocumentController)
@@ -17,6 +18,7 @@
         bottomSpace, sideSpace (real) - what it takes of the page
 
     Functions:
+        show(string tab) - opens it, on that tab ("home" if none)
         close(bool typing) - typing: the keyboard comes in its place
 
     Signals:
@@ -43,7 +45,11 @@ Item {
     readonly property var commandStates: document.commandState
 
     property var _values: null // the command whose values are shown
-    readonly property bool _searching: values.item !== null && values.item.searching
+    property string _tab: "home"
+    readonly property bool _inTable: !!document.format.inTable
+    readonly property var _tabs: _inTable ? ["table", "home", "insert"] : ["home", "insert"]
+    property bool _finding // a command, by its name
+    readonly property bool _searching: (values.item !== null && values.item.searching) || finder.activeFocus
     readonly property bool _beside: landscape && open
     // Of the page, by the keyboard; animated as it comes and goes
     readonly property real _covered: Math.max(0, fullHeight - parent.height)
@@ -60,13 +66,43 @@ Item {
 
     signal aboutToTurn()
 
-    function show() {
+    function show(tab) {
         selection.finishWord()
-        if (landscape)
+        if (landscape && !open)
             aboutToTurn()
         _values = null
+        _finding = false
+        if (tab)
+            _tab = tab
         open = true
         selection.stopTyping()
+    }
+
+    function tabName(tab) {
+        switch (tab) {
+        case "home": return qsTr("Home")
+        case "insert": return qsTr("Insert")
+        case "table": return qsTr("Table")
+        }
+        return tab
+    }
+
+    // A copy that takes a whole line, for the search's list
+    function _line(command) {
+        var copy = {}
+        for (var key in command)
+            copy[key] = command[key]
+        copy.columns = 8
+        return copy
+    }
+
+    function _found(text) {
+        var wanted = text.trim().toLowerCase()
+        if (!wanted)
+            return []
+        return _all.filter(function (command) {
+            return command.text.toLowerCase().indexOf(wanted) >= 0 || command.group.toLowerCase().indexOf(wanted) >= 0
+        }).map(_line)
     }
 
     function close(typing) {
@@ -77,6 +113,7 @@ Item {
         _handingOver = typing && !landscape
         open = false
         _values = null
+        _finding = false
         if (typing)
             selection.startTyping()
         if (_handingOver)
@@ -86,6 +123,12 @@ Item {
     function run(command, value) {
         selection.finishWord()
         document.run(command.name, value)
+        // The new table is there to be changed
+        if (command.name === "insertTable") {
+            _values = null
+            _finding = false
+            _tab = "table"
+        }
     }
 
     function _groups(commands) {
@@ -98,12 +141,16 @@ Item {
         return groups
     }
 
-    readonly property var _home: document.commands("home")
+    readonly property var _all: document.commands("")
+
+    function _commands(tab) {
+        return _all.filter(function (command) { return command.tab === tab })
+    }
 
     function _command(name) {
-        for (var i = 0; i < _home.length; ++i) {
-            if (_home[i].name === name)
-                return _home[i]
+        for (var i = 0; i < _all.length; ++i) {
+            if (_all[i].name === name)
+                return _all[i]
         }
         return null
     }
@@ -131,6 +178,8 @@ Item {
             _handingOver = false
     }
     onFormatShownChanged: if (!formatShown) close(false)
+    // The table's tab goes with the table
+    on_TabsChanged: if (_tabs.indexOf(_tab) < 0) _tab = "home"
 
     // No keyboard came: a real one, perhaps
     Timer {
@@ -203,7 +252,7 @@ Item {
                 id: content
 
                 Repeater {
-                    model: ["cut", "copy", "paste", "bold", "italic", "underline", "bullets", "numbers", "style", "pasteLast", "selectAll"]
+                    model: ["tableTab", "cut", "copy", "paste", "bold", "italic", "underline", "bullets", "numbers", "style", "pasteLast", "selectAll"]
 
                     Loader {
                         id: button
@@ -213,7 +262,8 @@ Item {
                         readonly property bool selected: ribbon.document.hasSelection
                         readonly property bool possible: name.indexOf("paste") < 0
                                                          || (Clipboard.hasText && (selected || ribbon.document.hasCursor))
-                        readonly property string text: name === "cut" ? qsTr("Cut") : name === "copy" ? qsTr("Copy")
+                        readonly property string text: name === "tableTab" ? ribbon.tabName("table")
+                                                       : name === "cut" ? qsTr("Cut") : name === "copy" ? qsTr("Copy")
                                                        : name === "selectAll" ? qsTr("Select all")
                                                        : name === "style" ? TextFormats.valueText(name, ribbon.document.format.style)
                                                                           : qsTr("Paste")
@@ -229,6 +279,9 @@ Item {
                                 if (!ribbon.open)
                                     ribbon.show()
                                 ribbon._values = command
+                                break
+                            case "tableTab":
+                                ribbon.show("table")
                                 break
                             default:
                                 ribbon.selection.reveal()
@@ -269,7 +322,8 @@ Item {
                             }
                         }
 
-                        active: name === "selectAll" ? true
+                        active: name === "tableTab" ? ribbon.formatShown && ribbon._inTable
+                                : name === "selectAll" ? true
                                 : name === "copy" ? selected
                                 : !ribbon.editing ? false
                                 : name === "cut" || name === "paste" ? selected
@@ -336,57 +390,205 @@ Item {
         clip: true
         visible: height > 0
 
-        SilicaFlickable {
-            id: tab
+        // The tabs, or the search for a command
+        Item {
+            id: tabRow
 
-            anchors.fill: parent
-            contentHeight: groups.height + Theme.paddingMedium
+            width: parent.width
+            height: Theme.itemSizeSmall
             visible: !ribbon._values
 
-            Column {
-                id: groups
+            BackgroundItem {
+                id: findButton
 
-                width: parent.width
+                width: Theme.itemSizeSmall
+                height: parent.height
+                onClicked: {
+                    ribbon._finding = !ribbon._finding
+                    if (ribbon._finding) {
+                        finder.text = ""
+                        finder.forceActiveFocus()
+                    } else {
+                        finder.focus = false
+                    }
+                }
+
+                Icon {
+                    anchors.centerIn: parent
+                    width: Theme.iconSizeSmall
+                    height: width
+                    sourceSize: Qt.size(width, height)
+                    source: Qt.resolvedUrl("../icons/" + (ribbon._finding ? "back" : "search") + ".png")
+                    color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
+                }
+            }
+
+            SearchField {
+                id: finder
+
+                anchors {
+                    left: findButton.right
+                    right: parent.right
+                    verticalCenter: parent.verticalCenter
+                }
+                visible: ribbon._finding
+                canHide: false
+                placeholderText: qsTr("Find a command")
+                EnterKey.iconSource: "image://theme/icon-m-enter-close"
+                EnterKey.onClicked: focus = false
+            }
+
+            Row {
+                anchors {
+                    left: findButton.right
+                    top: parent.top
+                    bottom: parent.bottom
+                }
+                visible: !ribbon._finding
 
                 Repeater {
-                    model: ribbon._groups(ribbon._home)
+                    model: ribbon._tabs
 
-                    Column {
-                        id: group
+                    BackgroundItem {
+                        readonly property bool current: modelData === ribbon._tab
 
-                        readonly property var commands: modelData.commands
-
-                        width: parent.width
+                        width: tabLabel.implicitWidth + 2 * Theme.paddingLarge
+                        height: parent.height
+                        onClicked: ribbon._tab = modelData
 
                         Label {
-                            x: Theme.horizontalPageMargin
-                            width: parent.width - 2 * x
-                            height: implicitHeight + Theme.paddingSmall
-                            horizontalAlignment: Text.AlignRight
-                            verticalAlignment: Text.AlignBottom
-                            font.pixelSize: Theme.fontSizeExtraSmall
-                            color: Theme.highlightColor
-                            text: modelData.name
+                            id: tabLabel
+
+                            anchors.centerIn: parent
+                            color: parent.current || parent.highlighted ? Theme.highlightColor : Theme.primaryColor
+                            text: ribbon.tabName(modelData)
                         }
 
-                        Flow {
-                            x: Theme.paddingSmall
-                            width: parent.width - 2 * x
+                        Rectangle {
+                            anchors {
+                                left: tabLabel.left
+                                right: tabLabel.right
+                                bottom: parent.bottom
+                                bottomMargin: Theme.paddingSmall
+                            }
+                            height: Math.max(2, Theme.paddingSmall / 2)
+                            visible: parent.current
+                            color: Theme.highlightColor
+                        }
+                    }
+                }
+            }
+        }
 
-                            Repeater {
-                                model: group.commands
+        // One tab after the other, to swipe between
+        SilicaListView {
+            id: tabs
 
-                                RibbonItem {
-                                    command: modelData
-                                    current: ribbon.commandStates[modelData.name]
-                                    columnWidth: Math.floor(parent.width / 8)
-                                    onRun: ribbon.run(command, value)
-                                    onWanted: ribbon._values = command
+            anchors {
+                top: tabRow.bottom
+                bottom: parent.bottom
+            }
+            width: parent.width
+            visible: !ribbon._values && !ribbon._finding
+            clip: true
+            orientation: ListView.Horizontal
+            snapMode: ListView.SnapOneItem
+            highlightRangeMode: ListView.StrictlyEnforceRange
+            // A tapped tab comes at once
+            highlightMoveDuration: 200
+            highlightMoveVelocity: -1
+            boundsBehavior: Flickable.StopAtBounds
+            model: ribbon._tabs
+            currentIndex: Math.max(0, ribbon._tabs.indexOf(ribbon._tab))
+            onMovementEnded: ribbon._tab = ribbon._tabs[currentIndex]
+
+            delegate: SilicaFlickable {
+                id: tab
+
+                readonly property string name: modelData
+
+                width: tabs.width
+                height: tabs.height
+                contentHeight: groups.height + Theme.paddingMedium
+                clip: true
+
+                Column {
+                    id: groups
+
+                    width: parent.width
+
+                    Repeater {
+                        model: ribbon._groups(ribbon._commands(tab.name))
+
+                        Column {
+                            id: group
+
+                            readonly property var commands: modelData.commands
+
+                            width: parent.width
+
+                            Label {
+                                x: Theme.horizontalPageMargin
+                                width: parent.width - 2 * x
+                                height: implicitHeight + Theme.paddingSmall
+                                horizontalAlignment: Text.AlignRight
+                                verticalAlignment: Text.AlignBottom
+                                font.pixelSize: Theme.fontSizeExtraSmall
+                                color: Theme.highlightColor
+                                text: modelData.name
+                            }
+
+                            Flow {
+                                x: Theme.paddingSmall
+                                width: parent.width - 2 * x
+
+                                Repeater {
+                                    model: group.commands
+
+                                    RibbonItem {
+                                        command: modelData
+                                        current: ribbon.commandStates[modelData.name]
+                                        columnWidth: Math.floor(parent.width / 8)
+                                        onRun: ribbon.run(command, value)
+                                        onWanted: ribbon._values = command
+                                    }
                                 }
                             }
                         }
                     }
                 }
+
+                VerticalScrollDecorator {}
+            }
+        }
+
+        SilicaListView {
+            id: found
+
+            anchors {
+                top: tabRow.bottom
+                bottom: parent.bottom
+            }
+            width: parent.width
+            visible: !ribbon._values && ribbon._finding
+            clip: true
+            model: ribbon._finding ? ribbon._found(finder.text) : []
+
+            delegate: RibbonItem {
+                x: Theme.paddingSmall
+                command: modelData
+                current: ribbon.commandStates[modelData.name]
+                columnWidth: Math.floor((found.width - 2 * Theme.paddingSmall) / 8)
+                onRun: ribbon.run(command, value)
+                onWanted: {
+                    finder.focus = false
+                    ribbon._values = command
+                }
+            }
+
+            ViewPlaceholder {
+                enabled: ribbon._finding && finder.text.trim() !== "" && found.count === 0
+                text: qsTr("No command found")
             }
 
             VerticalScrollDecorator {}
@@ -400,6 +602,7 @@ Item {
             sourceComponent: RibbonValues {
                 command: ribbon._values
                 value: ribbon._values.name === "firstLine" ? TextFormats.firstLine(ribbon.commandStates.firstLine.value)
+                       : ribbon._values.name === "insertTable" ? ""
                                                            : ribbon.commandStates[ribbon._values.name].value
                 document: ribbon.document
                 onChosen: ribbon.run(command, value)

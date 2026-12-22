@@ -41,6 +41,7 @@ add_executable(harbour-fjordoffice
     src/engine/EngineWorker.cpp
     src/platform/FileOpener.cpp
     src/view/DocumentView.cpp
+    src/view/PreviewImages.cpp
     src/view/SelectionView.cpp
     src/view/DocumentInput.cpp
     src/view/SheetHeadings.cpp

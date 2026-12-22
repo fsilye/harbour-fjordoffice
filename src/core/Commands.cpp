@@ -17,6 +17,9 @@ namespace
 const QVector<Command> &Command::all()
 {
     static const char Home[] = "home";
+    static const char Insert[] = "insert";
+    // Only while the cursor is in a table
+    static const char Table[] = "table";
     static const QVector<Command> commands = {
         {"font", Home, TEXT("Font"), Choice, TEXT("Font"), "", 6, Edit::Font, "font"},
         {"size", Home, TEXT("Font"), Choice, TEXT("Size"), "", 2, Edit::Size, "size"},
@@ -66,7 +69,32 @@ const QVector<Command> &Command::all()
         {"restartNumbering", Home, TEXT("Numbering"), Action, TEXT("Restart"), "", 4, Edit::RestartNumbering, "",
          -1000, 0, 0, "", "", NumberedList},
         {"continueNumbering", Home, TEXT("Numbering"), Action, TEXT("Continue"), "", 4, Edit::ContinueNumbering, "",
-         -1000, 0, 0, "", "", NumberedList}
+         -1000, 0, 0, "", "", NumberedList},
+
+        {"insertTable", Insert, TEXT("Tables"), Choice, TEXT("Table"), "table", 2, Edit::InsertTable, ""},
+
+        {"rowAbove", Table, TEXT("Rows and columns"), Action, TEXT("Row above"), "row-above", 1, Edit::TableAction, "",
+         -1000, 0, 0, "rowAbove", "", InTable},
+        {"rowBelow", Table, TEXT("Rows and columns"), Action, TEXT("Row below"), "row-below", 1, Edit::TableAction, "",
+         -1000, 0, 0, "rowBelow", "", InTable},
+        {"columnLeft", Table, TEXT("Rows and columns"), Action, TEXT("Column to the left"), "column-left", 1, Edit::TableAction, "",
+         -1000, 0, 0, "columnLeft", "", InTable},
+        {"columnRight", Table, TEXT("Rows and columns"), Action, TEXT("Column to the right"), "column-right", 1, Edit::TableAction, "",
+         -1000, 0, 0, "columnRight", "", InTable},
+        {"deleteRow", Table, TEXT("Rows and columns"), Action, TEXT("Delete row"), "delete-row", 1, Edit::TableAction, "",
+         -1000, 0, 0, "deleteRow", "", InTable},
+        {"deleteColumn", Table, TEXT("Rows and columns"), Action, TEXT("Delete column"), "delete-column", 1, Edit::TableAction, "",
+         -1000, 0, 0, "deleteColumn", "", InTable},
+        {"merge", Table, TEXT("Cells"), Action, TEXT("Merge cells"), "merge-cells", 4, Edit::TableAction, "",
+         -1000, 0, 0, "merge", "", MergeableCells},
+        {"split", Table, TEXT("Cells"), Action, TEXT("Split cell"), "split-cell", 4, Edit::TableAction, "",
+         -1000, 0, 0, "split", "", SplittableCell},
+        {"tableStyle", Table, TEXT("Table"), Choice, TEXT("Table style"), "", 8, Edit::TableStyle, "tableStyle",
+         -1000, 0, 0, "", "", InTable},
+        {"selectTable", Table, TEXT("Table"), Action, TEXT("Select table"), "select-table", 4, Edit::TableAction, "",
+         -1000, 0, 0, "select", "", InTable},
+        {"deleteTable", Table, TEXT("Table"), Action, TEXT("Delete table"), "delete-table", 4, Edit::TableAction, "",
+         -1000, 0, 0, "deleteTable", "", InTable}
     };
     return commands;
 }
@@ -89,6 +117,7 @@ bool Command::edit(const QVariant &value, TextEdit *edit) const
     switch (type) {
     case Action:
         edit->on = stateValue == 1;
+        edit->text = QLatin1String(option);
         return true;
     case Toggle:
         if (value.type() != QVariant::Bool)
@@ -104,7 +133,8 @@ bool Command::edit(const QVariant &value, TextEdit *edit) const
         return isText;
     case Choice:
     case Stepper: {
-        const bool wantsText = property == TextEdit::Font || property == TextEdit::Style || property == TextEdit::List;
+        const bool wantsText = property == TextEdit::Font || property == TextEdit::Style || property == TextEdit::List
+                               || property == TextEdit::InsertTable || property == TextEdit::TableStyle;
         if (wantsText) {
             edit->text = value.toString();
             return isText;

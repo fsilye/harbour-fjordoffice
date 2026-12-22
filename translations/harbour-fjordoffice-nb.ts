@@ -110,6 +110,18 @@
 <context>
     <name>Ribbon</name>
     <message>
+        <source>Home</source>
+        <translation>Hjem</translation>
+    </message>
+    <message>
+        <source>Insert</source>
+        <translation>Sett inn</translation>
+    </message>
+    <message>
+        <source>Table</source>
+        <translation>Tabell</translation>
+    </message>
+    <message>
         <source>Cut</source>
         <translation>Klipp ut</translation>
     </message>
@@ -125,12 +137,24 @@
         <source>Paste</source>
         <translation>Lim inn</translation>
     </message>
+    <message>
+        <source>Find a command</source>
+        <translation>Finn en funksjon</translation>
+    </message>
+    <message>
+        <source>No command found</source>
+        <translation>Fant ingen funksjon</translation>
+    </message>
 </context>
 <context>
     <name>RibbonValues</name>
     <message>
         <source>In this document</source>
         <translation>I dette dokumentet</translation>
+    </message>
+    <message>
+        <source>%1 × %2</source>
+        <translation>%1 × %2</translation>
     </message>
     <message>
         <source>No fonts found</source>
@@ -1134,6 +1158,66 @@
     <message>
         <source>Continue</source>
         <translation>Fortsett</translation>
+    </message>
+    <message>
+        <source>Tables</source>
+        <translation>Tabeller</translation>
+    </message>
+    <message>
+        <source>Table</source>
+        <translation>Tabell</translation>
+    </message>
+    <message>
+        <source>Rows and columns</source>
+        <translation>Rader og kolonner</translation>
+    </message>
+    <message>
+        <source>Row above</source>
+        <translation>Rad over</translation>
+    </message>
+    <message>
+        <source>Row below</source>
+        <translation>Rad under</translation>
+    </message>
+    <message>
+        <source>Column to the left</source>
+        <translation>Kolonne til venstre</translation>
+    </message>
+    <message>
+        <source>Column to the right</source>
+        <translation>Kolonne til høyre</translation>
+    </message>
+    <message>
+        <source>Delete row</source>
+        <translation>Slett rad</translation>
+    </message>
+    <message>
+        <source>Delete column</source>
+        <translation>Slett kolonne</translation>
+    </message>
+    <message>
+        <source>Cells</source>
+        <translation>Celler</translation>
+    </message>
+    <message>
+        <source>Merge cells</source>
+        <translation>Slå sammen celler</translation>
+    </message>
+    <message>
+        <source>Split cell</source>
+        <translation>Del celle</translation>
+    </message>
+    <message>
+        <source>Table style</source>
+        <translation>Tabellstil</translation>
+    </message>
+    <message>
+        <source>Select table</source>
+        <translation>Merk tabell</translation>
+    </message>
+    <message>
+        <source>Delete table</source>
+        <translation>Slett tabell</translation>
     </message>
 </context>
 </TS>

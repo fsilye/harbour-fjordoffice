@@ -1,6 +1,6 @@
 # FjordOffice: dette gjenstår
 
-Status 21. desember 2026: trinn 20 av 51 er laget. Versjon 0.20 har Ribbon med fanen Hjem.
+Status 21. desember 2026: trinn 21 av 51 er laget. Versjon 0.21 har tabeller, fanene Sett inn og Tabell, og «Finn en funksjon».
 Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig først når det virker på telefonen.
 
 ## Må prøves på telefonen
@@ -14,13 +14,15 @@ Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig f�
 - [ ] **Ribbon, halvskrevet ord:** ordet blir skrevet ferdig, ikke borte eller doblet, når en knapp trykkes.
 - [ ] **Ribbon, fart:** knappene svarer med en gang, også i et langt dokument.
 - [ ] **Ribbon, liggende:** den står ved siden av dokumentet, og stedet i dokumentet beholdes.
+- [ ] **Tabeller (0.21):** sette inn ved å dra over rutenettet, rader og kolonner, slå sammen og dele, stiler; lagret og åpnet i Word eller LibreOffice.
+- [ ] **Faner og søk (0.21):** sveipe mellom fanene, og «Finn en funksjon» med tastaturet oppe.
 - [ ] **Tekstformat, avsnitt og lister (0.18–0.20):** knappene viser det som gjelder ved markøren, og alt kan angres.
 - [ ] **Åpne fra andre apper (0.9):** fra filbehandleren, med appen lukket og åpen, og vedlegg fra e-post.
 - [ ] **Tegnetid og minnebruk (0.7):** tallene under «Detaljer» i et langt dokument.
 
 ## Tekstdokumenter
 
-- [ ] 21 Tabeller: sette inn, rader, kolonner, slå sammen, dele, stiler. Fanene Sett inn og Tabell, og «Finn en funksjon»
+- [x] 21 Tabeller: sette inn, rader, kolonner, slå sammen, dele, stiler. Fanene Sett inn og Tabell, og «Finn en funksjon»
 - [ ] 22 Bilder fra galleriet og kameraet: flytte og endre størrelse
 - [ ] 23 Sideoppsett: størrelse, marger, skift, topptekst, bunntekst, sidetall
 - [ ] 24 Søk og erstatt, navigasjon, ordtelling, mobilvisning
