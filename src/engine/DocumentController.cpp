@@ -33,13 +33,16 @@ namespace
         return std::round(mm / MmPerPoint * 10) / 10;
     }
 
-    // Those the engine writes, of text documents (editors-engine's Document::SaveWithPassword)
+    // Those the engine writes, of text documents and presentations (editors-engine's
+    // Document::SaveWithPassword)
     bool canWrite(const QString &suffix)
     {
         static const QStringList formats = {
             QStringLiteral("docx"), QStringLiteral("docm"), QStringLiteral("dotx"), QStringLiteral("dotm"),
             QStringLiteral("docxf"), QStringLiteral("oform"), QStringLiteral("odt"), QStringLiteral("ott"),
-            QStringLiteral("rtf"), QStringLiteral("txt"), QStringLiteral("html"), QStringLiteral("epub"), QStringLiteral("fb2")
+            QStringLiteral("rtf"), QStringLiteral("txt"), QStringLiteral("html"), QStringLiteral("epub"), QStringLiteral("fb2"),
+            QStringLiteral("pptx"), QStringLiteral("pptm"), QStringLiteral("potx"), QStringLiteral("potm"),
+            QStringLiteral("ppsx"), QStringLiteral("ppsm"), QStringLiteral("odp"), QStringLiteral("otp")
         };
         return formats.contains(suffix);
     }
@@ -242,6 +245,7 @@ void DocumentController::reset(State state)
     m_longestDrawingTime = 0;
     m_edits.clear();
     m_editSent = false;
+    m_slideFollowed = false;
     m_headings.clear();
     m_headingsWanted = false;
     m_wordsWanted = false;
@@ -355,8 +359,20 @@ void DocumentController::addTextBox(const QPointF &place)
     edit.action = TextEdit::Format;
     edit.property = TextEdit::TextBox;
     edit.from = place;
-    if (m_editing && pdfEditor())
+    if (m_editing && (pdfEditor() || m_kind == Presentation))
         type(edit);
+}
+
+void DocumentController::goToSlide(int slide)
+{
+    if (!m_editing || m_kind != Presentation || slide < 0 || slide >= m_info.pages.size())
+        return;
+    TextEdit edit;
+    edit.action = TextEdit::Format;
+    edit.property = TextEdit::Slide;
+    edit.text = QStringLiteral("go");
+    edit.value = slide;
+    ask(edit);
 }
 
 void DocumentController::chooseFieldOption(int index)
@@ -564,6 +580,11 @@ QVariantMap DocumentController::format() const
         {QStringLiteral("fieldType"), known ? format.fieldType : QString()},
         {QStringLiteral("fieldOptions"), known ? format.fieldOptions : QStringList()},
         {QStringLiteral("fieldChosen"), chosen},
+        {QStringLiteral("slide"), known ? format.slide : -1},
+        {QStringLiteral("slideCount"), known ? format.slideCount : 0},
+        {QStringLiteral("slideHidden"), known && format.slideHidden},
+        {QStringLiteral("layout"), known ? format.layout : -1},
+        {QStringLiteral("layoutName"), known ? format.layoutName : QString()},
         {QStringLiteral("penColor"), m_penColor},
         {QStringLiteral("penWidth"), m_penWidth}
     };
@@ -574,7 +595,7 @@ QVariantList DocumentController::commands(const QString &tab) const
     QVariantList list;
     for (const Command &command : Command::all()) {
         // All of them for "": to find one
-        if (!tab.isEmpty() && tab != QLatin1String(command.tab))
+        if ((!tab.isEmpty() && tab != QLatin1String(command.tab)) || !command.isFor(m_kind))
             continue;
         list.append(QVariantMap{
             {QStringLiteral("name"), QString::fromLatin1(command.name)},
@@ -601,7 +622,8 @@ QVariantMap DocumentController::commandState() const
                                    && (command.plain() ? value.toBool() : value.toInt() == command.stateValue)},
             {QStringLiteral("value"), value},
             // What the value is called, where it isn't the value itself
-            {QStringLiteral("text"), command.property == TextEdit::TableStyle ? format.value(QStringLiteral("tableStyleName")) : QVariant()},
+            {QStringLiteral("text"), command.property == TextEdit::TableStyle ? format.value(QStringLiteral("tableStyleName"))
+                                     : command.property == TextEdit::Layout ? format.value(QStringLiteral("layoutName")) : QVariant()},
             {QStringLiteral("enabled"), known && isPossible(command)}
         });
     }
@@ -625,6 +647,9 @@ bool DocumentController::isPossible(const Command &command) const
     case Command::InNote: return m_selection.format.inNote;
     case Command::AnnotationSelected: return m_selection.format.annotation;
     case Command::EmptyRequiredField: return pdfEditor() && !m_info.emptyRequired().isEmpty();
+    case Command::SeveralSlides: return m_selection.format.slideCount > 1;
+    case Command::NotFirstSlide: return m_selection.format.slide > 0;
+    case Command::NotLastSlide: return m_selection.format.slide >= 0 && m_selection.format.slide < m_selection.format.slideCount - 1;
     }
     return false;
 }
@@ -733,7 +758,7 @@ void DocumentController::save()
     edit.internal = QFileInfo(m_path).suffix().toLower();
     edit.text = m_path;
     if (!canWrite(edit.internal) && !(pdfEditor() && edit.internal == QLatin1String("pdf"))) {
-        edit.internal = QStringLiteral("docx");
+        edit.internal = QLatin1String(m_kind == Presentation ? "pptx" : "docx");
         edit.text = freeName(m_path, edit.internal);
     }
     m_savingFrom = m_path;
@@ -805,7 +830,8 @@ QString DocumentController::newDocument(const QString &folder, const QString &na
 {
     const QString trimmed = name.trimmed();
     if (trimmed.isEmpty() || trimmed.contains(QLatin1Char('/'))
-            || (format != QLatin1String("docx") && format != QLatin1String("odt")) || !QDir().mkpath(folder))
+            || (format != QLatin1String("docx") && format != QLatin1String("odt") && format != QLatin1String("pptx"))
+            || !QDir().mkpath(folder))
         return QString();
     const QString path = freeName(folder + QLatin1Char('/') + trimmed + QLatin1Char('.') + format, format);
     if (!QFile::copy(m_templates + QStringLiteral("new.") + format, path))
@@ -908,6 +934,11 @@ void DocumentController::sendEdit()
     if (m_editSent || m_edits.isEmpty())
         return;
     m_editSent = true;
+    // A slide added, moved or deleted: its answer shows the slide that is current then
+    for (const TextEdit &edit : m_edits)
+        if (edit.action == TextEdit::Format && edit.property == TextEdit::Slide && edit.text != QLatin1String("hide")
+                && edit.text != QLatin1String("show") && edit.text != QLatin1String("go"))
+            m_slideFollowed = true;
     QMetaObject::invokeMethod(m_worker, "edit", Qt::QueuedConnection, Q_ARG(int, m_id), Q_ARG(QVector<TextEdit>, m_edits));
     m_edits.clear();
 }
@@ -916,17 +947,21 @@ void DocumentController::onEdited(int id, const TextSelection &selection, bool a
 {
     if (id != m_id)
         return;
-    if (answer)
+    bool followed = false;
+    if (answer) {
         m_editSent = false;
+        followed = m_slideFollowed && selection.format.slide >= 0;
+        m_slideFollowed = false;
+    }
     if (selection.modified && m_restoreMarked)
         m_restoring = false;
-    const bool navigated = selection.navigate >= 0;
+    const bool navigated = selection.navigate >= 0 || followed;
     if (selection != m_selection) {
         m_selection = selection;
         emit selectionChanged();
     }
     if (navigated)
-        emit this->navigated(selection.navigate);
+        emit this->navigated(followed ? double(selection.format.slide) : selection.navigate);
     sendEdit();
     sendQuestions();
 }

@@ -228,6 +228,30 @@
 <context>
     <name>Presentation</name>
     <message>
+        <source>File</source>
+        <translation>Fájl</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Szerkesztés</translation>
+    </message>
+    <message>
+        <source>Choose what to keep</source>
+        <translation>Válaszd ki, mit tartasz meg</translation>
+    </message>
+    <message>
+        <source>Save in Nextcloud now</source>
+        <translation>Mentés a Nextcloudba most</translation>
+    </message>
+    <message>
+        <source>Get the newer version</source>
+        <translation>Az újabb verzió letöltése</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Mentés</translation>
+    </message>
+    <message>
         <source>Details</source>
         <translation>Részletek</translation>
     </message>
@@ -277,6 +301,10 @@
     <message>
         <source>Annotate</source>
         <translation>Jegyzetelés</translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation>Diák</translation>
     </message>
     <message>
         <source>Cut</source>
@@ -410,6 +438,50 @@
     <message>
         <source>Table of Figures</source>
         <translation>Ábrajegyzék</translation>
+    </message>
+    <message>
+        <source>Title slide</source>
+        <translation>Címdia</translation>
+    </message>
+    <message>
+        <source>Title and content</source>
+        <translation>Cím és tartalom</translation>
+    </message>
+    <message>
+        <source>Section header</source>
+        <translation>Szakaszfejléc</translation>
+    </message>
+    <message>
+        <source>Two contents</source>
+        <translation>Két tartalom</translation>
+    </message>
+    <message>
+        <source>Comparison</source>
+        <translation>Összehasonlítás</translation>
+    </message>
+    <message>
+        <source>Title only</source>
+        <translation>Csak cím</translation>
+    </message>
+    <message>
+        <source>Blank</source>
+        <translation>Üres</translation>
+    </message>
+    <message>
+        <source>Content with caption</source>
+        <translation>Tartalom képaláírással</translation>
+    </message>
+    <message>
+        <source>Picture with caption</source>
+        <translation>Kép képaláírással</translation>
+    </message>
+    <message>
+        <source>Title and vertical text</source>
+        <translation>Cím és függőleges szöveg</translation>
+    </message>
+    <message>
+        <source>Vertical title and text</source>
+        <translation>Függőleges cím és szöveg</translation>
     </message>
     <message>
         <source>Like a sentence.</source>
@@ -622,8 +694,8 @@
         <translation>%1. verzió</translation>
     </message>
     <message>
-        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, and can edit and save text documents.</source>
-        <translation>Szöveges dokumentumok, táblázatok, bemutatók, valamint PDF-, XPS- és DjVu-fájlok Sailfish OS-en. Ez a korai verzió megjeleníti a dokumentumokat, és szöveges dokumentumokat tud szerkeszteni és menteni.</translation>
+        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, edits text documents and presentations, and annotates and fills in PDFs.</source>
+        <translation>Szöveges dokumentumok, táblázatok, bemutatók, valamint PDF-, XPS- és DjVu-fájlok Sailfish OS-en. Ez a korai verzió megjeleníti a dokumentumokat, szerkeszti a szöveges dokumentumokat és a bemutatókat, és jegyzetel és kitölt PDF-eket.</translation>
     </message>
     <message>
         <source>Based on ONLYOFFICE</source>
@@ -817,6 +889,22 @@
         <translation>Sérült, vagy nem olyan fájl, amilyet a neve mutat.</translation>
     </message>
     <message>
+        <source>Saving</source>
+        <translation>Mentés folyamatban</translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation>Nem mentett módosítások</translation>
+    </message>
+    <message>
+        <source>Fetching from Nextcloud</source>
+        <translation>Letöltés a Nextcloudból</translation>
+    </message>
+    <message>
+        <source>From Nextcloud, read-only</source>
+        <translation>Nextcloudból, csak olvasható</translation>
+    </message>
+    <message>
         <source>Saved in Nextcloud as %1</source>
         <translation>Mentve a Nextcloudba ezen a néven: %1</translation>
     </message>
@@ -883,22 +971,6 @@
     <message>
         <source>Go to page</source>
         <translation>Ugrás oldalra</translation>
-    </message>
-    <message>
-        <source>Saving</source>
-        <translation>Mentés folyamatban</translation>
-    </message>
-    <message>
-        <source>Unsaved changes</source>
-        <translation>Nem mentett módosítások</translation>
-    </message>
-    <message>
-        <source>Fetching from Nextcloud</source>
-        <translation>Letöltés a Nextcloudból</translation>
-    </message>
-    <message>
-        <source>From Nextcloud, read-only</source>
-        <translation>Nextcloudból, csak olvasható</translation>
     </message>
     <message>
         <source>Changes to this document from %1 weren't saved. FjordOffice kept them.</source>
@@ -1079,6 +1151,10 @@
         <translation>OpenDocument-szöveg (odt)</translation>
     </message>
     <message>
+        <source>PowerPoint presentation (pptx)</source>
+        <translation>PowerPoint-bemutató (pptx)</translation>
+    </message>
+    <message>
         <source>Folder</source>
         <translation>Mappa</translation>
     </message>
@@ -1095,12 +1171,20 @@
         <translation>Név</translation>
     </message>
     <message>
+        <source>Presentation</source>
+        <translation>Bemutató</translation>
+    </message>
+    <message>
         <source>Document</source>
         <translation>Dokumentum</translation>
     </message>
     <message>
         <source>Format</source>
         <translation>Formátum</translation>
+    </message>
+    <message>
+        <source>An empty presentation, with wide slides.</source>
+        <translation>Üres bemutató, széles diákkal.</translation>
     </message>
     <message>
         <source>An empty text document, A4.</source>
@@ -1277,6 +1361,14 @@
 </context>
 <context>
     <name>SaveCopyDialog</name>
+    <message>
+        <source>PowerPoint presentation (pptx)</source>
+        <translation>PowerPoint-bemutató (pptx)</translation>
+    </message>
+    <message>
+        <source>OpenDocument presentation (odp)</source>
+        <translation>OpenDocument-bemutató (odp)</translation>
+    </message>
     <message>
         <source>Word document (docx)</source>
         <translation>Word-dokumentum (docx)</translation>
@@ -2022,6 +2114,38 @@
     <message>
         <source>Next required field</source>
         <translation>Következő kötelező mező</translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation>Diák</translation>
+    </message>
+    <message>
+        <source>New slide</source>
+        <translation>Új dia</translation>
+    </message>
+    <message>
+        <source>Duplicate slide</source>
+        <translation>Dia megkettőzése</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Mozgatás fel</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Mozgatás le</translation>
+    </message>
+    <message>
+        <source>Hide slide</source>
+        <translation>Dia elrejtése</translation>
+    </message>
+    <message>
+        <source>Delete slide</source>
+        <translation>Dia törlése</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <translation>Elrendezés</translation>
     </message>
 </context>
 </TS>

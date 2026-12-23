@@ -5,6 +5,7 @@
 // process, so the tests share one controller and run in this order.
 
 #include "engine/DocumentController.h"
+#include "core/Recovery.h"
 #include "view/PreviewImages.h"
 
 #include <QDir>
@@ -511,8 +512,8 @@ private slots:
         QVERIFY(!m_document->editing());
         QCOMPARE(editing.size(), 4);
 
-        // Not yet: PDFs, spreadsheets and presentations
-        for (const char *file : {"samples/sample.pdf", "samples/sample.xlsx", "samples/sample.pptx"}) {
+        // Not: PDFs (but in the PDF editor) and spreadsheets
+        for (const char *file : {"samples/sample.pdf", "samples/sample.xlsx"}) {
             id = m_document->open(payload(file));
             QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
             QVERIFY(!m_document->canEdit());
@@ -2394,6 +2395,271 @@ private slots:
         line(3); // text() put the cursor at the end
         run("continueNumbering");
         QTRY_VERIFY(text().contains(QStringLiteral("2. Andre")) || text().contains(QStringLiteral("2.\tAndre")));
+        m_document->close(id);
+    }
+
+    // Stage 30: a presentation's text, its slides and their layouts; saved as a pptx
+    void presentations()
+    {
+        QSignalSpy saved(m_document.data(), &DocumentController::saved);
+        QSignalSpy copied(m_document.data(), &DocumentController::copied);
+        QSignalSpy navigated(m_document.data(), &DocumentController::navigated);
+        const auto format = [this](const char *name) { return m_document->format().value(QLatin1String(name)); };
+        const auto state = [this](const char *command, const char *what) {
+            return m_document->commandState().value(QLatin1String(command)).toMap().value(QLatin1String(what));
+        };
+        const auto copiedText = [this, &copied] {
+            const int before = copied.size();
+            m_document->copy();
+            return QTest::qWaitFor([&] { return copied.size() > before; }, 5000) ? copied.last().first().toString().trimmed() : QString();
+        };
+        const auto openReady = [this](const QString &path) {
+            const int id = m_document->open(path);
+            return QTest::qWaitFor([&] { return m_document->state() == DocumentController::Ready
+                                              || m_document->state() == DocumentController::Failed; }, OpenTimeout)
+                    && m_document->state() == DocumentController::Ready ? id : 0;
+        };
+        // The title placeholder of Euro-Office's empty presentation, on a slide
+        const auto title = [](int slide) { return QPointF(0.5, slide + 0.45); };
+
+        QCOMPARE(Recovery::formatFor(QStringLiteral("/a/b.pptx")), QStringLiteral("pptx"));
+        QCOMPARE(Recovery::formatFor(QStringLiteral("/a/b.odp")), QStringLiteral("pptx"));
+        QCOMPARE(Recovery::formatFor(QStringLiteral("/a/b.docx")), QStringLiteral("docx"));
+        QVERIFY(m_document->newDocument(m_home.filePath(QStringLiteral("files")), QStringLiteral("Bad"), QStringLiteral("ppt")).isEmpty());
+        const QString path = m_document->newDocument(m_home.filePath(QStringLiteral("files")), QStringLiteral("Lysbilder"), QStringLiteral("pptx"));
+        QVERIFY(path.endsWith(QLatin1String("/Lysbilder.pptx")));
+        int id = openReady(path);
+        QVERIFY(id);
+        QCOMPARE(m_document->kind(), DocumentController::Presentation);
+        QCOMPARE(m_document->pageCount(), 1);
+        QVERIFY(m_document->canEdit());
+        // The ribbon: the tab Slides, and no pages, notes or styles
+        const auto names = [this](const QString &tab) {
+            QStringList list;
+            for (const QVariant &command : m_document->commands(tab))
+                list.append(command.toMap().value(QStringLiteral("name")).toString());
+            return list;
+        };
+        QVERIFY(names(QStringLiteral("slides")).contains(QStringLiteral("addSlide")));
+        QVERIFY(names(QStringLiteral("insert")).contains(QStringLiteral("insertTextBox")));
+        QVERIFY(!names(QString()).contains(QStringLiteral("pageBreak")));
+        QVERIFY(!names(QString()).contains(QStringLiteral("style")));
+        QVERIFY(!names(QString()).contains(QStringLiteral("markHighlight")));
+        QVERIFY(names(QStringLiteral("references")).isEmpty());
+
+        m_document->setEditing(true);
+        QVERIFY(m_document->editing());
+        QTRY_COMPARE(format("slide").toInt(), 0);
+        QTRY_COMPARE(format("slideCount").toInt(), 1);
+        QVERIFY(!state("deleteSlide", "enabled").toBool());
+        QVERIFY(state("addSlide", "enabled").toBool());
+
+        // Text in the title
+        m_document->putCursor(title(0));
+        QTRY_VERIFY(m_document->hasCursor());
+        QCOMPARE(m_document->selection().cursor.page, 0);
+        m_document->paste(QStringLiteral("Fjordtittel"));
+        QTRY_VERIFY(m_document->modified());
+        QTRY_VERIFY(m_document->selection().before.endsWith(QLatin1String("Fjordtittel")));
+        const TextSelection::Line cursor = m_document->selection().cursor;
+        QVERIFY2(cursor.top.x() > 0.5 && cursor.top.x() < 0.9 && cursor.top.y() > 0.1 && cursor.bottom.y() < 0.6,
+                 qPrintable(QStringLiteral("%1 %2").arg(cursor.top.x()).arg(cursor.top.y())));
+        m_document->selectAll();
+        QTRY_VERIFY(m_document->hasSelection());
+        QCOMPARE(copiedText(), QStringLiteral("Fjordtittel"));
+        // The handles are at the selection's ends, on the slide
+        const TextSelection selection = m_document->selection();
+        QVERIFY(selection.start.isValid() && selection.end.isValid());
+        QCOMPARE(selection.start.page, 0);
+        QVERIFY(std::abs(selection.start.top.x() - selection.areas.first().rect.left()) < 0.02);
+        QVERIFY(std::abs(selection.end.top.x() - selection.areas.last().rect.right()) < 0.02);
+        // A format, from the ribbon
+        QVERIFY(m_document->run(QStringLiteral("bold"), true));
+        QTRY_VERIFY(state("bold", "on").toBool());
+        QVERIFY(m_document->run(QStringLiteral("textColor"), QStringLiteral("C00000")));
+        QTRY_COMPARE(state("textColor", "value").toString(), QStringLiteral("C00000"));
+        QVERIFY(m_document->run(QStringLiteral("alignRight"), true));
+        QTRY_VERIFY(state("alignRight", "on").toBool());
+
+        // Slides: each new one is current, and shown
+        navigated.clear();
+        QVERIFY(m_document->run(QStringLiteral("addSlide"), QVariant()));
+        QTRY_COMPARE(m_document->pageCount(), 2);
+        QTRY_COMPARE(format("slide").toInt(), 1);
+        QTRY_VERIFY(!navigated.isEmpty());
+        QCOMPARE(navigated.last().first().toDouble(), 1.0);
+        QVERIFY(state("deleteSlide", "enabled").toBool());
+        QVERIFY(state("slideEarlier", "enabled").toBool());
+        QVERIFY(!state("slideLater", "enabled").toBool());
+        QVERIFY(m_document->run(QStringLiteral("duplicateSlide"), QVariant()));
+        QTRY_COMPARE(m_document->pageCount(), 3);
+        QTRY_COMPARE(format("slide").toInt(), 2);
+        QVERIFY(m_document->run(QStringLiteral("slideEarlier"), QVariant()));
+        QTRY_COMPARE(format("slide").toInt(), 1);
+        QVERIFY(m_document->run(QStringLiteral("slideLater"), QVariant()));
+        QTRY_COMPARE(format("slide").toInt(), 2);
+        QVERIFY(m_document->run(QStringLiteral("hideSlide"), true));
+        QTRY_VERIFY(state("hideSlide", "on").toBool());
+        QVERIFY(m_document->run(QStringLiteral("hideSlide"), false));
+        QTRY_VERIFY(!state("hideSlide", "on").toBool());
+        QVERIFY(m_document->run(QStringLiteral("hideSlide"), true));
+        QTRY_VERIFY(state("hideSlide", "on").toBool());
+
+        // The first one moved down, and back
+        m_document->goToSlide(0);
+        QTRY_COMPARE(format("slide").toInt(), 0);
+        QVERIFY(m_document->run(QStringLiteral("slideLater"), QVariant()));
+        QTRY_COMPARE(format("slide").toInt(), 1);
+        m_document->putCursor(title(1));
+        QTRY_VERIFY(m_document->hasCursor());
+        QCOMPARE(m_document->selection().cursor.page, 1);
+        QTRY_COMPARE(m_document->selection().before + m_document->selection().after, QStringLiteral("Fjordtittel"));
+        QVERIFY(m_document->run(QStringLiteral("slideEarlier"), QVariant()));
+        QTRY_COMPARE(format("slide").toInt(), 0);
+
+        // Layouts, as pictures; another for the second slide
+        m_document->goToSlide(1);
+        QTRY_COMPARE(format("slide").toInt(), 1);
+        m_document->askPreviews(QStringLiteral("layouts"), 120);
+        QTRY_VERIFY(m_document->previews().value(QStringLiteral("layouts")).toList().size() > 3);
+        const QVariantList layouts = m_document->previews().value(QStringLiteral("layouts")).toList();
+        QTRY_VERIFY(format("layout").toInt() >= 0);
+        const int layout = format("layout").toInt();
+        int other = -1;
+        for (const QVariant &one : layouts)
+            if (one.toMap().value(QStringLiteral("id")).toInt() != layout && other < 0)
+                other = one.toMap().value(QStringLiteral("id")).toInt();
+        QVERIFY(other >= 0);
+        QVERIFY(m_document->run(QStringLiteral("slideLayout"), other));
+        QTRY_COMPARE(format("layout").toInt(), other);
+        QTRY_VERIFY(!layouts.first().toMap().value(QStringLiteral("source")).toString().isEmpty()
+                    || !m_document->previews().value(QStringLiteral("layouts")).toList().first().toMap().value(QStringLiteral("source")).toString().isEmpty());
+
+        // A text box in the middle of the slide, with the cursor in it
+        m_document->addTextBox(QPointF(0.5, 1.5));
+        QTRY_VERIFY(m_document->hasCursor());
+        m_document->paste(QStringLiteral("Boks"));
+        QTRY_VERIFY(m_document->selection().before.endsWith(QLatin1String("Boks")));
+        QCOMPARE(m_document->selection().cursor.page, 1);
+
+        // The hidden third goes; not the last one
+        m_document->goToSlide(2);
+        QTRY_COMPARE(format("slide").toInt(), 2);
+        QVERIFY(m_document->run(QStringLiteral("deleteSlide"), QVariant()));
+        QTRY_COMPARE(m_document->pageCount(), 2);
+
+        m_document->save();
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(), 1, OpenTimeout);
+        QCOMPARE(saved.last().at(0).toInt(), int(DocumentController::Saved));
+        QCOMPARE(m_document->filePath(), path);
+        // Copies as OpenDocument and PDF
+        QSignalSpy copies(m_document.data(), &DocumentController::copySaved);
+        const QString folder = m_home.filePath(QStringLiteral("files"));
+        m_document->saveCopy(folder, QStringLiteral("Kopi"), QStringLiteral("odp"));
+        QTRY_COMPARE_WITH_TIMEOUT(copies.size(), 1, OpenTimeout);
+        QCOMPARE(copies.last().at(0).toInt(), int(DocumentController::Saved));
+        QVERIFY(QFileInfo(folder + QStringLiteral("/Kopi.odp")).size() > 1000);
+        m_document->exportPdf();
+        QTRY_COMPARE_WITH_TIMEOUT(copies.size(), 2, OpenTimeout);
+        QCOMPARE(copies.last().at(0).toInt(), int(DocumentController::Saved));
+        QVERIFY(QFileInfo(folder + QStringLiteral("/Lysbilder.pdf")).size() > 1000);
+        QVERIFY(!m_document->modified());
+        m_document->close(id);
+
+        id = openReady(path);
+        QVERIFY(id);
+        QCOMPARE(m_document->pageCount(), 2);
+        m_document->setEditing(true);
+        m_document->putCursor(title(0));
+        QTRY_VERIFY(m_document->hasCursor());
+        m_document->selectAll();
+        QTRY_VERIFY(m_document->hasSelection());
+        QCOMPARE(copiedText(), QStringLiteral("Fjordtittel"));
+        QTRY_VERIFY(state("bold", "on").toBool());
+        m_document->goToSlide(1);
+        QTRY_COMPARE(format("slide").toInt(), 1);
+        QTRY_VERIFY(!state("hideSlide", "on").toBool());
+        QCOMPARE(format("layout").toInt(), other);
+
+        // Unsaved work is kept as a pptx, and comes back
+        m_document->putCursor(title(0));
+        QTRY_VERIFY(m_document->hasCursor());
+        m_document->paste(QStringLiteral(" igjen"));
+        QTRY_VERIFY(m_document->modified());
+        m_document->keepWork();
+        QTRY_VERIFY_WITH_TIMEOUT(m_document->recoveryTime(path).isValid(), OpenTimeout);
+        m_document->close(id);
+        id = m_document->restore(path, QString());
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        QCOMPARE(m_document->pageCount(), 2);
+        QTRY_VERIFY(m_document->modified());
+        m_document->discardRecovery(path);
+        m_document->close(id);
+    }
+
+    // The commands of the ribbon a presentation has, on text in a slide: each one does something
+    void presentationCommands()
+    {
+        const auto state = [this](const QString &command, const char *what) {
+            return m_document->commandState().value(command).toMap().value(QLatin1String(what));
+        };
+        const QMap<QString, QVariant> values = {
+            {QStringLiteral("font"), QStringLiteral("Liberation Mono")},
+            {QStringLiteral("size"), 9.0},
+            {QStringLiteral("textColor"), QStringLiteral("C00000")},
+            {QStringLiteral("highlight"), QStringLiteral("00FF00")},
+            {QStringLiteral("lineSpacing"), 1.5}
+        };
+        // Not alone, or nothing to show
+        const QStringList elsewhere = {QStringLiteral("textCase"), QStringLiteral("clearFormat"), QStringLiteral("indentLess"),
+                                       QStringLiteral("indentMore"), QStringLiteral("alignLeft")};
+        const QString path = m_document->newDocument(m_home.filePath(QStringLiteral("files")), QStringLiteral("Kommandoer"), QStringLiteral("pptx"));
+        const int id = m_document->open(path);
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        m_document->setEditing(true);
+        m_document->putCursor(QPointF(0.5, 0.45));
+        QTRY_VERIFY(m_document->hasCursor());
+        m_document->paste(QStringLiteral("Ord"));
+        QTRY_VERIFY(m_document->modified());
+        for (const QVariant &item : m_document->commands(QStringLiteral("home"))) {
+            const QString name = item.toMap().value(QStringLiteral("name")).toString();
+            const Command *command = Command::find(name);
+            if (elsewhere.contains(name))
+                continue;
+            m_document->selectAll();
+            QTRY_VERIFY2(m_document->hasSelection(), qPrintable(name));
+            QTRY_VERIFY2(state(name, "enabled").toBool(), qPrintable(name));
+            const bool toggle = command->type == Command::Toggle;
+            QVERIFY2(toggle || values.contains(name), qPrintable(name));
+            QVERIFY2(m_document->run(name, toggle ? QVariant(true) : values.value(name)), qPrintable(name));
+            if (command->property == TextEdit::List)
+                QTRY_VERIFY2(m_document->format().value(QStringLiteral("list")).toInt() != TextFormat::NoList, qPrintable(name));
+            else if (toggle)
+                QTRY_VERIFY2(state(name, "on").toBool(), qPrintable(name));
+            else
+                QTRY_COMPARE(state(name, "value"), values.value(name));
+            m_document->undo();
+        }
+
+        // A table, and its tab's commands
+        m_document->addTextBox(QPointF(0.5, 0.8));
+        QTRY_VERIFY(m_document->hasCursor());
+        QVERIFY(m_document->run(QStringLiteral("insertTable"), QStringLiteral("3x2")));
+        QTRY_VERIFY(m_document->format().value(QStringLiteral("inTable")).toBool());
+        QTRY_COMPARE(m_document->format().value(QStringLiteral("rows")).toInt(), 2);
+        QCOMPARE(m_document->format().value(QStringLiteral("columns")).toInt(), 3);
+        QTRY_VERIFY(m_document->hasCursor());
+        const TextSelection::Line cell = m_document->selection().cursor;
+        QVERIFY(m_document->run(QStringLiteral("rowBelow"), QVariant()));
+        QTRY_COMPARE(m_document->format().value(QStringLiteral("rows")).toInt(), 3);
+        // sdkjs selects the new row: into the first cell again, as a finger does
+        m_document->putCursor(QPointF(cell.top.x() + 0.05, cell.page + (cell.top.y() + cell.bottom.y()) / 2));
+        QTest::qWait(500);
+        QTRY_VERIFY(m_document->hasCursor());
+        QVERIFY(m_document->run(QStringLiteral("deleteColumn"), QVariant()));
+        QTRY_COMPARE(m_document->format().value(QStringLiteral("columns")).toInt(), 2);
+        QVERIFY(m_document->run(QStringLiteral("deleteTable"), QVariant()));
+        QTRY_VERIFY(!m_document->format().value(QStringLiteral("inTable")).toBool());
         m_document->close(id);
     }
 

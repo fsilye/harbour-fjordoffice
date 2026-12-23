@@ -4,6 +4,7 @@
 #include "Commands.h"
 
 #include <QCoreApplication> // QT_TRANSLATE_NOOP
+#include <QStringList>
 
 #include <algorithm>
 
@@ -31,6 +32,8 @@ const QVector<Command> &Command::all()
     static const char References[] = "references";
     // PDFs: their only tab so far
     static const char Annotate[] = "annotate";
+    // Presentations only
+    static const char Slides[] = "slides";
     static const QVector<Command> commands = {
         {"font", Home, TEXT("Font"), Choice, TEXT("Font"), "", 6, Edit::Font, "font"},
         {"size", Home, TEXT("Font"), Choice, TEXT("Size"), "", 2, Edit::Size, "size"},
@@ -180,9 +183,47 @@ const QVector<Command> &Command::all()
          -1000, 0, 0, "", "", AnnotationSelected},
         {"signature", Annotate, TEXT("Forms"), Page, TEXT("Signature"), "signature", 4, Edit::FieldOption, ""},
         {"nextField", Annotate, TEXT("Forms"), Page, TEXT("Next required field"), "next-field", 4, Edit::FieldOption, "",
-         -1000, 0, 0, "", "", EmptyRequiredField}
+         -1000, 0, 0, "", "", EmptyRequiredField},
+
+        {"addSlide", Slides, TEXT("Slides"), Action, TEXT("New slide"), "slide-add", 4, Edit::Slide, "",
+         -1000, 0, 0, "add"},
+        {"duplicateSlide", Slides, TEXT("Slides"), Action, TEXT("Duplicate slide"), "slide-duplicate", 4, Edit::Slide, "",
+         -1000, 0, 0, "duplicate"},
+        {"slideEarlier", Slides, TEXT("Slides"), Action, TEXT("Move up"), "slide-earlier", 2, Edit::Slide, "",
+         -1000, 0, 0, "earlier", "", NotFirstSlide},
+        {"slideLater", Slides, TEXT("Slides"), Action, TEXT("Move down"), "slide-later", 2, Edit::Slide, "",
+         -1000, 0, 0, "later", "", NotLastSlide},
+        {"hideSlide", Slides, TEXT("Slides"), Toggle, TEXT("Hide slide"), "slide-hide", 2, Edit::Slide, "slideHidden",
+         1, 0, 0, "hide", "show"},
+        {"deleteSlide", Slides, TEXT("Slides"), Action, TEXT("Delete slide"), "slide-delete", 2, Edit::Slide, "",
+         -1000, 0, 0, "delete", "", SeveralSlides},
+        {"slideLayout", Slides, TEXT("Layout"), Choice, TEXT("Layout"), "slide-layout", 8, Edit::Layout, "layout"},
+        {"insertTextBox", Insert, TEXT("Text"), Page, TEXT("Text box"), "text-box", 4, Edit::TextBox, ""}
     };
     return commands;
+}
+
+bool Command::isFor(int kind) const
+{
+    // What sdkjs' presentations have too: no styles, pages, notes, headers or highlight; links not yet
+    static const QStringList Presentations = {
+        QStringLiteral("font"), QStringLiteral("size"), QStringLiteral("bold"), QStringLiteral("italic"),
+        QStringLiteral("underline"), QStringLiteral("strikeout"), QStringLiteral("subscript"), QStringLiteral("superscript"),
+        QStringLiteral("textColor"), QStringLiteral("caps"), QStringLiteral("smallCaps"),
+        QStringLiteral("textCase"), QStringLiteral("clearFormat"), QStringLiteral("bullets"), QStringLiteral("numbers"),
+        QStringLiteral("indentLess"), QStringLiteral("indentMore"), QStringLiteral("alignLeft"), QStringLiteral("alignCenter"),
+        QStringLiteral("alignRight"), QStringLiteral("alignJustify"), QStringLiteral("lineSpacing"),
+        QStringLiteral("insertTable"), QStringLiteral("insertPicture"), QStringLiteral("insertPhoto"), QStringLiteral("insertTextBox"),
+        QStringLiteral("symbol"),
+        QStringLiteral("deletePicture"), QStringLiteral("rowAbove"), QStringLiteral("rowBelow"), QStringLiteral("columnLeft"),
+        QStringLiteral("columnRight"), QStringLiteral("deleteRow"), QStringLiteral("deleteColumn"), QStringLiteral("merge"),
+        QStringLiteral("split"), QStringLiteral("selectTable"), QStringLiteral("deleteTable")
+    };
+    if (qstrcmp(tab, "annotate") == 0)
+        return kind == DocumentInfo::Pdf;
+    if (kind == DocumentInfo::Presentation)
+        return qstrcmp(tab, "slides") == 0 || Presentations.contains(QLatin1String(name));
+    return qstrcmp(tab, "slides") != 0 && qstrcmp(name, "insertTextBox") != 0;
 }
 
 const Command *Command::find(const QString &name)

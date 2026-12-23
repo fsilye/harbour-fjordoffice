@@ -3,7 +3,7 @@
 
 /*!
     RibbonValues - the values of a command, in the ribbon's place: fonts, sizes, styles, lists,
-    colours, a table's size or its style, a picture's wrapping, symbols. A tap changes the document at once, and the values stay,
+    colours, a table's size or its style, a slide's layout, a picture's wrapping, symbols. A tap changes the document at once, and the values stay,
     to try another.
 
     Properties:
@@ -30,8 +30,11 @@ Item {
     readonly property bool fonts: command.name === "font"
     // Columns and rows, as a grid: from where the finger went down to where it is
     readonly property bool tableSize: command.name === "insertTable"
-    // Pictures, which the engine draws
-    readonly property bool pictures: command.name === "tableStyle"
+    // Pictures, which the engine draws: as wide as a page, or as a slide
+    readonly property bool pictures: command.name === "tableStyle" || command.name === "slideLayout"
+    readonly property string previewKind: command.name === "slideLayout" ? "layouts" : "tableStyles"
+    readonly property real pictureRatio: command.name === "slideLayout" && document.pageSize.width > 0
+                                         ? document.pageSize.height / document.pageSize.width : 210 / 297
     property point _size: Qt.point(-1, -1) // the cell under the finger
 
     signal chosen(var value)
@@ -240,16 +243,16 @@ Item {
     SilicaGridView {
         id: gallery
 
-        readonly property var items: values.pictures ? values.document.previews.tableStyles || [] : []
+        readonly property var items: values.pictures ? values.document.previews[values.previewKind] || [] : []
         property bool placed
 
         anchors.fill: grid
         clip: true
         visible: values.pictures
         cellWidth: Math.floor(width / 3)
-        cellHeight: Math.round((cellWidth - 2 * Theme.paddingSmall) * 210 / 297) + Theme.paddingSmall + Theme.fontSizeExtraSmall * 1.6
+        cellHeight: Math.round((cellWidth - 2 * Theme.paddingSmall) * values.pictureRatio) + Theme.paddingSmall + Theme.fontSizeExtraSmall * 1.6
         model: items
-        Component.onCompleted: if (values.pictures) values.document.askPreviews("tableStyles", cellWidth - 2 * Theme.paddingSmall)
+        Component.onCompleted: if (values.pictures) values.document.askPreviews(values.previewKind, cellWidth - 2 * Theme.paddingSmall)
         // Where it is now, once there is a list
         onCountChanged: {
             for (var i = 0; !placed && i < items.length; ++i) {
@@ -285,7 +288,7 @@ Item {
                     x: parent.border.width
                     y: parent.border.width
                     width: gallery.cellWidth - 2 * Theme.paddingSmall
-                    height: Math.round(width * 210 / 297)
+                    height: Math.round(width * values.pictureRatio)
                     source: modelData.source
                     fillMode: Image.PreserveAspectFit
                 }
@@ -300,7 +303,7 @@ Item {
                 font.pixelSize: Theme.fontSizeExtraSmall
                 truncationMode: TruncationMode.Fade
                 color: parent.highlighted ? Theme.highlightColor : Theme.secondaryColor
-                text: modelData.name
+                text: values.previewKind === "layouts" ? TextFormats.layoutName(modelData.name) : modelData.name
             }
         }
 

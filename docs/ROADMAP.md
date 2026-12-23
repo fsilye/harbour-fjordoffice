@@ -68,27 +68,27 @@ See [PDF-EDITING.md](PDF-EDITING.md) for how. PDFs open in the viewer as before;
 |---|---|---|---|
 | 26 | Annotate: edit mode for PDFs; highlight, underline, strike out, pen, eraser, text boxes; delete; save and recovery | Another PDF reader shows the annotations | M |
 | 27 | Forms and signature: text fields, check boxes, radio buttons, lists, required fields, drawn signature | A form can be filled in, signed and shared | M |
-| 32 | Edit: page text, pictures, shapes; add, delete and turn pages (after section E) | The changed PDF opens correctly elsewhere | M |
+| 33 | Edit: page text, pictures, shapes; add, delete and turn pages (after section E) | The changed PDF opens correctly elsewhere | M |
 
 ## E. Nextcloud
 
-Moved ahead of the last PDF stage (now 32). The login is Nextcloud's own Login Flow v2 in the web browser, so single sign-on works; FjordOffice gets an app password and never sees the user's own one. Only Nextcloud's public APIs are used (WebDAV and OCS).
+Moved ahead of the last PDF stage (now 33). The login is Nextcloud's own Login Flow v2 in the web browser, so single sign-on works; FjordOffice gets an app password and never sees the user's own one. Only Nextcloud's public APIs are used (WebDAV and OCS).
 
 | # | Stage | Done when | Size |
 |---|---|---|---|
 | 28 | Log in from Settings, browse folders, open documents read-only | The user's files are listed after a browser login, and a document opens | M |
 | 29 | Edit and save back; detect conflicts | A file changed elsewhere is never overwritten silently | M |
-| 30 | File management: create, upload, rename, move, copy, delete; search and sorting | Each change shows on the server | M |
-| 31 | Several accounts, and app lock with a PIN | Two servers can be used side by side | S |
+| 31 | File management: create, upload, rename, move, copy, delete; search and sorting | Each change shows on the server | M |
+| 32 | Several accounts, and app lock with a PIN | Two servers can be used side by side | S |
 
 ## F. Spreadsheets
 
 | # | Stage | Done when | Size |
 |---|---|---|---|
-| 33 | Cell editing: values, formulas, function list, ranges | A budget with SUM and IF can be made and recalculates | L |
-| 34 | Cell format: number formats, cell styles, fill, borders, alignment, wrap | Dates, currency and percent show correctly | M |
-| 35 | Rows and columns: insert, delete, hide, size, merge, freeze, fill | Headings stay in place while scrolling | M |
-| 36 | Sheets: add, rename, move, hide; page setup; save as ods and csv | A workbook with several sheets survives saving | S |
+| 34 | Cell editing: values, formulas, function list, ranges | A budget with SUM and IF can be made and recalculates | L |
+| 35 | Cell format: number formats, cell styles, fill, borders, alignment, wrap | Dates, currency and percent show correctly | M |
+| 36 | Rows and columns: insert, delete, hide, size, merge, freeze, fill | Headings stay in place while scrolling | M |
+| 37 | Sheets: add, rename, move, hide; page setup; save as ods and csv | A workbook with several sheets survives saving | S |
 
 **Usable from here:** a spreadsheet editor.
 
@@ -96,18 +96,20 @@ Moved ahead of the last PDF stage (now 32). The login is Nextcloud's own Login F
 
 | # | Stage | Done when | Size |
 |---|---|---|---|
-| 37 | Shapes and text boxes: insert, move, resize, rotate, group, arrange | A simple diagram can be drawn | L |
-| 38 | Fill, outline, shadow, opacity, colour picker, theme colours | Gradient, pattern, texture and picture fills work | M |
-| 39 | Charts: insert, type, data, data range | A chart follows its cells | M |
-| 40 | Chart details and SmartArt: titles, axes, legend, styles | Every chart setting in the Android app is there | L |
+| 38 | Shapes and text boxes: insert, move, resize, rotate, group, arrange | A simple diagram can be drawn | L |
+| 39 | Fill, outline, shadow, opacity, colour picker, theme colours | Gradient, pattern, texture and picture fills work | M |
+| 40 | Charts: insert, type, data, data range | A chart follows its cells | M |
+| 41 | Chart details and SmartArt: titles, axes, legend, styles | Every chart setting in the Android app is there | L |
 
 Compare with upstream and update the pinned commit.
 
 ## H. Presentations
 
+Stage 30 was moved ahead of the rest of Nextcloud in December 2026, at the user's wish: presentations can be edited right after text documents and PDFs. Stages 31 to 41 moved one down.
+
 | # | Stage | Done when | Size |
 |---|---|---|---|
-| 41 | Slides: add, duplicate, move, hide, delete, layouts, text | A short presentation can be made from nothing | M |
+| 30 | Slides: add, duplicate, move, hide, delete, layouts, text (moved ahead, see below) | A short presentation can be made from nothing | M |
 | 42 | Design: themes, backgrounds, colour schemes, slide size, speaker notes | Changing the theme updates all slides | M |
 | 43 | Transitions and timing: effects, duration, advance | Settings are kept and shown in desktop Euro-Office | S |
 | 44 | Slideshow and presenter view | A presentation plays with its transitions and notes | L |
@@ -142,11 +144,11 @@ Compare with upstream and update the pinned commit.
 |---|---|
 | 2 | Does the engine run well enough to go on? |
 | 15 | Is typing good enough? This is the hardest part of the interface |
-| 32 | Is it worth going on to spreadsheets, or should this become a text app first? |
+| 33 | Is it worth going on to spreadsheets, or should this become a text app first? |
 | 47 | Is co-editing realistic with the servers people use? |
 
 ## Still open
 
 - **Printing:** the Android app prints. I have not found a printing service for Sailfish apps, so the plan is to export a PDF and share it.
-- **Moving target:** Euro-Office adds features all the time. New ones go on a list and are decided at stages 25, 40 and 51.
+- **Moving target:** Euro-Office adds features all the time. New ones go on a list and are decided at stages 25, 41 and 51.
 - **Co-editing** needs a Nextcloud with the Euro-Office connector and a Document Server to test against.

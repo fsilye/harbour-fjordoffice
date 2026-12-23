@@ -228,6 +228,30 @@
 <context>
     <name>Presentation</name>
     <message>
+        <source>File</source>
+        <translation>Tiedosto</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Muokkaa</translation>
+    </message>
+    <message>
+        <source>Choose what to keep</source>
+        <translation>Valitse, mitä säilytät</translation>
+    </message>
+    <message>
+        <source>Save in Nextcloud now</source>
+        <translation>Tallenna Nextcloudiin nyt</translation>
+    </message>
+    <message>
+        <source>Get the newer version</source>
+        <translation>Hae uudempi versio</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Tallenna</translation>
+    </message>
+    <message>
         <source>Details</source>
         <translation>Tiedot</translation>
     </message>
@@ -277,6 +301,10 @@
     <message>
         <source>Annotate</source>
         <translation>Merkinnät</translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation>Diat</translation>
     </message>
     <message>
         <source>Cut</source>
@@ -410,6 +438,50 @@
     <message>
         <source>Table of Figures</source>
         <translation>Kuvaluettelo</translation>
+    </message>
+    <message>
+        <source>Title slide</source>
+        <translation>Otsikkodia</translation>
+    </message>
+    <message>
+        <source>Title and content</source>
+        <translation>Otsikko ja sisältö</translation>
+    </message>
+    <message>
+        <source>Section header</source>
+        <translation>Osan otsikko</translation>
+    </message>
+    <message>
+        <source>Two contents</source>
+        <translation>Kaksi sisältöä</translation>
+    </message>
+    <message>
+        <source>Comparison</source>
+        <translation>Vertailu</translation>
+    </message>
+    <message>
+        <source>Title only</source>
+        <translation>Vain otsikko</translation>
+    </message>
+    <message>
+        <source>Blank</source>
+        <translation>Tyhjä</translation>
+    </message>
+    <message>
+        <source>Content with caption</source>
+        <translation>Sisältö ja kuvateksti</translation>
+    </message>
+    <message>
+        <source>Picture with caption</source>
+        <translation>Kuva ja kuvateksti</translation>
+    </message>
+    <message>
+        <source>Title and vertical text</source>
+        <translation>Otsikko ja pystysuora teksti</translation>
+    </message>
+    <message>
+        <source>Vertical title and text</source>
+        <translation>Pystysuora otsikko ja teksti</translation>
     </message>
     <message>
         <source>Like a sentence.</source>
@@ -622,8 +694,8 @@
         <translation>Versio %1</translation>
     </message>
     <message>
-        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, and can edit and save text documents.</source>
-        <translation>Tekstiasiakirjat, laskentataulukot, esitykset sekä PDF-, XPS- ja DjVu-tiedostot Sailfish OS:ssä. Tämä varhainen versio näyttää asiakirjoja ja voi muokata ja tallentaa tekstiasiakirjoja.</translation>
+        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, edits text documents and presentations, and annotates and fills in PDFs.</source>
+        <translation>Tekstiasiakirjat, laskentataulukot, esitykset sekä PDF-, XPS- ja DjVu-tiedostot Sailfish OS:ssä. Tämä varhainen versio näyttää asiakirjoja, muokkaa tekstiasiakirjoja ja esityksiä sekä merkitsee ja täyttää PDF-tiedostoja.</translation>
     </message>
     <message>
         <source>Based on ONLYOFFICE</source>
@@ -817,6 +889,22 @@
         <translation>Se on vioittunut tai ei ole sitä tiedostotyyppiä, jota nimi väittää.</translation>
     </message>
     <message>
+        <source>Saving</source>
+        <translation>Tallennetaan</translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation>Tallentamattomia muutoksia</translation>
+    </message>
+    <message>
+        <source>Fetching from Nextcloud</source>
+        <translation>Haetaan Nextcloudista</translation>
+    </message>
+    <message>
+        <source>From Nextcloud, read-only</source>
+        <translation>Nextcloudista, vain luku</translation>
+    </message>
+    <message>
         <source>Saved in Nextcloud as %1</source>
         <translation>Tallennettu Nextcloudiin nimellä %1</translation>
     </message>
@@ -883,22 +971,6 @@
     <message>
         <source>Go to page</source>
         <translation>Siirry sivulle</translation>
-    </message>
-    <message>
-        <source>Saving</source>
-        <translation>Tallennetaan</translation>
-    </message>
-    <message>
-        <source>Unsaved changes</source>
-        <translation>Tallentamattomia muutoksia</translation>
-    </message>
-    <message>
-        <source>Fetching from Nextcloud</source>
-        <translation>Haetaan Nextcloudista</translation>
-    </message>
-    <message>
-        <source>From Nextcloud, read-only</source>
-        <translation>Nextcloudista, vain luku</translation>
     </message>
     <message>
         <source>Changes to this document from %1 weren't saved. FjordOffice kept them.</source>
@@ -1079,6 +1151,10 @@
         <translation>OpenDocument-teksti (odt)</translation>
     </message>
     <message>
+        <source>PowerPoint presentation (pptx)</source>
+        <translation>PowerPoint-esitys (pptx)</translation>
+    </message>
+    <message>
         <source>Folder</source>
         <translation>Kansio</translation>
     </message>
@@ -1095,12 +1171,20 @@
         <translation>Nimi</translation>
     </message>
     <message>
+        <source>Presentation</source>
+        <translation>Esitys</translation>
+    </message>
+    <message>
         <source>Document</source>
         <translation>Asiakirja</translation>
     </message>
     <message>
         <source>Format</source>
         <translation>Muoto</translation>
+    </message>
+    <message>
+        <source>An empty presentation, with wide slides.</source>
+        <translation>Tyhjä esitys, leveät diat.</translation>
     </message>
     <message>
         <source>An empty text document, A4.</source>
@@ -1277,6 +1361,14 @@
 </context>
 <context>
     <name>SaveCopyDialog</name>
+    <message>
+        <source>PowerPoint presentation (pptx)</source>
+        <translation>PowerPoint-esitys (pptx)</translation>
+    </message>
+    <message>
+        <source>OpenDocument presentation (odp)</source>
+        <translation>OpenDocument-esitys (odp)</translation>
+    </message>
     <message>
         <source>Word document (docx)</source>
         <translation>Word-asiakirja (docx)</translation>
@@ -2022,6 +2114,38 @@
     <message>
         <source>Next required field</source>
         <translation>Seuraava pakollinen kenttä</translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation>Diat</translation>
+    </message>
+    <message>
+        <source>New slide</source>
+        <translation>Uusi dia</translation>
+    </message>
+    <message>
+        <source>Duplicate slide</source>
+        <translation>Monista dia</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Siirrä ylös</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Siirrä alas</translation>
+    </message>
+    <message>
+        <source>Hide slide</source>
+        <translation>Piilota dia</translation>
+    </message>
+    <message>
+        <source>Delete slide</source>
+        <translation>Poista dia</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <translation>Asettelu</translation>
     </message>
 </context>
 </TS>

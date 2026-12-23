@@ -34,7 +34,8 @@ public:
     QVector<Copy> all() const;
     void forget(const QString &path) const;
 
-    // The format of that document's copy: PDF for a PDF (the PDF editor's), docx for the others
+    // The format of that document's copy: PDF for a PDF (the PDF editor's), pptx for a presentation,
+    // docx for the others
     static QString formatFor(const QString &path);
 
 private:

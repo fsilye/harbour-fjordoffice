@@ -111,6 +111,18 @@ def own():
                      ' d="M3 15c2-6 4-9 5-7s-2 8 0 8 3-6 5-5 1 4 3 4 3-2 5-3"/><path fill="white" d="M3 19h18v1.5H3z"/>',
         # A field, and down to the next one
         "next-field": '<path fill="none" stroke="white" stroke-width="2" d="M3 3h18v7H3zM12 12v8M8 16.5l4 4 4-4"/>',
+        # Presentations: a slide, wide, with a plus, a second one behind it, an arrow up or down, struck
+        # out (hidden, its frame dashed) or crossed (deleted)
+        "slide-add": '<path fill="none" stroke="white" stroke-width="2" d="M2 5h20v13H2z"/><path fill="white" d="M11 8h2v3h3v2h-3v3h-2v-3H8v-2h3z"/>',
+        "slide-duplicate": '<path fill="none" stroke="white" stroke-width="2" d="M6 3h16v11M2 7h16v12H2z"/>',
+        "slide-earlier": '<path fill="none" stroke="white" stroke-width="2" d="M2 11h20v10H2z"/><path fill="white" d="M12 1l5 5h-4v4h-2V6H7z"/>',
+        "slide-later": '<path fill="none" stroke="white" stroke-width="2" d="M2 3h20v10H2z"/><path fill="white" d="M12 23l5-5h-4v-4h-2v4H7z"/>',
+        "slide-hide": '<path fill="none" stroke="white" stroke-width="2" stroke-dasharray="3 2" d="M2 5h20v13H2z"/>'
+                      '<path fill="none" stroke="white" stroke-width="2" d="M4 21L20 2"/>',
+        "slide-delete": '<path fill="none" stroke="white" stroke-width="2" d="M2 3h16v12H2z"/>'
+                        '<path fill="none" stroke="white" stroke-width="2" d="M15 15l6 6M21 15l-6 6"/>',
+        # The parts of a slide: a title and two boxes
+        "slide-layout": '<path fill="none" stroke="white" stroke-width="2" d="M2 4h20v16H2z"/><path fill="white" d="M5 7h14v3H5zM5 12h6v5H5zM13 12h6v5h-6z"/>',
     }
 
 

@@ -228,6 +228,30 @@
 <context>
     <name>Presentation</name>
     <message>
+        <source>File</source>
+        <translation>Arkiv</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Redigera</translation>
+    </message>
+    <message>
+        <source>Choose what to keep</source>
+        <translation>Välj vad du vill behålla</translation>
+    </message>
+    <message>
+        <source>Save in Nextcloud now</source>
+        <translation>Spara i Nextcloud nu</translation>
+    </message>
+    <message>
+        <source>Get the newer version</source>
+        <translation>Hämta den nyare versionen</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Spara</translation>
+    </message>
+    <message>
         <source>Details</source>
         <translation>Detaljer</translation>
     </message>
@@ -277,6 +301,10 @@
     <message>
         <source>Annotate</source>
         <translation>Anteckna</translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation>Bilder</translation>
     </message>
     <message>
         <source>Cut</source>
@@ -410,6 +438,50 @@
     <message>
         <source>Table of Figures</source>
         <translation>Figurförteckning</translation>
+    </message>
+    <message>
+        <source>Title slide</source>
+        <translation>Rubrikbild</translation>
+    </message>
+    <message>
+        <source>Title and content</source>
+        <translation>Rubrik och innehåll</translation>
+    </message>
+    <message>
+        <source>Section header</source>
+        <translation>Avsnittsrubrik</translation>
+    </message>
+    <message>
+        <source>Two contents</source>
+        <translation>Två innehållsdelar</translation>
+    </message>
+    <message>
+        <source>Comparison</source>
+        <translation>Jämförelse</translation>
+    </message>
+    <message>
+        <source>Title only</source>
+        <translation>Endast rubrik</translation>
+    </message>
+    <message>
+        <source>Blank</source>
+        <translation>Tom</translation>
+    </message>
+    <message>
+        <source>Content with caption</source>
+        <translation>Innehåll med bildtext</translation>
+    </message>
+    <message>
+        <source>Picture with caption</source>
+        <translation>Bild med bildtext</translation>
+    </message>
+    <message>
+        <source>Title and vertical text</source>
+        <translation>Rubrik och lodrät text</translation>
+    </message>
+    <message>
+        <source>Vertical title and text</source>
+        <translation>Lodrät rubrik och text</translation>
     </message>
     <message>
         <source>Like a sentence.</source>
@@ -622,8 +694,8 @@
         <translation>Version %1</translation>
     </message>
     <message>
-        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, and can edit and save text documents.</source>
-        <translation>Textdokument, kalkylblad, presentationer samt PDF-, XPS- och DjVu-filer på Sailfish OS. Den här tidiga versionen visar dokument och kan redigera och spara textdokument.</translation>
+        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, edits text documents and presentations, and annotates and fills in PDFs.</source>
+        <translation>Textdokument, kalkylblad, presentationer och PDF-, XPS- och DjVu-filer på Sailfish OS. Den här tidiga versionen visar dokument, redigerar textdokument och presentationer och kan kommentera och fylla i PDF:er.</translation>
     </message>
     <message>
         <source>Based on ONLYOFFICE</source>
@@ -817,6 +889,22 @@
         <translation>Den är skadad eller är inte den typ av fil som namnet säger.</translation>
     </message>
     <message>
+        <source>Saving</source>
+        <translation>Sparar</translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation>Osparade ändringar</translation>
+    </message>
+    <message>
+        <source>Fetching from Nextcloud</source>
+        <translation>Hämtar från Nextcloud</translation>
+    </message>
+    <message>
+        <source>From Nextcloud, read-only</source>
+        <translation>Från Nextcloud, skrivskyddat</translation>
+    </message>
+    <message>
         <source>Saved in Nextcloud as %1</source>
         <translation>Sparad i Nextcloud som %1</translation>
     </message>
@@ -883,22 +971,6 @@
     <message>
         <source>Go to page</source>
         <translation>Gå till sida</translation>
-    </message>
-    <message>
-        <source>Saving</source>
-        <translation>Sparar</translation>
-    </message>
-    <message>
-        <source>Unsaved changes</source>
-        <translation>Osparade ändringar</translation>
-    </message>
-    <message>
-        <source>Fetching from Nextcloud</source>
-        <translation>Hämtar från Nextcloud</translation>
-    </message>
-    <message>
-        <source>From Nextcloud, read-only</source>
-        <translation>Från Nextcloud, skrivskyddat</translation>
     </message>
     <message>
         <source>Changes to this document from %1 weren't saved. FjordOffice kept them.</source>
@@ -1079,6 +1151,10 @@
         <translation>OpenDocument-text (odt)</translation>
     </message>
     <message>
+        <source>PowerPoint presentation (pptx)</source>
+        <translation>PowerPoint-presentation (pptx)</translation>
+    </message>
+    <message>
         <source>Folder</source>
         <translation>Mapp</translation>
     </message>
@@ -1095,12 +1171,20 @@
         <translation>Namn</translation>
     </message>
     <message>
+        <source>Presentation</source>
+        <translation>Presentation</translation>
+    </message>
+    <message>
         <source>Document</source>
         <translation>Dokument</translation>
     </message>
     <message>
         <source>Format</source>
         <translation>Format</translation>
+    </message>
+    <message>
+        <source>An empty presentation, with wide slides.</source>
+        <translation>En tom presentation med breda bilder.</translation>
     </message>
     <message>
         <source>An empty text document, A4.</source>
@@ -1277,6 +1361,14 @@
 </context>
 <context>
     <name>SaveCopyDialog</name>
+    <message>
+        <source>PowerPoint presentation (pptx)</source>
+        <translation>PowerPoint-presentation (pptx)</translation>
+    </message>
+    <message>
+        <source>OpenDocument presentation (odp)</source>
+        <translation>OpenDocument-presentation (odp)</translation>
+    </message>
     <message>
         <source>Word document (docx)</source>
         <translation>Word-dokument (docx)</translation>
@@ -2022,6 +2114,38 @@
     <message>
         <source>Next required field</source>
         <translation>Nästa obligatoriska fält</translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation>Bilder</translation>
+    </message>
+    <message>
+        <source>New slide</source>
+        <translation>Ny bild</translation>
+    </message>
+    <message>
+        <source>Duplicate slide</source>
+        <translation>Duplicera bild</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Flytta upp</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Flytta ned</translation>
+    </message>
+    <message>
+        <source>Hide slide</source>
+        <translation>Dölj bild</translation>
+    </message>
+    <message>
+        <source>Delete slide</source>
+        <translation>Ta bort bild</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <translation>Layout</translation>
     </message>
 </context>
 </TS>

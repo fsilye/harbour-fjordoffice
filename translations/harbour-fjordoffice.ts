@@ -228,6 +228,30 @@
 <context>
     <name>Presentation</name>
     <message>
+        <source>File</source>
+        <translation>File</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Edit</translation>
+    </message>
+    <message>
+        <source>Choose what to keep</source>
+        <translation>Choose what to keep</translation>
+    </message>
+    <message>
+        <source>Save in Nextcloud now</source>
+        <translation>Save in Nextcloud now</translation>
+    </message>
+    <message>
+        <source>Get the newer version</source>
+        <translation>Get the newer version</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Save</translation>
+    </message>
+    <message>
         <source>Details</source>
         <translation>Details</translation>
     </message>
@@ -277,6 +301,10 @@
     <message>
         <source>Annotate</source>
         <translation>Annotate</translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation>Slides</translation>
     </message>
     <message>
         <source>Cut</source>
@@ -410,6 +438,50 @@
     <message>
         <source>Table of Figures</source>
         <translation>Table of Figures</translation>
+    </message>
+    <message>
+        <source>Title slide</source>
+        <translation>Title slide</translation>
+    </message>
+    <message>
+        <source>Title and content</source>
+        <translation>Title and content</translation>
+    </message>
+    <message>
+        <source>Section header</source>
+        <translation>Section header</translation>
+    </message>
+    <message>
+        <source>Two contents</source>
+        <translation>Two contents</translation>
+    </message>
+    <message>
+        <source>Comparison</source>
+        <translation>Comparison</translation>
+    </message>
+    <message>
+        <source>Title only</source>
+        <translation>Title only</translation>
+    </message>
+    <message>
+        <source>Blank</source>
+        <translation>Blank</translation>
+    </message>
+    <message>
+        <source>Content with caption</source>
+        <translation>Content with caption</translation>
+    </message>
+    <message>
+        <source>Picture with caption</source>
+        <translation>Picture with caption</translation>
+    </message>
+    <message>
+        <source>Title and vertical text</source>
+        <translation>Title and vertical text</translation>
+    </message>
+    <message>
+        <source>Vertical title and text</source>
+        <translation>Vertical title and text</translation>
     </message>
     <message>
         <source>Like a sentence.</source>
@@ -622,8 +694,8 @@
         <translation>Version %1</translation>
     </message>
     <message>
-        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, and can edit and save text documents.</source>
-        <translation>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, and can edit and save text documents.</translation>
+        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, edits text documents and presentations, and annotates and fills in PDFs.</source>
+        <translation>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, edits text documents and presentations, and annotates and fills in PDFs.</translation>
     </message>
     <message>
         <source>Based on ONLYOFFICE</source>
@@ -817,6 +889,22 @@
         <translation>It is damaged, or isn't the kind of file its name says.</translation>
     </message>
     <message>
+        <source>Saving</source>
+        <translation>Saving</translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation>Unsaved changes</translation>
+    </message>
+    <message>
+        <source>Fetching from Nextcloud</source>
+        <translation>Fetching from Nextcloud</translation>
+    </message>
+    <message>
+        <source>From Nextcloud, read-only</source>
+        <translation>From Nextcloud, read-only</translation>
+    </message>
+    <message>
         <source>Saved in Nextcloud as %1</source>
         <translation>Saved in Nextcloud as %1</translation>
     </message>
@@ -883,22 +971,6 @@
     <message>
         <source>Go to page</source>
         <translation>Go to page</translation>
-    </message>
-    <message>
-        <source>Saving</source>
-        <translation>Saving</translation>
-    </message>
-    <message>
-        <source>Unsaved changes</source>
-        <translation>Unsaved changes</translation>
-    </message>
-    <message>
-        <source>Fetching from Nextcloud</source>
-        <translation>Fetching from Nextcloud</translation>
-    </message>
-    <message>
-        <source>From Nextcloud, read-only</source>
-        <translation>From Nextcloud, read-only</translation>
     </message>
     <message>
         <source>Changes to this document from %1 weren't saved. FjordOffice kept them.</source>
@@ -1079,6 +1151,10 @@
         <translation>OpenDocument text (odt)</translation>
     </message>
     <message>
+        <source>PowerPoint presentation (pptx)</source>
+        <translation>PowerPoint presentation (pptx)</translation>
+    </message>
+    <message>
         <source>Folder</source>
         <translation>Folder</translation>
     </message>
@@ -1095,12 +1171,20 @@
         <translation>Name</translation>
     </message>
     <message>
+        <source>Presentation</source>
+        <translation>Presentation</translation>
+    </message>
+    <message>
         <source>Document</source>
         <translation>Document</translation>
     </message>
     <message>
         <source>Format</source>
         <translation>Format</translation>
+    </message>
+    <message>
+        <source>An empty presentation, with wide slides.</source>
+        <translation>An empty presentation, with wide slides.</translation>
     </message>
     <message>
         <source>An empty text document, A4.</source>
@@ -1277,6 +1361,14 @@
 </context>
 <context>
     <name>SaveCopyDialog</name>
+    <message>
+        <source>PowerPoint presentation (pptx)</source>
+        <translation>PowerPoint presentation (pptx)</translation>
+    </message>
+    <message>
+        <source>OpenDocument presentation (odp)</source>
+        <translation>OpenDocument presentation (odp)</translation>
+    </message>
     <message>
         <source>Word document (docx)</source>
         <translation>Word document (docx)</translation>
@@ -2022,6 +2114,38 @@
     <message>
         <source>Next required field</source>
         <translation>Next required field</translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation>Slides</translation>
+    </message>
+    <message>
+        <source>New slide</source>
+        <translation>New slide</translation>
+    </message>
+    <message>
+        <source>Duplicate slide</source>
+        <translation>Duplicate slide</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Move up</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Move down</translation>
+    </message>
+    <message>
+        <source>Hide slide</source>
+        <translation>Hide slide</translation>
+    </message>
+    <message>
+        <source>Delete slide</source>
+        <translation>Delete slide</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <translation>Layout</translation>
     </message>
 </context>
 </TS>

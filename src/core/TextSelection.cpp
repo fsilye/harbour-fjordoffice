@@ -87,6 +87,12 @@ void TextFormat::read(const QJsonObject &state)
                     fieldChosen.append(chosen.toInt());
         }
     }
+    // A presentation: the slide commands work without text
+    const int currentSlide = state.value(QStringLiteral("currentPage")).toInt(-1);
+    if (currentSlide >= 0) {
+        known = true;
+        slide = currentSlide;
+    }
     const QJsonObject format = state.value(QStringLiteral("format")).toObject();
     if (format.isEmpty() || !format.contains(QStringLiteral("FontSize")))
         return;
@@ -259,6 +265,13 @@ void TextSelection::read(const QByteArray &state, const QByteArray &bounds, cons
         format.differentFirst = structure.value(QStringLiteral("differentFirst")).toBool();
         format.differentOddEven = structure.value(QStringLiteral("differentOddEven")).toBool();
         format.inNote = structure.value(QStringLiteral("inNote")).toBool();
+        const QJsonObject slide = edges.value(QStringLiteral("slide")).toObject();
+        if (format.slide >= 0 && !slide.isEmpty()) {
+            format.slideCount = slide.value(QStringLiteral("count")).toInt();
+            format.slideHidden = slide.value(QStringLiteral("hidden")).toBool();
+            format.layout = slide.value(QStringLiteral("layout")).toInt(-1);
+            format.layoutName = slide.value(QStringLiteral("layoutName")).toString();
+        }
     }
     if (!areas.isEmpty()) {
         start = lineOf(edges.value(QStringLiteral("start")).toObject(), info);
@@ -292,16 +305,31 @@ const char *TextSelection::boundsScript()
            " var logic = Asc.editor.WordControl.m_oLogicDocument;"
            " var result = { canUndo: Asc.editor.asc_getCanUndo(), canRedo: Asc.editor.asc_getCanRedo(),"
            " formatCopied: !!Asc.editor.getFormatPainterData() };"
+           // A presentation: its current slide, which has the text being edited too (sdkjs counts
+           // a shape's text from its page 0)
+           " var presentation = typeof logic.GetSlidesCount === \"function\", currentSlide = presentation ? logic.CurPage : -1;"
+           " if (presentation) { try { var slide = logic.Slides[currentSlide];"
+           "  result.slide = { count: logic.GetSlidesCount(), hidden: !!slide && !slide.isVisible(),"
+           "   layout: slide && slide.Layout ? logic.GetAllLayouts().indexOf(slide.Layout) : -1,"
+           "   layoutName: slide && slide.Layout ? String(slide.Layout.getName() || \"\") : \"\" }; } catch (e) {} }"
+           " function selecting() {"
+           "  if (!presentation) return logic.IsSelectionUse();"
+           "  var controller = logic.GetCurrentController(), content = controller && controller.getTargetDocContent();"
+           "  return !!content && content.IsSelectionUse() && !content.IsSelectionEmpty(); }"
            // The table at the cursor: what the ribbon's Table tab needs
            " var elements = Asc.editor.getSelectedElements() || [];"
-           " for (var i = 0; i < elements.length; ++i) {"
+           " try { for (var i = 0; i < elements.length; ++i) {"
            "  if (elements[i].get_ObjectType() !== Asc.c_oAscTypeSelectElement.Table) continue;"
-           "  var properties = elements[i].get_ObjectValue(), styleId = properties.get_TableStyle(), style = styleId ? logic.Styles.Get(styleId) : null;"
+           "  var properties = elements[i].get_ObjectValue(), styleId = properties.get_TableStyle(), style = styleId && logic.Styles ? logic.Styles.Get(styleId) : null;"
            "  var current = logic.GetCurrentParagraph(), cell = current && current.IsTableCellContent(true), table = cell && cell.GetTable();"
+           // A presentation's table selected as a whole: its frame's
+           "  if (!table && presentation) { var controller = logic.GetCurrentController(), frames = controller ? controller.getSelectedArray() : [];"
+           "   table = frames.length === 1 && frames[0].graphicObject && frames[0].graphicObject.GetRowsCount ? frames[0].graphicObject : null; }"
            "  result.table = { merge: !!Asc.editor.CheckBeforeMergeCells(), split: !!Asc.editor.CheckBeforeSplitCells(),"
-           "   style: styleId || \"\", styleName: style ? style.GetName() : \"\","
-           "   rows: table ? table.GetRowsCount() : 0, columns: table ? table.TableGrid.length : 0 };"
-           " }"
+           "   style: typeof styleId === \"string\" ? styleId : \"\", styleName: style && style.GetName ? String(style.GetName() || \"\") : \"\","
+           "   rows: table && table.GetRowsCount ? Number(table.GetRowsCount()) : 0,"
+           "   columns: table && table.TableGrid ? Number(table.TableGrid.length) : 0 };"
+           " } } catch (e) {}"
            // A picture, not a shape; and a link at the cursor
            " for (var j = 0; j < elements.length; ++j) {"
            "  var element = elements[j].get_ObjectValue();"
@@ -316,11 +344,17 @@ const char *TextSelection::boundsScript()
            "  result.watermark = watermark.get_Type() === Asc.c_oAscWatermarkType.Text ? watermark.get_Text() || \"\" : \"\"; } catch (e) {}"
            " var bounds = logic.GetSelectionBounds();"
            " var matrix = Asc.editor.WordControl.m_oDrawingDocument.SelectionMatrix;"
+           // A presentation's are in its shape: placed on the slide as the text is
+           " if (presentation) { var inShape = logic.GetCurrentParagraph();"
+           "  matrix = inShape && inShape.Get_ParentTextTransform ? inShape.Get_ParentTextTransform() : null; }"
            " function point(x, y) { return matrix ? [matrix.TransformPointX(x, y), matrix.TransformPointY(x, y)] : [x, y]; }"
-           " function line(edge) { var top = point(edge.X, edge.Y), bottom = point(edge.X, edge.Y + edge.H);"
-           " return { page: edge.Page, x1: top[0], y1: top[1], x2: bottom[0], y2: bottom[1] }; }"
-           " if (bounds && bounds.Start && bounds.End) { result.start = line(bounds.Start); result.end = line(bounds.End); }"
-           " if (!logic.IsSelectionUse()) {"
+           // Not in a presentation's table: there they aren't numbers
+           " function line(edge) { if (typeof edge.X !== \"number\" || typeof edge.Y !== \"number\" || typeof edge.H !== \"number\") return null;"
+           " var top = point(edge.X, edge.Y), bottom = point(edge.X, edge.Y + edge.H);"
+           " return { page: presentation ? currentSlide : edge.Page, x1: top[0], y1: top[1], x2: bottom[0], y2: bottom[1] }; }"
+           " if (bounds && bounds.Start && bounds.End) { var start = line(bounds.Start), end = line(bounds.End);"
+           "  if (start && end) { result.start = start; result.end = end; } }"
+           " if (!selecting()) {"
            "  var paragraph = logic.GetCurrentParagraph();"
            "  if (paragraph && paragraph.GetStartPos && !paragraph.IsSelectionUse()) {"
            "   var state = paragraph.SaveSelectionState(), at = paragraph.Get_ParaContentPos(false, false);"
@@ -642,6 +676,26 @@ QString TextEdit::formatScript() const
         command = QStringLiteral("if (Asc.editor.getSelectedElements().some(function (e)"
                                  " { return e.get_ObjectType() === Asc.c_oAscTypeSelectElement.Image; })) eoEngine.keyDown(46, false, false);");
         break;
+    case Slide:
+        if (text == QLatin1String("add"))
+            command = QStringLiteral("eoEngine.addSlide();");
+        else if (text == QLatin1String("duplicate"))
+            command = QStringLiteral("eoEngine.duplicateSlide();");
+        else if (text == QLatin1String("delete")) // not the last one
+            command = QStringLiteral("if (logic.GetSlidesCount() > 1) eoEngine.deleteSlide();");
+        else if (text == QLatin1String("earlier"))
+            command = QStringLiteral("eoEngine.moveSlide(logic.CurPage - 1);");
+        else if (text == QLatin1String("later"))
+            command = QStringLiteral("eoEngine.moveSlide(logic.CurPage + 1);");
+        else if (text == QLatin1String("hide") || text == QLatin1String("show"))
+            command = QStringLiteral("eoEngine.hideSlide(%1);").arg(QLatin1String(text == QLatin1String("hide") ? "true" : "false"));
+        else if (text == QLatin1String("go") && value >= 0 && value < 100000)
+            command = QStringLiteral("eoEngine.gotoSlide(%1);").arg(int(value));
+        break;
+    case Layout:
+        if (value >= 0 && value < 10000)
+            command = QStringLiteral("eoEngine.setLayout(%1);").arg(int(value));
+        break;
     case Link: {
         const QString address = text.trimmed();
         // Changes the one at the cursor, or makes one of the selected text, or of the address
@@ -808,7 +862,9 @@ QByteArray TextEdit::script(const QVector<QSizeF> &pages) const
                 script = QStringLiteral("eoEngine.setMobileView(true, %1, %2, %3%4);")
                         .arg(number(from.x()), number(from.y()), number(value), keep);
         } else if (property == TextBox) {
-            script = QStringLiteral("eoEngine.addFreeText(%1);").arg(place(from));
+            // A PDF's free text annotation, or a presentation's text box
+            script = QStringLiteral("if (Asc.editor.isPdfEditor && Asc.editor.isPdfEditor()) eoEngine.addFreeText(%1);"
+                                    " else eoEngine.insertTextBox(%1);").arg(place(from));
         } else {
             script = formatScript();
         }

@@ -1,6 +1,6 @@
 # FjordOffice: dette gjenstår
 
-Status 23. desember 2026: trinn 29 av 51 er laget. Nextcloud er flyttet fram til trinn 28–31, foran det siste PDF-trinnet (nå 32). Versjon 0.29 lagrer dokumenter tilbake i Nextcloud og oppdager konflikter: en fil som er endret der i mellomtiden, overskrives aldri uten at du velger det, og uten nett venter endringene på telefonen. 0.28 logger inn på Nextcloud gjennom nettleseren (SSO) fra Innstillinger, og dokumenter der kan åpnes skrivebeskyttet. 0.27 fyller ut PDF-skjemaer og setter inn en tegnet signatur, og innholdslisten og lenkene virker også mens PDF-en redigeres. 0.26 kan sette merknader i PDF-er: utheving, penn, viskelær og tekstbokser. 0.25 har fanen Referanser med fotnoter, sluttnoter og innholdsfortegnelse, og lenker i tekstdokumenter kan følges. 0.24 har søk og erstatt og fanen Visning; nye dokumenter er A4 (0.23.1).
+Status 23. desember 2026: trinn 30 av 51 er laget. Redigering av presentasjoner er flyttet fram til trinn 30, så de andre Nextcloud-trinnene er nå 31–32 og det siste PDF-trinnet 33; trinnene 31–41 rykket ett ned. Versjon 0.30 redigerer presentasjoner: tekst, nye, dupliserte, flyttede, skjulte og slettede lysbilder, oppsett, tekstbokser og tabeller, og nye presentasjoner. 0.29 lagrer dokumenter tilbake i Nextcloud og oppdager konflikter: en fil som er endret der i mellomtiden, overskrives aldri uten at du velger det, og uten nett venter endringene på telefonen. 0.28 logger inn på Nextcloud gjennom nettleseren (SSO) fra Innstillinger, og dokumenter der kan åpnes skrivebeskyttet. 0.27 fyller ut PDF-skjemaer og setter inn en tegnet signatur, og innholdslisten og lenkene virker også mens PDF-en redigeres. 0.26 kan sette merknader i PDF-er: utheving, penn, viskelær og tekstbokser. 0.25 har fanen Referanser med fotnoter, sluttnoter og innholdsfortegnelse, og lenker i tekstdokumenter kan følges. 0.24 har søk og erstatt og fanen Visning; nye dokumenter er A4 (0.23.1).
 Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig først når det virker på telefonen.
 
 ## Må prøves på telefonen
@@ -41,6 +41,11 @@ Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig f�
 - [ ] **Uten nett (0.29):** flymodus, rediger og lagre et Nextcloud-dokument: «Ikke i Nextcloud ennå», og det står under «Ikke i Nextcloud ennå» på startsiden. Slå på nettet igjen: det lagres i Nextcloud av seg selv (innen noen minutter). Også etter at appen er lukket og åpnet igjen.
 - [ ] **Nyere versjon (0.29):** åpne et dokument, endre det i nettleseren, åpne det igjen i FjordOffice uten å endre: «Hent den nyere versjonen» i nedtrekksmenyen.
 - [ ] **.doc fra Nextcloud (0.29):** rediger og lagre en .doc: en .docx med samme navn kommer ved siden av i Nextcloud, og en melding sier navnet.
+- [ ] **Redigere presentasjon (0.30):** åpne en pptx, «Rediger» i nedtrekksmenyen: lysbildene står under hverandre, og det er samme lysbilde som du så på. Trykk i en tittel, skriv med tastaturet (norske forslag), merk med håndtakene, gjør fet og farget. «Avslutt redigering» viser lysbildene ett om gangen igjen, på samme lysbilde.
+- [ ] **Lysbilder (0.30):** fanen «Lysbilder» i båndet: nytt, dupliser, flytt opp og ned, skjul og slett. Det nye lysbildet kommer til syne. «Oppsett» viser bilder av oppsettene, og et trykk bytter oppsett. Kommandoene gjelder lysbildet du sist trykket på, eller det du har rullet fram til.
+- [ ] **Tekstboks og tabell i lysbilde (0.30):** «Tekstboks» og «Tabell» i fanen «Sett inn»; trykk i en celle (litt inn fra kanten) for å skrive i den.
+- [ ] **Lagre presentasjon (0.30):** lagre, åpne i LibreOffice Impress eller PowerPoint: teksten, lysbildene, de skjulte og oppsettene er som i FjordOffice. En .ppt lagres som .pptx ved siden av. «Lagre en kopi» som odp og PDF.
+- [ ] **Ny presentasjon (0.30):** «Nytt dokument», velg «PowerPoint-presentasjon (pptx)»: den åpnes med redigering slått på.
 - [ ] **Logge ut (0.28):** «Logg ut» i Innstillinger; app-passordet er borte under Personlige innstillinger → Sikkerhet i Nextcloud.
 - [ ] **Lenker under redigering (0.27):** innholdslisten og lenker i en PDF virker også etter «Rediger».
 - [ ] **Overskrifter og ordtelling (0.24):** innholdslisten viser overskriftene og går til dem; tallene stemmer med Word eller LibreOffice.
@@ -64,7 +69,7 @@ PDF-er åpnes i visningen som før; «Rediger» åpner dem på nytt i PDF-redige
 
 - [x] 26 Merknader: utheve, understreke, gjennomstreke, penn, viskelær, tekstbokser, slette; lagre og gjenopprette
 - [x] 27 Skjemaer og signatur: fylle ut felt, påkrevde felt merket, tegnet signatur; innholdsliste og lenker under redigering
-- [ ] 32 Redigere tekst og bilder på sidene, legge til, slette og snu sider (etter Nextcloud)
+- [ ] 33 Redigere tekst og bilder på sidene, legge til, slette og snu sider (etter Nextcloud)
 
 ## Nextcloud
 
@@ -72,28 +77,28 @@ Flyttet fram foran det siste PDF-trinnet. Innloggingen skjer i nettleseren (Logi
 
 - [x] 28 Logge inn fra Innstillinger, bla i mapper, åpne dokumenter skrivebeskyttet
 - [x] 29 Redigere og lagre tilbake, og oppdage konflikter
-- [ ] 30 Opprette, laste opp, gi nytt navn, flytte, kopiere, slette; søke og sortere
-- [ ] 31 Flere kontoer, og applås med PIN
+- [ ] 31 Opprette, laste opp, gi nytt navn, flytte, kopiere, slette; søke og sortere
+- [ ] 32 Flere kontoer, og applås med PIN
 
 ## Regneark
 
-- [ ] 33 Redigere celler: verdier, formler, områder
-- [ ] 34 Celleformat: tallformater, fyll, kantlinjer, justering
-- [ ] 35 Rader og kolonner: sette inn, slette, skjule, slå sammen, fryse
-- [ ] 36 Ark: legge til, flytte, skjule, sideoppsett, lagre som ods og csv
+- [ ] 34 Redigere celler: verdier, formler, områder
+- [ ] 35 Celleformat: tallformater, fyll, kantlinjer, justering
+- [ ] 36 Rader og kolonner: sette inn, slette, skjule, slå sammen, fryse
+- [ ] 37 Ark: legge til, flytte, skjule, sideoppsett, lagre som ods og csv
 
 ## Former og diagrammer
 
-- [ ] 37 Former og tekstbokser
-- [ ] 38 Fyll, omriss, skygge, farger
-- [ ] 39 Diagrammer: sette inn, type, data
-- [ ] 40 Diagramdetaljer og SmartArt
+- [ ] 38 Former og tekstbokser
+- [ ] 39 Fyll, omriss, skygge, farger
+- [ ] 40 Diagrammer: sette inn, type, data
+- [ ] 41 Diagramdetaljer og SmartArt
 
-Etter trinn 40: sammenlign med Euro-Office på nytt.
+Etter trinn 41: sammenlign med Euro-Office på nytt.
 
 ## Presentasjoner
 
-- [ ] 41 Lysbilder: legge til, duplisere, flytte, skjule, slette, tekst
+- [x] 30 Lysbilder: legge til, duplisere, flytte, skjule, slette, oppsett, tekst (flyttet fram i desember 2026)
 - [ ] 42 Tema, bakgrunn, fargeoppsett, notater
 - [ ] 43 Overganger og tid
 - [ ] 44 Lysbildefremvisning og presentasjonsvisning

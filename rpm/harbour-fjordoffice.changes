@@ -1,3 +1,18 @@
+* Wed Dec 23 2026 Frank Paul Silye 0.30-1
+- Presentations can be edited: Edit in the pull-down menu shows the slides
+  below each other, at the same slide, with the keyboard, selection
+  handles and the ribbon as in text documents. Stop editing shows them one
+  at a time again.
+- The ribbon's new tab Slides: new slide, duplicate, move up and down,
+  hide and delete, and the layout, chosen from pictures of the layouts.
+  Home has the text format and paragraphs a slide can have, Insert text
+  boxes, tables, pictures, photos and symbols.
+- Saved as pptx (a .ppt as a .pptx beside it); copies also as odp and PDF;
+  unsaved work is kept and offered again.
+- New document can make an empty presentation (pptx, wide slides).
+- The roadmap: editing presentations is stage 30, ahead of the rest of
+  Nextcloud, which is now 31 and 32.
+
 * Wed Dec 23 2026 Frank Paul Silye 0.29-1
 - Nextcloud: documents you may change there can be edited, and Save puts
   them back in Nextcloud. The header says when they are saved there.

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Frank Paul Silye
 // SPDX-License-Identifier: AGPL-3.0-only
 
-// An empty text document: its name, folder and format. path is the new file, once accepted.
+// An empty text document or presentation: its name, folder and format. path is the new file, once accepted.
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import Sailfish.Pickers 1.0
@@ -14,8 +14,10 @@ Dialog {
     property string path
     readonly property var formats: [
         { suffix: "docx", name: qsTr("Word document (docx)") },
-        { suffix: "odt", name: qsTr("OpenDocument text (odt)") }
+        { suffix: "odt", name: qsTr("OpenDocument text (odt)") },
+        { suffix: "pptx", name: qsTr("PowerPoint presentation (pptx)") }
     ]
+    readonly property bool presentation: formats[formatBox.currentIndex].suffix === "pptx"
 
     allowedOrientations: Orientation.All
     canAccept: nameField.text.trim().length > 0 && nameField.text.indexOf("/") < 0
@@ -51,7 +53,7 @@ Dialog {
 
                 width: parent.width
                 label: qsTr("Name")
-                text: qsTr("Document")
+                text: dialog.presentation ? qsTr("Presentation") : qsTr("Document")
                 EnterKey.iconSource: "image://theme/icon-m-enter-accept"
                 EnterKey.onClicked: if (dialog.canAccept) dialog.accept()
             }
@@ -76,7 +78,7 @@ Dialog {
             }
 
             ParagraphLabel {
-                text: qsTr("An empty text document, A4.")
+                text: dialog.presentation ? qsTr("An empty presentation, with wide slides.") : qsTr("An empty text document, A4.")
             }
         }
 

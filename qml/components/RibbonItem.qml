@@ -105,7 +105,8 @@ BackgroundItem {
         visible: item.field
         truncationMode: TruncationMode.Fade
         color: item.command.columns < 8 || item.highlighted || !item.enabled ? item.textColor : Theme.secondaryColor
-        text: !item.field ? "" : item.current.text || TextFormats.valueText(item.command.name, item.current.value)
+        text: !item.field ? "" : item.command.name === "slideLayout" ? TextFormats.layoutName(item.current.text || "")
+                                : item.current.text || TextFormats.valueText(item.command.name, item.current.value)
     }
 
     Label {

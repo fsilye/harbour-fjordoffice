@@ -103,6 +103,13 @@ struct TextFormat
     QString fieldType; // "comboBox", "listBox" or empty for none
     QStringList fieldOptions;
     QVector<int> fieldChosen;
+    // A presentation: always known then. The current slide, which the slide commands change, from
+    // 0; -1 for none
+    int slide = -1;
+    int slideCount = 0;
+    bool slideHidden = false;
+    int layout = -1; // the current slide's, as previews("layouts") has them; -1 if unknown
+    QString layoutName; // its name in the file, mostly PowerPoint's English one
 
     void read(const QJsonObject &state);
 };
@@ -122,7 +129,9 @@ inline bool operator==(const TextFormat &a, const TextFormat &b)
             && a.inHeaderFooter == b.inHeaderFooter && a.differentFirst == b.differentFirst && a.differentOddEven == b.differentOddEven
             && a.inNote == b.inNote && a.pdf == b.pdf && a.pen == b.pen && a.eraser == b.eraser
             && a.annotation == b.annotation && a.textBox == b.textBox && a.fieldType == b.fieldType
-            && a.fieldOptions == b.fieldOptions && a.fieldChosen == b.fieldChosen;
+            && a.fieldOptions == b.fieldOptions && a.fieldChosen == b.fieldChosen
+            && a.slide == b.slide && a.slideCount == b.slideCount && a.slideHidden == b.slideHidden && a.layout == b.layout
+            && a.layoutName == b.layoutName;
 }
 
 // Everything is on a page, as parts of its width and height
@@ -325,7 +334,11 @@ struct TextEdit
         Eraser, // on: fingers erase ink; off
         TextBox, // a new one centred on from, with the cursor in it
         DeleteAnnotation, // the one selected
-        FieldOption // value: the option to choose, from 0, in the combo box or list box tapped
+        FieldOption, // value: the option to choose, from 0, in the combo box or list box tapped
+        // Presentations: the current slide. text: add (after it, with its layout), duplicate,
+        // delete, earlier, later (moved), hide, show; or go (to slide value)
+        Slide,
+        Layout // value: the current slide's new layout, as previews("layouts") has them
     };
 
     enum KeyCode {
@@ -394,7 +407,8 @@ struct TextEdit
                                     || action == InsertImage || action == DragDrawing || action == Ink
                                     || (action == Format && property != CopyFormat && property != HeaderFooter && property != Find
                                         && property != EndFind && property != MobileView && property != Pen
-                                        && property != PenColor && property != PenWidth && property != Eraser); }
+                                        && property != PenColor && property != PenWidth && property != Eraser
+                                        && !(property == Slide && text == QLatin1String("go"))); }
     // Whether a later one of these can take its place before it is done
     bool replaceable() const
     {

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 // An open document: its pages below each other, a spreadsheet's cells or a presentation's slides.
+// A presentation being edited has its slides below each other too, as pages.
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import Sailfish.Pickers 1.0
@@ -32,8 +33,10 @@ Page {
     readonly property bool failed: openDocument.state === DocumentController.Failed
     readonly property bool spreadsheet: openDocument.kind === DocumentController.Spreadsheet
     readonly property bool presentation: openDocument.kind === DocumentController.Presentation
-    // Pages below each other; the others have an item of their own
-    readonly property bool pages: ready && !spreadsheet && !presentation
+    // Pages below each other; the others have an item of their own, but presentations while editing
+    readonly property bool pages: ready && !spreadsheet && (!presentation || openDocument.editing)
+    // The slide to show when a presentation is viewed again after editing; -1: where it was left
+    property real slideStart: -1
     readonly property bool needsPassword: failed && (openDocument.error === DocumentController.NeedsPassword
                                                      || openDocument.error === DocumentController.WrongPassword)
     readonly property bool busy: openDocument.state === DocumentController.Starting
@@ -199,6 +202,28 @@ Page {
         openDocument.setMobileView(on, page.width / pixelsPerMm, (page.height - findBar.height) / pixelsPerMm, 1,
                                    page.pages ? place.place() : -1)
     }
+
+    // A presentation: from its slides one at a time to all of them, to edit, at the same slide
+    function editPresentation(slide) {
+        openDocument.editing = true
+        if (!openDocument.editing)
+            return
+        openDocument.goToSlide(slide)
+        place.show(slide)
+    }
+
+    function setEditing(on) {
+        if (presentation && !on)
+            slideStart = place.place()
+        openDocument.editing = on
+    }
+
+    // What the header says, but the slide's number
+    readonly property string headerState: openDocument.saving ? qsTr("Saving")
+                                          : openDocument.modified ? qsTr("Unsaved changes")
+                                          : page.fetchingAgain ? qsTr("Fetching from Nextcloud")
+                                          : page.readOnly ? qsTr("From Nextcloud, read-only")
+                                          : nextcloudState.text(page.path)
 
     function openFind() {
         if (ribbon.open)
@@ -390,7 +415,13 @@ Page {
         contentHeight: content.height
         // Both fingers have to reach the zoom
         pressDelay: 0
-        onMovementEnded: page.updateLeftEdge()
+        onMovementEnded: {
+            page.updateLeftEdge()
+            // A presentation: the slide commands are for the one in sight, unless something is chosen
+            if (page.presentation && openDocument.editing && !openDocument.hasCursor && !openDocument.hasSelection
+                    && view.currentPage >= 0 && view.currentPage !== openDocument.format.slide)
+                openDocument.goToSlide(view.currentPage)
+        }
 
         PullDownMenu {
             visible: page.pages
@@ -410,7 +441,7 @@ Page {
                     if (openDocument.canEditPdf)
                         page.editPdf()
                     else
-                        openDocument.editing = !openDocument.editing
+                        page.setEditing(!openDocument.editing)
                 }
             }
             MenuItem {
@@ -439,12 +470,12 @@ Page {
                 }
             }
             MenuItem {
-                visible: openDocument.canEdit && !openDocument.pdfEditor
+                visible: openDocument.canEdit && openDocument.kind === DocumentController.Text
                 text: qsTr("Find")
                 onClicked: page.openFind()
             }
             MenuItem {
-                visible: openDocument.canEdit && !openDocument.pdfEditor
+                visible: openDocument.canEdit && openDocument.kind === DocumentController.Text
                 //: Switches from the mobile view back to the document's own pages
                 text: openDocument.mobileView ? qsTr("Page view") : qsTr("Mobile view")
                 onClicked: page.setMobileView(!openDocument.mobileView)
@@ -510,11 +541,7 @@ Page {
                 x: flickable.contentX
                 width: flickable.width
                 title: page.asking ? page.path.split("/").pop() : openDocument.fileName
-                description: openDocument.saving ? qsTr("Saving")
-                             : openDocument.modified ? qsTr("Unsaved changes")
-                             : page.fetchingAgain ? qsTr("Fetching from Nextcloud")
-                             : page.readOnly ? qsTr("From Nextcloud, read-only")
-                             : nextcloudState.text(page.path)
+                description: page.headerState
             }
 
             PasswordRequest {
@@ -662,9 +689,19 @@ Page {
         active: page.ready && page.presentation
         sourceComponent: Presentation {
             landscape: page.isLandscape
+            // The slide's number, unless there is something to say
+            description: openDocument.saving || openDocument.modified || page.fetchingAgain
+                         || (page.fromNextcloud && page.syncState !== NextcloudSync.Synced) ? page.headerState : ""
+            syncState: page.syncState
             onLeft: if (page.listed) recentFiles.setPlace(page.path, at)
             onSlideChanged: if (!headingShown) numberStays.restart()
-            Component.onCompleted: start = page.listed ? recentFiles.place(page.path) : 0
+            onFileWanted: pageStack.push(Qt.resolvedUrl("FilePage.qml"))
+            onEditWanted: page.editPresentation(slide)
+            onSaveWanted: openDocument.save()
+            onConflictWanted: page.openConflict()
+            onUploadWanted: nextcloudSync.upload(page.path)
+            onNewerWanted: page.fetchAgain(false)
+            Component.onCompleted: start = page.slideStart >= 0 ? page.slideStart : page.listed ? recentFiles.place(page.path) : 0
         }
     }
 
@@ -706,6 +743,7 @@ Page {
                 pageStack.push(Qt.resolvedUrl("LinkAddressDialog.qml"), { address: openDocument.format.link || "" })
                 break
             case "textBox":
+            case "insertTextBox":
                 page.addTextBox()
                 break
             case "signature":

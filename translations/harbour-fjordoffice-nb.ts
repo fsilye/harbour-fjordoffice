@@ -228,6 +228,30 @@
 <context>
     <name>Presentation</name>
     <message>
+        <source>File</source>
+        <translation>Fil</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Rediger</translation>
+    </message>
+    <message>
+        <source>Choose what to keep</source>
+        <translation>Velg hva du vil beholde</translation>
+    </message>
+    <message>
+        <source>Save in Nextcloud now</source>
+        <translation>Lagre i Nextcloud nå</translation>
+    </message>
+    <message>
+        <source>Get the newer version</source>
+        <translation>Hent den nyere versjonen</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Lagre</translation>
+    </message>
+    <message>
         <source>Details</source>
         <translation>Detaljer</translation>
     </message>
@@ -277,6 +301,10 @@
     <message>
         <source>Annotate</source>
         <translation>Merknader</translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation>Lysbilder</translation>
     </message>
     <message>
         <source>Cut</source>
@@ -410,6 +438,50 @@
     <message>
         <source>Table of Figures</source>
         <translation>Figurliste</translation>
+    </message>
+    <message>
+        <source>Title slide</source>
+        <translation>Tittellysbilde</translation>
+    </message>
+    <message>
+        <source>Title and content</source>
+        <translation>Tittel og innhold</translation>
+    </message>
+    <message>
+        <source>Section header</source>
+        <translation>Inndelingsoverskrift</translation>
+    </message>
+    <message>
+        <source>Two contents</source>
+        <translation>To innholdsdeler</translation>
+    </message>
+    <message>
+        <source>Comparison</source>
+        <translation>Sammenligning</translation>
+    </message>
+    <message>
+        <source>Title only</source>
+        <translation>Bare tittel</translation>
+    </message>
+    <message>
+        <source>Blank</source>
+        <translation>Tomt</translation>
+    </message>
+    <message>
+        <source>Content with caption</source>
+        <translation>Innhold med bildetekst</translation>
+    </message>
+    <message>
+        <source>Picture with caption</source>
+        <translation>Bilde med bildetekst</translation>
+    </message>
+    <message>
+        <source>Title and vertical text</source>
+        <translation>Tittel og loddrett tekst</translation>
+    </message>
+    <message>
+        <source>Vertical title and text</source>
+        <translation>Loddrett tittel og tekst</translation>
     </message>
     <message>
         <source>Like a sentence.</source>
@@ -622,8 +694,8 @@
         <translation>Versjon %1</translation>
     </message>
     <message>
-        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, and can edit and save text documents.</source>
-        <translation>Tekstdokumenter, regneark, presentasjoner og PDF-, XPS- og DjVu-filer på Sailfish OS. Denne tidlige versjonen viser dokumenter, og kan redigere og lagre tekstdokumenter.</translation>
+        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, edits text documents and presentations, and annotates and fills in PDFs.</source>
+        <translation>Tekstdokumenter, regneark, presentasjoner og PDF-, XPS- og DjVu-filer på Sailfish OS. Denne tidlige versjonen viser dokumenter, redigerer tekstdokumenter og presentasjoner, og setter merknader i og fyller ut PDF-er.</translation>
     </message>
     <message>
         <source>Based on ONLYOFFICE</source>
@@ -817,6 +889,22 @@
         <translation>Det er skadet, eller er ikke den typen fil navnet sier.</translation>
     </message>
     <message>
+        <source>Saving</source>
+        <translation>Lagrer</translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation>Ulagrede endringer</translation>
+    </message>
+    <message>
+        <source>Fetching from Nextcloud</source>
+        <translation>Henter fra Nextcloud</translation>
+    </message>
+    <message>
+        <source>From Nextcloud, read-only</source>
+        <translation>Fra Nextcloud, skrivebeskyttet</translation>
+    </message>
+    <message>
         <source>Saved in Nextcloud as %1</source>
         <translation>Lagret i Nextcloud som %1</translation>
     </message>
@@ -883,22 +971,6 @@
     <message>
         <source>Go to page</source>
         <translation>Gå til side</translation>
-    </message>
-    <message>
-        <source>Saving</source>
-        <translation>Lagrer</translation>
-    </message>
-    <message>
-        <source>Unsaved changes</source>
-        <translation>Ulagrede endringer</translation>
-    </message>
-    <message>
-        <source>Fetching from Nextcloud</source>
-        <translation>Henter fra Nextcloud</translation>
-    </message>
-    <message>
-        <source>From Nextcloud, read-only</source>
-        <translation>Fra Nextcloud, skrivebeskyttet</translation>
     </message>
     <message>
         <source>Changes to this document from %1 weren't saved. FjordOffice kept them.</source>
@@ -1079,6 +1151,10 @@
         <translation>OpenDocument-tekst (odt)</translation>
     </message>
     <message>
+        <source>PowerPoint presentation (pptx)</source>
+        <translation>PowerPoint-presentasjon (pptx)</translation>
+    </message>
+    <message>
         <source>Folder</source>
         <translation>Mappe</translation>
     </message>
@@ -1095,12 +1171,20 @@
         <translation>Navn</translation>
     </message>
     <message>
+        <source>Presentation</source>
+        <translation>Presentasjon</translation>
+    </message>
+    <message>
         <source>Document</source>
         <translation>Dokument</translation>
     </message>
     <message>
         <source>Format</source>
         <translation>Format</translation>
+    </message>
+    <message>
+        <source>An empty presentation, with wide slides.</source>
+        <translation>En tom presentasjon, med brede lysbilder.</translation>
     </message>
     <message>
         <source>An empty text document, A4.</source>
@@ -1277,6 +1361,14 @@
 </context>
 <context>
     <name>SaveCopyDialog</name>
+    <message>
+        <source>PowerPoint presentation (pptx)</source>
+        <translation>PowerPoint-presentasjon (pptx)</translation>
+    </message>
+    <message>
+        <source>OpenDocument presentation (odp)</source>
+        <translation>OpenDocument-presentasjon (odp)</translation>
+    </message>
     <message>
         <source>Word document (docx)</source>
         <translation>Word-dokument (docx)</translation>
@@ -2022,6 +2114,38 @@
     <message>
         <source>Next required field</source>
         <translation>Neste påkrevde felt</translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation>Lysbilder</translation>
+    </message>
+    <message>
+        <source>New slide</source>
+        <translation>Nytt lysbilde</translation>
+    </message>
+    <message>
+        <source>Duplicate slide</source>
+        <translation>Dupliser lysbilde</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Flytt opp</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Flytt ned</translation>
+    </message>
+    <message>
+        <source>Hide slide</source>
+        <translation>Skjul lysbilde</translation>
+    </message>
+    <message>
+        <source>Delete slide</source>
+        <translation>Slett lysbilde</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <translation>Oppsett</translation>
     </message>
 </context>
 </TS>

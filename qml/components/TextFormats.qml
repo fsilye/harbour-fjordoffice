@@ -17,6 +17,7 @@
         firstLine(real mm) - the one of the first line's options that is nearest: none, indented or hanging
         styleName(string name) - a paragraph style's name in the app's language, for those of Word
         styleOrder(list names) - the styles as Word lists them: the most used first
+        layoutName(string name) - a slide layout's name in the app's language, for those of PowerPoint
 */
 pragma Singleton
 import QtQuick 2.6
@@ -76,6 +77,23 @@ QtObject {
         case "endnote text": return qsTr("Endnote Text")
         case "TOC Heading": return qsTr("Contents Heading")
         case "table of figures": return qsTr("Table of Figures")
+        }
+        return name
+    }
+
+    function layoutName(name) {
+        switch (name) {
+        case "Title Slide": return qsTr("Title slide")
+        case "Title and Content": return qsTr("Title and content")
+        case "Section Header": return qsTr("Section header")
+        case "Two Content": return qsTr("Two contents")
+        case "Comparison": return qsTr("Comparison")
+        case "Title Only": return qsTr("Title only")
+        case "Blank": return qsTr("Blank")
+        case "Content with Caption": return qsTr("Content with caption")
+        case "Picture with Caption": return qsTr("Picture with caption")
+        case "Title and Vertical Text": return qsTr("Title and vertical text")
+        case "Vertical Title and Text": return qsTr("Vertical title and text")
         }
         return name
     }
@@ -173,6 +191,7 @@ QtObject {
         case "font": return value || qsTr("Several fonts")
         case "size": return value > 0 ? _number(value, 1) : ""
         case "style": return value ? styleName(value) : qsTr("Several styles")
+        case "slideLayout": return ""
         //: Points, the size of type
         case "spaceBefore": case "spaceAfter": return qsTr("%1 pt").arg(_number(value || 0, 1))
         case "pageSize": return value || qsTr("Other size")

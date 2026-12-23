@@ -12,9 +12,13 @@
         slide (int) - the one that is shown, from 0
         canGoBack (bool) - a swipe to the right can leave the page
         headingShown (bool) - the header, which has the slide's number
+        description (string) - for the header instead of the slide's number, such as "Unsaved changes"
+        syncState (int) - NextcloudSync's state of the file
 
     Signals:
         left(real at) - another slide is shown
+        fileWanted(), editWanted(), saveWanted() - from the pull-down menu
+        conflictWanted(), uploadWanted(), newerWanted() - Nextcloud's, from the menu too
 */
 import QtQuick 2.6
 import Sailfish.Silica 1.0
@@ -28,11 +32,19 @@ Item {
     readonly property alias slide: slides.slide
     readonly property bool canGoBack: slide === 0 && !slides.zoomed && !slides.zooming
     readonly property bool headingShown: !landscape || _asked
+    property string description
+    property int syncState
 
     // With a tap
     property bool _asked
 
     signal left(real at)
+    signal fileWanted()
+    signal editWanted()
+    signal saveWanted()
+    signal conflictWanted()
+    signal uploadWanted()
+    signal newerWanted()
 
     onLandscapeChanged: _asked = false
     Component.onCompleted: first.start()
@@ -63,6 +75,36 @@ Item {
         contentHeight: height
 
         PullDownMenu {
+            MenuItem {
+                text: qsTr("File")
+                onClicked: presentation.fileWanted()
+            }
+            MenuItem {
+                visible: openDocument.canEdit && !openDocument.readOnly
+                text: qsTr("Edit")
+                onClicked: presentation.editWanted()
+            }
+            MenuItem {
+                visible: presentation.syncState === NextcloudSync.Conflict
+                text: qsTr("Choose what to keep")
+                onClicked: presentation.conflictWanted()
+            }
+            MenuItem {
+                visible: presentation.syncState === NextcloudSync.Pending
+                text: qsTr("Save in Nextcloud now")
+                onClicked: presentation.uploadWanted()
+            }
+            MenuItem {
+                visible: presentation.syncState === NextcloudSync.Outdated && !openDocument.modified
+                text: qsTr("Get the newer version")
+                onClicked: presentation.newerWanted()
+            }
+            MenuItem {
+                visible: openDocument.canEdit && openDocument.modified
+                enabled: !openDocument.saving
+                text: qsTr("Save")
+                onClicked: presentation.saveWanted()
+            }
             MenuItem {
                 text: qsTr("Details")
                 onClicked: pageStack.push(Qt.resolvedUrl("../pages/DetailsPage.qml"))
@@ -106,8 +148,8 @@ Item {
                 // Beside the button
                 leftMargin: back.visible ? back.x + back.width : Theme.horizontalPageMargin
                 title: openDocument.fileName
-                description: openDocument.pageCount > 0
-                             ? qsTr("%1 / %2").arg(slides.slide + 1).arg(openDocument.pageCount) : ""
+                description: presentation.description ? presentation.description
+                             : openDocument.pageCount > 0 ? qsTr("%1 / %2").arg(slides.slide + 1).arg(openDocument.pageCount) : ""
             }
 
             // Silica hides its own where a swipe doesn't go back

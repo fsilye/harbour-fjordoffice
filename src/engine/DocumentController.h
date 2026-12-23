@@ -231,7 +231,7 @@ public:
     Q_INVOKABLE void countWords();
 
     // A text document's, or a PDF's in the PDF editor; not of a presentation or spreadsheet yet
-    bool canEdit() const { return m_state == Ready && (m_kind == Text || pdfEditor()); }
+    bool canEdit() const { return m_state == Ready && (m_kind == Text || m_kind == Presentation || pdfEditor()); }
     // A PDF that is only viewed, which editPdf() opens in the PDF editor
     bool canEditPdf() const;
     // A PDF in the PDF editor: the ribbon has its own tabs, and pen() draws
@@ -280,6 +280,8 @@ public:
     Q_INVOKABLE void drawInk(const QVariantList &places);
     // PDFs: a text box centred there, with the cursor in it
     Q_INVOKABLE void addTextBox(const QPointF &place);
+    // Presentations, while editing: the slide the commands of the tab Slides change
+    Q_INVOKABLE void goToSlide(int slide);
     // PDFs: the option chosen, from 0, in the combo box or list box tapped (format's fieldOptions)
     Q_INVOKABLE void chooseFieldOption(int index);
     // PDFs: a drawn signature, a PNG file which then is the document's; drawn: the part drawn on,
@@ -463,6 +465,7 @@ private:
     QHash<QString, int> m_previewRounds; // the last one listed of each kind
     QVector<TextEdit> m_edits; // to send
     bool m_editSent = false; // and not answered yet
+    bool m_slideFollowed = false; // a slide command was sent: its answer goes to the current slide
     QString m_copiedText;
     QString m_copiedInternal;
     QString m_path;

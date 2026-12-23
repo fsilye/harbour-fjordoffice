@@ -228,6 +228,30 @@
 <context>
     <name>Presentation</name>
     <message>
+        <source>File</source>
+        <translation>Fichier</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Modifier</translation>
+    </message>
+    <message>
+        <source>Choose what to keep</source>
+        <translation>Choisir quoi garder</translation>
+    </message>
+    <message>
+        <source>Save in Nextcloud now</source>
+        <translation>Enregistrer dans Nextcloud maintenant</translation>
+    </message>
+    <message>
+        <source>Get the newer version</source>
+        <translation>Récupérer la version plus récente</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
         <source>Details</source>
         <translation>Détails</translation>
     </message>
@@ -277,6 +301,10 @@
     <message>
         <source>Annotate</source>
         <translation>Annoter</translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation>Diapositives</translation>
     </message>
     <message>
         <source>Cut</source>
@@ -410,6 +438,50 @@
     <message>
         <source>Table of Figures</source>
         <translation>Table des illustrations</translation>
+    </message>
+    <message>
+        <source>Title slide</source>
+        <translation>Diapositive de titre</translation>
+    </message>
+    <message>
+        <source>Title and content</source>
+        <translation>Titre et contenu</translation>
+    </message>
+    <message>
+        <source>Section header</source>
+        <translation>En-tête de section</translation>
+    </message>
+    <message>
+        <source>Two contents</source>
+        <translation>Deux contenus</translation>
+    </message>
+    <message>
+        <source>Comparison</source>
+        <translation>Comparaison</translation>
+    </message>
+    <message>
+        <source>Title only</source>
+        <translation>Titre seul</translation>
+    </message>
+    <message>
+        <source>Blank</source>
+        <translation>Vide</translation>
+    </message>
+    <message>
+        <source>Content with caption</source>
+        <translation>Contenu avec légende</translation>
+    </message>
+    <message>
+        <source>Picture with caption</source>
+        <translation>Image avec légende</translation>
+    </message>
+    <message>
+        <source>Title and vertical text</source>
+        <translation>Titre et texte vertical</translation>
+    </message>
+    <message>
+        <source>Vertical title and text</source>
+        <translation>Titre vertical et texte</translation>
     </message>
     <message>
         <source>Like a sentence.</source>
@@ -622,8 +694,8 @@
         <translation>Version %1</translation>
     </message>
     <message>
-        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, and can edit and save text documents.</source>
-        <translation>Documents texte, feuilles de calcul, présentations et fichiers PDF, XPS et DjVu sur Sailfish OS. Cette première version affiche les documents, et peut modifier et enregistrer les documents texte.</translation>
+        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, edits text documents and presentations, and annotates and fills in PDFs.</source>
+        <translation>Documents texte, feuilles de calcul, présentations et fichiers PDF, XPS et DjVu sur Sailfish OS. Cette première version affiche les documents, modifie les documents texte et les présentations, et annote et remplit les PDF.</translation>
     </message>
     <message>
         <source>Based on ONLYOFFICE</source>
@@ -817,6 +889,22 @@
         <translation>Il est endommagé, ou n’est pas le type de fichier qu’indique son nom.</translation>
     </message>
     <message>
+        <source>Saving</source>
+        <translation>Enregistrement</translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation>Modifications non enregistrées</translation>
+    </message>
+    <message>
+        <source>Fetching from Nextcloud</source>
+        <translation>Récupération depuis Nextcloud</translation>
+    </message>
+    <message>
+        <source>From Nextcloud, read-only</source>
+        <translation>Depuis Nextcloud, en lecture seule</translation>
+    </message>
+    <message>
         <source>Saved in Nextcloud as %1</source>
         <translation>Enregistré dans Nextcloud sous le nom %1</translation>
     </message>
@@ -883,22 +971,6 @@
     <message>
         <source>Go to page</source>
         <translation>Aller à la page</translation>
-    </message>
-    <message>
-        <source>Saving</source>
-        <translation>Enregistrement</translation>
-    </message>
-    <message>
-        <source>Unsaved changes</source>
-        <translation>Modifications non enregistrées</translation>
-    </message>
-    <message>
-        <source>Fetching from Nextcloud</source>
-        <translation>Récupération depuis Nextcloud</translation>
-    </message>
-    <message>
-        <source>From Nextcloud, read-only</source>
-        <translation>Depuis Nextcloud, en lecture seule</translation>
     </message>
     <message>
         <source>Changes to this document from %1 weren't saved. FjordOffice kept them.</source>
@@ -1079,6 +1151,10 @@
         <translation>Texte OpenDocument (odt)</translation>
     </message>
     <message>
+        <source>PowerPoint presentation (pptx)</source>
+        <translation>Présentation PowerPoint (pptx)</translation>
+    </message>
+    <message>
         <source>Folder</source>
         <translation>Dossier</translation>
     </message>
@@ -1095,12 +1171,20 @@
         <translation>Nom</translation>
     </message>
     <message>
+        <source>Presentation</source>
+        <translation>Présentation</translation>
+    </message>
+    <message>
         <source>Document</source>
         <translation>Document</translation>
     </message>
     <message>
         <source>Format</source>
         <translation>Format</translation>
+    </message>
+    <message>
+        <source>An empty presentation, with wide slides.</source>
+        <translation>Une présentation vide, avec des diapositives larges.</translation>
     </message>
     <message>
         <source>An empty text document, A4.</source>
@@ -1277,6 +1361,14 @@
 </context>
 <context>
     <name>SaveCopyDialog</name>
+    <message>
+        <source>PowerPoint presentation (pptx)</source>
+        <translation>Présentation PowerPoint (pptx)</translation>
+    </message>
+    <message>
+        <source>OpenDocument presentation (odp)</source>
+        <translation>Présentation OpenDocument (odp)</translation>
+    </message>
     <message>
         <source>Word document (docx)</source>
         <translation>Document Word (docx)</translation>
@@ -2022,6 +2114,38 @@
     <message>
         <source>Next required field</source>
         <translation>Champ obligatoire suivant</translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation>Diapositives</translation>
+    </message>
+    <message>
+        <source>New slide</source>
+        <translation>Nouvelle diapositive</translation>
+    </message>
+    <message>
+        <source>Duplicate slide</source>
+        <translation>Dupliquer la diapositive</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Monter</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Descendre</translation>
+    </message>
+    <message>
+        <source>Hide slide</source>
+        <translation>Masquer la diapositive</translation>
+    </message>
+    <message>
+        <source>Delete slide</source>
+        <translation>Supprimer la diapositive</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <translation>Mise en page</translation>
     </message>
 </context>
 </TS>

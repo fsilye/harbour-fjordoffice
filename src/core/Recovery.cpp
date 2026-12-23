@@ -3,6 +3,8 @@
 
 #include "Recovery.h"
 
+#include "DocumentInfo.h"
+
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -25,7 +27,10 @@ QString Recovery::baseFor(const QString &path) const
 
 QString Recovery::formatFor(const QString &path)
 {
-    return QFileInfo(path).suffix() == QLatin1String("pdf") ? QStringLiteral("pdf") : QStringLiteral("docx");
+    // A PDF's work is a PDF, a presentation's a pptx
+    if (QFileInfo(path).suffix() == QLatin1String("pdf"))
+        return QStringLiteral("pdf");
+    return DocumentInfo::kindOf(path) == DocumentInfo::Presentation ? QStringLiteral("pptx") : QStringLiteral("docx");
 }
 
 QString Recovery::copyFor(const QString &path) const

@@ -5,6 +5,7 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import Sailfish.Pickers 1.0
+import FjordOffice 1.0
 import "../components"
 
 Dialog {
@@ -13,7 +14,12 @@ Dialog {
     property string folder: openDocument.filePath.substring(0, openDocument.filePath.lastIndexOf("/"))
 
     // A PDF in the PDF editor stays one
-    readonly property var formats: openDocument.pdfEditor ? [{ suffix: "pdf", name: "PDF" }] : [
+    readonly property var formats: openDocument.pdfEditor ? [{ suffix: "pdf", name: "PDF" }]
+        : openDocument.kind === DocumentController.Presentation ? [
+            { suffix: "pptx", name: qsTr("PowerPoint presentation (pptx)") },
+            { suffix: "odp", name: qsTr("OpenDocument presentation (odp)") },
+            { suffix: "pdf", name: "PDF" }
+        ] : [
         { suffix: "docx", name: qsTr("Word document (docx)") },
         { suffix: "odt", name: qsTr("OpenDocument text (odt)") },
         { suffix: "rtf", name: qsTr("Rich text (rtf)") },

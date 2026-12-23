@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include "DocumentInfo.h"
 #include "TextSelection.h"
 
 #include <QString>
@@ -39,7 +40,10 @@ struct Command
         InBody, // not in a header or footer, nor in a note
         InNote,
         AnnotationSelected, // in a PDF
-        EmptyRequiredField // a PDF's form has one
+        EmptyRequiredField, // a PDF's form has one
+        SeveralSlides, // a presentation has more than one
+        NotFirstSlide, // the current one
+        NotLastSlide
     };
 
     const char *name;
@@ -63,6 +67,10 @@ struct Command
     Needs needs = Nothing;
 
     bool plain() const { return stateValue == -1000; } // on and off, as they are
+
+    // Whether it is there for a kind of document (DocumentInfo::Kind): a presentation has the
+    // tab Slides and fewer of the others, a text document all but those
+    bool isFor(int kind) const;
 
     static const QVector<Command> &all();
     static const Command *find(const QString &name);

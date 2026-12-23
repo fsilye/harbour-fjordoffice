@@ -54,6 +54,7 @@ cp upstream/liberation-fonts/*/{*.ttf,LICENSE} "$out/runtime/bundled-fonts/liber
 # A4, as the phone's users mostly have it (the template is Letter)
 python3 tools/a4-template.py upstream/document-templates/new/en-US/new.docx "$out/runtime/empty/new.docx"
 cp upstream/document-templates/new/default/new.odt "$out/runtime/empty/" # A4 already
+cp upstream/document-templates/new/en-US/new.pptx "$out/runtime/empty/" # slides have no paper size
 # sdkjs before 10 December 2026 also needs xregexp
 {
     echo '<Settings>'

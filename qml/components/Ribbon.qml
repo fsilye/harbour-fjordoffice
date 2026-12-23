@@ -8,7 +8,8 @@
     View; Table first while the cursor is in a table, Picture while a picture is selected, and Header and
     footer while the cursor is in one; References comes when the cursor goes into a note; a search finds a command in any of them. In landscape the ribbon
     is beside the document. Viewing, the row has only copy and select all. A PDF in the PDF editor has only
-    the tab Annotate, and its row the marks, the pen, the eraser and text boxes.
+    the tab Annotate, and its row the marks, the pen, the eraser and text boxes. A presentation has the tabs
+    Slides, Home and Insert, with Picture and Table as a document has them, and New slide in its row.
 
     Properties:
         document (DocumentController)
@@ -56,9 +57,11 @@ Item {
     readonly property bool _inHeader: !!document.format.inHeaderFooter
     readonly property bool _inNote: !!document.format.inNote
     readonly property bool _pdf: document.pdfEditor
+    readonly property bool _presentation: document.kind === DocumentController.Presentation
     readonly property var _tabs: _pdf ? ["annotate"]
-                                      : (_inHeader ? ["header"] : []).concat(_picture ? ["picture"] : []).concat(_inTable ? ["table"] : [])
-                                        .concat(["home", "insert", "layout", "references", "view"])
+                                 : _presentation ? (_picture ? ["picture"] : []).concat(_inTable ? ["table"] : []).concat(["slides", "home", "insert"])
+                                 : (_inHeader ? ["header"] : []).concat(_picture ? ["picture"] : []).concat(_inTable ? ["table"] : [])
+                                   .concat(["home", "insert", "layout", "references", "view"])
     property bool _finding // a command, by its name
     // The colours of a PDF's marks, the last ones chosen
     property var _markColors: ({ markHighlight: "FFFF00", markUnderline: "0000FF", markStrikeout: "FF0000" })
@@ -110,6 +113,8 @@ Item {
         case "header": return qsTr("Header")
         //: The ribbon's tab of a PDF: highlight, pen, text boxes
         case "annotate": return qsTr("Annotate")
+        //: The ribbon's tab of a presentation: new slide, move, hide, delete, layout
+        case "slides": return qsTr("Slides")
         }
         return tab
     }
@@ -128,9 +133,8 @@ Item {
         if (!wanted)
             return []
         return _all.filter(function (command) {
-            // A PDF's commands, or a document's
-            return (command.tab === "annotate") === _pdf
-                    && (command.text.toLowerCase().indexOf(wanted) >= 0 || command.group.toLowerCase().indexOf(wanted) >= 0)
+            // Those of this kind of document only (commands() has them)
+            return (command.text.toLowerCase().indexOf(wanted) >= 0 || command.group.toLowerCase().indexOf(wanted) >= 0)
         }).map(_line)
     }
 
@@ -183,7 +187,10 @@ Item {
         return groups
     }
 
-    readonly property var _all: document.commands("")
+    // Those of the kind of document that is open
+    property var _all: document.commands("")
+    readonly property int _kind: document.kind
+    on_KindChanged: _all = document.commands("")
 
     function _commands(tab) {
         return _all.filter(function (command) { return command.tab === tab })
@@ -301,6 +308,7 @@ Item {
 
                 Repeater {
                     model: ribbon._pdf ? ["copy", "markHighlight", "markUnderline", "markStrikeout", "pen", "eraser", "textBox", "deleteAnnotation"]
+                           : ribbon._presentation ? ["pictureTab", "tableTab", "cut", "copy", "paste", "bold", "italic", "underline", "bullets", "numbers", "addSlide", "pasteLast", "selectAll"]
                                        : ["headerTab", "pictureTab", "tableTab", "cut", "copy", "paste", "bold", "italic", "underline", "bullets", "numbers", "style", "pasteLast", "selectAll"]
 
                     Loader {
