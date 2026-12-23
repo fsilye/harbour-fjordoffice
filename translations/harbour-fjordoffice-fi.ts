@@ -149,6 +149,57 @@
     </message>
 </context>
 <context>
+    <name>NextcloudState</name>
+    <message>
+        <source>no connection (%1)</source>
+        <translation>ei yhteyttä (%1)</translation>
+    </message>
+    <message>
+        <source>log in to the same Nextcloud account in Settings</source>
+        <translation>kirjaudu samalle Nextcloud-tilille asetuksissa</translation>
+    </message>
+    <message>
+        <source>not enough space in Nextcloud</source>
+        <translation>Nextcloudissa ei ole tarpeeksi tilaa</translation>
+    </message>
+    <message>
+        <source>someone has it open in Nextcloud</source>
+        <translation>joku on avannut sen Nextcloudissa</translation>
+    </message>
+    <message>
+        <source>no permission to change it</source>
+        <translation>ei oikeutta muuttaa sitä</translation>
+    </message>
+    <message>
+        <source>error %1</source>
+        <translation>virhe %1</translation>
+    </message>
+    <message>
+        <source>Saved in Nextcloud</source>
+        <translation>Tallennettu Nextcloudiin</translation>
+    </message>
+    <message>
+        <source>Saving in Nextcloud</source>
+        <translation>Tallennetaan Nextcloudiin</translation>
+    </message>
+    <message>
+        <source>Not in Nextcloud yet: %1</source>
+        <translation>Ei vielä Nextcloudissa: %1</translation>
+    </message>
+    <message>
+        <source>Not in Nextcloud yet</source>
+        <translation>Ei vielä Nextcloudissa</translation>
+    </message>
+    <message>
+        <source>Changed in Nextcloud too: choose what to keep</source>
+        <translation>Muutettu myös Nextcloudissa: valitse, mitä säilytät</translation>
+    </message>
+    <message>
+        <source>There is a newer version in Nextcloud</source>
+        <translation>Nextcloudissa on uudempi versio</translation>
+    </message>
+</context>
+<context>
     <name>PageNumber</name>
     <message>
         <source>%1 / %2</source>
@@ -631,6 +682,45 @@
     </message>
 </context>
 <context>
+    <name>ConflictPage</name>
+    <message>
+        <source>Changed in two places</source>
+        <translation>Muutettu kahdessa paikassa</translation>
+    </message>
+    <message>
+        <source>Someone changed %1 in Nextcloud after you opened it. Your changes are kept on the phone, and the version in Nextcloud is as it was. Choose what to keep.</source>
+        <translation>Joku muutti tiedostoa %1 Nextcloudissa sen jälkeen, kun avasit sen. Muutoksesi on tallessa puhelimessa, ja Nextcloudin versio on ennallaan. Valitse, mitä säilytät.</translation>
+    </message>
+    <message>
+        <source>Keep both</source>
+        <translation>Säilytä molemmat</translation>
+    </message>
+    <message>
+        <source>Replace the one in Nextcloud</source>
+        <translation>Korvaa Nextcloudin versio</translation>
+    </message>
+    <message>
+        <source>Replacing</source>
+        <translation>Korvataan</translation>
+    </message>
+    <message>
+        <source>Use the one in Nextcloud</source>
+        <translation>Käytä Nextcloudin versiota</translation>
+    </message>
+    <message>
+        <source>Your changes discarded</source>
+        <translation>Muutoksesi hylätty</translation>
+    </message>
+    <message>
+        <source>Keep both: your version is saved beside the other one, as %1. Replace: the other changes are lost. Use the one in Nextcloud: your changes are lost.</source>
+        <translation>Säilytä molemmat: versiosi tallennetaan toisen viereen nimellä %1. Korvaa: toiset muutokset menetetään. Käytä Nextcloudin versiota: muutoksesi menetetään.</translation>
+    </message>
+    <message>
+        <source>You can also decide later: go back, and the document waits on the start page.</source>
+        <translation>Voit myös päättää myöhemmin: palaa takaisin, niin asiakirja odottaa aloitussivulla.</translation>
+    </message>
+</context>
+<context>
     <name>ContentsPage</name>
     <message>
         <source>Contents</source>
@@ -727,6 +817,14 @@
         <translation>Se on vioittunut tai ei ole sitä tiedostotyyppiä, jota nimi väittää.</translation>
     </message>
     <message>
+        <source>Saved in Nextcloud as %1</source>
+        <translation>Tallennettu Nextcloudiin nimellä %1</translation>
+    </message>
+    <message>
+        <source>Can't fetch the file from Nextcloud</source>
+        <translation>Tiedostoa ei voi hakea Nextcloudista</translation>
+    </message>
+    <message>
         <source>Copied</source>
         <translation>Kopioitu</translation>
     </message>
@@ -745,6 +843,18 @@
     <message>
         <source>Edit</source>
         <translation>Muokkaa</translation>
+    </message>
+    <message>
+        <source>Choose what to keep</source>
+        <translation>Valitse, mitä säilytät</translation>
+    </message>
+    <message>
+        <source>Save in Nextcloud now</source>
+        <translation>Tallenna Nextcloudiin nyt</translation>
+    </message>
+    <message>
+        <source>Get the newer version</source>
+        <translation>Hae uudempi versio</translation>
     </message>
     <message>
         <source>Save</source>
@@ -781,6 +891,10 @@
     <message>
         <source>Unsaved changes</source>
         <translation>Tallentamattomia muutoksia</translation>
+    </message>
+    <message>
+        <source>Fetching from Nextcloud</source>
+        <translation>Haetaan Nextcloudista</translation>
     </message>
     <message>
         <source>From Nextcloud, read-only</source>
@@ -1215,8 +1329,8 @@
         <translation>Nextcloud</translation>
     </message>
     <message>
-        <source>Open documents stored in your Nextcloud. They open read-only: FjordOffice doesn't change them on the server yet.</source>
-        <translation>Avaa Nextcloudiin tallennettuja asiakirjoja. Ne avautuvat vain luku -tilassa: FjordOffice ei vielä muuta niitä palvelimella.</translation>
+        <source>Open documents stored in your Nextcloud. When you save, the changes go back to Nextcloud. If someone changed the file there in the meantime, you choose what to keep.</source>
+        <translation>Avaa Nextcloudiisi tallennettuja asiakirjoja. Kun tallennat, muutokset menevät takaisin Nextcloudiin. Jos joku on sillä välin muuttanut tiedostoa siellä, valitset, mitä säilytät.</translation>
     </message>
     <message>
         <source>Logged in as</source>
@@ -1233,6 +1347,10 @@
     <message>
         <source>Open from Nextcloud</source>
         <translation>Avaa Nextcloudista</translation>
+    </message>
+    <message>
+        <source>Some changes aren't in Nextcloud yet. If you log out, they wait on the phone until you log in to this account again.</source>
+        <translation>Kaikki muutokset eivät ole vielä Nextcloudissa. Jos kirjaudut ulos, ne odottavat puhelimessa, kunnes kirjaudut taas tälle tilille.</translation>
     </message>
     <message>
         <source>Log out</source>
@@ -1311,6 +1429,14 @@
     <message>
         <source>FjordOffice stopped unexpectedly the last time, while opening %1. The file may be damaged.</source>
         <translation>FjordOffice pysähtyi odottamatta viime kerralla, kun %1 avattiin. Tiedosto voi olla vioittunut.</translation>
+    </message>
+    <message>
+        <source>Not in Nextcloud yet</source>
+        <translation>Ei vielä Nextcloudissa</translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation>Tallentamattomia muutoksia</translation>
     </message>
     <message>
         <source>Not found</source>

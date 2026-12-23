@@ -3,9 +3,10 @@
 
 // One folder of the user's files in Nextcloud (WebDAV), folders first, and a file of it fetched
 // to open. The list stays until the next folder has been read, so a failure leaves the user where
-// they were. Hidden files are left out. Fetched files are copies in the cache, opened read-only,
-// and removed when the app starts again. Partly from FjordTalk (the same author), where it is
-// Apache-2.0. QML: "nextcloudFiles".
+// they were. Hidden files are left out. Fetched files are copies in the app's data folder, which
+// NextcloudSync knows (stage 29): editable where the server allows writing, uploaded again when
+// saved, and removed when the app starts unless they have changes not in Nextcloud yet. Partly
+// from FjordTalk (the same author), where it is Apache-2.0. QML: "nextcloudFiles".
 
 #pragma once
 
@@ -16,6 +17,7 @@
 
 class NextcloudAccount;
 class NextcloudClient;
+class NextcloudSync;
 class QNetworkReply;
 struct DavResource;
 struct NextcloudReply;
@@ -52,8 +54,9 @@ public:
         ModifiedRole
     };
 
-    NextcloudFiles(NextcloudClient *client, NextcloudAccount *account, const QString &cacheFolder,
-                   QObject *parent = nullptr);
+    // The copies go below folder; sync, if there is one, keeps track of them
+    NextcloudFiles(NextcloudClient *client, NextcloudAccount *account, const QString &folder,
+                   NextcloudSync *sync = nullptr, QObject *parent = nullptr);
 
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     QVariant data(const QModelIndex &index, int role) const override;
@@ -69,16 +72,17 @@ public:
     Q_INVOKABLE void open(const QString &path);
     Q_INVOKABLE void openParent();
     Q_INVOKABLE void reload();
-    // A file of the server (path from the top), into the cache; fetched() follows
+    // A file of the server (path from the top), into the copies' folder; fetched() follows. If
+    // its copy has changes not in Nextcloud yet, that copy is given at once instead
     Q_INVOKABLE void fetch(const QString &path);
     Q_INVOKABLE void cancelFetch();
     // Back to an empty list at the top (another login, or none)
     Q_INVOKABLE void clear();
 
-    // Where a copy of that file goes: below the cache folder, as on the server
+    // Where a copy of that file goes: below the copies' folder, as on the server
     QString copyPath(const QString &path) const;
     // The kind of a file by its name, as KindRole
-    static QString kindOf(const QString &name);
+    Q_INVOKABLE static QString kindOf(const QString &name);
 
 signals:
     void pathChanged();
@@ -96,6 +100,8 @@ private:
         QString kind;
         double size = 0;
         QDateTime modified;
+        QByteArray etag;
+        QString permissions; // Nextcloud's letters, e.g. "RGDNVW"; W: may be changed
         bool folder = false;
     };
 
@@ -103,7 +109,8 @@ private:
     QString childPath(const QString &name) const;
     QString davPath(const QString &path) const;
     void onFolder(const NextcloudReply &reply, const QString &path);
-    void onFetched(const NextcloudReply &reply, const QString &file, const QString &name);
+    void onFetched(const NextcloudReply &reply, const QString &file, const QString &path, const Entry &entry);
+    Entry entryAt(const QString &path) const;
     void show(const QString &path, const QVector<Entry> &entries);
     void setBusy(bool busy);
     void setError(Error error, const QString &detail = QString());
@@ -111,6 +118,7 @@ private:
 
     NextcloudClient *m_client;
     NextcloudAccount *m_account;
+    NextcloudSync *m_sync;
     const QString m_cacheFolder;
     QVector<Entry> m_entries;
     QString m_path;

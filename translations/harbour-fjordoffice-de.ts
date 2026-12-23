@@ -149,6 +149,57 @@
     </message>
 </context>
 <context>
+    <name>NextcloudState</name>
+    <message>
+        <source>no connection (%1)</source>
+        <translation>keine Verbindung (%1)</translation>
+    </message>
+    <message>
+        <source>log in to the same Nextcloud account in Settings</source>
+        <translation>in den Einstellungen beim selben Nextcloud-Konto anmelden</translation>
+    </message>
+    <message>
+        <source>not enough space in Nextcloud</source>
+        <translation>nicht genug Speicherplatz in Nextcloud</translation>
+    </message>
+    <message>
+        <source>someone has it open in Nextcloud</source>
+        <translation>jemand hat sie in Nextcloud geöffnet</translation>
+    </message>
+    <message>
+        <source>no permission to change it</source>
+        <translation>keine Berechtigung, sie zu ändern</translation>
+    </message>
+    <message>
+        <source>error %1</source>
+        <translation>Fehler %1</translation>
+    </message>
+    <message>
+        <source>Saved in Nextcloud</source>
+        <translation>In Nextcloud gespeichert</translation>
+    </message>
+    <message>
+        <source>Saving in Nextcloud</source>
+        <translation>Wird in Nextcloud gespeichert</translation>
+    </message>
+    <message>
+        <source>Not in Nextcloud yet: %1</source>
+        <translation>Noch nicht in Nextcloud: %1</translation>
+    </message>
+    <message>
+        <source>Not in Nextcloud yet</source>
+        <translation>Noch nicht in Nextcloud</translation>
+    </message>
+    <message>
+        <source>Changed in Nextcloud too: choose what to keep</source>
+        <translation>Auch in Nextcloud geändert: Wähle, was du behalten möchtest</translation>
+    </message>
+    <message>
+        <source>There is a newer version in Nextcloud</source>
+        <translation>In Nextcloud gibt es eine neuere Version</translation>
+    </message>
+</context>
+<context>
     <name>PageNumber</name>
     <message>
         <source>%1 / %2</source>
@@ -631,6 +682,45 @@
     </message>
 </context>
 <context>
+    <name>ConflictPage</name>
+    <message>
+        <source>Changed in two places</source>
+        <translation>An zwei Stellen geändert</translation>
+    </message>
+    <message>
+        <source>Someone changed %1 in Nextcloud after you opened it. Your changes are kept on the phone, and the version in Nextcloud is as it was. Choose what to keep.</source>
+        <translation>Jemand hat %1 in Nextcloud geändert, nachdem du sie geöffnet hast. Deine Änderungen sind auf dem Telefon gesichert, und die Version in Nextcloud ist unverändert. Wähle, was du behalten möchtest.</translation>
+    </message>
+    <message>
+        <source>Keep both</source>
+        <translation>Beide behalten</translation>
+    </message>
+    <message>
+        <source>Replace the one in Nextcloud</source>
+        <translation>Die in Nextcloud ersetzen</translation>
+    </message>
+    <message>
+        <source>Replacing</source>
+        <translation>Wird ersetzt</translation>
+    </message>
+    <message>
+        <source>Use the one in Nextcloud</source>
+        <translation>Die aus Nextcloud verwenden</translation>
+    </message>
+    <message>
+        <source>Your changes discarded</source>
+        <translation>Deine Änderungen verworfen</translation>
+    </message>
+    <message>
+        <source>Keep both: your version is saved beside the other one, as %1. Replace: the other changes are lost. Use the one in Nextcloud: your changes are lost.</source>
+        <translation>Beide behalten: Deine Version wird neben der anderen gespeichert, als %1. Ersetzen: Die anderen Änderungen gehen verloren. Die aus Nextcloud verwenden: Deine Änderungen gehen verloren.</translation>
+    </message>
+    <message>
+        <source>You can also decide later: go back, and the document waits on the start page.</source>
+        <translation>Du kannst auch später entscheiden: Geh zurück, dann wartet das Dokument auf der Startseite.</translation>
+    </message>
+</context>
+<context>
     <name>ContentsPage</name>
     <message>
         <source>Contents</source>
@@ -727,6 +817,14 @@
         <translation>Sie ist beschädigt oder nicht die Art von Datei, die ihr Name angibt.</translation>
     </message>
     <message>
+        <source>Saved in Nextcloud as %1</source>
+        <translation>In Nextcloud gespeichert als %1</translation>
+    </message>
+    <message>
+        <source>Can't fetch the file from Nextcloud</source>
+        <translation>Die Datei kann nicht aus Nextcloud geladen werden</translation>
+    </message>
+    <message>
         <source>Copied</source>
         <translation>Kopiert</translation>
     </message>
@@ -745,6 +843,18 @@
     <message>
         <source>Edit</source>
         <translation>Bearbeiten</translation>
+    </message>
+    <message>
+        <source>Choose what to keep</source>
+        <translation>Wähle, was du behalten möchtest</translation>
+    </message>
+    <message>
+        <source>Save in Nextcloud now</source>
+        <translation>Jetzt in Nextcloud speichern</translation>
+    </message>
+    <message>
+        <source>Get the newer version</source>
+        <translation>Die neuere Version laden</translation>
     </message>
     <message>
         <source>Save</source>
@@ -781,6 +891,10 @@
     <message>
         <source>Unsaved changes</source>
         <translation>Ungespeicherte Änderungen</translation>
+    </message>
+    <message>
+        <source>Fetching from Nextcloud</source>
+        <translation>Wird aus Nextcloud geladen</translation>
     </message>
     <message>
         <source>From Nextcloud, read-only</source>
@@ -1215,8 +1329,8 @@
         <translation>Nextcloud</translation>
     </message>
     <message>
-        <source>Open documents stored in your Nextcloud. They open read-only: FjordOffice doesn't change them on the server yet.</source>
-        <translation>Öffne Dokumente, die in deiner Nextcloud gespeichert sind. Sie werden schreibgeschützt geöffnet: FjordOffice ändert sie auf dem Server noch nicht.</translation>
+        <source>Open documents stored in your Nextcloud. When you save, the changes go back to Nextcloud. If someone changed the file there in the meantime, you choose what to keep.</source>
+        <translation>Öffne Dokumente, die in deiner Nextcloud gespeichert sind. Beim Speichern gehen die Änderungen zurück zu Nextcloud. Hat jemand die Datei dort inzwischen geändert, wählst du, was du behalten möchtest.</translation>
     </message>
     <message>
         <source>Logged in as</source>
@@ -1233,6 +1347,10 @@
     <message>
         <source>Open from Nextcloud</source>
         <translation>Aus Nextcloud öffnen</translation>
+    </message>
+    <message>
+        <source>Some changes aren't in Nextcloud yet. If you log out, they wait on the phone until you log in to this account again.</source>
+        <translation>Einige Änderungen sind noch nicht in Nextcloud. Wenn du dich abmeldest, warten sie auf dem Telefon, bis du dich wieder bei diesem Konto anmeldest.</translation>
     </message>
     <message>
         <source>Log out</source>
@@ -1311,6 +1429,14 @@
     <message>
         <source>FjordOffice stopped unexpectedly the last time, while opening %1. The file may be damaged.</source>
         <translation>FjordOffice wurde beim letzten Mal unerwartet beendet, während %1 geöffnet wurde. Die Datei könnte beschädigt sein.</translation>
+    </message>
+    <message>
+        <source>Not in Nextcloud yet</source>
+        <translation>Noch nicht in Nextcloud</translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation>Ungespeicherte Änderungen</translation>
     </message>
     <message>
         <source>Not found</source>

@@ -2,7 +2,7 @@
 
 Office documents on Sailfish OS, for 64-bit phones (aarch64). FjordOffice is a port of the [Euro-Office](https://github.com/Euro-Office) mobile editors with a native Silica interface.
 
-**Early version:** it shows text documents, spreadsheets, presentations, and PDF, XPS and DjVu files. Text documents can be edited too: typing, text format, paragraphs and lists from a ribbon, and saving. PDFs can be annotated (highlight, pen, eraser and text boxes), and PDF forms filled in and signed. Open them from the app, from the file manager, or from your Nextcloud (read-only for now; log in under Settings, through the web browser, so single sign-on works). The plan is in [docs/ROADMAP.md](docs/ROADMAP.md), and what is left in [docs/GJENSTAAR.md](docs/GJENSTAAR.md) (in Norwegian).
+**Early version:** it shows text documents, spreadsheets, presentations, and PDF, XPS and DjVu files. Text documents can be edited too: typing, text format, paragraphs and lists from a ribbon, and saving. PDFs can be annotated (highlight, pen, eraser and text boxes), and PDF forms filled in and signed. Open them from the app, from the file manager, or from your Nextcloud (log in under Settings, through the web browser, so single sign-on works); saving puts a document back in Nextcloud, and a file changed there in the meantime is never overwritten silently. The plan is in [docs/ROADMAP.md](docs/ROADMAP.md), and what is left in [docs/GJENSTAAR.md](docs/GJENSTAAR.md) (in Norwegian).
 
 ## Install
 

@@ -11,6 +11,7 @@ DocumentPlace 1.0 DocumentPlace.qml
 DocumentZoom 1.0 DocumentZoom.qml
 FindBar 1.0 FindBar.qml
 NextcloudError 1.0 NextcloudError.qml
+NextcloudState 1.0 NextcloudState.qml
 PageNumber 1.0 PageNumber.qml
 ParagraphLabel 1.0 ParagraphLabel.qml
 PasswordRequest 1.0 PasswordRequest.qml

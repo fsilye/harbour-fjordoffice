@@ -7,6 +7,7 @@
 #include "nextcloud/NextcloudAccount.h"
 #include "nextcloud/NextcloudClient.h"
 #include "nextcloud/NextcloudFiles.h"
+#include "nextcloud/NextcloudSync.h"
 #include "platform/FileOpener.h"
 #include "view/DocumentView.h"
 #include "view/DocumentInput.h"
@@ -17,6 +18,7 @@
 #include "view/SheetView.h"
 
 #include <QDateTime>
+#include <QDir>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QQmlContext>
@@ -73,13 +75,21 @@ int main(int argc, char *argv[])
     qmlRegisterType<SheetView>("FjordOffice", 1, 0, "SheetView");
     qmlRegisterUncreatableType<NextcloudAccount>("FjordOffice", 1, 0, "NextcloudAccount", QString());
     qmlRegisterUncreatableType<NextcloudFiles>("FjordOffice", 1, 0, "NextcloudFiles", QString());
+    qmlRegisterUncreatableType<NextcloudSync>("FjordOffice", 1, 0, "NextcloudSync", QString());
     const EnginePaths paths = enginePaths();
     DocumentController document(paths);
     RecentFiles recentFiles(paths.data + QStringLiteral("/recent.json"));
     FileOpener fileOpener;
     NextcloudClient nextcloudClient;
     NextcloudAccount nextcloud(&nextcloudClient, paths.data + QStringLiteral("/settings.conf"));
-    NextcloudFiles nextcloudFiles(&nextcloudClient, &nextcloud, paths.cache + QStringLiteral("/nextcloud"));
+    // 0.28 kept read-only copies in the cache; from 0.29 they are in the data folder, so that
+    // changes not uploaded yet survive
+    QDir(paths.cache + QStringLiteral("/nextcloud")).removeRecursively();
+    NextcloudSync nextcloudSync(&nextcloudClient, &nextcloud, paths.data + QStringLiteral("/nextcloud"),
+                                paths.data + QStringLiteral("/nextcloud.json"),
+                                [&document](const QString &path) { return document.recoveryTime(path).isValid(); });
+    QObject::connect(&document, &DocumentController::fileSaved, &nextcloudSync, &NextcloudSync::saved);
+    NextcloudFiles nextcloudFiles(&nextcloudClient, &nextcloud, paths.data + QStringLiteral("/nextcloud"), &nextcloudSync);
     QScopedPointer<QQuickView> view(SailfishApp::createView());
     view->engine()->addImageProvider(QStringLiteral("previews"), new PreviewImages);
     view->rootContext()->setContextProperty(QStringLiteral("appVersion"), app->applicationVersion());
@@ -88,6 +98,7 @@ int main(int argc, char *argv[])
     view->rootContext()->setContextProperty(QStringLiteral("fileOpener"), &fileOpener);
     view->rootContext()->setContextProperty(QStringLiteral("nextcloud"), &nextcloud);
     view->rootContext()->setContextProperty(QStringLiteral("nextcloudFiles"), &nextcloudFiles);
+    view->rootContext()->setContextProperty(QStringLiteral("nextcloudSync"), &nextcloudSync);
     view->setSource(SailfishApp::pathToMainQml());
     // Calls come in exec(), when the pages are there
     fileOpener.listen();

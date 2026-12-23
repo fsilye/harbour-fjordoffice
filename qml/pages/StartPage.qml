@@ -5,6 +5,7 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import Sailfish.Pickers 1.0
+import FjordOffice 1.0
 import "../components"
 
 Page {
@@ -118,6 +119,27 @@ Page {
                 visible: openDocument.crashedFile.length > 0
                 text: qsTr("FjordOffice stopped unexpectedly the last time, while opening %1. The file may be damaged.")
                       .arg(openDocument.crashedFile.split("/").pop())
+            }
+
+            // Documents from Nextcloud with changes that aren't there yet (stage 29)
+            SectionHeader {
+                visible: nextcloudSync.waiting.length > 0
+                text: qsTr("Not in Nextcloud yet")
+            }
+
+            NextcloudState { id: nextcloudState }
+
+            Repeater {
+                model: nextcloudSync.waiting
+
+                DocumentItem {
+                    width: parent.width
+                    kind: nextcloudFiles.kindOf(modelData)
+                    title: modelData.split("/").pop()
+                    description: nextcloudState.text(modelData) || qsTr("Unsaved changes")
+                    onClicked: pageStack.push(Qt.resolvedUrl("DocumentPage.qml"),
+                                              { path: modelData, listed: false, readOnly: !nextcloudSync.writable(modelData) })
+                }
             }
         }
 

@@ -878,6 +878,8 @@ void DocumentController::onSaved(int id, const QString &path, SaveError error, b
         keepWork();
     }
     emit saved(int(error), QFileInfo(path).fileName(), other);
+    if (error == SaveError::None)
+        emit fileSaved(path);
 }
 
 void DocumentController::ask(const TextEdit &edit)

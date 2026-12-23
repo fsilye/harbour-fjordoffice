@@ -41,6 +41,7 @@ add_library(app STATIC
     ${APP}/src/nextcloud/NextcloudAccount.cpp ${APP}/src/nextcloud/NextcloudAccount.h
     ${APP}/src/nextcloud/NextcloudClient.cpp ${APP}/src/nextcloud/NextcloudClient.h
     ${APP}/src/nextcloud/NextcloudFiles.cpp ${APP}/src/nextcloud/NextcloudFiles.h
+    ${APP}/src/nextcloud/NextcloudSync.cpp ${APP}/src/nextcloud/NextcloudSync.h
     ${APP}/src/view/DocumentInput.cpp ${APP}/src/view/DocumentInput.h
     ${APP}/src/view/SheetHeadings.cpp ${APP}/src/view/SheetHeadings.h
     ${APP}/src/view/SheetView.cpp ${APP}/src/view/SheetView.h

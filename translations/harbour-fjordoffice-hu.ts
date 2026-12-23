@@ -149,6 +149,57 @@
     </message>
 </context>
 <context>
+    <name>NextcloudState</name>
+    <message>
+        <source>no connection (%1)</source>
+        <translation>nincs kapcsolat (%1)</translation>
+    </message>
+    <message>
+        <source>log in to the same Nextcloud account in Settings</source>
+        <translation>jelentkezz be ugyanabba a Nextcloud-fiókba a Beállításokban</translation>
+    </message>
+    <message>
+        <source>not enough space in Nextcloud</source>
+        <translation>nincs elég hely a Nextcloudban</translation>
+    </message>
+    <message>
+        <source>someone has it open in Nextcloud</source>
+        <translation>valaki megnyitotta a Nextcloudban</translation>
+    </message>
+    <message>
+        <source>no permission to change it</source>
+        <translation>nincs jogosultság a módosításához</translation>
+    </message>
+    <message>
+        <source>error %1</source>
+        <translation>hiba: %1</translation>
+    </message>
+    <message>
+        <source>Saved in Nextcloud</source>
+        <translation>Mentve a Nextcloudba</translation>
+    </message>
+    <message>
+        <source>Saving in Nextcloud</source>
+        <translation>Mentés a Nextcloudba</translation>
+    </message>
+    <message>
+        <source>Not in Nextcloud yet: %1</source>
+        <translation>Még nincs a Nextcloudban: %1</translation>
+    </message>
+    <message>
+        <source>Not in Nextcloud yet</source>
+        <translation>Még nincs a Nextcloudban</translation>
+    </message>
+    <message>
+        <source>Changed in Nextcloud too: choose what to keep</source>
+        <translation>A Nextcloudban is módosult: válaszd ki, mit tartasz meg</translation>
+    </message>
+    <message>
+        <source>There is a newer version in Nextcloud</source>
+        <translation>Újabb verzió van a Nextcloudban</translation>
+    </message>
+</context>
+<context>
     <name>PageNumber</name>
     <message>
         <source>%1 / %2</source>
@@ -631,6 +682,45 @@
     </message>
 </context>
 <context>
+    <name>ConflictPage</name>
+    <message>
+        <source>Changed in two places</source>
+        <translation>Két helyen módosult</translation>
+    </message>
+    <message>
+        <source>Someone changed %1 in Nextcloud after you opened it. Your changes are kept on the phone, and the version in Nextcloud is as it was. Choose what to keep.</source>
+        <translation>Valaki módosította ezt: %1 a Nextcloudban, miután megnyitottad. A módosításaid megmaradtak a telefonon, a Nextcloudban lévő verzió pedig változatlan. Válaszd ki, mit tartasz meg.</translation>
+    </message>
+    <message>
+        <source>Keep both</source>
+        <translation>Mindkettő megtartása</translation>
+    </message>
+    <message>
+        <source>Replace the one in Nextcloud</source>
+        <translation>A Nextcloudban lévő cseréje</translation>
+    </message>
+    <message>
+        <source>Replacing</source>
+        <translation>Csere</translation>
+    </message>
+    <message>
+        <source>Use the one in Nextcloud</source>
+        <translation>A Nextcloudban lévő használata</translation>
+    </message>
+    <message>
+        <source>Your changes discarded</source>
+        <translation>Módosításaid elvetve</translation>
+    </message>
+    <message>
+        <source>Keep both: your version is saved beside the other one, as %1. Replace: the other changes are lost. Use the one in Nextcloud: your changes are lost.</source>
+        <translation>Mindkettő megtartása: a te verziód a másik mellé kerül, ezen a néven: %1. Csere: a másik módosítások elvesznek. A Nextcloudban lévő használata: a te módosításaid vesznek el.</translation>
+    </message>
+    <message>
+        <source>You can also decide later: go back, and the document waits on the start page.</source>
+        <translation>Később is dönthetsz: lépj vissza, és a dokumentum a kezdőlapon vár.</translation>
+    </message>
+</context>
+<context>
     <name>ContentsPage</name>
     <message>
         <source>Contents</source>
@@ -727,6 +817,14 @@
         <translation>Sérült, vagy nem olyan fájl, amilyet a neve mutat.</translation>
     </message>
     <message>
+        <source>Saved in Nextcloud as %1</source>
+        <translation>Mentve a Nextcloudba ezen a néven: %1</translation>
+    </message>
+    <message>
+        <source>Can't fetch the file from Nextcloud</source>
+        <translation>Nem lehet letölteni a fájlt a Nextcloudból</translation>
+    </message>
+    <message>
         <source>Copied</source>
         <translation>Másolva</translation>
     </message>
@@ -745,6 +843,18 @@
     <message>
         <source>Edit</source>
         <translation>Szerkesztés</translation>
+    </message>
+    <message>
+        <source>Choose what to keep</source>
+        <translation>Válaszd ki, mit tartasz meg</translation>
+    </message>
+    <message>
+        <source>Save in Nextcloud now</source>
+        <translation>Mentés a Nextcloudba most</translation>
+    </message>
+    <message>
+        <source>Get the newer version</source>
+        <translation>Az újabb verzió letöltése</translation>
     </message>
     <message>
         <source>Save</source>
@@ -781,6 +891,10 @@
     <message>
         <source>Unsaved changes</source>
         <translation>Nem mentett módosítások</translation>
+    </message>
+    <message>
+        <source>Fetching from Nextcloud</source>
+        <translation>Letöltés a Nextcloudból</translation>
     </message>
     <message>
         <source>From Nextcloud, read-only</source>
@@ -1215,8 +1329,8 @@
         <translation>Nextcloud</translation>
     </message>
     <message>
-        <source>Open documents stored in your Nextcloud. They open read-only: FjordOffice doesn't change them on the server yet.</source>
-        <translation>Nyisd meg a Nextcloudban tárolt dokumentumokat. Csak olvasásra nyílnak meg: a FjordOffice még nem módosítja őket a kiszolgálón.</translation>
+        <source>Open documents stored in your Nextcloud. When you save, the changes go back to Nextcloud. If someone changed the file there in the meantime, you choose what to keep.</source>
+        <translation>Nyisd meg a Nextcloudban tárolt dokumentumaidat. Mentéskor a módosítások visszakerülnek a Nextcloudba. Ha közben valaki ott módosította a fájlt, te választod ki, mit tartasz meg.</translation>
     </message>
     <message>
         <source>Logged in as</source>
@@ -1233,6 +1347,10 @@
     <message>
         <source>Open from Nextcloud</source>
         <translation>Megnyitás Nextcloudból</translation>
+    </message>
+    <message>
+        <source>Some changes aren't in Nextcloud yet. If you log out, they wait on the phone until you log in to this account again.</source>
+        <translation>Néhány módosítás még nincs a Nextcloudban. Ha kijelentkezel, a telefonon várnak, amíg újra be nem jelentkezel ebbe a fiókba.</translation>
     </message>
     <message>
         <source>Log out</source>
@@ -1311,6 +1429,14 @@
     <message>
         <source>FjordOffice stopped unexpectedly the last time, while opening %1. The file may be damaged.</source>
         <translation>A FjordOffice legutóbb váratlanul leállt %1 megnyitása közben. Lehet, hogy a fájl sérült.</translation>
+    </message>
+    <message>
+        <source>Not in Nextcloud yet</source>
+        <translation>Még nincs a Nextcloudban</translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation>Nem mentett módosítások</translation>
     </message>
     <message>
         <source>Not found</source>

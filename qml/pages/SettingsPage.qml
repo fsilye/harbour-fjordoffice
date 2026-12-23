@@ -32,7 +32,7 @@ Page {
 
             ParagraphLabel {
                 visible: !nextcloud.loggedIn
-                text: qsTr("Open documents stored in your Nextcloud. They open read-only: FjordOffice doesn't change them on the server yet.")
+                text: qsTr("Open documents stored in your Nextcloud. When you save, the changes go back to Nextcloud. If someone changed the file there in the meantime, you choose what to keep.")
                 color: Theme.secondaryHighlightColor
                 font.pixelSize: Theme.fontSizeSmall
             }
@@ -67,6 +67,13 @@ Page {
                 visible: nextcloud.loggedIn
                 text: qsTr("Open from Nextcloud")
                 onClicked: pageStack.push(Qt.resolvedUrl("NextcloudFilesPage.qml"))
+            }
+
+            // Logging out doesn't lose them: they wait for the same account
+            ParagraphLabel {
+                visible: nextcloud.loggedIn && nextcloudSync.waiting.length > 0
+                color: Theme.secondaryHighlightColor
+                text: qsTr("Some changes aren't in Nextcloud yet. If you log out, they wait on the phone until you log in to this account again.")
             }
 
             Button {

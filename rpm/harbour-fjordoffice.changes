@@ -1,3 +1,15 @@
+* Wed Dec 23 2026 Frank Paul Silye 0.29-1
+- Nextcloud: documents you may change there can be edited, and Save puts
+  them back in Nextcloud. The header says when they are saved there.
+- A file changed in Nextcloud after you opened it is never overwritten
+  silently: you choose to keep both (yours is saved beside it with
+  "conflict" and the time in the name), replace the one in Nextcloud, or
+  use the one in Nextcloud. You can also decide later.
+- Without a connection, or when logged out, the changes wait on the phone
+  and on the start page, and go to Nextcloud by themselves later.
+- A newer version in Nextcloud can be fetched from the pull-down menu.
+- A .doc is saved back as a .docx beside it.
+
 * Tue Dec 22 2026 Frank Paul Silye 0.28-1
 - Nextcloud: Settings in the start page's pull-down menu has a Nextcloud
   section. Log in opens your Nextcloud's login page in the web browser, so

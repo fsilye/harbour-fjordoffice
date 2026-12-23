@@ -6,6 +6,7 @@
 
 #include <QBuffer>
 #include <QCoreApplication>
+#include <QFile>
 #include <QJsonDocument>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
@@ -19,7 +20,7 @@
 namespace
 {
     const int RequestTimeoutMs = 30000;
-    // A download: as long as data keeps coming
+    // A download or upload: as long as data keeps moving
     const int QuietTimeoutMs = 60000;
     const QString FormType = QStringLiteral("application/x-www-form-urlencoded");
 
@@ -34,6 +35,24 @@ namespace
         }
         return body;
     }
+
+    QByteArray etagOf(const QNetworkReply *reply)
+    {
+        const QByteArray etag = reply->hasRawHeader("OC-ETag") ? reply->rawHeader("OC-ETag") : reply->rawHeader("ETag");
+        return NextcloudClient::quotedEtag(etag);
+    }
+}
+
+QByteArray NextcloudClient::quotedEtag(const QByteArray &etag)
+{
+    QByteArray text = etag.trimmed();
+    if (text.startsWith("W/"))
+        text = text.mid(2);
+    if (text.isEmpty())
+        return QByteArray();
+    if (!text.startsWith('"'))
+        text = '"' + text + '"';
+    return text;
 }
 
 QString NextcloudReply::problem() const
@@ -115,6 +134,7 @@ QNetworkReply *NextcloudClient::download(const QUrl &server, const QString &path
         reply->deleteLater();
         NextcloudReply result;
         result.status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        result.etag = etagOf(reply);
         if (reply->error() != QNetworkReply::NoError)
             result.errorText = reply->errorString();
         if (result.ok() && result.errorText.isEmpty()) {
@@ -133,6 +153,51 @@ QNetworkReply *NextcloudClient::download(const QUrl &server, const QString &path
             if (result.ok())
                 result.status = 0; // aborted
         }
+        handler(result);
+    });
+    return reply;
+}
+
+QNetworkReply *NextcloudClient::upload(const QUrl &server, const QString &path, const QByteArray &authorization,
+                                       const QString &file, Condition condition, const QByteArray &etag,
+                                       Progress progress, Handler handler)
+{
+    auto *body = new QFile(file);
+    if (!body->open(QIODevice::ReadOnly)) {
+        NextcloudReply result;
+        result.errorText = body->errorString();
+        delete body;
+        // Not at once: the caller may not be ready for the answer
+        QTimer::singleShot(0, this, [handler, result]() { handler(result); });
+        return nullptr;
+    }
+    QNetworkRequest put = request(server, path, authorization);
+    put.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/octet-stream"));
+    put.setHeader(QNetworkRequest::ContentLengthHeader, body->size());
+    if (condition == IfUnchanged)
+        put.setRawHeader("If-Match", quotedEtag(etag));
+    else if (condition == IfNew)
+        put.setRawHeader("If-None-Match", "*");
+    QNetworkReply *reply = m_network->put(put, body);
+    body->setParent(reply);
+    auto quiet = new QTimer(reply);
+    quiet->setSingleShot(true);
+    quiet->setInterval(QuietTimeoutMs);
+    connect(quiet, &QTimer::timeout, reply, &QNetworkReply::abort);
+    quiet->start();
+    connect(reply, &QNetworkReply::uploadProgress, reply, [progress, quiet](qint64 sent, qint64 total) {
+        quiet->start();
+        if (progress)
+            progress(sent, total);
+    });
+    connect(reply, &QNetworkReply::finished, this, [reply, handler]() {
+        reply->deleteLater();
+        NextcloudReply result;
+        result.status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        result.etag = etagOf(reply);
+        result.body = reply->readAll();
+        if (reply->error() != QNetworkReply::NoError)
+            result.errorText = reply->errorString();
         handler(result);
     });
     return reply;
@@ -165,6 +230,7 @@ void NextcloudClient::track(QNetworkReply *reply, Handler handler, int timeoutMs
         reply->deleteLater();
         NextcloudReply result;
         result.status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        result.etag = etagOf(reply);
         result.body = reply->readAll();
         if (reply->error() != QNetworkReply::NoError)
             result.errorText = reply->errorString();

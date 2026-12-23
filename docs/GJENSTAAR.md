@@ -1,6 +1,6 @@
 # FjordOffice: dette gjenstår
 
-Status 22. desember 2026: trinn 28 av 51 er laget. Nextcloud er flyttet fram til trinn 28–31, foran det siste PDF-trinnet (nå 32). Versjon 0.28 logger inn på Nextcloud gjennom nettleseren (SSO) fra Innstillinger, og dokumenter der kan åpnes skrivebeskyttet. 0.27 fyller ut PDF-skjemaer og setter inn en tegnet signatur, og innholdslisten og lenkene virker også mens PDF-en redigeres. 0.26 kan sette merknader i PDF-er: utheving, penn, viskelær og tekstbokser. 0.25 har fanen Referanser med fotnoter, sluttnoter og innholdsfortegnelse, og lenker i tekstdokumenter kan følges. 0.24 har søk og erstatt og fanen Visning; nye dokumenter er A4 (0.23.1).
+Status 23. desember 2026: trinn 29 av 51 er laget. Nextcloud er flyttet fram til trinn 28–31, foran det siste PDF-trinnet (nå 32). Versjon 0.29 lagrer dokumenter tilbake i Nextcloud og oppdager konflikter: en fil som er endret der i mellomtiden, overskrives aldri uten at du velger det, og uten nett venter endringene på telefonen. 0.28 logger inn på Nextcloud gjennom nettleseren (SSO) fra Innstillinger, og dokumenter der kan åpnes skrivebeskyttet. 0.27 fyller ut PDF-skjemaer og setter inn en tegnet signatur, og innholdslisten og lenkene virker også mens PDF-en redigeres. 0.26 kan sette merknader i PDF-er: utheving, penn, viskelær og tekstbokser. 0.25 har fanen Referanser med fotnoter, sluttnoter og innholdsfortegnelse, og lenker i tekstdokumenter kan følges. 0.24 har søk og erstatt og fanen Visning; nye dokumenter er A4 (0.23.1).
 Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig først når det virker på telefonen.
 
 ## Må prøves på telefonen
@@ -36,6 +36,11 @@ Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig f�
 - [ ] **Nytt ODT-dokument (0.27.1):** «Nytt dokument», velg «OpenDocument-tekst (odt)», skriv og lagre. Filen er fortsatt .odt og åpnes i LibreOffice eller Collabora.
 - [ ] **Nextcloud-innlogging (0.28):** Innstillinger i nedtrekksmenyen, «Logg inn», skriv adressen. Nettleseren åpner innloggingen (også med jobbkonto/SSO), og FjordOffice kommer fram av seg selv etterpå og viser navnet ditt.
 - [ ] **Åpne fra Nextcloud (0.28):** «Åpne fra Nextcloud» viser mappene; et trykk på et dokument henter det (med fremdrift, kan avbrytes) og åpner det skrivebeskyttet, uten «Rediger». Filer FjordOffice ikke kan åpne er grå. «Lagre en kopi» legger det på telefonen.
+- [ ] **Lagre tilbake (0.29):** åpne et tekstdokument fra Nextcloud, «Rediger», skriv og lagre. Overskriften sier «Lagret i Nextcloud», og endringen vises i Nextcloud i nettleseren. En fil du bare har lesetilgang til (delt skrivebeskyttet) åpnes uten «Rediger».
+- [ ] **Konflikt (0.29):** åpne et dokument i FjordOffice, endre det samme dokumentet i Nextcloud i nettleseren, og lagre i FjordOffice. «Endret to steder» kommer; prøv «Behold begge» (en fil med «conflict» og klokkeslett i navnet dukker opp ved siden av), «Erstatt den i Nextcloud» og «Bruk den i Nextcloud». Ingenting skal overskrives uten at du har valgt det.
+- [ ] **Uten nett (0.29):** flymodus, rediger og lagre et Nextcloud-dokument: «Ikke i Nextcloud ennå», og det står under «Ikke i Nextcloud ennå» på startsiden. Slå på nettet igjen: det lagres i Nextcloud av seg selv (innen noen minutter). Også etter at appen er lukket og åpnet igjen.
+- [ ] **Nyere versjon (0.29):** åpne et dokument, endre det i nettleseren, åpne det igjen i FjordOffice uten å endre: «Hent den nyere versjonen» i nedtrekksmenyen.
+- [ ] **.doc fra Nextcloud (0.29):** rediger og lagre en .doc: en .docx med samme navn kommer ved siden av i Nextcloud, og en melding sier navnet.
 - [ ] **Logge ut (0.28):** «Logg ut» i Innstillinger; app-passordet er borte under Personlige innstillinger → Sikkerhet i Nextcloud.
 - [ ] **Lenker under redigering (0.27):** innholdslisten og lenker i en PDF virker også etter «Rediger».
 - [ ] **Overskrifter og ordtelling (0.24):** innholdslisten viser overskriftene og går til dem; tallene stemmer med Word eller LibreOffice.
@@ -66,7 +71,7 @@ PDF-er åpnes i visningen som før; «Rediger» åpner dem på nytt i PDF-redige
 Flyttet fram foran det siste PDF-trinnet. Innloggingen skjer i nettleseren (Login Flow v2), så SSO virker.
 
 - [x] 28 Logge inn fra Innstillinger, bla i mapper, åpne dokumenter skrivebeskyttet
-- [ ] 29 Redigere og lagre tilbake, og oppdage konflikter
+- [x] 29 Redigere og lagre tilbake, og oppdage konflikter
 - [ ] 30 Opprette, laste opp, gi nytt navn, flytte, kopiere, slette; søke og sortere
 - [ ] 31 Flere kontoer, og applås med PIN
 

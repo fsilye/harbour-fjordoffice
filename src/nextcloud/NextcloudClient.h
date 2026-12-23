@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Frank Paul Silye
 // SPDX-License-Identifier: AGPL-3.0-only
 
-// The only place that talks HTTP to Nextcloud: the login flow (forms), WebDAV (PROPFIND, GET of a
-// file) and the OCS API (JSON). It keeps nothing: the server and the Authorization header come
+// The only place that talks HTTP to Nextcloud: the login flow (forms), WebDAV (PROPFIND, GET and
+// PUT of a file) and the OCS API (JSON). It keeps nothing: the server and the Authorization header come
 // with each call. Cookies are off, so that only that header counts, and redirects aren't followed.
 // From FjordTalk (the same author), where it is Apache-2.0.
 
@@ -27,6 +27,9 @@ struct NextcloudReply
     int status = 0; // 0: no answer
     QByteArray body;
     QString errorText;
+    // The file's version on the server after a GET or PUT (OC-ETag, else ETag), in quotes; empty
+    // if the server didn't say
+    QByteArray etag;
 
     bool ok() const { return status >= 200 && status < 300; }
     // What went wrong, for the user
@@ -44,6 +47,16 @@ public:
     using Progress = std::function<void(qint64 received, qint64 total)>;
     using Form = QList<QPair<QString, QString>>;
 
+    // When an upload may replace what is on the server
+    enum Condition {
+        IfUnchanged, // only the version named (If-Match): someone else's changes are never lost
+        IfNew, // only where there is no file yet (If-None-Match: *)
+        Always // the user chose to replace it
+    };
+
+    // An ETag as the headers want it: in quotes
+    static QByteArray quotedEtag(const QByteArray &etag);
+
     explicit NextcloudClient(QObject *parent = nullptr);
 
     // Paths start at the server's root, e.g. "/remote.php/dav/"
@@ -56,6 +69,11 @@ public:
     // the reply, to abort it
     QNetworkReply *download(const QUrl &server, const QString &path, const QByteArray &authorization,
                             const QString &file, Progress progress, Handler handler);
+    // The file to path. With IfUnchanged, etag is the version it replaces; a 412 says the server
+    // has another (or, with IfNew, that there is a file). Returns the reply, to abort it
+    QNetworkReply *upload(const QUrl &server, const QString &path, const QByteArray &authorization,
+                          const QString &file, Condition condition, const QByteArray &etag, Progress progress,
+                          Handler handler);
 
 private:
     QNetworkRequest request(const QUrl &server, const QString &path, const QByteArray &authorization) const;

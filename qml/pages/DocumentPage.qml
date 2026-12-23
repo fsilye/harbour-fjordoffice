@@ -18,8 +18,15 @@ Page {
     // For a text file, as chosen by the user; -1 to guess
     property int encoding: listed ? recentFiles.encoding(path) : -1
     property int delimiter: listed ? recentFiles.delimiter(path) : -1
-    // A copy from Nextcloud: read, not changed
+    // Only read: a copy from Nextcloud that may not be changed there
     property bool readOnly
+    // A copy from Nextcloud (stage 29): saving uploads it, nextcloudSync says how that went
+    readonly property int syncState: nextcloudSync.revision >= 0 ? nextcloudSync.state(path) : 0
+    readonly property bool fromNextcloud: syncState !== NextcloudSync.NotNextcloud
+    // The page goes without saving: the user took the version in Nextcloud instead
+    property bool dropChanges
+    // Nextcloud's version is being fetched, to open in place of this one
+    property bool fetchingAgain
 
     readonly property bool ready: openDocument.state === DocumentController.Ready
     readonly property bool failed: openDocument.state === DocumentController.Failed
@@ -210,12 +217,17 @@ Page {
                                        && !ribbon.open // a swipe there isn't one back
 
     Component.onCompleted: {
-        asking = listed && !isNaN(openDocument.recoveryTime(path).getTime())
+        asking = (listed || fromNextcloud) && !isNaN(openDocument.recoveryTime(path).getTime())
         if (!asking)
             open("")
     }
     // Leaving saves; if that doesn't work, the work is kept
-    Component.onDestruction: openDocument.leave(documentId)
+    Component.onDestruction: {
+        if (dropChanges)
+            openDocument.close(documentId)
+        else
+            openDocument.leave(documentId)
+    }
     onStatusChanged: {
         if (status === PageStatus.Deactivating)
             savePlace()
@@ -230,6 +242,62 @@ Page {
         // A page on its way out hears of the next document too
         if (ready && listed && status !== PageStatus.Inactive)
             recentFiles.add(path)
+        // Is there a newer version in Nextcloud by now?
+        if (ready && fromNextcloud)
+            nextcloudSync.check(path)
+    }
+
+    NextcloudState { id: nextcloudState }
+
+    function openConflict() {
+        var conflictPage = pageStack.push(Qt.resolvedUrl("ConflictPage.qml"), { path: page.path })
+        conflictPage.useNextcloud.connect(function() {
+            pageStack.pop(page, PageStackAction.Immediate)
+            page.fetchAgain(true)
+        })
+    }
+
+    // Nextcloud's version, opened in place of this one; drop: the changes here go
+    function fetchAgain(drop) {
+        var remote = nextcloudSync.remotePath(page.path)
+        if (drop) {
+            page.dropChanges = true
+            openDocument.discardRecovery(page.path)
+            nextcloudSync.discard(page.path)
+        }
+        page.fetchingAgain = true
+        nextcloudFiles.fetch(remote)
+    }
+
+    Connections {
+        target: nextcloudSync
+        onConflict: {
+            if (local === page.path && page.status === PageStatus.Active)
+                page.openConflict()
+        }
+        onUploaded: {
+            // Saved under another name: the user chose to keep both
+            if (local === page.path && name !== openDocument.fileName)
+                Notices.show(qsTr("Saved in Nextcloud as %1").arg(name), Notice.Long)
+        }
+    }
+
+    Connections {
+        target: nextcloudFiles
+        onFetched: {
+            if (!page.fetchingAgain)
+                return
+            page.fetchingAgain = false
+            page.dropChanges = true // nothing to save: it was unchanged, or the user dropped it
+            pageStack.replace(Qt.resolvedUrl("DocumentPage.qml"),
+                              { path: file, listed: false, readOnly: !nextcloudSync.writable(file) })
+        }
+        onErrorChanged: {
+            if (page.fetchingAgain && nextcloudFiles.error !== 0) {
+                page.fetchingAgain = false
+                Notices.show(qsTr("Can't fetch the file from Nextcloud"), Notice.Long)
+            }
+        }
     }
 
     DocumentPlace {
@@ -346,6 +414,22 @@ Page {
                 }
             }
             MenuItem {
+                visible: page.syncState === NextcloudSync.Conflict
+                text: qsTr("Choose what to keep")
+                onClicked: page.openConflict()
+            }
+            MenuItem {
+                visible: page.syncState === NextcloudSync.Pending
+                text: qsTr("Save in Nextcloud now")
+                onClicked: nextcloudSync.upload(page.path)
+            }
+            MenuItem {
+                visible: page.syncState === NextcloudSync.Outdated && !openDocument.modified
+                enabled: !page.fetchingAgain
+                text: qsTr("Get the newer version")
+                onClicked: page.fetchAgain(false)
+            }
+            MenuItem {
                 visible: openDocument.canEdit && openDocument.modified
                 enabled: !openDocument.saving
                 text: qsTr("Save")
@@ -428,7 +512,9 @@ Page {
                 title: page.asking ? page.path.split("/").pop() : openDocument.fileName
                 description: openDocument.saving ? qsTr("Saving")
                              : openDocument.modified ? qsTr("Unsaved changes")
-                             : page.readOnly ? qsTr("From Nextcloud, read-only") : ""
+                             : page.fetchingAgain ? qsTr("Fetching from Nextcloud")
+                             : page.readOnly ? qsTr("From Nextcloud, read-only")
+                             : nextcloudState.text(page.path)
             }
 
             PasswordRequest {

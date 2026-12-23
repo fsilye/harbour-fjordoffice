@@ -380,6 +380,8 @@ signals:
     void savingChanged();
     // result: SaveResult. fileName: the file's, another one if it couldn't be written as it was
     void saved(int result, const QString &fileName, bool otherFile);
+    // Each time the document was saved to its file (not a copy), with the whole path
+    void fileSaved(const QString &path);
     void recoveryChanged();
     // result: SaveResult
     void copySaved(int result, const QString &fileName);

@@ -49,6 +49,7 @@ add_executable(harbour-fjordoffice
     src/nextcloud/NextcloudAccount.cpp
     src/nextcloud/NextcloudClient.cpp
     src/nextcloud/NextcloudFiles.cpp
+    src/nextcloud/NextcloudSync.cpp
     src/view/DocumentInput.cpp
     src/view/SheetHeadings.cpp
     src/view/SheetView.cpp

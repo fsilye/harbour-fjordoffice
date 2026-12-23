@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 // The user's files in Nextcloud (nextcloudFiles). Tapping a folder opens it, the first row leads
-// back up, and a document is fetched and opened read-only. Files FjordOffice can't open are faded.
+// back up, and a document is fetched and opened: for editing where Nextcloud allows changes, saved
+// back there (nextcloudSync), else read-only. Files FjordOffice can't open are faded.
 // The page opens in the folder used last. Partly from FjordTalk (the same author).
 import QtQuick 2.6
 import Sailfish.Silica 1.0
@@ -23,7 +24,8 @@ Page {
         target: nextcloudFiles
         onFetched: {
             if (page.status === PageStatus.Active)
-                pageStack.push(Qt.resolvedUrl("DocumentPage.qml"), { path: file, listed: false, readOnly: true })
+                pageStack.push(Qt.resolvedUrl("DocumentPage.qml"),
+                               { path: file, listed: false, readOnly: !nextcloudSync.writable(file) })
         }
     }
 

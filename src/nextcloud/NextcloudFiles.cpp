@@ -4,6 +4,7 @@
 #include "NextcloudFiles.h"
 #include "NextcloudAccount.h"
 #include "NextcloudClient.h"
+#include "NextcloudSync.h"
 #include "core/DavXml.h"
 #include "core/DocumentInfo.h"
 
@@ -23,7 +24,7 @@ namespace
         "<?xml version=\"1.0\" encoding=\"utf-8\"?>"
         "<d:propfind xmlns:d=\"DAV:\" xmlns:oc=\"http://owncloud.org/ns\">"
         "<d:prop><d:resourcetype/><d:getcontenttype/><d:getlastmodified/><d:getcontentlength/>"
-        "<oc:size/></d:prop></d:propfind>");
+        "<d:getetag/><oc:size/><oc:permissions/></d:prop></d:propfind>");
 
     // "Wed, 20 Jul 2022 05:12:23 GMT"
     QDateTime httpDate(const QString &text)
@@ -55,15 +56,18 @@ namespace
     }
 }
 
-NextcloudFiles::NextcloudFiles(NextcloudClient *client, NextcloudAccount *account, const QString &cacheFolder, QObject *parent)
+NextcloudFiles::NextcloudFiles(NextcloudClient *client, NextcloudAccount *account, const QString &folder,
+                               NextcloudSync *sync, QObject *parent)
     : QAbstractListModel(parent)
     , m_client(client)
     , m_account(account)
-    , m_cacheFolder(cacheFolder)
+    , m_sync(sync)
+    , m_cacheFolder(folder)
     , m_path(Top)
 {
-    // Copies from before: nothing has them open now
-    QDir(m_cacheFolder).removeRecursively();
+    // Copies from before, nothing has them open now; with sync, it decides which may go
+    if (!m_sync)
+        QDir(m_cacheFolder).removeRecursively();
     connect(account, &NextcloudAccount::loggedOut, this, &NextcloudFiles::clear);
 }
 
@@ -174,7 +178,18 @@ NextcloudFiles::Entry NextcloudFiles::entryFrom(const DavResource &resource)
     const QString length = resource.texts.value(QStringLiteral("getcontentlength"));
     entry.size = (length.isEmpty() ? resource.texts.value(QStringLiteral("size")) : length).toDouble();
     entry.modified = httpDate(resource.texts.value(QStringLiteral("getlastmodified")));
+    entry.etag = NextcloudClient::quotedEtag(resource.texts.value(QStringLiteral("getetag")).toUtf8());
+    entry.permissions = resource.texts.value(QStringLiteral("permissions"));
     return entry;
+}
+
+NextcloudFiles::Entry NextcloudFiles::entryAt(const QString &path) const
+{
+    const QString name = path.section(QLatin1Char('/'), -1);
+    for (const Entry &entry : m_entries)
+        if (entry.name == name && childPath(name) == path)
+            return entry;
+    return Entry();
 }
 
 QString NextcloudFiles::childPath(const QString &name) const
@@ -193,7 +208,17 @@ void NextcloudFiles::fetch(const QString &path)
     const QString name = path.section(QLatin1Char('/'), -1);
     if (!m_account->loggedIn() || !isPlainPath(path) || path == Top || kindOf(name).isEmpty())
         return;
+    // Changes not in Nextcloud yet are never replaced by a download
+    if (m_sync) {
+        const QString changed = m_sync->changedCopy(path);
+        if (!changed.isEmpty()) {
+            setError(NoError);
+            emit fetched(changed, name);
+            return;
+        }
+    }
     const QString file = copyPath(path);
+    const Entry entry = entryAt(path);
     QDir().mkpath(QFileInfo(file).absolutePath());
     // An earlier copy is read-only, which the new one could not replace
     if (QFile::exists(file))
@@ -208,9 +233,9 @@ void NextcloudFiles::fetch(const QString &path)
             m_progress = total > 0 ? qreal(received) / total : -1;
             emit progressChanged();
         },
-        [this, fetch, file, name](const NextcloudReply &reply) {
+        [this, fetch, file, path, entry](const NextcloudReply &reply) {
             if (fetch == m_fetch)
-                onFetched(reply, file, name);
+                onFetched(reply, file, path, entry);
         });
 }
 
@@ -223,8 +248,9 @@ void NextcloudFiles::cancelFetch()
     setFetching(QString());
 }
 
-void NextcloudFiles::onFetched(const NextcloudReply &reply, const QString &file, const QString &name)
+void NextcloudFiles::onFetched(const NextcloudReply &reply, const QString &file, const QString &path, const Entry &entry)
 {
+    const QString name = path.section(QLatin1Char('/'), -1);
     m_download = nullptr;
     setFetching(QString());
     if (reply.status == 401) {
@@ -239,8 +265,15 @@ void NextcloudFiles::onFetched(const NextcloudReply &reply, const QString &file,
             setError(FetchFailed, reply.problem());
         return;
     }
-    // Read-only, as it is opened
-    QFile::setPermissions(file, QFileDevice::ReadOwner);
+    // Without sync it is only read; with it, changed where the server allows that. Nextcloud
+    // says so with a W among the permissions; a server that gives none is taken at its word
+    // A file fetched again from elsewhere than its folder's list keeps what was known of it
+    bool writable = m_sync && (entry.permissions.isEmpty() || entry.permissions.contains(QLatin1Char('W')));
+    if (m_sync && entry.name.isEmpty() && m_sync->isCopy(file))
+        writable = m_sync->writable(file);
+    QFile::setPermissions(file, writable ? QFileDevice::ReadOwner | QFileDevice::WriteOwner : QFileDevice::ReadOwner);
+    if (m_sync)
+        m_sync->track(file, path, reply.etag.isEmpty() ? entry.etag : reply.etag, writable);
     emit fetched(file, name);
 }
 

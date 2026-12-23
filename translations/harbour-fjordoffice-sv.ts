@@ -149,6 +149,57 @@
     </message>
 </context>
 <context>
+    <name>NextcloudState</name>
+    <message>
+        <source>no connection (%1)</source>
+        <translation>ingen anslutning (%1)</translation>
+    </message>
+    <message>
+        <source>log in to the same Nextcloud account in Settings</source>
+        <translation>logga in på samma Nextcloud-konto i Inställningar</translation>
+    </message>
+    <message>
+        <source>not enough space in Nextcloud</source>
+        <translation>inte tillräckligt med utrymme i Nextcloud</translation>
+    </message>
+    <message>
+        <source>someone has it open in Nextcloud</source>
+        <translation>någon har den öppen i Nextcloud</translation>
+    </message>
+    <message>
+        <source>no permission to change it</source>
+        <translation>inte behörighet att ändra den</translation>
+    </message>
+    <message>
+        <source>error %1</source>
+        <translation>fel %1</translation>
+    </message>
+    <message>
+        <source>Saved in Nextcloud</source>
+        <translation>Sparad i Nextcloud</translation>
+    </message>
+    <message>
+        <source>Saving in Nextcloud</source>
+        <translation>Sparar i Nextcloud</translation>
+    </message>
+    <message>
+        <source>Not in Nextcloud yet: %1</source>
+        <translation>Inte i Nextcloud än: %1</translation>
+    </message>
+    <message>
+        <source>Not in Nextcloud yet</source>
+        <translation>Inte i Nextcloud än</translation>
+    </message>
+    <message>
+        <source>Changed in Nextcloud too: choose what to keep</source>
+        <translation>Ändrad i Nextcloud också: välj vad du vill behålla</translation>
+    </message>
+    <message>
+        <source>There is a newer version in Nextcloud</source>
+        <translation>Det finns en nyare version i Nextcloud</translation>
+    </message>
+</context>
+<context>
     <name>PageNumber</name>
     <message>
         <source>%1 / %2</source>
@@ -631,6 +682,45 @@
     </message>
 </context>
 <context>
+    <name>ConflictPage</name>
+    <message>
+        <source>Changed in two places</source>
+        <translation>Ändrad på två ställen</translation>
+    </message>
+    <message>
+        <source>Someone changed %1 in Nextcloud after you opened it. Your changes are kept on the phone, and the version in Nextcloud is as it was. Choose what to keep.</source>
+        <translation>Någon ändrade %1 i Nextcloud efter att du öppnade den. Dina ändringar finns kvar på telefonen, och versionen i Nextcloud är som den var. Välj vad du vill behålla.</translation>
+    </message>
+    <message>
+        <source>Keep both</source>
+        <translation>Behåll båda</translation>
+    </message>
+    <message>
+        <source>Replace the one in Nextcloud</source>
+        <translation>Ersätt den i Nextcloud</translation>
+    </message>
+    <message>
+        <source>Replacing</source>
+        <translation>Ersätter</translation>
+    </message>
+    <message>
+        <source>Use the one in Nextcloud</source>
+        <translation>Använd den i Nextcloud</translation>
+    </message>
+    <message>
+        <source>Your changes discarded</source>
+        <translation>Dina ändringar har förkastats</translation>
+    </message>
+    <message>
+        <source>Keep both: your version is saved beside the other one, as %1. Replace: the other changes are lost. Use the one in Nextcloud: your changes are lost.</source>
+        <translation>Behåll båda: din version sparas bredvid den andra, som %1. Ersätt: de andra ändringarna går förlorade. Använd den i Nextcloud: dina ändringar går förlorade.</translation>
+    </message>
+    <message>
+        <source>You can also decide later: go back, and the document waits on the start page.</source>
+        <translation>Du kan också bestämma dig senare: gå tillbaka, så väntar dokumentet på startsidan.</translation>
+    </message>
+</context>
+<context>
     <name>ContentsPage</name>
     <message>
         <source>Contents</source>
@@ -727,6 +817,14 @@
         <translation>Den är skadad eller är inte den typ av fil som namnet säger.</translation>
     </message>
     <message>
+        <source>Saved in Nextcloud as %1</source>
+        <translation>Sparad i Nextcloud som %1</translation>
+    </message>
+    <message>
+        <source>Can't fetch the file from Nextcloud</source>
+        <translation>Kan inte hämta filen från Nextcloud</translation>
+    </message>
+    <message>
         <source>Copied</source>
         <translation>Kopierat</translation>
     </message>
@@ -745,6 +843,18 @@
     <message>
         <source>Edit</source>
         <translation>Redigera</translation>
+    </message>
+    <message>
+        <source>Choose what to keep</source>
+        <translation>Välj vad du vill behålla</translation>
+    </message>
+    <message>
+        <source>Save in Nextcloud now</source>
+        <translation>Spara i Nextcloud nu</translation>
+    </message>
+    <message>
+        <source>Get the newer version</source>
+        <translation>Hämta den nyare versionen</translation>
     </message>
     <message>
         <source>Save</source>
@@ -781,6 +891,10 @@
     <message>
         <source>Unsaved changes</source>
         <translation>Osparade ändringar</translation>
+    </message>
+    <message>
+        <source>Fetching from Nextcloud</source>
+        <translation>Hämtar från Nextcloud</translation>
     </message>
     <message>
         <source>From Nextcloud, read-only</source>
@@ -1215,8 +1329,8 @@
         <translation>Nextcloud</translation>
     </message>
     <message>
-        <source>Open documents stored in your Nextcloud. They open read-only: FjordOffice doesn't change them on the server yet.</source>
-        <translation>Öppna dokument som är sparade i ditt Nextcloud. De öppnas skrivskyddade: FjordOffice ändrar dem inte på servern ännu.</translation>
+        <source>Open documents stored in your Nextcloud. When you save, the changes go back to Nextcloud. If someone changed the file there in the meantime, you choose what to keep.</source>
+        <translation>Öppna dokument som är sparade i ditt Nextcloud. När du sparar går ändringarna tillbaka till Nextcloud. Om någon har ändrat filen där under tiden väljer du vad du vill behålla.</translation>
     </message>
     <message>
         <source>Logged in as</source>
@@ -1233,6 +1347,10 @@
     <message>
         <source>Open from Nextcloud</source>
         <translation>Öppna från Nextcloud</translation>
+    </message>
+    <message>
+        <source>Some changes aren't in Nextcloud yet. If you log out, they wait on the phone until you log in to this account again.</source>
+        <translation>Vissa ändringar finns inte i Nextcloud än. Om du loggar ut väntar de på telefonen tills du loggar in på det här kontot igen.</translation>
     </message>
     <message>
         <source>Log out</source>
@@ -1311,6 +1429,14 @@
     <message>
         <source>FjordOffice stopped unexpectedly the last time, while opening %1. The file may be damaged.</source>
         <translation>FjordOffice stoppades oväntat förra gången, medan %1 öppnades. Filen kan vara skadad.</translation>
+    </message>
+    <message>
+        <source>Not in Nextcloud yet</source>
+        <translation>Inte i Nextcloud än</translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation>Osparade ändringar</translation>
     </message>
     <message>
         <source>Not found</source>
