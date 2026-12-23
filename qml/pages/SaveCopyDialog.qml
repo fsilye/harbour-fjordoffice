@@ -19,6 +19,12 @@ Dialog {
             { suffix: "pptx", name: qsTr("PowerPoint presentation (pptx)") },
             { suffix: "odp", name: qsTr("OpenDocument presentation (odp)") },
             { suffix: "pdf", name: "PDF" }
+        ] : openDocument.kind === DocumentController.Spreadsheet ? [
+            { suffix: "xlsx", name: qsTr("Excel spreadsheet (xlsx)") },
+            { suffix: "ods", name: qsTr("OpenDocument spreadsheet (ods)") },
+            //: Only the sheet that is shown, without formats
+            { suffix: "csv", name: qsTr("Comma-separated values (csv), this sheet") },
+            { suffix: "pdf", name: "PDF" }
         ] : [
         { suffix: "docx", name: qsTr("Word document (docx)") },
         { suffix: "odt", name: qsTr("OpenDocument text (odt)") },

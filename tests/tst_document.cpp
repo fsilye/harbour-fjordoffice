@@ -512,8 +512,8 @@ private slots:
         QVERIFY(!m_document->editing());
         QCOMPARE(editing.size(), 4);
 
-        // Not: PDFs (but in the PDF editor) and spreadsheets
-        for (const char *file : {"samples/sample.pdf", "samples/sample.xlsx"}) {
+        // Not: PDFs (but in the PDF editor)
+        for (const char *file : {"samples/sample.pdf"}) {
             id = m_document->open(payload(file));
             QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
             QVERIFY(!m_document->canEdit());
@@ -2593,6 +2593,147 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
         QCOMPARE(m_document->pageCount(), 2);
         QTRY_VERIFY(m_document->modified());
+        m_document->discardRecovery(path);
+        m_document->close(id);
+    }
+
+    // Cells: values and formulas typed in, worked out, saved and opened again
+    void spreadsheets()
+    {
+        QSignalSpy saved(m_document.data(), &DocumentController::saved);
+        QSignalSpy copied(m_document.data(), &DocumentController::copied);
+        const auto cell = [this](const char *what) { return m_document->cells().value(QLatin1String(what)); };
+        const auto openReady = [this](const QString &path) {
+            const int id = m_document->open(path);
+            return QTest::qWaitFor([&] { return m_document->state() == DocumentController::Ready
+                                              || m_document->state() == DocumentController::Failed; }, OpenTimeout)
+                    && m_document->state() == DocumentController::Ready ? id : 0;
+        };
+        // What a cell shows: its value, as copied
+        const auto shown = [this, &copied](int column, int row) {
+            m_document->selectCells(column, row, column, row);
+            const int before = copied.size();
+            m_document->copy();
+            return QTest::qWaitFor([&] { return copied.size() > before; }, 5000) ? copied.last().first().toString().trimmed() : QString();
+        };
+
+        QCOMPARE(Recovery::formatFor(QStringLiteral("/a/b.xlsx")), QStringLiteral("xlsx"));
+        QCOMPARE(Recovery::formatFor(QStringLiteral("/a/b.ods")), QStringLiteral("xlsx"));
+        QCOMPARE(Recovery::formatFor(QStringLiteral("/a/b.csv")), QStringLiteral("xlsx"));
+        const QString path = m_document->newDocument(m_home.filePath(QStringLiteral("files")), QStringLiteral("Regneark"), QStringLiteral("xlsx"));
+        QVERIFY(path.endsWith(QLatin1String("/Regneark.xlsx")));
+        int id = openReady(path);
+        QVERIFY(id);
+        QCOMPARE(m_document->kind(), DocumentController::Spreadsheet);
+        QVERIFY(m_document->canEdit());
+        QVERIFY(m_document->cells().isEmpty()); // not while viewing
+        m_document->selectCells(1, 1, 1, 1);
+        QTest::qWait(300);
+        QVERIFY(m_document->cells().isEmpty());
+
+        QSignalSpy functions(m_document.data(), &DocumentController::functionsChanged);
+        m_document->setEditing(true);
+        QVERIFY(m_document->editing());
+        QTRY_VERIFY(!m_document->functions().isEmpty());
+        QVERIFY(m_document->functions().contains(QStringLiteral("SUM")));
+        QVERIFY(m_document->functions().contains(QStringLiteral("AVERAGE")));
+        QStringList sorted = m_document->functions();
+        std::sort(sorted.begin(), sorted.end());
+        QCOMPARE(m_document->functions(), sorted);
+
+        // Two numbers and their sum
+        m_document->selectCells(0, 0, 0, 0);
+        QTRY_COMPARE(cell("name").toString(), QStringLiteral("A1"));
+        m_document->setCellText(QStringLiteral("12"));
+        m_document->selectCells(0, 1, 0, 1);
+        m_document->setCellText(QStringLiteral("30"));
+        m_document->selectCells(0, 2, 0, 2);
+        m_document->setCellText(QStringLiteral("=SUM(A1:A2)"));
+        m_document->selectCells(1, 0, 1, 0);
+        m_document->setCellText(QStringLiteral("Fjord"));
+        QTRY_VERIFY(m_document->modified());
+        QTRY_VERIFY(m_document->canUndo());
+        QTRY_COMPARE(cell("name").toString(), QStringLiteral("B1"));
+        QCOMPARE(cell("text").toString(), QStringLiteral("Fjord"));
+        m_document->selectCells(0, 2, 0, 2);
+        QTRY_COMPARE(cell("name").toString(), QStringLiteral("A3"));
+        QCOMPARE(cell("text").toString(), QStringLiteral("=SUM(A1:A2)"));
+        QCOMPARE(cell("col").toInt(), 0);
+        QCOMPARE(cell("row").toInt(), 2);
+        QCOMPARE(shown(0, 2), QStringLiteral("42"));
+        // Worked out again
+        m_document->selectCells(0, 0, 0, 0);
+        m_document->setCellText(QStringLiteral("100"));
+        QCOMPARE(shown(0, 2), QStringLiteral("130"));
+        // A range, the active cell first
+        m_document->selectCells(0, 1, 2, 3);
+        QTRY_COMPARE(cell("c2").toInt(), 2);
+        QCOMPARE(cell("c1").toInt(), 0);
+        QCOMPARE(cell("r1").toInt(), 1);
+        QCOMPARE(cell("r2").toInt(), 3);
+        QCOMPARE(cell("name").toString(), QStringLiteral("A2"));
+        // Emptied, and back
+        m_document->selectCells(1, 0, 1, 0);
+        m_document->clearCells();
+        QTRY_COMPARE(cell("text").toString(), QString());
+        m_document->undo();
+        QTRY_COMPARE(cell("text").toString(), QStringLiteral("Fjord"));
+        // Text that looks like a formula's start, and quotes
+        m_document->selectCells(2, 0, 2, 0);
+        m_document->setCellText(QStringLiteral("Bob's \"bok\""));
+        QTRY_COMPARE(cell("text").toString(), QStringLiteral("Bob's \"bok\""));
+
+        m_document->save();
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(), 1, OpenTimeout);
+        QCOMPARE(saved.last().at(0).toInt(), int(DocumentController::Saved));
+        QCOMPARE(m_document->filePath(), path);
+        QVERIFY(!m_document->modified());
+        // Copies as OpenDocument and csv
+        QSignalSpy copies(m_document.data(), &DocumentController::copySaved);
+        const QString folder = m_home.filePath(QStringLiteral("files"));
+        m_document->saveCopy(folder, QStringLiteral("Kopi"), QStringLiteral("ods"));
+        QTRY_COMPARE_WITH_TIMEOUT(copies.size(), 1, OpenTimeout);
+        QCOMPARE(copies.last().at(0).toInt(), int(DocumentController::Saved));
+        QVERIFY(QFileInfo(folder + QStringLiteral("/Kopi.ods")).size() > 1000);
+        m_document->saveCopy(folder, QStringLiteral("Kopi"), QStringLiteral("csv"));
+        QTRY_COMPARE_WITH_TIMEOUT(copies.size(), 2, OpenTimeout);
+        QCOMPARE(copies.last().at(0).toInt(), int(DocumentController::Saved));
+        QFile csv(folder + QStringLiteral("/Kopi.csv"));
+        QVERIFY(csv.open(QIODevice::ReadOnly));
+        const QString lines = QString::fromUtf8(csv.readAll());
+        QVERIFY2(lines.contains(QLatin1String("100")) && lines.contains(QLatin1String("130")) && lines.contains(QLatin1String("Fjord")),
+                 qPrintable(lines));
+        m_document->exportPdf();
+        QTRY_COMPARE_WITH_TIMEOUT(copies.size(), 3, OpenTimeout);
+        QCOMPARE(copies.last().at(0).toInt(), int(DocumentController::Saved));
+        QVERIFY(QFileInfo(folder + QStringLiteral("/Regneark.pdf")).size() > 1000);
+        QVERIFY(!m_document->modified());
+        m_document->close(id);
+
+        id = openReady(path);
+        QVERIFY(id);
+        m_document->setEditing(true);
+        m_document->selectCells(0, 2, 0, 2);
+        QTRY_COMPARE(cell("text").toString(), QStringLiteral("=SUM(A1:A2)"));
+        QCOMPARE(shown(0, 2), QStringLiteral("130"));
+        QCOMPARE(shown(1, 0), QStringLiteral("Fjord"));
+
+        // Unsaved work is kept as an xlsx, and comes back
+        m_document->selectCells(0, 1, 0, 1);
+        m_document->setCellText(QStringLiteral("1"));
+        QTRY_VERIFY(m_document->modified());
+        m_document->keepWork();
+        QTRY_VERIFY_WITH_TIMEOUT(m_document->recoveryTime(path).isValid(), OpenTimeout);
+        // A copy, not saved
+        m_document->selectCells(5, 5, 5, 5);
+        QTRY_COMPARE(cell("name").toString(), QStringLiteral("F6"));
+        QVERIFY(m_document->modified());
+        m_document->close(id);
+        id = m_document->restore(path, QString());
+        QTRY_COMPARE_WITH_TIMEOUT(m_document->state(), DocumentController::Ready, OpenTimeout);
+        QTRY_VERIFY(m_document->modified());
+        m_document->setEditing(true);
+        QCOMPARE(shown(0, 2), QStringLiteral("101"));
         m_document->discardRecovery(path);
         m_document->close(id);
     }

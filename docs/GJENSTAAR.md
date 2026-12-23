@@ -1,6 +1,6 @@
 # FjordOffice: dette gjenstår
 
-Status 23. desember 2026: trinn 30 av 51 er laget. Redigering av presentasjoner er flyttet fram til trinn 30, så de andre Nextcloud-trinnene er nå 31–32 og det siste PDF-trinnet 33; trinnene 31–41 rykket ett ned. Versjon 0.30 redigerer presentasjoner: tekst, nye, dupliserte, flyttede, skjulte og slettede lysbilder, oppsett, tekstbokser og tabeller, og nye presentasjoner. 0.29 lagrer dokumenter tilbake i Nextcloud og oppdager konflikter: en fil som er endret der i mellomtiden, overskrives aldri uten at du velger det, og uten nett venter endringene på telefonen. 0.28 logger inn på Nextcloud gjennom nettleseren (SSO) fra Innstillinger, og dokumenter der kan åpnes skrivebeskyttet. 0.27 fyller ut PDF-skjemaer og setter inn en tegnet signatur, og innholdslisten og lenkene virker også mens PDF-en redigeres. 0.26 kan sette merknader i PDF-er: utheving, penn, viskelær og tekstbokser. 0.25 har fanen Referanser med fotnoter, sluttnoter og innholdsfortegnelse, og lenker i tekstdokumenter kan følges. 0.24 har søk og erstatt og fanen Visning; nye dokumenter er A4 (0.23.1).
+Status 23. desember 2026: trinn 31 av 51 er laget. Redigering av presentasjoner er flyttet fram til trinn 30 og redigering av celler i regneark til trinn 31, så de andre Nextcloud-trinnene er nå 32–33 og det siste PDF-trinnet 34. Versjon 0.31 redigerer regneark: trykk på en celle, skriv en verdi eller en formel i cellelinjen nederst, velg funksjoner fra en liste, og trykk eller dra over celler for å sette dem inn i en formel. Nye regneark (xlsx, A4), lagring som xlsx, og kopier som ods, csv og PDF. Versjon 0.30 redigerer presentasjoner: tekst, nye, dupliserte, flyttede, skjulte og slettede lysbilder, oppsett, tekstbokser og tabeller, og nye presentasjoner. 0.29 lagrer dokumenter tilbake i Nextcloud og oppdager konflikter: en fil som er endret der i mellomtiden, overskrives aldri uten at du velger det, og uten nett venter endringene på telefonen. 0.28 logger inn på Nextcloud gjennom nettleseren (SSO) fra Innstillinger, og dokumenter der kan åpnes skrivebeskyttet. 0.27 fyller ut PDF-skjemaer og setter inn en tegnet signatur, og innholdslisten og lenkene virker også mens PDF-en redigeres. 0.26 kan sette merknader i PDF-er: utheving, penn, viskelær og tekstbokser. 0.25 har fanen Referanser med fotnoter, sluttnoter og innholdsfortegnelse, og lenker i tekstdokumenter kan følges. 0.24 har søk og erstatt og fanen Visning; nye dokumenter er A4 (0.23.1).
 Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig først når det virker på telefonen.
 
 ## Må prøves på telefonen
@@ -46,6 +46,12 @@ Detaljene om hvert trinn står i [ROADMAP.md](ROADMAP.md). Et trinn er ferdig f�
 - [ ] **Tekstboks og tabell i lysbilde (0.30):** «Tekstboks» og «Tabell» i fanen «Sett inn»; trykk i en celle (litt inn fra kanten) for å skrive i den.
 - [ ] **Lagre presentasjon (0.30):** lagre, åpne i LibreOffice Impress eller PowerPoint: teksten, lysbildene, de skjulte og oppsettene er som i FjordOffice. En .ppt lagres som .pptx ved siden av. «Lagre en kopi» som odp og PDF.
 - [ ] **Ny presentasjon (0.30):** «Nytt dokument», velg «PowerPoint-presentasjon (pptx)»: den åpnes med redigering slått på.
+- [ ] **Redigere regneark (0.31):** åpne en xlsx, «Rediger» i nedtrekksmenyen: cellelinjen kommer nederst. Trykk på en celle: den får ramme, og navnet og innholdet står i linjen. Skriv et tall og trykk Enter: det står i cellen, og cellen under er valgt. Hold en finger på en celle og dra: flere celler er valgt.
+- [ ] **Formler (0.31):** skriv «=» og trykk på to celler, eller dra over flere: «=B3» eller «=B3:B7» kommer inn i formelen. «fx» viser funksjonene (de mest brukte først, og søk); en funksjon kommer inn som «SUM(». Resultatet regnes ut, og regnes ut på nytt når en celle endres.
+- [ ] **Tastaturet i regneark (0.31):** cellelinjen står over tastaturet og ikke under det; cellen du skriver i, er i synet, også etter mange Enter nedover. Rammen følger cellene når arket rulles og zoomes, også med frosne rader og kolonner.
+- [ ] **Angre og tømme i regneark (0.31):** knappene i cellelinjen angrer og tømmer de valgte cellene.
+- [ ] **Lagre regneark (0.31):** lagre, åpne i LibreOffice Calc eller Excel: verdiene og formlene er der. En .xls lagres som .xlsx ved siden av, en .csv som csv. «Lagre en kopi» som ods, csv og PDF. Gjenoppretting etter at appen er stoppet.
+- [ ] **Nytt regneark (0.31):** «Nytt dokument», velg «Excel-regneark (xlsx)»: det åpnes med redigering slått på.
 - [ ] **Logge ut (0.28):** «Logg ut» i Innstillinger; app-passordet er borte under Personlige innstillinger → Sikkerhet i Nextcloud.
 - [ ] **Lenker under redigering (0.27):** innholdslisten og lenker i en PDF virker også etter «Rediger».
 - [ ] **Overskrifter og ordtelling (0.24):** innholdslisten viser overskriftene og går til dem; tallene stemmer med Word eller LibreOffice.
@@ -69,7 +75,7 @@ PDF-er åpnes i visningen som før; «Rediger» åpner dem på nytt i PDF-redige
 
 - [x] 26 Merknader: utheve, understreke, gjennomstreke, penn, viskelær, tekstbokser, slette; lagre og gjenopprette
 - [x] 27 Skjemaer og signatur: fylle ut felt, påkrevde felt merket, tegnet signatur; innholdsliste og lenker under redigering
-- [ ] 33 Redigere tekst og bilder på sidene, legge til, slette og snu sider (etter Nextcloud)
+- [ ] 34 Redigere tekst og bilder på sidene, legge til, slette og snu sider (etter Nextcloud)
 
 ## Nextcloud
 
@@ -77,15 +83,15 @@ Flyttet fram foran det siste PDF-trinnet. Innloggingen skjer i nettleseren (Logi
 
 - [x] 28 Logge inn fra Innstillinger, bla i mapper, åpne dokumenter skrivebeskyttet
 - [x] 29 Redigere og lagre tilbake, og oppdage konflikter
-- [ ] 31 Opprette, laste opp, gi nytt navn, flytte, kopiere, slette; søke og sortere
-- [ ] 32 Flere kontoer, og applås med PIN
+- [ ] 32 Opprette, laste opp, gi nytt navn, flytte, kopiere, slette; søke og sortere
+- [ ] 33 Flere kontoer, og applås med PIN
 
 ## Regneark
 
-- [ ] 34 Redigere celler: verdier, formler, områder
+- [x] 31 Redigere celler: verdier, formler, funksjonsliste, områder; nye regneark; kopier som ods og csv (flyttet fram i desember 2026)
 - [ ] 35 Celleformat: tallformater, fyll, kantlinjer, justering
 - [ ] 36 Rader og kolonner: sette inn, slette, skjule, slå sammen, fryse
-- [ ] 37 Ark: legge til, flytte, skjule, sideoppsett, lagre som ods og csv
+- [ ] 37 Ark: legge til, flytte, skjule, sideoppsett
 
 ## Former og diagrammer
 

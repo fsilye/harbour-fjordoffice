@@ -151,6 +151,37 @@ private slots:
     }
 
     // The text the keyboard composes isn't there yet for it
+    // A spreadsheet's: the cells within Excel's, text quoted, nothing for what isn't the cells'
+    void sheetScripts()
+    {
+        TextEdit edit;
+        edit.action = TextEdit::SelectCells;
+        edit.from = QPointF(2, 5);
+        edit.to = QPointF(-3, 2000000);
+        QVERIFY(edit.sheetScript().contains("eoEngine.selectCells(2, 5, 0, 1048575);"));
+        QVERIFY(!edit.changes());
+        QVERIFY(edit.replaceable());
+        edit.action = TextEdit::CellText;
+        edit.text = QStringLiteral("=\"a\"&\"b\"\n");
+        const QString text = QString::fromUtf8(edit.sheetScript());
+        QVERIFY2(text.contains(QLatin1String("eoEngine.setCellText(\"=\\\"a\\\"&\\\"b\\\"\\n\");")), qPrintable(text));
+        QVERIFY(edit.changes());
+        QVERIFY(edit.script(twoPages().pages).isEmpty());
+        edit.action = TextEdit::ClearCells;
+        QVERIFY(edit.sheetScript().contains("eoEngine.clearCells();"));
+        QVERIFY(edit.changes());
+        edit.action = TextEdit::Modified;
+        QVERIFY(edit.sheetScript().contains("AscCommon.History.ForceSave = true;"));
+        edit.action = TextEdit::Undo;
+        QVERIFY(edit.sheetScript().contains("eoEngine.undo();"));
+        edit.action = TextEdit::Copy;
+        QCOMPARE(edit.sheetScript(), QByteArray("eoEngine.copy()"));
+        for (TextEdit::Action other : {TextEdit::Edit, TextEdit::PutCursor, TextEdit::Type, TextEdit::Format, TextEdit::Save}) {
+            edit.action = other;
+            QVERIFY(edit.sheetScript().isEmpty());
+        }
+    }
+
     void around()
     {
         TextSelection selection;

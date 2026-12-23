@@ -342,13 +342,18 @@ void EngineWorker::edit(int id, const QVector<TextEdit> &edits)
 {
     if (id != m_id)
         return;
-    if (m_info.finished || m_info.isSpreadsheet()) {
+    if (m_info.finished) {
         emit edited(m_id, m_selection, true);
         return;
     }
+    const bool sheet = m_info.isSpreadsheet();
     for (const TextEdit &edit : edits) {
-        if (edit.action == TextEdit::Edit)
+        if (edit.action == TextEdit::Edit) {
+            // A spreadsheet's engine has no view-only state; the names of its functions, for formulas
+            if (sheet && edit.on && !m_editing)
+                readFunctions();
             m_editing = edit.on;
+        }
         if (edit.action == TextEdit::Save) {
             m_composed.clear(); // saving finishes it
             emit saved(m_id, edit.text, saveTo(edit.text, edit.internal, edit.on), edit.on, edit.recovery);
@@ -356,6 +361,13 @@ void EngineWorker::edit(int id, const QVector<TextEdit> &edits)
         }
         if (edit.action == TextEdit::Password) {
             m_engine.setPassword(edit.text.toUtf8().constData());
+            continue;
+        }
+        if (sheet) {
+            const QByteArray script = edit.sheetScript();
+            const QByteArray result = script.isEmpty() ? QByteArray() : QByteArray(m_engine.execute(script.constData()));
+            if (edit.action == TextEdit::Copy || edit.action == TextEdit::Cut)
+                emitCopied(result);
             continue;
         }
         if (edit.action == TextEdit::InsertImage) {
@@ -372,13 +384,8 @@ void EngineWorker::edit(int id, const QVector<TextEdit> &edits)
             readFonts();
         // Everything else ends the word the keyboard composed, where it is
         m_composed = edit.action == TextEdit::Type ? edit.compose : QString();
-        if (edit.action == TextEdit::Copy || edit.action == TextEdit::Cut) {
-            const QJsonObject clip = QJsonDocument::fromJson(result).object();
-            const QString text = clip.value(QStringLiteral("text")).toString();
-            const QString internal = clip.value(QStringLiteral("internal")).toString();
-            if (!text.isEmpty() || !internal.isEmpty())
-                emit copied(m_id, text, internal);
-        }
+        if (edit.action == TextEdit::Copy || edit.action == TextEdit::Cut)
+            emitCopied(result);
     }
     QVector<int> changedPages;
     QByteArray state;
@@ -387,6 +394,25 @@ void EngineWorker::edit(int id, const QVector<TextEdit> &edits)
     readSelection(state);
     emit edited(m_id, m_selection, true);
     workOn();
+}
+
+void EngineWorker::emitCopied(const QByteArray &result)
+{
+    const QJsonObject clip = QJsonDocument::fromJson(result).object();
+    const QString text = clip.value(QStringLiteral("text")).toString();
+    const QString internal = clip.value(QStringLiteral("internal")).toString();
+    if (!text.isEmpty() || !internal.isEmpty())
+        emit copied(m_id, text, internal);
+}
+
+void EngineWorker::readFunctions()
+{
+    QStringList names;
+    for (const QJsonValue &name : QJsonDocument::fromJson(m_engine.execute("eoEngine.getFunctions()")).array()) {
+        if (!name.toString().isEmpty())
+            names.append(name.toString());
+    }
+    emit functionsRead(m_id, names);
 }
 
 // Beside the file first, which then takes its place: a failure leaves the file as it was
@@ -399,7 +425,12 @@ SaveError EngineWorker::saveTo(const QString &path, const QString &format, bool 
     const QString temporary = folder + QStringLiteral("/.") + target.fileName() + QStringLiteral(".saving");
     QFile::remove(temporary);
     // A copy changes nothing: the engine counts the document as saved after writing a file
-    const QByteArray before = m_engine.execute("JSON.stringify([Asc.editor.isDocumentModified(), !!eoEngine.passwordChanged])");
+    // A spreadsheet counts as changed by its history alone (SetDocumentModified does nothing there):
+    // where it was saved, and whether it has to be saved anyway
+    const bool sheet = m_info.isSpreadsheet();
+    const QByteArray before = m_engine.execute(sheet ? "JSON.stringify([AscCommon.History.SavedIndex, !!AscCommon.History.ForceSave,"
+                                                       " !!eoEngine.passwordChanged])"
+                                                     : "JSON.stringify([Asc.editor.isDocumentModified(), !!eoEngine.passwordChanged])");
     QElapsedTimer time;
     time.start();
     const int result = m_engine.save(QFile::encodeName(temporary).constData(), format.toLatin1().constData(),
@@ -418,7 +449,17 @@ SaveError EngineWorker::saveTo(const QString &path, const QString &format, bool 
             qWarning() << "Can't save:" << result << m_engine.lastError();
         QFile::remove(temporary);
     }
-    if (result == FO_OK && copy) {
+    if (result == FO_OK && copy && sheet) {
+        const QJsonArray was = QJsonDocument::fromJson(before).array();
+        const QJsonValue index = was.at(0);
+        m_engine.execute(QStringLiteral("AscCommon.History.SavedIndex = %1; AscCommon.History.ForceSave = %2;"
+                                        " eoEngine.passwordChanged = %3; \"\"")
+                         .arg(index.isDouble() ? QString::number(index.toInt()) : QStringLiteral("null"),
+                              QLatin1String(was.at(1).toBool() ? "true" : "false"), QLatin1String(was.at(2).toBool() ? "true" : "false"))
+                         .toUtf8().constData());
+    } else if (result == FO_OK && !done && sheet) {
+        m_engine.execute("AscCommon.History.ForceSave = true; \"\"");
+    } else if (result == FO_OK && copy) {
         const QJsonArray was = QJsonDocument::fromJson(before).array();
         m_engine.execute(QStringLiteral("Asc.editor.SetDocumentModified(%1); eoEngine.passwordChanged = %2; \"\"")
                          .arg(QLatin1String(was.at(0).toBool() ? "true" : "false"), QLatin1String(was.at(1).toBool() ? "true" : "false"))
@@ -520,7 +561,9 @@ void EngineWorker::readSelection(const QByteArray &state)
     const QString error = engine.value(QStringLiteral("error")).toString();
     if (!error.isEmpty())
         qWarning() << "The engine:" << error;
-    m_selection.read(state, m_engine.execute(TextSelection::boundsScript()), m_info, m_editing);
+    // A spreadsheet has no text document for the bounds' script
+    const QByteArray bounds = m_info.isSpreadsheet() ? QByteArray("{}") : QByteArray(m_engine.execute(TextSelection::boundsScript()));
+    m_selection.read(state, bounds, m_info, m_editing);
     m_selection.leaveOut(m_composed);
 }
 

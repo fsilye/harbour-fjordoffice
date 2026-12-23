@@ -110,8 +110,15 @@ bool DocumentInfo::readState(const QByteArray &json, QVector<int> *changedPages)
         frozenRows = qMax(0, view.value(QStringLiteral("frozenRow")).toInt());
     }
     if (changedPages) {
-        for (const QString &page : state.value(QStringLiteral("dirtyPages")).toObject().keys())
-            changedPages->append(page.toInt());
+        const QStringList dirty = state.value(QStringLiteral("dirtyPages")).toObject().keys();
+        // A spreadsheet's engine has only the sheet it shows, which it calls page 0
+        if (view.value(QStringLiteral("sheets")).isArray()) {
+            if (!dirty.isEmpty() && sheet >= 0)
+                changedPages->append(sheet);
+        } else {
+            for (const QString &page : dirty)
+                changedPages->append(page.toInt());
+        }
     }
     return true;
 }

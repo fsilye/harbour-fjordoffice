@@ -4,6 +4,13 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <TS version="2.1" language="nb">
 <context>
+    <name>CellBar</name>
+    <message>
+        <source>Value or =formula</source>
+        <translation>Verdi eller =formel</translation>
+    </message>
+</context>
+<context>
     <name>DocumentDetails</name>
     <message>
         <source>%1 s</source>
@@ -357,6 +364,34 @@
 <context>
     <name>Spreadsheet</name>
     <message>
+        <source>File</source>
+        <translation>Fil</translation>
+    </message>
+    <message>
+        <source>Stop editing</source>
+        <translation>Avslutt redigering</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Rediger</translation>
+    </message>
+    <message>
+        <source>Choose what to keep</source>
+        <translation>Velg hva du vil beholde</translation>
+    </message>
+    <message>
+        <source>Save in Nextcloud now</source>
+        <translation>Lagre i Nextcloud nå</translation>
+    </message>
+    <message>
+        <source>Get the newer version</source>
+        <translation>Hent den nyere versjonen</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Lagre</translation>
+    </message>
+    <message>
         <source>Details</source>
         <translation>Detaljer</translation>
     </message>
@@ -694,8 +729,8 @@
         <translation>Versjon %1</translation>
     </message>
     <message>
-        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, edits text documents and presentations, and annotates and fills in PDFs.</source>
-        <translation>Tekstdokumenter, regneark, presentasjoner og PDF-, XPS- og DjVu-filer på Sailfish OS. Denne tidlige versjonen viser dokumenter, redigerer tekstdokumenter og presentasjoner, og setter merknader i og fyller ut PDF-er.</translation>
+        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, edits text documents, presentations and spreadsheets, and annotates and fills in PDFs.</source>
+        <translation>Tekstdokumenter, regneark, presentasjoner og PDF-, XPS- og DjVu-filer på Sailfish OS. Denne tidlige versjonen viser dokumenter, redigerer tekstdokumenter, presentasjoner og regneark, og setter merknader i og fyller ut PDF-er.</translation>
     </message>
     <message>
         <source>Based on ONLYOFFICE</source>
@@ -1056,6 +1091,33 @@
     </message>
 </context>
 <context>
+    <name>FunctionsPage</name>
+    <message>
+        <source>Most used</source>
+        <translation>Mest brukt</translation>
+    </message>
+    <message>
+        <source>All functions</source>
+        <translation>Alle funksjoner</translation>
+    </message>
+    <message>
+        <source>Functions</source>
+        <translation>Funksjoner</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Søk</translation>
+    </message>
+    <message>
+        <source>Loading</source>
+        <translation>Laster</translation>
+    </message>
+    <message>
+        <source>No function has those letters</source>
+        <translation>Ingen funksjon har de bokstavene</translation>
+    </message>
+</context>
+<context>
     <name>LicensesPage</name>
     <message>
         <source>FjordOffice: GNU AGPL 3.0</source>
@@ -1155,6 +1217,10 @@
         <translation>PowerPoint-presentasjon (pptx)</translation>
     </message>
     <message>
+        <source>Excel spreadsheet (xlsx)</source>
+        <translation>Excel-regneark (xlsx)</translation>
+    </message>
+    <message>
         <source>Folder</source>
         <translation>Mappe</translation>
     </message>
@@ -1175,6 +1241,10 @@
         <translation>Presentasjon</translation>
     </message>
     <message>
+        <source>Spreadsheet</source>
+        <translation>Regneark</translation>
+    </message>
+    <message>
         <source>Document</source>
         <translation>Dokument</translation>
     </message>
@@ -1185,6 +1255,10 @@
     <message>
         <source>An empty presentation, with wide slides.</source>
         <translation>En tom presentasjon, med brede lysbilder.</translation>
+    </message>
+    <message>
+        <source>An empty spreadsheet with one sheet.</source>
+        <translation>Et tomt regneark med ett ark.</translation>
     </message>
     <message>
         <source>An empty text document, A4.</source>
@@ -1368,6 +1442,18 @@
     <message>
         <source>OpenDocument presentation (odp)</source>
         <translation>OpenDocument-presentasjon (odp)</translation>
+    </message>
+    <message>
+        <source>Excel spreadsheet (xlsx)</source>
+        <translation>Excel-regneark (xlsx)</translation>
+    </message>
+    <message>
+        <source>OpenDocument spreadsheet (ods)</source>
+        <translation>OpenDocument-regneark (ods)</translation>
+    </message>
+    <message>
+        <source>Comma-separated values (csv), this sheet</source>
+        <translation>Kommadelte verdier (csv), dette arket</translation>
     </message>
     <message>
         <source>Word document (docx)</source>

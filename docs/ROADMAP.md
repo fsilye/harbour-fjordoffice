@@ -68,27 +68,29 @@ See [PDF-EDITING.md](PDF-EDITING.md) for how. PDFs open in the viewer as before;
 |---|---|---|---|
 | 26 | Annotate: edit mode for PDFs; highlight, underline, strike out, pen, eraser, text boxes; delete; save and recovery | Another PDF reader shows the annotations | M |
 | 27 | Forms and signature: text fields, check boxes, radio buttons, lists, required fields, drawn signature | A form can be filled in, signed and shared | M |
-| 33 | Edit: page text, pictures, shapes; add, delete and turn pages (after section E) | The changed PDF opens correctly elsewhere | M |
+| 34 | Edit: page text, pictures, shapes; add, delete and turn pages (after section E) | The changed PDF opens correctly elsewhere | M |
 
 ## E. Nextcloud
 
-Moved ahead of the last PDF stage (now 33). The login is Nextcloud's own Login Flow v2 in the web browser, so single sign-on works; FjordOffice gets an app password and never sees the user's own one. Only Nextcloud's public APIs are used (WebDAV and OCS).
+Moved ahead of the last PDF stage (now 34). The login is Nextcloud's own Login Flow v2 in the web browser, so single sign-on works; FjordOffice gets an app password and never sees the user's own one. Only Nextcloud's public APIs are used (WebDAV and OCS).
 
 | # | Stage | Done when | Size |
 |---|---|---|---|
 | 28 | Log in from Settings, browse folders, open documents read-only | The user's files are listed after a browser login, and a document opens | M |
 | 29 | Edit and save back; detect conflicts | A file changed elsewhere is never overwritten silently | M |
-| 31 | File management: create, upload, rename, move, copy, delete; search and sorting | Each change shows on the server | M |
-| 32 | Several accounts, and app lock with a PIN | Two servers can be used side by side | S |
+| 32 | File management: create, upload, rename, move, copy, delete; search and sorting | Each change shows on the server | M |
+| 33 | Several accounts, and app lock with a PIN | Two servers can be used side by side | S |
 
 ## F. Spreadsheets
 
+Stage 31 was moved ahead of the rest of Nextcloud in December 2026, at the user's wish, as presentations were: cells can be edited right after presentations. Stages 31 to 33 moved one down; 35 to 41 stayed.
+
 | # | Stage | Done when | Size |
 |---|---|---|---|
-| 34 | Cell editing: values, formulas, function list, ranges | A budget with SUM and IF can be made and recalculates | L |
+| 31 | Cell editing: values, formulas, function list, ranges; new spreadsheets; copies as ods and csv (moved ahead) | A budget with SUM and IF can be made and recalculates | L |
 | 35 | Cell format: number formats, cell styles, fill, borders, alignment, wrap | Dates, currency and percent show correctly | M |
 | 36 | Rows and columns: insert, delete, hide, size, merge, freeze, fill | Headings stay in place while scrolling | M |
-| 37 | Sheets: add, rename, move, hide; page setup; save as ods and csv | A workbook with several sheets survives saving | S |
+| 37 | Sheets: add, rename, move, hide; page setup | A workbook with several sheets survives saving | S |
 
 **Usable from here:** a spreadsheet editor.
 
@@ -105,7 +107,7 @@ Compare with upstream and update the pinned commit.
 
 ## H. Presentations
 
-Stage 30 was moved ahead of the rest of Nextcloud in December 2026, at the user's wish: presentations can be edited right after text documents and PDFs. Stages 31 to 41 moved one down.
+Stage 30 was moved ahead of the rest of Nextcloud in December 2026, at the user's wish: presentations can be edited right after text documents and PDFs. Stages 31 to 41 moved one down then (and 31 to 33 once more for spreadsheets, see section F).
 
 | # | Stage | Done when | Size |
 |---|---|---|---|
@@ -144,7 +146,7 @@ Stage 30 was moved ahead of the rest of Nextcloud in December 2026, at the user'
 |---|---|
 | 2 | Does the engine run well enough to go on? |
 | 15 | Is typing good enough? This is the hardest part of the interface |
-| 33 | Is it worth going on to spreadsheets, or should this become a text app first? |
+| 34 | Is it worth going on with the rest of the spreadsheet and presentation stages, or should text documents get more polish first? |
 | 47 | Is co-editing realistic with the servers people use? |
 
 ## Still open

@@ -67,6 +67,8 @@ class DocumentController : public QObject
     Q_PROPERTY(QVariantMap previews READ previews NOTIFY previewsChanged)
     Q_PROPERTY(QVariantMap search READ search NOTIFY selectionChanged)
     Q_PROPERTY(bool mobileView READ mobileView NOTIFY mobileViewChanged)
+    Q_PROPERTY(QVariantMap cells READ cells NOTIFY selectionChanged)
+    Q_PROPERTY(QStringList functions READ functions NOTIFY functionsChanged)
 
 public:
     enum State {
@@ -230,8 +232,11 @@ public:
     // wordsCounted() follows
     Q_INVOKABLE void countWords();
 
-    // A text document's, or a PDF's in the PDF editor; not of a presentation or spreadsheet yet
-    bool canEdit() const { return m_state == Ready && (m_kind == Text || m_kind == Presentation || pdfEditor()); }
+    // A text document's, a presentation's, a spreadsheet's, or a PDF's in the PDF editor
+    bool canEdit() const
+    {
+        return m_state == Ready && (m_kind == Text || m_kind == Presentation || m_kind == Spreadsheet || pdfEditor());
+    }
     // A PDF that is only viewed, which editPdf() opens in the PDF editor
     bool canEditPdf() const;
     // A PDF in the PDF editor: the ribbon has its own tabs, and pen() draws
@@ -284,6 +289,17 @@ public:
     Q_INVOKABLE void goToSlide(int slide);
     // PDFs: the option chosen, from 0, in the combo box or list box tapped (format's fieldOptions)
     Q_INVOKABLE void chooseFieldOption(int index);
+    // Spreadsheets, while editing: the cells from column c1, row r1 to column c2, row r2 (from 0)
+    // selected, the first the active one; its new content, as typed (text, a number, or a formula
+    // starting with =); what the selected cells hold emptied
+    Q_INVOKABLE void selectCells(int c1, int r1, int c2, int r2);
+    Q_INVOKABLE void setCellText(const QString &text);
+    Q_INVOKABLE void clearCells();
+    // The selected cells, while editing: {col, row, c1, r1, c2, r2, name, text}, as
+    // TextSelection::Cells; empty for none
+    QVariantMap cells() const;
+    // The names of a spreadsheet's functions, for formulas, sorted; once editing has started
+    QStringList functions() const { return m_functions; }
     // PDFs: a drawn signature, a PNG file which then is the document's; drawn: the part drawn on,
     // in its pixels. It goes on the page width mm wide, centred on place. False if it can't
     // Where the signature page saves what was drawn, for addSignature()
@@ -377,6 +393,7 @@ signals:
     void editingChanged();
     void selectionChanged();
     void fontsChanged();
+    void functionsChanged();
     void previewsChanged();
     void copied(const QString &text);
     void savingChanged();
@@ -401,6 +418,7 @@ private slots:
     void onFailed(int id, OpenError error, const QString &details);
     void onEdited(int id, const TextSelection &selection, bool answer);
     void onCopied(int id, const QString &text, const QString &internal);
+    void onFunctionsRead(int id, const QStringList &names);
     void onFontsRead(int id, const QStringList &fonts, const QStringList &documentFonts, const QStringList &styles,
                      const QStringList &themeColors);
     void onSaved(int id, const QString &path, SaveError error, bool copy, bool recovery);
@@ -454,6 +472,7 @@ private:
     bool m_editing = false;
     TextSelection m_selection;
     QStringList m_fonts;
+    QStringList m_functions;
     QStringList m_documentFonts;
     QStringList m_styles;
     QStringList m_themeColors;

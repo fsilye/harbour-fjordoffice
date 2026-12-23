@@ -143,6 +143,7 @@ void SheetView::setDocument(DocumentController *document)
     if (document) {
         connect(document, &DocumentController::changed, this, &SheetView::onDocumentChanged);
         connect(document, &DocumentController::tileDrawn, this, &SheetView::onTileDrawn);
+        connect(document, &DocumentController::pagesChanged, this, &SheetView::onPagesChanged);
     }
     onDocumentChanged();
     emit documentChanged();
@@ -196,6 +197,43 @@ QPointF SheetView::pointOf(const QPointF &place) const
     return m_layout.isEmpty() ? QPointF() : QPointF(place.x() * sheetWidth(), place.y() * sheetHeight());
 }
 
+QPoint SheetView::cellAt(qreal x, qreal y) const
+{
+    if (m_layout.isEmpty())
+        return QPoint(-1, -1);
+    return QPoint(qBound(0, m_layout.columnAt(x), m_layout.columnCount() - 1), qBound(0, m_layout.rowAt(y), m_layout.rowCount() - 1));
+}
+
+QRectF SheetView::cellsRect(int c1, int r1, int c2, int r2) const
+{
+    const int columns = m_layout.columnCount(), rows = m_layout.rowCount();
+    if (m_layout.isEmpty() || c1 < 0 || r1 < 0 || c1 >= columns || r1 >= rows)
+        return QRectF();
+    const int right = qBound(c1, c2, columns - 1) + 1, bottom = qBound(r1, r2, rows - 1) + 1;
+    return QRectF(QPointF(m_layout.left(c1), m_layout.top(r1)), QPointF(m_layout.left(right), m_layout.top(bottom)));
+}
+
+QPoint SheetView::cellOn(qreal x, qreal y) const
+{
+    const QSizeF frozen = frozenSize();
+    const bool frozenColumn = frozen.width() > 0 && x < frozen.width();
+    const bool frozenRow = frozen.height() > 0 && y < frozen.height();
+    return cellAt(frozenColumn ? x : x + m_scroll.x(), frozenRow ? y : y + m_scroll.y());
+}
+
+QRectF SheetView::cellsOn(int c1, int r1, int c2, int r2) const
+{
+    const QRectF cells = cellsRect(c1, r1, c2, r2);
+    if (cells.isEmpty())
+        return cells;
+    // Each edge where its column or row is
+    const QSizeF frozen = frozenSize();
+    const auto across = [&](double x, bool end) { return (end ? x <= frozen.width() : x < frozen.width()) ? x : x - m_scroll.x(); };
+    const auto down = [&](double y, bool end) { return (end ? y <= frozen.height() : y < frozen.height()) ? y : y - m_scroll.y(); };
+    return QRectF(QPointF(across(cells.left(), false), down(cells.top(), false)),
+                  QPointF(across(cells.right(), true), down(cells.bottom(), true)));
+}
+
 QSizeF SheetView::frozenSize() const
 {
     if (m_layout.isEmpty())
@@ -223,6 +261,7 @@ void SheetView::onDocumentChanged()
     m_frozenRows = info.frozenRows;
     if (m_sheet < 0) {
         m_tiles.clear();
+        m_old.clear();
         m_bytes = 0;
     }
     m_asked.clear(); // the worker has dropped them
@@ -248,18 +287,35 @@ void SheetView::keepTiles(const SheetLayout &before, const QVector<double> &rows
         ++row;
     const double end = before.top(qMin(row, before.rowCount()) - 1);
     QHash<TileKey, QImage> kept;
+    QSet<TileKey> old;
     for (auto tile = m_tiles.constBegin(); tile != m_tiles.constEnd(); ++tile) {
         TileKey key = tile.key();
+        const bool isOld = m_old.contains(key);
         if (before.fits(key) && before.tileRect(key).bottom() <= end)
             key.pageSize = m_layout.size();
         kept.insert(key, *tile);
+        if (isOld)
+            old.insert(key);
     }
     m_tiles = kept;
+    m_old = old;
+}
+
+void SheetView::onPagesChanged(const QVector<int> &pages)
+{
+    if (!pages.contains(m_layout.sheet()))
+        return;
+    for (auto tile = m_tiles.constBegin(); tile != m_tiles.constEnd(); ++tile)
+        if (tile.key().page == m_layout.sheet())
+            m_old.insert(tile.key());
+    m_asked.clear(); // even if they are the same, they have to be drawn again
+    refresh();
 }
 
 void SheetView::onTileDrawn(const TileKey &key, const QImage &image)
 {
     m_asked.removeOne(key);
+    m_old.remove(key);
     if (!m_layout.fits(key)) // another sheet, or another size
         return;
     QImage &tile = m_tiles[key];
@@ -392,7 +448,7 @@ void SheetView::refresh()
     const QVector<TileKey> near = tilesNear(panes);
     QVector<TileKey> missing;
     for (const TileKey &key : near)
-        if (!m_tiles.contains(key))
+        if (!m_tiles.contains(key) || m_old.contains(key))
             missing.append(key);
     dropTiles(panes, near);
     if (missing != m_asked) {

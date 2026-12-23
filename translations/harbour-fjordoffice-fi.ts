@@ -4,6 +4,13 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <TS version="2.1" language="fi">
 <context>
+    <name>CellBar</name>
+    <message>
+        <source>Value or =formula</source>
+        <translation>Arvo tai =kaava</translation>
+    </message>
+</context>
+<context>
     <name>DocumentDetails</name>
     <message>
         <source>%1 s</source>
@@ -357,6 +364,34 @@
 <context>
     <name>Spreadsheet</name>
     <message>
+        <source>File</source>
+        <translation>Tiedosto</translation>
+    </message>
+    <message>
+        <source>Stop editing</source>
+        <translation>Lopeta muokkaus</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Muokkaa</translation>
+    </message>
+    <message>
+        <source>Choose what to keep</source>
+        <translation>Valitse, mitä säilytät</translation>
+    </message>
+    <message>
+        <source>Save in Nextcloud now</source>
+        <translation>Tallenna Nextcloudiin nyt</translation>
+    </message>
+    <message>
+        <source>Get the newer version</source>
+        <translation>Hae uudempi versio</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Tallenna</translation>
+    </message>
+    <message>
         <source>Details</source>
         <translation>Tiedot</translation>
     </message>
@@ -694,8 +729,8 @@
         <translation>Versio %1</translation>
     </message>
     <message>
-        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, edits text documents and presentations, and annotates and fills in PDFs.</source>
-        <translation>Tekstiasiakirjat, laskentataulukot, esitykset sekä PDF-, XPS- ja DjVu-tiedostot Sailfish OS:ssä. Tämä varhainen versio näyttää asiakirjoja, muokkaa tekstiasiakirjoja ja esityksiä sekä merkitsee ja täyttää PDF-tiedostoja.</translation>
+        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, edits text documents, presentations and spreadsheets, and annotates and fills in PDFs.</source>
+        <translation>Tekstiasiakirjat, laskentataulukot, esitykset sekä PDF-, XPS- ja DjVu-tiedostot Sailfish OS:ssä. Tämä varhainen versio näyttää asiakirjoja, muokkaa tekstiasiakirjoja, esityksiä ja laskentataulukoita sekä merkitsee ja täyttää PDF-tiedostoja.</translation>
     </message>
     <message>
         <source>Based on ONLYOFFICE</source>
@@ -1056,6 +1091,33 @@
     </message>
 </context>
 <context>
+    <name>FunctionsPage</name>
+    <message>
+        <source>Most used</source>
+        <translation>Eniten käytetyt</translation>
+    </message>
+    <message>
+        <source>All functions</source>
+        <translation>Kaikki funktiot</translation>
+    </message>
+    <message>
+        <source>Functions</source>
+        <translation>Funktiot</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Haku</translation>
+    </message>
+    <message>
+        <source>Loading</source>
+        <translation>Ladataan</translation>
+    </message>
+    <message>
+        <source>No function has those letters</source>
+        <translation>Millään funktiolla ei ole noita kirjaimia</translation>
+    </message>
+</context>
+<context>
     <name>LicensesPage</name>
     <message>
         <source>FjordOffice: GNU AGPL 3.0</source>
@@ -1155,6 +1217,10 @@
         <translation>PowerPoint-esitys (pptx)</translation>
     </message>
     <message>
+        <source>Excel spreadsheet (xlsx)</source>
+        <translation>Excel-laskentataulukko (xlsx)</translation>
+    </message>
+    <message>
         <source>Folder</source>
         <translation>Kansio</translation>
     </message>
@@ -1175,6 +1241,10 @@
         <translation>Esitys</translation>
     </message>
     <message>
+        <source>Spreadsheet</source>
+        <translation>Laskentataulukko</translation>
+    </message>
+    <message>
         <source>Document</source>
         <translation>Asiakirja</translation>
     </message>
@@ -1185,6 +1255,10 @@
     <message>
         <source>An empty presentation, with wide slides.</source>
         <translation>Tyhjä esitys, leveät diat.</translation>
+    </message>
+    <message>
+        <source>An empty spreadsheet with one sheet.</source>
+        <translation>Tyhjä laskentataulukko, jossa yksi taulukko.</translation>
     </message>
     <message>
         <source>An empty text document, A4.</source>
@@ -1368,6 +1442,18 @@
     <message>
         <source>OpenDocument presentation (odp)</source>
         <translation>OpenDocument-esitys (odp)</translation>
+    </message>
+    <message>
+        <source>Excel spreadsheet (xlsx)</source>
+        <translation>Excel-laskentataulukko (xlsx)</translation>
+    </message>
+    <message>
+        <source>OpenDocument spreadsheet (ods)</source>
+        <translation>OpenDocument-laskentataulukko (ods)</translation>
+    </message>
+    <message>
+        <source>Comma-separated values (csv), this sheet</source>
+        <translation>Pilkuin erotetut arvot (csv), tämä taulukko</translation>
     </message>
     <message>
         <source>Word document (docx)</source>

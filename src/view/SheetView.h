@@ -13,6 +13,7 @@
 #include "engine/DocumentController.h"
 
 #include <QHash>
+#include <QSet>
 #include <QImage>
 #include <QPointer>
 #include <QQuickItem>
@@ -59,6 +60,14 @@ public:
     // where such a place is now, in the sheet's pixels.
     Q_INVOKABLE QPointF placeAt(qreal x, qreal y) const;
     Q_INVOKABLE QPointF pointOf(const QPointF &place) const;
+    // The cell at a point of the sheet, in its pixels, as (column, row) from 0; the nearest one
+    // beside the cells. And where the cells from (c1, r1) to (c2, r2) are, in the sheet's pixels; an
+    // empty rectangle for those beyond the cells it has
+    Q_INVOKABLE QPoint cellAt(qreal x, qreal y) const;
+    Q_INVOKABLE QRectF cellsRect(int c1, int r1, int c2, int r2) const;
+    // The same in the item as it is now: scrolled, with the frozen rows and columns in place
+    Q_INVOKABLE QPoint cellOn(qreal x, qreal y) const;
+    Q_INVOKABLE QRectF cellsOn(int c1, int r1, int c2, int r2) const;
 
     const SheetLayout &layout() const { return m_layout; }
     // What stays in place, in pixels. None if it would leave too little of the item for the rest
@@ -91,6 +100,7 @@ private:
 
     void onDocumentChanged();
     void onTileDrawn(const TileKey &key, const QImage &image);
+    void onPagesChanged(const QVector<int> &pages);
     void keepTiles(const SheetLayout &before, const QVector<double> &rowsBefore);
     void scrollTo(const QPointF &point);
     void layOut();
@@ -109,6 +119,7 @@ private:
     int m_frozenRows = 0;
     SheetLayout m_layout;
     QHash<TileKey, QImage> m_tiles; // of other sheets too; null: the engine can't draw it
+    QSet<TileKey> m_old; // shown until they are drawn again: the cells have changed
     qint64 m_bytes = 0; // of their images
     QVector<TileKey> m_asked;
     QPointF m_scroll;

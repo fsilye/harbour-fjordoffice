@@ -4,6 +4,13 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <TS version="2.1" language="fr">
 <context>
+    <name>CellBar</name>
+    <message>
+        <source>Value or =formula</source>
+        <translation>Valeur ou =formule</translation>
+    </message>
+</context>
+<context>
     <name>DocumentDetails</name>
     <message>
         <source>%1 s</source>
@@ -357,6 +364,34 @@
 <context>
     <name>Spreadsheet</name>
     <message>
+        <source>File</source>
+        <translation>Fichier</translation>
+    </message>
+    <message>
+        <source>Stop editing</source>
+        <translation>Arrêter la modification</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Modifier</translation>
+    </message>
+    <message>
+        <source>Choose what to keep</source>
+        <translation>Choisir quoi garder</translation>
+    </message>
+    <message>
+        <source>Save in Nextcloud now</source>
+        <translation>Enregistrer dans Nextcloud maintenant</translation>
+    </message>
+    <message>
+        <source>Get the newer version</source>
+        <translation>Récupérer la version plus récente</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
         <source>Details</source>
         <translation>Détails</translation>
     </message>
@@ -694,8 +729,8 @@
         <translation>Version %1</translation>
     </message>
     <message>
-        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, edits text documents and presentations, and annotates and fills in PDFs.</source>
-        <translation>Documents texte, feuilles de calcul, présentations et fichiers PDF, XPS et DjVu sur Sailfish OS. Cette première version affiche les documents, modifie les documents texte et les présentations, et annote et remplit les PDF.</translation>
+        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, edits text documents, presentations and spreadsheets, and annotates and fills in PDFs.</source>
+        <translation>Documents texte, feuilles de calcul, présentations et fichiers PDF, XPS et DjVu sur Sailfish OS. Cette première version affiche les documents, modifie les documents texte, les présentations et les feuilles de calcul, et annote et remplit les PDF.</translation>
     </message>
     <message>
         <source>Based on ONLYOFFICE</source>
@@ -1056,6 +1091,33 @@
     </message>
 </context>
 <context>
+    <name>FunctionsPage</name>
+    <message>
+        <source>Most used</source>
+        <translation>Les plus utilisées</translation>
+    </message>
+    <message>
+        <source>All functions</source>
+        <translation>Toutes les fonctions</translation>
+    </message>
+    <message>
+        <source>Functions</source>
+        <translation>Fonctions</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Rechercher</translation>
+    </message>
+    <message>
+        <source>Loading</source>
+        <translation>Chargement</translation>
+    </message>
+    <message>
+        <source>No function has those letters</source>
+        <translation>Aucune fonction ne contient ces lettres</translation>
+    </message>
+</context>
+<context>
     <name>LicensesPage</name>
     <message>
         <source>FjordOffice: GNU AGPL 3.0</source>
@@ -1155,6 +1217,10 @@
         <translation>Présentation PowerPoint (pptx)</translation>
     </message>
     <message>
+        <source>Excel spreadsheet (xlsx)</source>
+        <translation>Classeur Excel (xlsx)</translation>
+    </message>
+    <message>
         <source>Folder</source>
         <translation>Dossier</translation>
     </message>
@@ -1175,6 +1241,10 @@
         <translation>Présentation</translation>
     </message>
     <message>
+        <source>Spreadsheet</source>
+        <translation>Feuille de calcul</translation>
+    </message>
+    <message>
         <source>Document</source>
         <translation>Document</translation>
     </message>
@@ -1185,6 +1255,10 @@
     <message>
         <source>An empty presentation, with wide slides.</source>
         <translation>Une présentation vide, avec des diapositives larges.</translation>
+    </message>
+    <message>
+        <source>An empty spreadsheet with one sheet.</source>
+        <translation>Un classeur vide avec une feuille.</translation>
     </message>
     <message>
         <source>An empty text document, A4.</source>
@@ -1368,6 +1442,18 @@
     <message>
         <source>OpenDocument presentation (odp)</source>
         <translation>Présentation OpenDocument (odp)</translation>
+    </message>
+    <message>
+        <source>Excel spreadsheet (xlsx)</source>
+        <translation>Classeur Excel (xlsx)</translation>
+    </message>
+    <message>
+        <source>OpenDocument spreadsheet (ods)</source>
+        <translation>Classeur OpenDocument (ods)</translation>
+    </message>
+    <message>
+        <source>Comma-separated values (csv), this sheet</source>
+        <translation>Valeurs séparées par des virgules (csv), cette feuille</translation>
     </message>
     <message>
         <source>Word document (docx)</source>

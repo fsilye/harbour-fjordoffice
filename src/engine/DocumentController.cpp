@@ -33,7 +33,7 @@ namespace
         return std::round(mm / MmPerPoint * 10) / 10;
     }
 
-    // Those the engine writes, of text documents and presentations (editors-engine's
+    // Those the engine writes, of text documents, presentations and spreadsheets (editors-engine's
     // Document::SaveWithPassword)
     bool canWrite(const QString &suffix)
     {
@@ -42,7 +42,9 @@ namespace
             QStringLiteral("docxf"), QStringLiteral("oform"), QStringLiteral("odt"), QStringLiteral("ott"),
             QStringLiteral("rtf"), QStringLiteral("txt"), QStringLiteral("html"), QStringLiteral("epub"), QStringLiteral("fb2"),
             QStringLiteral("pptx"), QStringLiteral("pptm"), QStringLiteral("potx"), QStringLiteral("potm"),
-            QStringLiteral("ppsx"), QStringLiteral("ppsm"), QStringLiteral("odp"), QStringLiteral("otp")
+            QStringLiteral("ppsx"), QStringLiteral("ppsm"), QStringLiteral("odp"), QStringLiteral("otp"),
+            QStringLiteral("xlsx"), QStringLiteral("xlsm"), QStringLiteral("xltx"), QStringLiteral("xltm"),
+            QStringLiteral("ods"), QStringLiteral("ots"), QStringLiteral("csv")
         };
         return formats.contains(suffix);
     }
@@ -103,6 +105,7 @@ DocumentController::DocumentController(const EnginePaths &paths, QObject *parent
     connect(m_worker, &EngineWorker::failed, this, &DocumentController::onFailed);
     connect(m_worker, &EngineWorker::edited, this, &DocumentController::onEdited);
     connect(m_worker, &EngineWorker::copied, this, &DocumentController::onCopied);
+    connect(m_worker, &EngineWorker::functionsRead, this, &DocumentController::onFunctionsRead);
     connect(m_worker, &EngineWorker::fontsRead, this, &DocumentController::onFontsRead);
     connect(m_worker, &EngineWorker::saved, this, &DocumentController::onSaved);
     connect(m_worker, &EngineWorker::previewsListed, this, &DocumentController::onPreviewsListed);
@@ -373,6 +376,57 @@ void DocumentController::goToSlide(int slide)
     edit.text = QStringLiteral("go");
     edit.value = slide;
     ask(edit);
+}
+
+void DocumentController::selectCells(int c1, int r1, int c2, int r2)
+{
+    if (!m_editing || m_kind != Spreadsheet || c1 < 0 || r1 < 0 || c2 < 0 || r2 < 0)
+        return;
+    TextEdit edit;
+    edit.action = TextEdit::SelectCells;
+    edit.from = QPointF(c1, r1);
+    edit.to = QPointF(c2, r2);
+    ask(edit);
+}
+
+void DocumentController::setCellText(const QString &text)
+{
+    if (!m_editing || m_kind != Spreadsheet)
+        return;
+    TextEdit edit;
+    edit.action = TextEdit::CellText;
+    edit.text = text;
+    ask(edit);
+}
+
+void DocumentController::clearCells()
+{
+    if (!m_editing || m_kind != Spreadsheet)
+        return;
+    TextEdit edit;
+    edit.action = TextEdit::ClearCells;
+    ask(edit);
+}
+
+QVariantMap DocumentController::cells() const
+{
+    const TextSelection::Cells &cells = m_selection.cells;
+    if (!m_editing || !cells.isValid())
+        return QVariantMap();
+    return QVariantMap{
+        {QStringLiteral("col"), cells.col}, {QStringLiteral("row"), cells.row},
+        {QStringLiteral("c1"), cells.c1}, {QStringLiteral("r1"), cells.r1},
+        {QStringLiteral("c2"), cells.c2}, {QStringLiteral("r2"), cells.r2},
+        {QStringLiteral("name"), cells.name}, {QStringLiteral("text"), cells.text}
+    };
+}
+
+void DocumentController::onFunctionsRead(int id, const QStringList &names)
+{
+    if (id != m_id || names == m_functions)
+        return;
+    m_functions = names;
+    emit functionsChanged();
 }
 
 void DocumentController::chooseFieldOption(int index)
@@ -758,7 +812,7 @@ void DocumentController::save()
     edit.internal = QFileInfo(m_path).suffix().toLower();
     edit.text = m_path;
     if (!canWrite(edit.internal) && !(pdfEditor() && edit.internal == QLatin1String("pdf"))) {
-        edit.internal = QLatin1String(m_kind == Presentation ? "pptx" : "docx");
+        edit.internal = QLatin1String(m_kind == Presentation ? "pptx" : m_kind == Spreadsheet ? "xlsx" : "docx");
         edit.text = freeName(m_path, edit.internal);
     }
     m_savingFrom = m_path;
@@ -830,7 +884,8 @@ QString DocumentController::newDocument(const QString &folder, const QString &na
 {
     const QString trimmed = name.trimmed();
     if (trimmed.isEmpty() || trimmed.contains(QLatin1Char('/'))
-            || (format != QLatin1String("docx") && format != QLatin1String("odt") && format != QLatin1String("pptx"))
+            || (format != QLatin1String("docx") && format != QLatin1String("odt") && format != QLatin1String("pptx")
+                && format != QLatin1String("xlsx"))
             || !QDir().mkpath(folder))
         return QString();
     const QString path = freeName(folder + QLatin1Char('/') + trimmed + QLatin1Char('.') + format, format);

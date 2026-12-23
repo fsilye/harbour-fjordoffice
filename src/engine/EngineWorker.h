@@ -100,6 +100,8 @@ signals:
     void edited(int id, const TextSelection &selection, bool answer);
     // text for other apps, internal for this one: it keeps more
     void copied(int id, const QString &text, const QString &internal);
+    // A spreadsheet's, sorted, once editing starts
+    void functionsRead(int id, const QStringList &names);
     // When editing starts: the fonts the engine has, those the document uses, and its paragraph styles
     void fontsRead(int id, const QStringList &fonts, const QStringList &documentFonts, const QStringList &styles,
                    const QStringList &themeColors);
@@ -121,6 +123,8 @@ private:
     void takeInfo(const DocumentInfo &info, const QVector<int> &changedPages);
     void readSelection(const QByteArray &state);
     void readFonts();
+    void readFunctions();
+    void emitCopied(const QByteArray &result);
     void switchTo(int sheet);
     bool canDraw(const TileKey &tile) const;
     bool measureRows(const TileKey &tile);

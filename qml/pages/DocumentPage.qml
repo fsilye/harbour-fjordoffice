@@ -254,8 +254,12 @@ Page {
             openDocument.leave(documentId)
     }
     onStatusChanged: {
-        if (status === PageStatus.Deactivating)
+        if (status === PageStatus.Deactivating) {
+            // What was written in a spreadsheet's cell bar, into the cell
+            if (sheets.item)
+                sheets.item.commit()
             savePlace()
+        }
     }
     onReadyChanged: {
         if (ready)
@@ -676,8 +680,17 @@ Page {
         active: page.ready && page.spreadsheet
         sourceComponent: Spreadsheet {
             topInset: page.orientation === Orientation.Portrait ? Screen.topCutout.height : 0
+            description: openDocument.saving || openDocument.modified || page.fetchingAgain || page.readOnly
+                         || (page.fromNextcloud && page.syncState !== NextcloudSync.Synced) ? page.headerState : ""
+            syncState: page.syncState
             onLeft: if (page.listed) recentFiles.setPlace(page.path, at)
             onTextOptionsWanted: page.chooseTextOptions()
+            onFileWanted: pageStack.push(Qt.resolvedUrl("FilePage.qml"))
+            onEditWanted: page.setEditing(!openDocument.editing)
+            onSaveWanted: openDocument.save()
+            onConflictWanted: page.openConflict()
+            onUploadWanted: nextcloudSync.upload(page.path)
+            onNewerWanted: page.fetchAgain(false)
             Component.onCompleted: start = page.listed ? recentFiles.place(page.path) : 0
         }
     }

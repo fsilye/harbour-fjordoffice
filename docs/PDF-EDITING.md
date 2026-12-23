@@ -1,6 +1,6 @@
 # Editing PDFs
 
-Stages 26, 27 and 33 of the [roadmap](ROADMAP.md) (the last one comes after the Nextcloud stages 28, 29, 31 and 32, and presentations in 30). This is how they are built.
+Stages 26, 27 and 34 of the [roadmap](ROADMAP.md) (the last one comes after the Nextcloud stages 28, 29, 32 and 33, presentations in 30 and spreadsheet cells in 31). This is how they are built.
 
 ## What is there already
 
@@ -59,7 +59,7 @@ Editing uses the same pipeline as text documents: `TextEdit` scripts, `getState(
 - Test: `engine-test/make-form.py` writes a form with every kind of field (`samples/form.pdf`); `tst_document pdfForms` fills it, signs it, saves it and reads the values back.
 - Still open: ONLYOFFICE forms (opened in the document editor) need a decision: view them as PDFs, or fill them as forms.
 
-**33 Edit pages**
+**34 Edit pages**
 - Page text (`editPage`, then the text tools of documents), pictures from the gallery and the camera, shapes.
 - Add, delete and turn pages (`insertPage`, `deletePage`, `rotatePage`), with a Pages tab.
 - Test: the changed PDF opens correctly in another reader.

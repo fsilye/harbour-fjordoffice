@@ -187,6 +187,22 @@ struct TextSelection
     Search search;
     // Once, after a change of the view: the place to show, as DocumentView's; -1 for none
     double navigate = -1;
+    // A spreadsheet's selected cells: the active one (col, row), from 0, and the range from (c1, r1)
+    // to (c2, r2). name: the active one's, as "B3"; text: its content as typed (a formula, not its
+    // value)
+    struct Cells
+    {
+        int col = -1;
+        int row = -1;
+        int c1 = -1;
+        int r1 = -1;
+        int c2 = -1;
+        int r2 = -1;
+        QString name;
+        QString text;
+        bool isValid() const { return col >= 0 && row >= 0; }
+    };
+    Cells cells;
 
     bool isEmpty() const { return areas.isEmpty(); }
 
@@ -214,12 +230,19 @@ inline bool operator==(const TextSelection::Drawing &a, const TextSelection::Dra
     return a.page == b.page && a.corners == b.corners && a.canMove == b.canMove && a.canResize == b.canResize;
 }
 
+inline bool operator==(const TextSelection::Cells &a, const TextSelection::Cells &b)
+{
+    return a.col == b.col && a.row == b.row && a.c1 == b.c1 && a.r1 == b.r1 && a.c2 == b.c2 && a.r2 == b.r2
+            && a.name == b.name && a.text == b.text;
+}
+
 inline bool operator==(const TextSelection &a, const TextSelection &b)
 {
     return a.areas == b.areas && a.start == b.start && a.end == b.end && a.cursor == b.cursor && a.modified == b.modified
             && a.canUndo == b.canUndo && a.canRedo == b.canRedo && a.before == b.before && a.after == b.after
             && a.format == b.format && a.formatCopied == b.formatCopied && a.drawings == b.drawings
-            && a.search.count == b.search.count && a.search.current == b.search.current && a.search.replaced == b.search.replaced;
+            && a.search.count == b.search.count && a.search.current == b.search.current && a.search.replaced == b.search.replaced
+            && a.cells == b.cells;
 }
 
 inline bool operator!=(const TextSelection &a, const TextSelection &b) { return !(a == b); }
@@ -251,7 +274,12 @@ struct TextEdit
         InsertImage, // text: a picture file, which the worker copies into the engine's folder. In
                      // a PDF: value wide, in mm, and centred on from (a drawn signature)
         DragDrawing, // the selected picture: pressed at from, let go at to. On a corner it resizes
-        Ink // PDFs, with the pen or the eraser on: a finger along points
+        Ink, // PDFs, with the pen or the eraser on: a finger along points
+        // Spreadsheets. The cells from column from.x, row from.y to column to.x, row to.y (from 0)
+        // selected; the active one is the first
+        SelectCells,
+        CellText, // the active cell's new content, text: as typed (a number, text or a formula)
+        ClearCells // what the selected cells hold, not their format
     };
 
     // What Format changes
@@ -404,7 +432,7 @@ struct TextEdit
 
     // Whether it changes the document
     bool changes() const { return action == Type || action == Key || action == Cut || action == Paste || action == Undo || action == Redo
-                                    || action == InsertImage || action == DragDrawing || action == Ink
+                                    || action == CellText || action == ClearCells || action == InsertImage || action == DragDrawing || action == Ink
                                     || (action == Format && property != CopyFormat && property != HeaderFooter && property != Find
                                         && property != EndFind && property != MobileView && property != Pen
                                         && property != PenColor && property != PenWidth && property != Eraser
@@ -412,13 +440,16 @@ struct TextEdit
     // Whether a later one of these can take its place before it is done
     bool replaceable() const
     {
-        return action == SelectWords || action == Select || action == PutCursor
+        return action == SelectWords || action == Select || action == PutCursor || action == SelectCells
                || (action == Format && property == MobileView);
     }
     // A word composed, nothing else
     bool composesOnly() const { return action == Type && text.isEmpty() && !replaceLength && !dropComposed && !compose.isEmpty(); }
     // As JavaScript for the engine, in a document of those pages
     QByteArray script(const QVector<QSizeF> &pages) const;
+    // As JavaScript for a spreadsheet's engine: only the cells' own actions, the clipboard, undo and
+    // redo, and Modified; nothing for the others
+    QByteArray sheetScript() const;
 
 private:
     QString typeScript() const;

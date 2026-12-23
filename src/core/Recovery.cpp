@@ -27,10 +27,17 @@ QString Recovery::baseFor(const QString &path) const
 
 QString Recovery::formatFor(const QString &path)
 {
-    // A PDF's work is a PDF, a presentation's a pptx
+    // A PDF's work is a PDF, a presentation's a pptx, a spreadsheet's an xlsx
     if (QFileInfo(path).suffix() == QLatin1String("pdf"))
         return QStringLiteral("pdf");
-    return DocumentInfo::kindOf(path) == DocumentInfo::Presentation ? QStringLiteral("pptx") : QStringLiteral("docx");
+    switch (DocumentInfo::kindOf(path)) {
+    case DocumentInfo::Presentation:
+        return QStringLiteral("pptx");
+    case DocumentInfo::Spreadsheet:
+        return QStringLiteral("xlsx");
+    default:
+        return QStringLiteral("docx");
+    }
 }
 
 QString Recovery::copyFor(const QString &path) const

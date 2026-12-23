@@ -176,6 +176,21 @@ void TextSelection::read(const QByteArray &state, const QByteArray &bounds, cons
     const QJsonObject edges = QJsonDocument::fromJson(bounds).object();
     canUndo = edges.value(QStringLiteral("canUndo")).toBool();
     canRedo = edges.value(QStringLiteral("canRedo")).toBool();
+    // A spreadsheet's cells
+    const QJsonObject sheet = engine.value(QStringLiteral("sheet")).toObject();
+    if (sheet.contains(QStringLiteral("col"))) {
+        const QJsonObject state = engine.value(QStringLiteral("interface")).toObject();
+        canUndo = state.value(QStringLiteral("CanUndo")).toBool();
+        canRedo = state.value(QStringLiteral("CanRedo")).toBool();
+        cells.col = sheet.value(QStringLiteral("col")).toInt(-1);
+        cells.row = sheet.value(QStringLiteral("row")).toInt(-1);
+        cells.c1 = sheet.value(QStringLiteral("c1")).toInt(cells.col);
+        cells.r1 = sheet.value(QStringLiteral("r1")).toInt(cells.row);
+        cells.c2 = sheet.value(QStringLiteral("c2")).toInt(cells.col);
+        cells.r2 = sheet.value(QStringLiteral("r2")).toInt(cells.row);
+        cells.name = sheet.value(QStringLiteral("name")).toString();
+        cells.text = sheet.value(QStringLiteral("text")).toString();
+    }
     for (const QJsonValue &value : engine.value(QStringLiteral("selection")).toArray()) {
         const QJsonObject one = value.toObject();
         const int page = one.value(QStringLiteral("page")).toInt(-1);
@@ -904,9 +919,54 @@ QByteArray TextEdit::script(const QVector<QSizeF> &pages) const
         // On the picture that is selected: not a new cursor first
         script = QStringLiteral("eoEngine.mouse(0, %1, 1); eoEngine.mouse(1, %2, 1); eoEngine.mouse(2, %2, 1);").arg(place(from), place(to));
         break;
+    case SelectCells: // a spreadsheet's: sheetScript()
+    case CellText:
+    case ClearCells:
+        return QByteArray();
     }
     // Without a selection the engine's cursor stays where it was; at the start of the page, if there was none
     return QStringLiteral("(function () { var logic = Asc.editor.WordControl.m_oLogicDocument;"
                           " function clear() { logic.RemoveSelection(); logic.UpdateSelection(); }"
                           " try { %1 } catch (e) { eoEngine.reportError(e); } return \"\"; })()").arg(script).toUtf8();
+}
+
+QByteArray TextEdit::sheetScript() const
+{
+    // Excel's last column and row
+    const auto column = [](double x) { return qBound(0, int(x), 16383); };
+    const auto row = [](double y) { return qBound(0, int(y), 1048575); };
+    QString script;
+    switch (action) {
+    case SelectCells:
+        script = QStringLiteral("eoEngine.selectCells(%1, %2, %3, %4);").arg(column(from.x())).arg(row(from.y()))
+                .arg(column(to.x())).arg(row(to.y()));
+        break;
+    case CellText:
+        script = QStringLiteral("eoEngine.setCellText(%1);").arg(quoted(text));
+        break;
+    case ClearCells:
+        script = QStringLiteral("eoEngine.clearCells();");
+        break;
+    case Copy:
+        return "eoEngine.copy()";
+    case Cut:
+        return "(function () { try { var copied = eoEngine.copy(); eoEngine.cut(); return copied; }"
+               " catch (e) { eoEngine.reportError(e); return \"\"; } })()";
+    case Paste:
+        script = QStringLiteral("eoEngine.paste(%1, %2);").arg(quoted(text), quoted(internal));
+        break;
+    case Undo:
+        script = QStringLiteral("eoEngine.undo();");
+        break;
+    case Redo:
+        script = QStringLiteral("eoEngine.redo();");
+        break;
+    case Modified:
+        // Saved anyway: a spreadsheet counts as changed by its history alone, until it is saved
+        script = QStringLiteral("AscCommon.History.ForceSave = true;");
+        break;
+    default:
+        return QByteArray();
+    }
+    return QStringLiteral("(function () { try { %1 } catch (e) { eoEngine.reportError(e); } return \"\"; })()").arg(script).toUtf8();
 }

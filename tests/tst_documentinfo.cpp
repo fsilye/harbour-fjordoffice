@@ -95,6 +95,21 @@ private slots:
         QCOMPARE(pages, (QVector<int>{3, 12}));
     }
 
+    // The engine calls the sheet it shows page 0; the views know it by its place among the shown ones
+    void changedSheet()
+    {
+        DocumentInfo info;
+        QVector<int> pages;
+        QVERIFY(info.readState("{\"layoutPending\": false, \"dirtyPages\": {\"0\": true}, \"sheet\": {\"active\": 2,"
+                               " \"sheets\": [{\"name\": \"A\"}, {\"name\": \"B\", \"hidden\": true}, {\"name\": \"C\"}]}}", &pages));
+        QCOMPARE(info.sheet, 1);
+        QCOMPARE(pages, QVector<int>{1});
+        pages.clear();
+        QVERIFY(info.readState("{\"layoutPending\": false, \"dirtyPages\": {}, \"sheet\": {\"active\": 0,"
+                               " \"sheets\": [{\"name\": \"A\"}]}}", &pages));
+        QVERIFY(pages.isEmpty());
+    }
+
     void notAState()
     {
         DocumentInfo info;

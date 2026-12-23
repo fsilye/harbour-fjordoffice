@@ -384,6 +384,61 @@ private slots:
         QVERIFY(m_view->frozenSize().width() <= 0.6 * m_view->width());
     }
 
+    // What is typed into a cell is drawn at once; and a point finds its cell
+    void edits()
+    {
+        open(QStringLiteral("large.xlsx"));
+        m_document->setCurrentSheet(3); // Empty
+        QTRY_COMPARE_WITH_TIMEOUT(m_view->sheet(), 3, 10000);
+        QTRY_VERIFY_WITH_TIMEOUT(sharp(), 10000);
+        const QRectF cells = m_view->cellsRect(1, 2, 2, 2); // B3 and C3
+        QVERIFY(cells.width() > 20 && cells.height() > 10);
+        QCOMPARE(m_view->cellAt(cells.left() + 2, cells.top() + 2), QPoint(1, 2));
+        QCOMPARE(m_view->cellAt(cells.right() - 2, cells.bottom() - 2), QPoint(2, 2));
+        QCOMPARE(m_view->cellAt(-50, -50), QPoint(0, 0));
+        QVERIFY(m_view->cellsRect(-1, 0, 0, 0).isEmpty());
+        QVERIFY(m_view->cellsRect(100000, 0, 100000, 0).isEmpty());
+        // On the screen: scrolled
+        QCOMPARE(m_view->cellsOn(1, 2, 2, 2), cells);
+        QCOMPARE(m_view->cellOn(cells.left() + 2, cells.top() + 2), QPoint(1, 2));
+        set("contentY", 400);
+        QTRY_VERIFY(m_view->contentY() > 0);
+        const double scrolled = m_view->contentY();
+        QCOMPARE(m_view->cellsOn(1, 2, 2, 2), cells.translated(0, -scrolled));
+        QCOMPARE(m_view->cellOn(cells.left() + 2, cells.top() + 2 - scrolled), QPoint(1, 2));
+        set("contentY", 0);
+        QTRY_COMPARE(m_view->contentY(), 0.0);
+        const QRect area = cells.translated(Numbers, Header + Letters).toRect().adjusted(2, 2, -2, -2);
+        QVERIFY(ink(picture(QStringLiteral("empty")), area) < 0.01);
+        m_document->setEditing(true);
+        m_document->selectCells(1, 2, 1, 2);
+        m_document->setCellText(QStringLiteral("WWWWWWWWWWWWWWWW"));
+        QTRY_VERIFY(m_document->modified());
+        QTRY_VERIFY_WITH_TIMEOUT(sharp() && ink(picture(QStringLiteral("typed")), area) > 0.02, 10000);
+        m_document->undo();
+        QTRY_VERIFY_WITH_TIMEOUT(sharp() && ink(picture(QStringLiteral("undone")), area) < 0.01, 10000);
+    }
+
+    // Frozen rows and columns stay where they are on the screen
+    void frozenCells()
+    {
+        open(QStringLiteral("large.xlsx"));
+        QTRY_VERIFY_WITH_TIMEOUT(sharp(), 10000);
+        const QSizeF frozen = m_view->frozenSize();
+        QVERIFY(frozen.width() > 20 && frozen.height() > 20);
+        const QRectF first = m_view->cellsRect(0, 0, 0, 0);
+        set("contentX", 300);
+        set("contentY", 900);
+        QTRY_VERIFY(m_view->contentX() > 0 && m_view->contentY() > 0);
+        QCOMPARE(m_view->cellsOn(0, 0, 0, 0), first);
+        QCOMPARE(m_view->cellOn(first.center().x(), first.center().y()), QPoint(0, 0));
+        // Beyond them, scrolled
+        const QPoint later = m_view->cellOn(frozen.width() + 5, frozen.height() + 5);
+        QVERIFY(later.x() > 0 && later.y() > 0);
+        const QRectF there = m_view->cellsOn(later.x(), later.y(), later.x(), later.y());
+        QVERIFY(there.contains(QPointF(frozen.width() + 5, frozen.height() + 5)));
+    }
+
     void cleanupTestCase()
     {
         m_window.reset();

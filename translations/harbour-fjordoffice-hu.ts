@@ -4,6 +4,13 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <TS version="2.1" language="hu">
 <context>
+    <name>CellBar</name>
+    <message>
+        <source>Value or =formula</source>
+        <translation>Érték vagy =képlet</translation>
+    </message>
+</context>
+<context>
     <name>DocumentDetails</name>
     <message>
         <source>%1 s</source>
@@ -357,6 +364,34 @@
 <context>
     <name>Spreadsheet</name>
     <message>
+        <source>File</source>
+        <translation>Fájl</translation>
+    </message>
+    <message>
+        <source>Stop editing</source>
+        <translation>Szerkesztés befejezése</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Szerkesztés</translation>
+    </message>
+    <message>
+        <source>Choose what to keep</source>
+        <translation>Válaszd ki, mit tartasz meg</translation>
+    </message>
+    <message>
+        <source>Save in Nextcloud now</source>
+        <translation>Mentés a Nextcloudba most</translation>
+    </message>
+    <message>
+        <source>Get the newer version</source>
+        <translation>Az újabb verzió letöltése</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Mentés</translation>
+    </message>
+    <message>
         <source>Details</source>
         <translation>Részletek</translation>
     </message>
@@ -694,8 +729,8 @@
         <translation>%1. verzió</translation>
     </message>
     <message>
-        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, edits text documents and presentations, and annotates and fills in PDFs.</source>
-        <translation>Szöveges dokumentumok, táblázatok, bemutatók, valamint PDF-, XPS- és DjVu-fájlok Sailfish OS-en. Ez a korai verzió megjeleníti a dokumentumokat, szerkeszti a szöveges dokumentumokat és a bemutatókat, és jegyzetel és kitölt PDF-eket.</translation>
+        <source>Text documents, spreadsheets, presentations, and PDF, XPS and DjVu files on Sailfish OS. This early version shows documents, edits text documents, presentations and spreadsheets, and annotates and fills in PDFs.</source>
+        <translation>Szöveges dokumentumok, táblázatok, bemutatók, valamint PDF-, XPS- és DjVu-fájlok Sailfish OS-en. Ez a korai verzió megjeleníti a dokumentumokat, szerkeszti a szöveges dokumentumokat, a bemutatókat és a táblázatokat, és jegyzetel és kitölt PDF-eket.</translation>
     </message>
     <message>
         <source>Based on ONLYOFFICE</source>
@@ -1056,6 +1091,33 @@
     </message>
 </context>
 <context>
+    <name>FunctionsPage</name>
+    <message>
+        <source>Most used</source>
+        <translation>Leggyakoribb</translation>
+    </message>
+    <message>
+        <source>All functions</source>
+        <translation>Összes függvény</translation>
+    </message>
+    <message>
+        <source>Functions</source>
+        <translation>Függvények</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Keresés</translation>
+    </message>
+    <message>
+        <source>Loading</source>
+        <translation>Betöltés</translation>
+    </message>
+    <message>
+        <source>No function has those letters</source>
+        <translation>Egyik függvényben sincsenek ezek a betűk</translation>
+    </message>
+</context>
+<context>
     <name>LicensesPage</name>
     <message>
         <source>FjordOffice: GNU AGPL 3.0</source>
@@ -1155,6 +1217,10 @@
         <translation>PowerPoint-bemutató (pptx)</translation>
     </message>
     <message>
+        <source>Excel spreadsheet (xlsx)</source>
+        <translation>Excel-munkafüzet (xlsx)</translation>
+    </message>
+    <message>
         <source>Folder</source>
         <translation>Mappa</translation>
     </message>
@@ -1175,6 +1241,10 @@
         <translation>Bemutató</translation>
     </message>
     <message>
+        <source>Spreadsheet</source>
+        <translation>Táblázat</translation>
+    </message>
+    <message>
         <source>Document</source>
         <translation>Dokumentum</translation>
     </message>
@@ -1185,6 +1255,10 @@
     <message>
         <source>An empty presentation, with wide slides.</source>
         <translation>Üres bemutató, széles diákkal.</translation>
+    </message>
+    <message>
+        <source>An empty spreadsheet with one sheet.</source>
+        <translation>Üres munkafüzet egy munkalappal.</translation>
     </message>
     <message>
         <source>An empty text document, A4.</source>
@@ -1368,6 +1442,18 @@
     <message>
         <source>OpenDocument presentation (odp)</source>
         <translation>OpenDocument-bemutató (odp)</translation>
+    </message>
+    <message>
+        <source>Excel spreadsheet (xlsx)</source>
+        <translation>Excel-munkafüzet (xlsx)</translation>
+    </message>
+    <message>
+        <source>OpenDocument spreadsheet (ods)</source>
+        <translation>OpenDocument-munkafüzet (ods)</translation>
+    </message>
+    <message>
+        <source>Comma-separated values (csv), this sheet</source>
+        <translation>Vesszővel elválasztott értékek (csv), ez a munkalap</translation>
     </message>
     <message>
         <source>Word document (docx)</source>
